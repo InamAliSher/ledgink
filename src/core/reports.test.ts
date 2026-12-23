@@ -39,3 +39,37 @@ describe("reports", () => {
     expect(rows[1]?.credit).toBe(30000n);
   });
 });
+
+import { agedReceivables, reportCsv, taxSummary } from "./reports";
+import { packFor } from "./tax";
+import type { Document } from "./documents";
+
+describe("aging, tax summary, csv", () => {
+  it("buckets overdue invoices", () => {
+    const doc = (dueDate: string): Document => ({
+      id: dueDate, number: "INV-1", kind: "invoice", contact: "Acme",
+      date: "2026-01-01", dueDate,
+      lines: [{ description: "x", account: "4000 Sales", amountMinor: 10000n }],
+      status: "posted", paidMinor: 0n, entrySeq: 1,
+    });
+    const aging = agedReceivables(
+      [doc("2027-01-01"), doc("2026-12-01"), doc("2026-10-01")],
+      packFor("PK"), "2026-12-24",
+    );
+    expect(aging.current).toBe(10000n);
+    expect(aging.d30).toBe(10000n);
+    expect(aging.d90plus).toBe(10000n);
+    expect(aging.d60).toBe(0n);
+  });
+  it("tax summary and csv", async () => {
+    const e = await entry("tax", [["1100 Accounts receivable", 11800n], ["4000 Sales", -10000n], ["2100 Tax payable", -1800n]]);
+    const withTax = { ...e, lines: [
+      e.lines[0]!,
+      { ...e.lines[1]!, taxCode: "GST18" },
+      { ...e.lines[2]!, isTaxLine: true },
+    ] };
+    expect(taxSummary([withTax])).toEqual([{ code: "GST18", net: 10000n, tax: 1800n }]);
+    expect(reportCsv([{ account: "4000 Sales", amount: 11800n }], 2))
+      .toBe('Account,Amount\n"4000 Sales",118.00');
+  });
+});

@@ -36,10 +36,9 @@ export function rankAccounts(
   recent: readonly string[] = [],
   limit = 8,
 ): Account[] {
-  accounts = accounts.filter((a) => !a.archived);
   const q = query.trim().toLowerCase();
   if (!q) {
-    const recentFirst = [...accounts].sort(
+    const recentFirst = accounts.filter((a) => !a.archived).sort(
       (a, b) => recentIndex(recent, a) - recentIndex(recent, b),
     );
     return recentFirst.slice(0, limit);
@@ -47,6 +46,7 @@ export function rankAccounts(
   const squashedQ = q.replace(/\s/g, "");
   const scored: { account: Account; score: number }[] = [];
   for (const { account, code, name, label, squashed } of indexed(accounts)) {
+    if (account.archived) continue;
     let score = -1;
     if (code === q) score = 0;
     else if (code.startsWith(q)) score = 1;

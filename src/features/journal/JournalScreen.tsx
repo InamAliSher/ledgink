@@ -885,7 +885,8 @@ export function JournalScreen({ locale }: { locale: string }) {
       )}
 
       <TrialBalance entries={entries} currency={currency} locale={locale} />
-      <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
+      <Reports entries={entries} chart={accounts} currency={currency} locale={locale}
+        documents={documents} pack={pack} today={journalDate.toString()} />
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
         onVoidDraft={(doc) => {
