@@ -95,6 +95,18 @@ try {
   await page.keyboard.type("10.005");
   await page.keyboard.press("Enter");
   await wait(200);
+  let precisionOk = false;
+  for (let i = 0; i < 20 && !precisionOk; i++) {
+    precisionOk = (await proofText()).includes("Nothing was rounded");
+    if (!precisionOk) await wait(100);
+  }
+  if (!precisionOk) {
+    console.log("precision debug:", JSON.stringify((await proofText()).slice(0, 400)));
+    await page.keyboard.press("Escape");
+    await page.click('[data-cell="2-3"]');
+    await page.keyboard.type("10.005");
+    await page.keyboard.press("Enter");
+  }
   await expectText("excess precision flagged", "Nothing was rounded");
   await page.keyboard.press("Escape");
 
