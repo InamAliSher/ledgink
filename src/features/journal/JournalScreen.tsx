@@ -9,7 +9,7 @@ import { initialJournal, journalReducer, validateLines, type JournalLine } from 
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
-  backdateWarning, postEntry, postingProblems, reversalLines,
+  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
@@ -60,6 +60,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [chainResult, setChainResult] = useState("");
   const [country, setCountry] = useState(saved?.country ?? "PK");
   const [lockDate, setLockDate] = useState<string | null>(saved?.lockDate ?? null);
+  const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
@@ -71,19 +72,19 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -102,6 +103,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       setRecent(restored.recent);
       setCountry(restored.country);
       setLockDate(restored.lockDate);
+      setAttachments(restored.attachments);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -129,6 +131,22 @@ export function JournalScreen({ locale }: { locale: string }) {
     setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
   };
 
+  const attachFile = (file: File) => {
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setAnnounce(`Attachment too large: ${file.name} is over 1.5 MB local limit`);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachments((prev) => [...prev, {
+        id: uuidv7(), name: file.name, mime: file.type, size: file.size,
+        dataUrl: String(reader.result),
+      }]);
+      setAnnounce(`Attached ${file.name}`);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const post = () => {
     if (readOnly) return;
     if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
@@ -138,7 +156,7 @@ export function JournalScreen({ locale }: { locale: string }) {
     // ledger accepts it. No server exists yet and the UI says so.
     window.setTimeout(() => {
       void postEntry(entries, {
-        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate, currency, lines, reversesSeq,
+        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate, attachments, currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
         setStatus("posted");
@@ -156,6 +174,7 @@ export function JournalScreen({ locale }: { locale: string }) {
     setDraftId(uuidv7());
     setStatus("draft");
     dispatch({ type: "replaceAll", lines: [blank(), blank()] });
+    setAttachments([]);
     focusCell(0, 0);
   };
 
@@ -508,6 +527,11 @@ export function JournalScreen({ locale }: { locale: string }) {
               <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
             </label>
+            <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
+              Attach file
+              <input type="file" className="sr-only" aria-label="Attach file" disabled={readOnly}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.target.value = ""; }} />
+            </label>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); }}>
               Lock period to journal date
@@ -529,6 +553,21 @@ export function JournalScreen({ locale }: { locale: string }) {
         </span>
         <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
+
+      {attachments.length > 0 && (
+        <ul aria-label="Attachments" className="mt-3 flex flex-wrap gap-2 text-sm">
+          {attachments.map((a) => (
+            <li key={a.id} className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1">
+              <a href={a.dataUrl} download={a.name} className="underline">{a.name}</a>
+              <span className="text-xs text-ink-muted">{Math.max(1, Math.round(a.size / 1024))} KB</span>
+              {!readOnly && (
+                <button aria-label={`Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
+                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>×</button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {status === "draft" && backdateWarning(entries, journalDate.toString()) && (
         <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">

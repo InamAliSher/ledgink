@@ -7,6 +7,15 @@ import { validateLines, type JournalLine } from "./journal";
 
 export type EntryStatus = "draft" | "queued" | "posted";
 
+export interface Attachment {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  dataUrl: string;
+}
+export const MAX_ATTACHMENT_BYTES = 1_500_000;
+
 export interface PostedEntry {
   seq: number;
   id: string;
@@ -16,6 +25,7 @@ export interface PostedEntry {
   currency: string;
   lines: readonly JournalLine[];
   reversesSeq: number | null;
+  attachments: Attachment[];
   prevHash: string;
   hash: string;
 }
@@ -36,7 +46,7 @@ export function postingProblems(lines: readonly JournalLine[]): string[] {
 /** Canonical form: stable key order, bigint as string. Hash input only. */
 export function canonicalEntry(input: {
   id: string; date: string; currency: string; lines: readonly JournalLine[];
-  reversesSeq: number | null; prevHash: string;
+  reversesSeq: number | null; attachments?: Attachment[]; prevHash: string;
 }): string {
   return JSON.stringify({
     v: 1,
@@ -44,6 +54,7 @@ export function canonicalEntry(input: {
     date: input.date,
     currency: input.currency,
     reversesSeq: input.reversesSeq,
+    attachments: (input.attachments ?? []).map((a) => ({ id: a.id, name: a.name, size: a.size })),
     prevHash: input.prevHash,
     lines: input.lines.map((l) => ({
       account: l.account,
@@ -75,6 +86,7 @@ export async function postEntry(
     idempotencyKey: string;
     date: string;
     lockDate?: string | null;
+    attachments?: Attachment[];
     currency: string;
     lines: readonly JournalLine[];
     reversesSeq?: number | null;
@@ -97,7 +109,8 @@ export async function postEntry(
   const prevHash = existing[existing.length - 1]?.hash ?? GENESIS_HASH;
   const reversesSeq = input.reversesSeq ?? null;
   const hash = await sha256Hex(canonicalEntry({
-    id: input.id, date: input.date, currency: input.currency, lines, reversesSeq, prevHash,
+    id: input.id, date: input.date, currency: input.currency, lines, reversesSeq,
+    attachments: input.attachments ?? [], prevHash,
   }));
   const entry: PostedEntry = Object.freeze({
     seq: existing.length + 1,
@@ -108,6 +121,7 @@ export async function postEntry(
     currency: input.currency,
     lines: Object.freeze(lines),
     reversesSeq,
+    attachments: Object.freeze([...(input.attachments ?? [])]) as Attachment[],
     prevHash,
     hash,
   });
@@ -134,6 +148,7 @@ export async function verifyChain(entries: readonly PostedEntry[]): Promise<{
     if (entry.prevHash !== prevHash) return { ok: false, brokenAtSeq: entry.seq };
     const hash = await sha256Hex(canonicalEntry({
       id: entry.id, date: entry.date, currency: entry.currency, lines: entry.lines,
+      attachments: entry.attachments ?? [],
       reversesSeq: entry.reversesSeq, prevHash: entry.prevHash,
     }));
     if (hash !== entry.hash) return { ok: false, brokenAtSeq: entry.seq };
