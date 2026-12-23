@@ -34,16 +34,18 @@ try {
   check("ArrowUp moves to 0-1", (await focusedCell()) === "0-1");
 
   // Type-to-edit a description, Enter commits and moves down.
-  await page.keyboard.type("Rent December final");
+  await page.keyboard.type("Rent December final", { delay: 10 });
   await page.keyboard.press("Enter");
   check("type+Enter commits and moves down", (await focusedCell()) === "1-1");
-  check("description saved", (await proofText()).includes("Rent December final"));
+  const descCell = await page.evaluate(() => document.querySelector('[data-cell="0-1"]')?.textContent);
+  check(`description saved (cell: ${JSON.stringify(descCell)})`, (await proofText()).includes("Rent December final"));
 
   // Money expression in debit of row 3 (blank), then Alt+B on credit side row.
   await page.click('[data-cell="2-2"]');
-  await page.keyboard.type("120*1.1");
+  await page.keyboard.type("120*1.1", { delay: 10 });
   await page.keyboard.press("Tab");
-  check("expression 120*1.1 = 132.00 in proof", (await proofText()).includes("132.00"));
+  const debitCell = await page.evaluate(() => document.querySelector('[data-cell="2-2"]')?.textContent);
+  check(`expression 120*1.1 = 132.00 in proof (cell: ${JSON.stringify(debitCell)})`, (await proofText()).includes("132.00"));
   check("Tab advances to credit cell", (await focusedCell()) === "2-3");
 
   // Unbalanced now; Alt+B on a new line fills the difference.
@@ -92,6 +94,32 @@ try {
   check("? opens shortcut help", (await proofText()).includes("Keyboard shortcuts"));
   await page.keyboard.press("Escape");
   await page.evaluate(() => document.querySelector('[role="dialog"] button')?.click());
+
+  // Posting: seed journal is balanced; post it, queued then posted.
+  await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.getByText("Post entry").click();
+  await wait(150);
+  check("queued state shown honestly", (await proofText()).includes("Queued"));
+  await wait(900);
+  check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
+  // Read-only: typing does not edit a posted entry.
+  await page.click('[data-cell="0-1"]');
+  await page.keyboard.type("HACK");
+  await wait(200);
+  check("posted entry is read-only", !(await proofText()).includes("HACK"));
+  // Reverse, post the reversal, verify the hash chain.
+  await page.getByText("Reverse #1").first().click();
+  await wait(200);
+  check("reversal draft created", (await proofText()).includes("Reversal of #1"));
+  await page.getByText("Post entry").click();
+  await wait(1000);
+  check("reversal posted as #2", (await proofText()).includes("Posted #2"));
+  await page.getByText("Verify hash chain").click();
+  await wait(300);
+  check("hash chain verifies", (await proofText()).includes("Chain verified: 2 entries"));
+  await page.screenshot({ path: "/tmp/ledgink-phase2.png" });
+  await page.getByText("New entry").click();
+  await wait(200);
 
   // 20-line fixture, keyboard-only traversal to last row.
   await page.getByText("Load 20-line fixture").click();
