@@ -9,34 +9,16 @@ import { initialJournal, journalReducer, validateLines, type JournalLine } from 
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
-  postEntry, postingProblems, reversalLines, verifyChain,
+  postEntry, postingProblems, reversalLines,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { accountBalances } from "../../core/ledger";
+import { HelpDialog, PasteDialog, PostedEntries, ProofBar, TrialBalance } from "./panels";
+import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { spring } from "../../motion/tokens";
-
-const COLS = ["Account", "Description", "Tax", "Debit", "Credit"] as const;
-type Col = 0 | 1 | 2 | 3 | 4;
-const blank = (): JournalLine => ({ id: uuidv7(), account: "", description: "", amountMinor: 0n });
-const seed: JournalLine[] = [
-  { id: uuidv7(), account: "5000 Rent", description: "Office rent — December", amountMinor: 8500000n },
-  { id: uuidv7(), account: "1010 Bank — Main", description: "", amountMinor: -8500000n },
-  blank(),
-];
-
-function twentyLines(): JournalLine[] {
-  const lines: JournalLine[] = [];
-  for (let i = 0; i < 10; i++) {
-    const amount = BigInt((i + 1) * 125000);
-    lines.push({ id: uuidv7(), account: SEED_ACCOUNTS[i % SEED_ACCOUNTS.length] ? accountLabel(SEED_ACCOUNTS[(i + 4) % SEED_ACCOUNTS.length]!) : "", description: `Line ${i * 2 + 1}`, amountMinor: amount });
-    lines.push({ id: uuidv7(), account: "1010 Bank — Main", description: `Line ${i * 2 + 2}`, amountMinor: -amount });
-  }
-  return lines;
-}
 
 export function JournalScreen({ locale }: { locale: string }) {
   const rtl = locale === "ur-PK";
@@ -641,127 +623,25 @@ export function JournalScreen({ locale }: { locale: string }) {
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
         statusLabel={status === "draft" ? "Draft · Local" : status === "queued" ? "Queued · Local outbox" : "Posted · Local ledger"} />
 
-      {entries.length > 0 && (
-        <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-          <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold">Posted entries</h2>
-            <button className="text-xs underline" onClick={() => {
-              void verifyChain(entries).then((r) =>
-                setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
-            }}>Verify hash chain</button>
-            {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
-          </div>
-          <ul className="mt-2 space-y-1 text-sm">
-            {entries.map((entry) => (
-              <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
-                <span className="font-mono">#{entry.seq}</span>
-                <span className="text-ink-muted">{entry.date}</span>
-                <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
-                {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
-                <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
-                <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
-                <button className="ms-auto text-xs underline" onClick={() => reverseEntry(entry)}>Reverse</button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-xs text-ink-muted">Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.</p>
-        </section>
-      )}
+      <PostedEntries entries={entries} currency={currency} locale={locale}
+        chainResult={chainResult} setChainResult={setChainResult} onReverse={reverseEntry} />
 
       {pastePreview && (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setPastePreview(null)}>
-          <div role="dialog" aria-label="Paste preview" className="max-h-[80vh] w-[42rem] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-semibold">Paste preview</h2>
-            <p className="mt-1 text-sm text-ink-muted">
-              {pastePreview.rows.length} rows from row {focus.r + 1}.
-              {pastePreview.errorCount ? ` ${pastePreview.errorCount} cell errors, shown below. Nothing applies until you confirm.` : " No errors."}
-            </p>
-            <table className="mt-3 w-full text-sm">
-              <thead><tr className="text-start text-xs text-ink-muted"><th>Account</th><th>Description</th><th>Tax</th><th className="text-end">Debit</th><th className="text-end">Credit</th></tr></thead>
-              <tbody>
-                {pastePreview.rows.map((row, i) => (
-                  <tr key={i} className="border-t border-hairline">
-                    <td>{row.account}</td><td>{row.description}</td><td>{row.taxCode}</td>
-                    <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
-                    <td className="money">{row.credit ? formatMoney(row.credit, currency, locale) : ""}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {pastePreview.rows.flatMap((r) => r.errors).map((err, i) => (
-              <p key={i} className="mt-1 text-sm text-proof-bad">{err}</p>
-            ))}
-            <div className="mt-4 flex gap-2">
-              <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
-                onClick={() => {
-                  if (pastePreview.errorCount > 0 && !pasteConfirmErrors) {
-                    setPasteConfirmErrors(true);
-                    return;
-                  }
-                  dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
-                  setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
-                  setPastePreview(null);
-                  focusCell(focus.r, 0);
-                }}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? `Apply with ${pastePreview.errorCount} errors?` : "Apply paste"}</button>
-              <button className="rounded-md border border-hairline px-3 py-1" onClick={() => setPastePreview(null)}>Cancel</button>
-            </div>
-          </div>
-        </div>
+        <PasteDialog preview={pastePreview} startRow={focus.r} currency={currency} locale={locale}
+          confirmErrors={pasteConfirmErrors}
+          onCancel={() => setPastePreview(null)}
+          onApply={() => {
+            if (pastePreview.errorCount > 0 && !pasteConfirmErrors) { setPasteConfirmErrors(true); return; }
+            dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
+            setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
+            setPastePreview(null);
+            focusCell(focus.r, 0);
+          }} />
       )}
 
-      {entries.length > 0 && (
-        <section aria-label="Trial balance" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-          <h2 className="text-sm font-semibold">Trial balance <span className="font-normal text-ink-muted">from posted entries</span></h2>
-          <ul className="mt-2 space-y-1 text-sm">
-            {[...accountBalances(entries)].sort(([a], [b]) => a.localeCompare(b)).map(([account, balance]) => (
-              <li key={account} className="flex items-center gap-3">
-                <span>{account}</span>
-                <span className="money ms-auto">{balance < 0n ? `(${formatMoney(-balance, currency, locale)})` : formatMoney(balance, currency, locale)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
-            Debits equal credits across the ledger:{" "}
-            {[...accountBalances(entries).values()].reduce((n, b) => n + b, 0n) === 0n ? "yes, net zero" : "NO, investigate"}
-          </p>
-        </section>
-      )}
+      <TrialBalance entries={entries} currency={currency} locale={locale} />
 
-      {help && (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setHelp(false)}>
-          <div role="dialog" aria-label="Keyboard shortcuts" className="w-96 rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-semibold">Keyboard shortcuts</h2>
-            <dl className="mt-3 space-y-1 text-sm">
-              {[["Arrows / Tab", "Move between cells"], ["Type / Enter / F2", "Edit cell"], ["Enter (editing)", "Commit, move down"], ["Tab (editing)", "Commit, move next"], ["Esc", "Cancel edit"], ["Alt+B", "Fill balancing amount on this line"], ["Alt+D", "Duplicate line"], ["Alt+C", "Create account from typed text"], ["Alt+Enter", "Add line below"], ["Alt+T", "Add tax lines from pack"], ["Ctrl+V", "Paste rows with preview"], ["F8", "Jump to next error"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Delete", "Clear cell"]].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4"><dt className="font-mono text-xs">{k}</dt><dd className="text-ink-muted">{v}</dd></div>
-              ))}
-            </dl>
-            <button autoFocus className="mt-4 rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setHelp(false)}>Close</button>
-          </div>
-        </div>
-      )}
+      {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
-  );
-}
-
-export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft · Local" }: {
-  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean; statusLabel?: string;
-}) {
-  return (
-    <div aria-live="polite" className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3 shadow-md">
-      <AnimatePresence>
-        {totals.balanced && (
-          <m.span key="trace" aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left bg-proof-ok rtl:origin-right"
-            initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.settle} />
-        )}
-      </AnimatePresence>
-      <span className="text-sm">Debit <strong className="money">{formatMoney(totals.debit, currency, locale)}</strong></span>
-      <span className="text-sm">Credit <strong className="money">{formatMoney(totals.credit, currency, locale)}</strong></span>
-      <span className="text-sm">Difference <strong className="money">{formatMoney(totals.difference, currency, locale)}</strong></span>
-      <span className={`ms-auto inline-flex items-center gap-1.5 text-sm font-medium ${totals.balanced ? "text-proof-ok" : "text-proof-bad"}`}>
-        {totals.balanced ? "✓ Balanced" : "✕ Unbalanced"}
-      </span>
-      <span className="text-xs text-ink-muted">{valid ? "Valid" : "Needs attention"} · {statusLabel}</span>
-    </div>
   );
 }

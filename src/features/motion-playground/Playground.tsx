@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { dirSign, duration, spring } from "../../motion/tokens";
-import { ProofBar } from "../journal/JournalScreen";
+import { ProofBar } from "../journal/panels";
 import { proofTotals } from "../../core/money";
 
 const PALETTE = ["New journal", "Reconcile bank", "Trial balance", "Close period"];
