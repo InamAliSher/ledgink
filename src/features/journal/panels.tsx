@@ -248,13 +248,14 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   contacts: string[];
   onCreate: (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => void;
   onPost: (doc: Document) => void;
-  onPay: (doc: Document) => void;
+  onPay: (doc: Document, amount: string) => void;
 }) {
   const [kind, setKind] = useState<DocKind>("invoice");
   const [contact, setContact] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [taxCode, setTaxCode] = useState("");
+  const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -298,9 +299,15 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
                 <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
               )}
               {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
-                <button className="text-xs underline" onClick={() => onPay(doc)}>
-                  {doc.kind === "invoice" ? "Record receipt" : "Record payment"}
-                </button>
+                <span className="flex items-center gap-1">
+                  <input aria-label={`Payment amount ${doc.number}`} placeholder="Full balance"
+                    value={payAmounts[doc.id] ?? ""}
+                    onChange={(e) => setPayAmounts((prev) => ({ ...prev, [doc.id]: e.target.value }))}
+                    className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+                  <button className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "")}>
+                    {doc.kind === "invoice" ? "Record receipt" : "Record payment"}
+                  </button>
+                </span>
               )}
             </span>
           </li>

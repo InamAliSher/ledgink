@@ -129,3 +129,33 @@ export function nextDocNumber(docs: readonly Document[], kind: DocKind): string 
   const count = docs.filter((d) => d.kind === kind).length + 1;
   return `${prefix}-${String(count).padStart(4, "0")}`;
 }
+
+export interface Allocation { docId: string; amountMinor: bigint }
+
+/** Allocate a payment across a contact's open documents, oldest due first.
+ *  Throws when the payment exceeds total open balance: overpayment is
+ *  never silently parked. */
+export function allocatePayment(
+  docs: readonly Document[], contact: string, kind: DocKind,
+  amountMinor: bigint, pack: CountryPack,
+): Allocation[] {
+  if (amountMinor <= 0n) throw new Error("Payment amount must be positive");
+  const open = docs
+    .filter((d) => d.contact === contact && d.kind === kind && d.status !== "draft")
+    .map((d) => ({ doc: d, balance: docBalance(d, pack) }))
+    .filter((x) => x.balance > 0n)
+    .sort((a, b) => a.doc.dueDate.localeCompare(b.doc.dueDate));
+  const totalOpen = open.reduce((n, x) => n + x.balance, 0n);
+  if (amountMinor > totalOpen) {
+    throw new Error("Payment exceeds open balance for this contact");
+  }
+  const allocations: Allocation[] = [];
+  let remaining = amountMinor;
+  for (const { doc, balance } of open) {
+    if (remaining === 0n) break;
+    const take = remaining < balance ? remaining : balance;
+    allocations.push({ docId: doc.id, amountMinor: take });
+    remaining -= take;
+  }
+  return allocations;
+}
