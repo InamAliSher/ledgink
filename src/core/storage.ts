@@ -3,6 +3,7 @@
 import type { JournalLine } from "./journal";
 import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
 import type { Document } from "./documents";
+import type { BankLine } from "./bank";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -19,6 +20,7 @@ export interface SavedState {
   attachments: Attachment[];
   documents: Document[];
   contacts: string[];
+  bankLines: BankLine[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -58,6 +60,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
       lines: d.lines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString(), taxCode: l.taxCode ?? null })),
     })),
     contacts: state.contacts,
+    bankLines: state.bankLines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString() })),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -121,6 +124,15 @@ export function deserializeState(json: string): SavedState | null {
         : [],
       contacts: Array.isArray(raw.contacts)
         ? (raw.contacts as unknown[]).filter((c): c is string => typeof c === "string")
+        : [],
+      bankLines: Array.isArray(raw.bankLines)
+        ? (raw.bankLines as Record<string, unknown>[]).map((l) => ({
+            id: String(l.id), date: String(l.date ?? ""),
+            description: String(l.description ?? ""),
+            amountMinor: BigInt(String(l.amountMinor ?? "0")),
+            matchedEntrySeq: l.matchedEntrySeq === null || l.matchedEntrySeq === undefined
+              ? null : Number(l.matchedEntrySeq),
+          }))
         : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),

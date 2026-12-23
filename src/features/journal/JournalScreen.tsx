@@ -17,7 +17,8 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { ContactsChart, Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { BankPanel, ContactsChart, Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import {
   docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -72,9 +73,17 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
   const [documents, setDocuments] = useState<Document[]>(saved?.documents ?? []);
   const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
+  const [bankLines, setBankLines] = useState<BankLine[]>(saved?.bankLines ?? []);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
+
+  useEffect(() => {
+    setBankLines((prev) => {
+      const next = matchBankLines(prev, entries, "1010 Bank — Main");
+      return next.some((l, i) => l.matchedEntrySeq !== prev[i]?.matchedEntrySeq) ? next : prev;
+    });
+  }, [entries]);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,8 +100,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       setAttachments(restored.attachments);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
+      setBankLines(restored.bankLines);
+      setBankLines(restored.bankLines);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
+      setBankLines(restored.bankLines);
+      setBankLines(restored.bankLines);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -113,7 +126,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -122,12 +135,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -154,8 +167,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       setAttachments(restored.attachments);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
+      setBankLines(restored.bankLines);
+      setBankLines(restored.bankLines);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
+      setBankLines(restored.bankLines);
+      setBankLines(restored.bankLines);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -821,6 +838,27 @@ export function JournalScreen({ locale }: { locale: string }) {
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument} />
+      <BankPanel lines={bankLines} currency={currency} locale={locale}
+        onImport={(text) => {
+          const { lines, errors } = parseBankCsv(text, currency, uuidv7);
+          setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
+          setAnnounce(errors.length
+            ? `Imported ${lines.length} bank lines. ${errors.join("; ")}`
+            : `Imported ${lines.length} bank lines`);
+        }}
+        onCreateDraft={(line) => {
+          setStatus("draft");
+          setReversesSeq(null);
+          setDraftId(uuidv7());
+          try { setJournalDate(parseDate(line.date)); } catch { /* keep */ }
+          dispatch({ type: "replaceAll", lines: [
+            { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
+            { id: uuidv7(), account: "", description: "", amountMinor: -line.amountMinor },
+            blank(),
+          ] });
+          setAnnounce("Journal draft created from bank line. Choose the other account.");
+          focusCell(1, 0, true);
+        }} />
       <ContactsChart contacts={contacts} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
         onAddContact={(name) => {
