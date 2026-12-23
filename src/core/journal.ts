@@ -8,6 +8,7 @@ export interface JournalLine {
   account: string;
   description: string;
   amountMinor: bigint;
+  taxCode?: string | undefined;
 }
 
 export interface JournalState {
@@ -20,6 +21,7 @@ export type JournalCommand =
   | { type: "setAccount"; id: string; account: string }
   | { type: "setDescription"; id: string; description: string }
   | { type: "setAmount"; id: string; amountMinor: bigint }
+  | { type: "setTax"; id: string; taxCode: string }
   | { type: "addLine"; line: JournalLine; afterId?: string | undefined }
   | { type: "removeLine"; id: string }
   | { type: "duplicateLine"; id: string; newId: string }
@@ -64,6 +66,8 @@ export function journalReducer(state: JournalState, cmd: JournalCommand): Journa
       return commit(state, mapLine(state.lines, cmd.id, (l) => ({ ...l, description: cmd.description })));
     case "setAmount":
       return commit(state, mapLine(state.lines, cmd.id, (l) => ({ ...l, amountMinor: cmd.amountMinor })));
+    case "setTax":
+      return commit(state, mapLine(state.lines, cmd.id, (l) => ({ ...l, taxCode: cmd.taxCode || undefined })));
     case "addLine": {
       const idx = cmd.afterId ? state.lines.findIndex((l) => l.id === cmd.afterId) : -1;
       const lines = idx >= 0
