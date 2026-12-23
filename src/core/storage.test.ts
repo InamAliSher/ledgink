@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { deserializeState, serializeState } from "./storage";
+import { postEntry } from "./ledger";
+
+describe("local persistence bundle", () => {
+  it("round-trips lines, entries, tax codes and bigints beyond 2^53", async () => {
+    const big = 9007199254740993n;
+    const { entry } = await postEntry([], {
+      id: "e1", idempotencyKey: "e1", currency: "PKR",
+      lines: [
+        { id: "a", account: "5000 Rent", description: "x", amountMinor: big, taxCode: "GST18" },
+        { id: "b", account: "1010 Bank", description: "", amountMinor: -big },
+      ],
+    });
+    const json = serializeState({
+      lines: entry.lines.map((l) => ({ ...l })),
+      entries: [entry],
+      accounts: [{ code: "5000", name: "Rent", role: "expense" }],
+      recent: ["5000 Rent"], country: "PK", status: "posted",
+      draftId: "e1", reversesSeq: null,
+    });
+    const back = deserializeState(json);
+    expect(back?.entries[0]?.lines[0]?.amountMinor).toBe(big);
+    expect(back?.entries[0]?.hash).toBe(entry.hash);
+    expect(back?.lines[0]?.taxCode).toBe("GST18");
+    expect(back?.status).toBe("posted");
+  });
+  it("queued never restores as posted; corrupt data returns null", () => {
+    const json = serializeState({
+      lines: [], entries: [], accounts: [], recent: [], country: "AU",
+      status: "queued", draftId: "d", reversesSeq: null,
+    });
+    expect(deserializeState(json)?.status).toBe("draft");
+    expect(deserializeState("{nope")).toBeNull();
+    expect(deserializeState('{"v":99,"lines":[],"entries":[]}')).toBeNull();
+    expect(deserializeState('{"v":1}')).toBeNull();
+  });
+});

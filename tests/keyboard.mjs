@@ -20,6 +20,8 @@ try {
   const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "networkidle" });
 
   const focusedCell = () => page.evaluate(() => document.activeElement?.getAttribute("data-cell"));
   const proofText = () => page.evaluate(() => document.body.innerText);
@@ -115,6 +117,7 @@ try {
   check("Alt+T adds 18% tax line", (await proofText()).includes("18,000.00"));
 
   // Posting: seed journal is balanced; post it, queued then posted.
+  await page.evaluate(() => localStorage.clear());
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.getByText("Post entry").click();
   await wait(150);
@@ -155,6 +158,26 @@ try {
   await page.keyboard.press("ArrowRight");
   check("RTL ArrowRight moves to previous column", (await focusedCell()) === "0-0");
   await page.screenshot({ path: "/tmp/ledgink-phase1-rtl.png" });
+
+  // Persistence: posted entries survive reload; mobile + dark render.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.getByText("Post entry").click();
+  await wait(1100);
+  await page.reload({ waitUntil: "networkidle" });
+  await wait(400);
+  check("posted entry survives reload (autosave)", (await proofText()).includes("Posted #1"));
+  check("saved indicator shown", (await proofText()).includes("Saved locally"));
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await mobile.goto("http://localhost:4173/?theme=dark&locale=ur-PK", { waitUntil: "networkidle" });
+  await mobile.evaluate(() => localStorage.clear());
+  await mobile.reload({ waitUntil: "networkidle" });
+  const mobileOk = await mobile.evaluate(() =>
+    document.documentElement.dir === "rtl" &&
+    document.documentElement.dataset.theme === "dark" &&
+    document.body.scrollWidth <= 400);
+  check("mobile dark RTL renders without page overflow", mobileOk);
+  await mobile.screenshot({ path: "/tmp/ledgink-phase4-mobile.png" });
 
   await browser.close();
 } finally {

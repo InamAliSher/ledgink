@@ -14,6 +14,7 @@ import {
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
+import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { spring } from "../../motion/tokens";
 
 const COLS = ["Account", "Description", "Tax", "Debit", "Credit"] as const;
@@ -37,9 +38,17 @@ function twentyLines(): JournalLine[] {
 
 export function JournalScreen({ locale }: { locale: string }) {
   const rtl = locale === "ur-PK";
-  const [state, dispatch] = useReducer(journalReducer, undefined, () => initialJournal(seed));
-  const [accounts, setAccounts] = useState<Account[]>(SEED_ACCOUNTS);
-  const [recent, setRecent] = useState<string[]>([]);
+  const [saved] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? deserializeState(raw) : null;
+    } catch { return null; }
+  });
+  const [state, dispatch] = useReducer(journalReducer, undefined,
+    () => initialJournal(saved?.lines.length ? saved.lines : seed));
+  const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
+  const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
+  const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
   const [currency] = useState<CurrencyCode>("PKR");
   const [focus, setFocus] = useState<{ r: number; c: Col }>({ r: 0, c: 0 });
   const [mode, setModeState] = useState<"nav" | "edit">("nav");
@@ -55,14 +64,59 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
   const [announce, setAnnounce] = useState("");
-  const [status, setStatus] = useState<EntryStatus>("draft");
-  const [entries, setEntries] = useState<PostedEntry[]>([]);
-  const [draftId, setDraftId] = useState(() => uuidv7());
-  const [reversesSeq, setReversesSeq] = useState<number | null>(null);
+  const [status, setStatus] = useState<EntryStatus>(saved?.status ?? "draft");
+  const [entries, setEntries] = useState<PostedEntry[]>(saved?.entries ?? []);
+  const [draftId, setDraftId] = useState(() => saved?.draftId || uuidv7());
+  const [reversesSeq, setReversesSeq] = useState<number | null>(saved?.reversesSeq ?? null);
   const [chainResult, setChainResult] = useState("");
-  const [country, setCountry] = useState("PK");
+  const [country, setCountry] = useState(saved?.country ?? "PK");
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const pack = packFor(country);
+
+  // Autosave: every change lands in local storage, debounced. Queued
+  // restores as draft, never as posted.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const json = serializeState({
+          lines: state.lines, entries, accounts, recent, country,
+          status, draftId, reversesSeq,
+        });
+        localStorage.setItem(STORAGE_KEY, json);
+        setSavedAt(new Date().toISOString());
+      } catch { /* storage full or blocked: draft stays in memory */ }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [state.lines, entries, accounts, recent, country, status, draftId, reversesSeq]);
+
+  const exportBackup = () => {
+    const json = serializeState({
+      lines: state.lines, entries, accounts, recent, country, status, draftId, reversesSeq,
+    });
+    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ledgink-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setAnnounce("Backup exported");
+  };
+
+  const importBackup = (file: File) => {
+    void file.text().then((text) => {
+      const restored = deserializeState(text);
+      if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
+      setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
+      setRecent(restored.recent);
+      setCountry(restored.country);
+      setEntries(restored.entries);
+      setStatus(restored.status);
+      setDraftId(restored.draftId || uuidv7());
+      setReversesSeq(restored.reversesSeq);
+      dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
+      setAnnounce(`Backup imported: ${restored.entries.length} posted entries`);
+    });
+  };
   const readOnly = status !== "draft";
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
@@ -373,7 +427,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   };
 
   return (
-    <section aria-label="Journal entry" className="mx-auto max-w-5xl p-6">
+    <section aria-label="Journal entry" className="mx-auto max-w-5xl p-3 sm:p-6">
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-xl font-semibold">Journal entry</h1>
@@ -443,6 +497,15 @@ export function JournalScreen({ locale }: { locale: string }) {
             Reverse #{currentEntry.seq}
           </button>
         )}
+        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
+        <label className="cursor-pointer rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">
+          Import
+          <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
+        </label>
+        <span className="self-center text-xs text-ink-muted" aria-live="polite">
+          {savedAt ? `Saved locally ${new Date(savedAt).toLocaleTimeString(locale)}` : "Local autosave on"}
+        </span>
         <span className="ms-auto self-center text-xs text-ink-muted">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
 
@@ -456,7 +519,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       )}
 
       <div ref={gridRef} role="grid" aria-label="Journal lines" aria-rowcount={lines.length}
-        className="relative mt-4 overflow-visible rounded-lg border border-hairline bg-paper-raised"
+        className="relative mt-4 overflow-x-auto rounded-lg border border-hairline bg-paper-raised"
         onKeyDown={onGridKeyDown}
         onPaste={(e) => {
           if (readOnly) return;
@@ -482,13 +545,13 @@ export function JournalScreen({ locale }: { locale: string }) {
             </m.div>
           )}
         </AnimatePresence>
-        <div role="row" className="grid grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
+        <div role="row" className="grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
           <span aria-hidden />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
-            className="grid grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
+            className="grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
             style={{ minHeight: "var(--row-height)" }}>
             {([0, 1, 2, 3, 4] as Col[]).map((c) => {
               const isFocus = focus.r === r && focus.c === c;
