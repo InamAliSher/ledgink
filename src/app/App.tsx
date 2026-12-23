@@ -30,20 +30,20 @@ export function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <div className="flex min-h-screen bg-paper text-ink">
-        <aside className="flex w-52 shrink-0 flex-col border-e border-hairline bg-paper-sunken p-4">
+      <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
+        <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
           <p className="text-lg font-semibold tracking-tight">Ledgink</p>
           <p className="text-xs text-ink-muted">Double-entry books in permanent ink.</p>
-          <nav className="mt-6 space-y-1 text-sm" aria-label="Primary">
+          <nav className="mt-4 flex gap-1 text-sm md:mt-6 md:block md:space-y-1" aria-label="Primary">
             {([["journal", "Journal"], ["playground", "Motion playground"]] as const).map(([r, label]) => (
               <button key={r} onClick={() => go(r)} aria-current={route === r ? "page" : undefined}
                 className={`block w-full rounded-md px-3 py-1.5 text-start transition-colors ${route === r ? "bg-accent-soft font-medium" : "hover:bg-accent-soft/60"}`}>
                 {label}
               </button>
             ))}
-            <p className="px-3 pt-3 text-xs text-ink-muted">Work queue, reports and dashboard come later. Journal first.</p>
+            <p className="hidden px-3 pt-3 text-xs text-ink-muted md:block">Work queue, reports and dashboard come later. Journal first.</p>
           </nav>
-          <div className="mt-auto space-y-2 text-xs">
+          <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">Theme
               <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
                 <option value="light">Light</option><option value="dark">Dark</option>
