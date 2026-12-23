@@ -4,6 +4,7 @@ export interface Account {
   code: string;
   name: string;
   role: string;
+  archived?: boolean | undefined;
 }
 
 export const accountLabel = (a: Account) => `${a.code} ${a.name}`;
@@ -35,6 +36,7 @@ export function rankAccounts(
   recent: readonly string[] = [],
   limit = 8,
 ): Account[] {
+  accounts = accounts.filter((a) => !a.archived);
   const q = query.trim().toLowerCase();
   if (!q) {
     const recentFirst = [...accounts].sort(

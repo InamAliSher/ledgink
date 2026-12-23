@@ -17,7 +17,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { ContactsChart, Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import {
   docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -821,6 +821,21 @@ export function JournalScreen({ locale }: { locale: string }) {
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument} />
+      <ContactsChart contacts={contacts} documents={documents} pack={pack}
+        currency={currency} locale={locale} chart={accounts}
+        onAddContact={(name) => {
+          const trimmed = name.trim();
+          if (!trimmed) { setAnnounce("Contact name required"); return; }
+          setContacts((prev) => prev.includes(trimmed) ? prev : [...prev, trimmed]);
+        }}
+        onAddAccount={(code, name, role) => {
+          if (!/^\d+$/.test(code.trim()) || !name.trim()) { setAnnounce("Account needs a numeric code and a name"); return; }
+          if (accounts.some((a) => a.code === code.trim())) { setAnnounce(`Account ${code.trim()} already exists`); return; }
+          setAccounts((prev) => [...prev, { code: code.trim(), name: name.trim(), role }]);
+          setAnnounce(`Account ${code.trim()} ${name.trim()} added`);
+        }}
+        onToggleArchive={(code) => setAccounts((prev) => prev.map((a) =>
+          a.code === code ? { ...a, archived: !a.archived } : a))} />
 
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>

@@ -86,7 +86,7 @@ export function deserializeState(json: string): SavedState | null {
       accounts: Array.isArray(raw.accounts)
         ? (raw.accounts as Record<string, unknown>[])
             .filter((a) => typeof a.code === "string" && typeof a.name === "string")
-            .map((a) => ({ code: String(a.code), name: String(a.name), role: String(a.role ?? "expense") }))
+            .map((a) => ({ code: String(a.code), name: String(a.name), role: String(a.role ?? "expense"), archived: a.archived === true ? true : undefined }))
         : [],
       recent: Array.isArray(raw.recent)
         ? (raw.recent as unknown[]).filter((r): r is string => typeof r === "string")

@@ -200,7 +200,7 @@ try {
   await page.getByText("Unlock period").click();
 
   // Invoice: create, post to AR, record receipt.
-  await page.getByLabel("Contact").fill("Acme Pty");
+  await page.getByLabel("Contact", { exact: true }).fill("Acme Pty");
   await page.getByLabel("Document description").fill("Bookkeeping December");
   await page.getByLabel("Document amount").fill("100000");
   await page.getByLabel("Document tax code").selectOption("GST18");

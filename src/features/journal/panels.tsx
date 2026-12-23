@@ -316,3 +316,74 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
     </section>
   );
 }
+
+export function ContactsChart({ contacts, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
+  contacts: string[]; documents: Document[]; pack: CountryPack;
+  currency: CurrencyCode; locale: string; chart: Account[];
+  onAddContact: (name: string) => void;
+  onAddAccount: (code: string, name: string, role: string) => void;
+  onToggleArchive: (code: string) => void;
+}) {
+  const [contact, setContact] = useState("");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("expense");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const openFor = (c: string, kind: DocKind) => documents
+    .filter((d) => d.contact === c && d.kind === kind && d.status !== "draft")
+    .reduce((n, d) => n + docBalance(d, pack), 0n);
+  return (
+    <section aria-label="Contacts and chart" className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Contacts</h2>
+        <div className="mt-2 flex gap-2">
+          <input aria-label="New contact" placeholder="New contact" value={contact}
+            onChange={(e) => setContact(e.target.value)} className={inputCls} />
+          <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
+            onClick={() => { onAddContact(contact); setContact(""); }}>Add contact</button>
+        </div>
+        <ul className="mt-2 space-y-1 text-sm">
+          {contacts.map((c) => (
+            <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+              <span>{c}</span>
+              <span className="ms-auto text-xs text-ink-muted">
+                owes <span className="money">{money(openFor(c, "invoice"))}</span>
+                {" · "}owed <span className="money">{money(openFor(c, "bill"))}</span>
+              </span>
+            </li>
+          ))}
+          {contacts.length === 0 && <li className="text-ink-muted">No contacts yet.</li>}
+        </ul>
+      </div>
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Chart of accounts</h2>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input aria-label="Account code" placeholder="Code" value={code}
+            onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} />
+          <input aria-label="Account name" placeholder="Name" value={name}
+            onChange={(e) => setName(e.target.value)} className={inputCls} />
+          <select aria-label="Account role" value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
+            {["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
+              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) =>
+              <option key={r} value={r}>{r}</option>)}
+          </select>
+          <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
+            onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>Add account</button>
+        </div>
+        <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
+          {[...chart].sort((a, b) => a.code.localeCompare(b.code)).map((a) => (
+            <li key={a.code} className="flex items-center gap-3 border-t border-hairline py-1">
+              <span className="font-mono text-xs">{a.code}</span>
+              <span className={a.archived ? "text-ink-muted line-through" : ""}>{a.name}</span>
+              <span className="text-xs text-ink-muted">{a.role}</span>
+              <button className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
+                {a.archived ? "Restore" : "Archive"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
