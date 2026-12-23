@@ -387,3 +387,50 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
     </section>
   );
 }
+
+import type { BankLine } from "../../core/bank";
+
+export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: {
+  lines: BankLine[]; currency: CurrencyCode; locale: string;
+  onImport: (text: string) => void;
+  onCreateDraft: (line: BankLine) => void;
+}) {
+  const [text, setText] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const matched = lines.filter((l) => l.matchedEntrySeq !== null).length;
+  return (
+    <section aria-label="Bank reconciliation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">
+        Bank reconciliation{" "}
+        <span className="font-normal text-ink-muted">
+          {lines.length ? `${matched} of ${lines.length} matched` : "import a statement CSV: date, description, amount"}
+        </span>
+      </h2>
+      <div className="mt-2 flex flex-wrap items-start gap-2">
+        <textarea aria-label="Bank statement CSV" rows={3} value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={"Date,Description,Amount\n23/12/2026,Client receipt,118000.00"}
+          className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onImport(text); setText(""); }}>Import statement</button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {lines.map((line) => (
+          <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+            <span className="text-ink-muted">{line.date}</span>
+            <span>{line.description}</span>
+            <span className="money">{money(line.amountMinor)}</span>
+            {line.matchedEntrySeq !== null
+              ? <span className="text-xs text-proof-ok">Matched entry #{line.matchedEntrySeq}</span>
+              : <span className="text-xs text-warning">Unmatched</span>}
+            {line.matchedEntrySeq === null && (
+              <button className="ms-auto text-xs underline" onClick={() => onCreateDraft(line)}>
+                Create journal draft
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

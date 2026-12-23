@@ -1,0 +1,72 @@
+// Bank statement import and matching against posted bank lines.
+import type { PostedEntry } from "./ledger";
+import { parseMoney, type CurrencyCode } from "./money";
+
+export interface BankLine {
+  id: string;
+  date: string;
+  description: string;
+  amountMinor: bigint; // signed: money in positive
+  matchedEntrySeq: number | null;
+}
+
+export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => string): {
+  lines: BankLine[]; errors: string[];
+} {
+  const rows = text.trim().split(/\r?\n/).filter((r) => r.trim());
+  const lines: BankLine[] = [];
+  const errors: string[] = [];
+  rows.forEach((row, i) => {
+    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    if (i === 0 && /date/i.test(cells[0] ?? "")) return; // header
+    const [dateRaw, description, amountRaw, debitRaw, creditRaw] = cells;
+    const date = normalizeDate(dateRaw ?? "");
+    if (!date) { errors.push(`Row ${i + 1}: unreadable date "${dateRaw}"`); return; }
+    let amount: bigint | null = null;
+    if (amountRaw) {
+      const parsed = parseMoney(amountRaw.replace(/[()]/g, (m) => m === "(" ? "-" : ""), currency);
+      if (parsed.ok) amount = parsed.amountMinor;
+    } else if (debitRaw || creditRaw) {
+      const debit = debitRaw ? parseMoney(debitRaw, currency) : null;
+      const credit = creditRaw ? parseMoney(creditRaw, currency) : null;
+      amount = (credit?.ok ? credit.amountMinor : 0n) - (debit?.ok ? debit.amountMinor : 0n);
+    }
+    if (amount === null || amount === 0n) {
+      errors.push(`Row ${i + 1}: unreadable amount`);
+      return;
+    }
+    lines.push({
+      id: newId(), date, description: description ?? "",
+      amountMinor: amount, matchedEntrySeq: null,
+    });
+  });
+  return { lines, errors };
+}
+
+function normalizeDate(raw: string): string | null {
+  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (iso) return raw;
+  const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmy) {
+    const [, d, m, y] = dmy;
+    return `${y}-${m!.padStart(2, "0")}-${d!.padStart(2, "0")}`;
+  }
+  return null;
+}
+
+/** Match bank lines to posted entries containing a bank-account line of
+ *  the same signed amount. Each entry matches at most one bank line. */
+export function matchBankLines(
+  bankLines: readonly BankLine[], entries: readonly PostedEntry[], bankAccount: string,
+): BankLine[] {
+  const used = new Set<number>();
+  return bankLines.map((line) => {
+    if (line.matchedEntrySeq !== null) { used.add(line.matchedEntrySeq); return line; }
+    const hit = entries.find((entry) =>
+      !used.has(entry.seq) &&
+      entry.lines.some((l) => l.account === bankAccount && l.amountMinor === line.amountMinor));
+    if (!hit) return line;
+    used.add(hit.seq);
+    return { ...line, matchedEntrySeq: hit.seq };
+  });
+}
