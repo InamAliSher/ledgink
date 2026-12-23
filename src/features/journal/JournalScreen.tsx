@@ -17,7 +17,11 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import {
+  docBalance, docPostingLines, nextDocNumber, paymentLines,
+  type DocKind, type Document,
+} from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { spring } from "../../motion/tokens";
 
@@ -66,6 +70,8 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [country, setCountry] = useState(saved?.country ?? "PK");
   const [lockDate, setLockDate] = useState<string | null>(saved?.lockDate ?? null);
   const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
+  const [documents, setDocuments] = useState<Document[]>(saved?.documents ?? []);
+  const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
@@ -83,6 +89,10 @@ export function JournalScreen({ locale }: { locale: string }) {
       setCountry(restored.country);
       setLockDate(restored.lockDate);
       setAttachments(restored.attachments);
+      setDocuments(restored.documents);
+      setContacts(restored.contacts);
+      setDocuments(restored.documents);
+      setContacts(restored.contacts);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -103,7 +113,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -112,12 +122,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -142,6 +152,10 @@ export function JournalScreen({ locale }: { locale: string }) {
       setCountry(restored.country);
       setLockDate(restored.lockDate);
       setAttachments(restored.attachments);
+      setDocuments(restored.documents);
+      setContacts(restored.contacts);
+      setDocuments(restored.documents);
+      setContacts(restored.contacts);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -183,6 +197,53 @@ export function JournalScreen({ locale }: { locale: string }) {
       setAnnounce(`Attached ${file.name}`);
     };
     reader.readAsDataURL(file);
+  };
+
+  const createDocument = (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => {
+    const parsed = parseMoney(amount, currency);
+    if (!contact.trim()) { setAnnounce("Contact is required"); return; }
+    if (!parsed.ok || parsed.amountMinor <= 0n) { setAnnounce("Enter a positive net amount"); return; }
+    const due = journalDate.add({ days: 30 }).toString();
+    const doc: Document = {
+      id: uuidv7(), number: nextDocNumber(documents, kind), kind,
+      contact: contact.trim(), date: journalDate.toString(), dueDate: due,
+      lines: [{
+        description: description.trim() || (kind === "invoice" ? "Services" : "Expense"),
+        account: kind === "invoice" ? "4000 Sales" : "5000 Rent",
+        amountMinor: parsed.amountMinor,
+        taxCode: taxCode || undefined,
+      }],
+      status: "draft", paidMinor: 0n, entrySeq: null,
+    };
+    setDocuments((prev) => [...prev, doc]);
+    setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
+    setAnnounce(`${doc.number} created as draft`);
+  };
+
+  const postDocument = (doc: Document) => {
+    void postEntry(entries, {
+      id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate,
+      currency, lines: docPostingLines(doc, pack, uuidv7),
+    }).then(({ entry }) => {
+      setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
+      setDocuments((prev) => prev.map((d) => d.id === doc.id
+        ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
+      setAnnounce(`${doc.number} posted as entry #${entry.seq}`);
+    }).catch((err: Error) => setAnnounce(err.message));
+  };
+
+  const payDocument = (doc: Document) => {
+    const balance = docBalance(doc, pack);
+    void postEntry(entries, {
+      id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
+      date: journalDate.toString(), lockDate, currency,
+      lines: paymentLines(doc, balance, "1010 Bank — Main", uuidv7),
+    }).then(({ entry }) => {
+      setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
+      setDocuments((prev) => prev.map((d) => d.id === doc.id
+        ? { ...d, paidMinor: d.paidMinor + balance, status: "paid" as const } : d));
+      setAnnounce(`${doc.number} paid in full, entry #${entry.seq}`);
+    }).catch((err: Error) => setAnnounce(err.message));
   };
 
   const post = () => {
@@ -748,6 +809,8 @@ export function JournalScreen({ locale }: { locale: string }) {
 
       <TrialBalance entries={entries} currency={currency} locale={locale} />
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
+      <Documents documents={documents} pack={pack} currency={currency} locale={locale}
+        contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument} />
 
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>

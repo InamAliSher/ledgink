@@ -1,0 +1,131 @@
+// Invoices and bills: documents that post real journals.
+// Invoice: Dr Accounts receivable, Cr Sales, Cr Tax payable.
+// Bill: Dr Expense, Dr Tax receivable (same tax account), Cr Accounts payable.
+import type { JournalLine } from "./journal";
+import { computeTaxLines, type CountryPack } from "./tax";
+
+export type DocKind = "invoice" | "bill";
+export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
+
+export interface DocLine {
+  description: string;
+  account: string;
+  amountMinor: bigint; // net, positive
+  taxCode?: string | undefined;
+}
+
+export interface Document {
+  id: string;
+  number: string;
+  kind: DocKind;
+  contact: string;
+  date: string;
+  dueDate: string;
+  lines: DocLine[];
+  status: DocStatus;
+  paidMinor: bigint;
+  entrySeq: number | null;
+}
+
+export const AR_ACCOUNT = "1100 Accounts receivable";
+export const AP_ACCOUNT = "2000 Accounts payable";
+
+export function docNet(doc: Document): bigint {
+  return doc.lines.reduce((n, l) => n + l.amountMinor, 0n);
+}
+
+export function docTax(doc: Document, pack: CountryPack): bigint {
+  const fakeLines: JournalLine[] = doc.lines.map((l, i) => ({
+    id: `doc-${i}`, account: l.account, description: l.description,
+    amountMinor: doc.kind === "invoice" ? -l.amountMinor : l.amountMinor,
+    taxCode: l.taxCode,
+  }));
+  const { drafts } = computeTaxLines(fakeLines, pack);
+  const tax = drafts.reduce((n, d) => n + d.amountMinor, 0n);
+  return tax < 0n ? -tax : tax;
+}
+
+export function docTotal(doc: Document, pack: CountryPack): bigint {
+  return docNet(doc) + docTax(doc, pack);
+}
+
+export function docBalance(doc: Document, pack: CountryPack): bigint {
+  return docTotal(doc, pack) - doc.paidMinor;
+}
+
+export function docStatus(doc: Document, pack: CountryPack): DocStatus {
+  if (doc.status === "draft") return "draft";
+  const balance = docBalance(doc, pack);
+  if (balance <= 0n) return "paid";
+  return doc.paidMinor > 0n ? "part-paid" : "posted";
+}
+
+/** Journal lines for posting a document. Balanced by construction. */
+export function docPostingLines(
+  doc: Document, pack: CountryPack, newId: () => string,
+): JournalLine[] {
+  const total = docTotal(doc, pack);
+  const tax = docTax(doc, pack);
+  const lines: JournalLine[] = [];
+  if (doc.kind === "invoice") {
+    lines.push({
+      id: newId(), account: AR_ACCOUNT,
+      description: `${doc.number} ${doc.contact}`, amountMinor: total,
+    });
+    for (const l of doc.lines) {
+      lines.push({
+        id: newId(), account: l.account || "4000 Sales",
+        description: l.description, amountMinor: -l.amountMinor, taxCode: l.taxCode,
+      });
+    }
+    if (tax > 0n) {
+      lines.push({
+        id: newId(), account: "2100 Tax payable",
+        description: `${doc.number} tax ${pack.country} ${pack.version}`,
+        amountMinor: -tax, isTaxLine: true,
+      });
+    }
+  } else {
+    for (const l of doc.lines) {
+      lines.push({
+        id: newId(), account: l.account || "5000 Rent",
+        description: l.description, amountMinor: l.amountMinor, taxCode: l.taxCode,
+      });
+    }
+    if (tax > 0n) {
+      lines.push({
+        id: newId(), account: "2100 Tax payable",
+        description: `${doc.number} input tax ${pack.country} ${pack.version}`,
+        amountMinor: tax, isTaxLine: true,
+      });
+    }
+    lines.push({
+      id: newId(), account: AP_ACCOUNT,
+      description: `${doc.number} ${doc.contact}`, amountMinor: -total,
+    });
+  }
+  return lines;
+}
+
+/** Payment journal: invoice receipt Dr Bank Cr AR; bill payment Dr AP Cr Bank. */
+export function paymentLines(
+  doc: Document, amountMinor: bigint, bankAccount: string, newId: () => string,
+): JournalLine[] {
+  if (amountMinor <= 0n) throw new Error("Payment amount must be positive");
+  if (doc.kind === "invoice") {
+    return [
+      { id: newId(), account: bankAccount, description: `Payment ${doc.number} ${doc.contact}`, amountMinor },
+      { id: newId(), account: AR_ACCOUNT, description: `Payment ${doc.number}`, amountMinor: -amountMinor },
+    ];
+  }
+  return [
+    { id: newId(), account: AP_ACCOUNT, description: `Payment ${doc.number} ${doc.contact}`, amountMinor },
+    { id: newId(), account: bankAccount, description: `Payment ${doc.number}`, amountMinor: -amountMinor },
+  ];
+}
+
+export function nextDocNumber(docs: readonly Document[], kind: DocKind): string {
+  const prefix = kind === "invoice" ? "INV" : "BILL";
+  const count = docs.filter((d) => d.kind === kind).length + 1;
+  return `${prefix}-${String(count).padStart(4, "0")}`;
+}

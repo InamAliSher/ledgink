@@ -2,6 +2,7 @@
 // The same bundle is the export/import backup format.
 import type { JournalLine } from "./journal";
 import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
+import type { Document } from "./documents";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -16,6 +17,8 @@ export interface SavedState {
   date: string;
   lockDate: string | null;
   attachments: Attachment[];
+  documents: Document[];
+  contacts: string[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -50,6 +53,11 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     date: state.date,
     lockDate: state.lockDate,
     attachments: state.attachments,
+    documents: state.documents.map((d) => ({
+      ...d, paidMinor: d.paidMinor.toString(),
+      lines: d.lines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString(), taxCode: l.taxCode ?? null })),
+    })),
+    contacts: state.contacts,
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -93,6 +101,26 @@ export function deserializeState(json: string): SavedState | null {
               && String(a.dataUrl).startsWith("data:"))
             .map((a) => ({ id: String(a.id), name: String(a.name), mime: String(a.mime ?? ""),
               size: Number(a.size ?? 0), dataUrl: String(a.dataUrl) }))
+        : [],
+      documents: Array.isArray(raw.documents)
+        ? (raw.documents as Record<string, unknown>[]).map((d) => ({
+            id: String(d.id), number: String(d.number),
+            kind: d.kind === "bill" ? "bill" as const : "invoice" as const,
+            contact: String(d.contact ?? ""), date: String(d.date ?? ""),
+            dueDate: String(d.dueDate ?? ""),
+            lines: Array.isArray(d.lines) ? (d.lines as Record<string, unknown>[]).map((l) => ({
+              description: String(l.description ?? ""), account: String(l.account ?? ""),
+              amountMinor: BigInt(String(l.amountMinor ?? "0")),
+              taxCode: l.taxCode ? String(l.taxCode) : undefined,
+            })) : [],
+            status: (["draft", "posted", "part-paid", "paid"].includes(String(d.status))
+              ? String(d.status) : "draft") as Document["status"],
+            paidMinor: BigInt(String(d.paidMinor ?? "0")),
+            entrySeq: d.entrySeq === null || d.entrySeq === undefined ? null : Number(d.entrySeq),
+          }))
+        : [],
+      contacts: Array.isArray(raw.contacts)
+        ? (raw.contacts as unknown[]).filter((c): c is string => typeof c === "string")
         : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
