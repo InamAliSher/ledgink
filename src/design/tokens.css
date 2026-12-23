@@ -13,9 +13,9 @@
   --ink-hairline: oklch(0.88 0.008 80);
   --ink-accent: oklch(0.45 0.11 255); /* fountain-pen blue */
   --ink-accent-soft: oklch(0.93 0.03 255);
-  --ink-proof-ok: oklch(0.5 0.12 160);
-  --ink-proof-bad: oklch(0.52 0.16 28);
-  --ink-warning: oklch(0.62 0.13 75);
+  --ink-proof-ok: oklch(0.43 0.12 160);
+  --ink-proof-bad: oklch(0.47 0.16 28);
+  --ink-warning: oklch(0.5 0.13 75);
 
   --paper: var(--ink-paper);
   --paper-raised: var(--ink-paper-raised);
@@ -28,6 +28,7 @@
   --proof-ok: var(--ink-proof-ok);
   --proof-bad: var(--ink-proof-bad);
   --warning: var(--ink-warning);
+  --on-accent: oklch(0.99 0.004 85);
   --row-height: 32px;
 }
 [data-theme="dark"] {
@@ -40,7 +41,9 @@
   --ink-accent: oklch(0.72 0.1 255);
   --ink-accent-soft: oklch(0.3 0.05 255);
   --ink-proof-ok: oklch(0.72 0.12 160);
-  --ink-proof-bad: oklch(0.7 0.15 28);
+  --ink-proof-bad: oklch(0.72 0.15 28);
+  --ink-warning: oklch(0.78 0.13 75);
+  --on-accent: oklch(0.16 0.02 255);
 }
 [data-density="comfortable"] { --row-height: 40px; }
 [dir="rtl"] { --row-height: 36px; }
@@ -58,6 +61,7 @@
   --color-proof-ok: var(--proof-ok);
   --color-proof-bad: var(--proof-bad);
   --color-warning: var(--warning);
+  --color-on-accent: var(--on-accent);
   --font-sans: "IBM Plex Sans", "Noto Sans Arabic", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }

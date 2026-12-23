@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 
 const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
-const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"], { stdio: "ignore", detached: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 const check = (name, cond) => {
@@ -181,7 +181,7 @@ try {
 
   await browser.close();
 } finally {
-  preview.kill();
+  try { process.kill(-preview.pid); } catch { preview.kill(); }
 }
 console.log(failures ? `${failures} FAILURES` : "ALL KEYBOARD CHECKS PASS");
 process.exit(failures ? 1 : 0);

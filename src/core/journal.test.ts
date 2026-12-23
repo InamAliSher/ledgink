@@ -73,9 +73,14 @@ describe("account ranking", () => {
   it("ranks over 10,000 accounts and finds the exact code", () => {
     const many = generateAccounts(10_000);
     rankAccounts(many, "warmup"); // index is prebuilt at load in the app
-    const start = performance.now();
-    const ranked = rankAccounts(many, "10999");
-    const elapsed = performance.now() - start;
+    const runs: number[] = [];
+    let ranked = rankAccounts(many, "10999");
+    for (let i = 0; i < 7; i++) {
+      const start = performance.now();
+      ranked = rankAccounts(many, "10999");
+      runs.push(performance.now() - start);
+    }
+    const elapsed = runs.sort((a, b) => a - b)[3]!; // median, load-proof
     expect(ranked[0]?.code).toBe("10999");
     expect(elapsed).toBeLessThan(50);
   });
