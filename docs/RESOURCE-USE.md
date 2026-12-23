@@ -1,0 +1,24 @@
+# Resource use — Phase 0
+
+Instruction: actually use the fetched repos/guides/skills inventory
+(1,670 items), and report which resource changed which visible thing.
+Installed alone does not count as used.
+
+| Resource (inventory) | Used how | Visible change |
+|---|---|---|
+| vite (#1602, adopt) + @vitejs/plugin-react (#35) | Build/dev server | App boots, production bundle measured |
+| tailwindcss (#1470, adopt) + @tailwindcss/vite (#28) | Tailwind v4 `@theme inline` | Ledger Ink semantic colours in every component |
+| OKLCH colour (#1034) | Two-tier OKLCH tokens, warm paper, one accent | Light/dark screenshots, hairlines over shadows |
+| motion (#960, adopt) | `m` + `LazyMotion strict`, house springs | Proof trace sweep, palette rail glide, posting stamp, drawer |
+| 21st.dev / shadcn/ui (#13) on React Aria base (verdict) | React Aria DatePicker + ComboBox primitives, restyled | Journal date field and account picker with real keyboard/ARIA behaviour |
+| Fontsource (#530, adopt) + IBM Plex Sans/Mono (#720) | Self-hosted Plex, tabular figures | Money columns align; no webfont request to a third party |
+| Noto Sans Arabic (design verdict) | Arabic fallback in font stack | Urdu account name renders in the picker |
+| vitest (Banao stack) | Money core test runner | 12 tests green |
+| fast-check / property-based-testing skill | Round-trip + reversal-conservation properties | Parser proven over generated amounts, not just examples |
+| playwright-verification skill (adapted: headless Chrome screenshots) | Journal light, ur-PK RTL, dark playground captures | RTL mirroring and dark tokens verified visually |
+| humanizer skill | README and UI copy | Plain wording, honest Draft/Queued/Posted labels |
+| Ledgink verdicts (language/design/ledger/journal/ui/build-plan) | Every settled decision above | Signed bigint, proof bar, separate state axes |
+
+Not used yet, on purpose: TanStack Table/Virtual (Phase 4 read-only list),
+Hono/Drizzle/Better Auth (server phase), OPFS/SQLite (Phase 4 persistence),
+GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).

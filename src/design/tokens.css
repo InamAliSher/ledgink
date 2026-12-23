@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Ledger Ink tokens: OKLCH, warm paper, one accent, hairlines over shadows.
+   Two tiers: primitives (--ink-*) then semantic (--paper, --accent...).
+   Components use semantic tokens only. */
+:root {
+  --ink-paper: oklch(0.985 0.006 85);
+  --ink-paper-raised: oklch(0.995 0.004 85);
+  --ink-paper-sunken: oklch(0.965 0.008 85);
+  --ink-text: oklch(0.24 0.015 70);
+  --ink-text-muted: oklch(0.48 0.012 70);
+  --ink-hairline: oklch(0.88 0.008 80);
+  --ink-accent: oklch(0.45 0.11 255); /* fountain-pen blue */
+  --ink-accent-soft: oklch(0.93 0.03 255);
+  --ink-proof-ok: oklch(0.5 0.12 160);
+  --ink-proof-bad: oklch(0.52 0.16 28);
+  --ink-warning: oklch(0.62 0.13 75);
+
+  --paper: var(--ink-paper);
+  --paper-raised: var(--ink-paper-raised);
+  --paper-sunken: var(--ink-paper-sunken);
+  --text: var(--ink-text);
+  --text-muted: var(--ink-text-muted);
+  --hairline: var(--ink-hairline);
+  --accent: var(--ink-accent);
+  --accent-soft: var(--ink-accent-soft);
+  --proof-ok: var(--ink-proof-ok);
+  --proof-bad: var(--ink-proof-bad);
+  --warning: var(--ink-warning);
+  --row-height: 32px;
+}
+[data-theme="dark"] {
+  --ink-paper: oklch(0.19 0.01 70);
+  --ink-paper-raised: oklch(0.23 0.01 70);
+  --ink-paper-sunken: oklch(0.16 0.008 70);
+  --ink-text: oklch(0.92 0.008 85);
+  --ink-text-muted: oklch(0.68 0.01 80);
+  --ink-hairline: oklch(0.32 0.01 70);
+  --ink-accent: oklch(0.72 0.1 255);
+  --ink-accent-soft: oklch(0.3 0.05 255);
+  --ink-proof-ok: oklch(0.72 0.12 160);
+  --ink-proof-bad: oklch(0.7 0.15 28);
+}
+[data-density="comfortable"] { --row-height: 40px; }
+[dir="rtl"] { --row-height: 36px; }
+[dir="rtl"][data-density="comfortable"] { --row-height: 44px; }
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-ink: var(--text);
+  --color-ink-muted: var(--text-muted);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-proof-ok: var(--proof-ok);
+  --color-proof-bad: var(--proof-bad);
+  --color-warning: var(--warning);
+  --font-sans: "IBM Plex Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html { background: var(--paper); color: var(--text); }
+body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.money { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; text-align: end; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

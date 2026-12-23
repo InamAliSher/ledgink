@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { I18nProvider } from "react-aria-components";
+import { JournalScreen } from "../features/journal/JournalScreen";
+import { Playground } from "../features/motion-playground/Playground";
+
+type Route = "journal" | "playground";
+
+export function App() {
+  const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
+  const params = new URLSearchParams(location.search);
+  const [theme, setTheme] = useState<"light" | "dark">(params.get("theme") === "dark" ? "dark" : "light");
+  const [locale, setLocale] = useState<"en" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en");
+  const [density, setDensity] = useState<"compact" | "comfortable">("compact");
+  const dir = locale === "ur-PK" ? "rtl" : "ltr";
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.dataset.density = density;
+    root.dir = dir;
+    root.lang = locale;
+  }, [theme, density, dir, locale]);
+
+  const go = (next: Route) => {
+    const apply = () => { setRoute(next); location.hash = `/${next}`; };
+    // View Transitions for route swaps, with a plain fallback.
+    if (document.startViewTransition) document.startViewTransition(apply);
+    else apply();
+  };
+
+  return (
+    <I18nProvider locale={locale}>
+      <div className="flex min-h-screen bg-paper text-ink">
+        <aside className="flex w-52 shrink-0 flex-col border-e border-hairline bg-paper-sunken p-4">
+          <p className="text-lg font-semibold tracking-tight">Ledgink</p>
+          <p className="text-xs text-ink-muted">Double-entry books in permanent ink.</p>
+          <nav className="mt-6 space-y-1 text-sm" aria-label="Primary">
+            {([["journal", "Journal"], ["playground", "Motion playground"]] as const).map(([r, label]) => (
+              <button key={r} onClick={() => go(r)} aria-current={route === r ? "page" : undefined}
+                className={`block w-full rounded-md px-3 py-1.5 text-start transition-colors ${route === r ? "bg-accent-soft font-medium" : "hover:bg-accent-soft/60"}`}>
+                {label}
+              </button>
+            ))}
+            <p className="px-3 pt-3 text-xs text-ink-muted">Work queue, reports and dashboard come later. Journal first.</p>
+          </nav>
+          <div className="mt-auto space-y-2 text-xs">
+            <label className="flex items-center justify-between gap-2">Theme
+              <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="light">Light</option><option value="dark">Dark</option>
+              </select></label>
+            <label className="flex items-center justify-between gap-2">Locale
+              <select aria-label="Locale" value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="en">English</option><option value="ur-PK">اردو (ur-PK)</option>
+              </select></label>
+            <label className="flex items-center justify-between gap-2">Density
+              <select aria-label="Density" value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="compact">32px</option><option value="comfortable">40px</option>
+              </select></label>
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1">
+          {route === "journal" ? <JournalScreen locale={locale} /> : <Playground dir={dir} />}
+        </main>
+      </div>
+    </I18nProvider>
+  );
+}
