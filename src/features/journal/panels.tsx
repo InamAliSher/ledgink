@@ -568,3 +568,41 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
     </section>
   );
 }
+
+export function OpeningBalances({ chart, onPost }: {
+  chart: Account[];
+  onPost: (rows: { account: string; amount: string }[]) => void;
+}) {
+  const [rows, setRows] = useState([{ account: "", amount: "" }]);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Opening balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Opening balances</h2>
+      <p className="mt-1 text-xs text-ink-muted">
+        Signed amounts: debit positive, credit negative. Difference posts to opening equity so the entry balances.
+      </p>
+      <div className="mt-2 space-y-2">
+        {rows.map((row, i) => (
+          <div key={i} className="flex flex-wrap gap-2">
+            <select aria-label={`Opening account ${i + 1}`} value={row.account}
+              onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: e.target.value } : r))}
+              className={inputCls}>
+              <option value="">Choose account</option>
+              {chart.filter((a) => !a.archived).map((a) =>
+                <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
+            </select>
+            <input aria-label={`Opening amount ${i + 1}`} placeholder="Signed amount" value={row.amount}
+              onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
+              className={`${inputCls} w-36`} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-2">
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
+          onClick={() => setRows((prev) => [...prev, { account: "", amount: "" }])}>Add row</button>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => onPost(rows)}>Post opening balances</button>
+      </div>
+    </section>
+  );
+}
