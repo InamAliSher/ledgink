@@ -57,3 +57,11 @@ GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
 | Local-first verdict (Actual, #45) | Autosave to local storage, debounced, versioned bundle | Saved locally indicator, posted entries survive reload |
 | EN 16931 export-bundle principle (ledger verdict) | Same bundle is export/import backup JSON | Export backup / Import buttons, corrupt files refused |
 | Tailwind v4 responsive + logical properties | Sidebar becomes top bar, grid scrolls inside its card | 390px dark RTL screenshot, no page overflow |
+
+## Phase 5 additions
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| axe-core (Deque) | WCAG 2 A/AA audit on journal light, dark RTL, playground | Grid ARIA children fixed, on-accent token, proof colours darkened; 0 violations |
+| GitHub Actions | CI on every push: tests, import guard, build, bundle budget, keyboard + a11y on runner Chrome | Red build cannot hide |
+| CSP practice | script-src self, no inline, referrer none | Axe injection blocked by CSP in test, proving it live |

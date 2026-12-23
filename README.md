@@ -1,35 +1,50 @@
 # Ledgink
 
-Double-entry books in permanent ink. Global local-first open-source accounting.
+Double-entry books in permanent ink.
 
-Status: Phase 0 scaffold (23 Dec 2026). Journal first, dashboard last.
-This is a prototype, not a product yet: no server, no sync, no auth.
-A local draft is labelled local, and queued is never labelled posted.
+Global, local-first, open-source accounting. Keyboard-first journal entry,
+exact money, append-only posting with a hash chain, tax as data, Urdu RTL
+and dark mode from day one. No account, no server, no tracking: your books
+live in your browser and export as one JSON backup.
 
-## Run
+## Try it
 
 ```sh
 npm install
 npm run dev
 ```
 
-## Check
+Open the journal, click a cell, and type. Press `?` for shortcuts.
+
+- Arrows / Tab move, type to edit, Enter commits down, Esc cancels
+- `Alt+B` fill balancing amount, `Alt+D` duplicate, `Alt+C` create account
+- `Alt+T` add tax lines from the country pack (AU, PK, GB, IN)
+- Paste rows from a spreadsheet; preview shows errors before anything applies
+- Post entry: Draft → Queued (local outbox) → Posted. Posted entries never
+  edit; corrections are reversals, and every hash links to the one before
+
+Money expressions like `120*1.1` parse exactly over signed bigint minor
+units. Excess precision is flagged, never rounded. Urdu and Arabic-Indic
+digits are understood.
+
+## Verify
 
 ```sh
-npm test        # money core: exact bigint parser, exponents, properties
-npm run check   # import guards: Motion via m + LazyMotion, no Number() on money
-npm run build   # typecheck + production build
+npm test            # unit + property tests
+npm run check       # import guards (core stays React-free)
+npm run build
+npm run check:bundle  # JS gzip budget 350KB
+npm run test:keyboard # browser keyboard contract (needs Chrome)
+npm run test:a11y     # axe-core, WCAG 2 A/AA
 ```
 
-Try `?locale=ur-PK` for the Urdu RTL smoke and `?theme=dark` for dark.
-Routes: `#/journal`, `#/playground`.
+## Honest limits
 
-## Settled shape
+Single device for now: data lives in local storage, export/import is the
+backup. Server sync, SQLite/Docker packaging, reports, invoicing and
+filing returns are later phases. Tax packs are starter data, not tax
+advice. Trademark and domain are not cleared yet.
 
-TypeScript end to end, React + Vite, Tailwind v4 OKLCH Ledger Ink tokens,
-React Aria primitives, Motion via `m` + `LazyMotion strict` with
-`reducedMotion="user"`, signed bigint `amount_minor` (debit +, credit -),
-append-only journal, tax as data-only country packs later.
-
-See `docs/PHASE0.md` for the exit proof and `docs/RESOURCE-USE.md` for
-which inventory resources actually changed what. Name status: `TRADEMARK.md`.
+Phase notes live in `docs/PHASE0.md` to `docs/PHASE5.md`; which research
+changed what is in `docs/RESOURCE-USE.md`. Commits are signed; see
+`docs/SIGNING.md`. Name and trademark notes: `TRADEMARK.md`.

@@ -447,7 +447,7 @@ export function JournalScreen({ locale }: { locale: string }) {
                   <Heading className="text-sm font-medium" />
                   <Button slot="next" aria-label="Next month">›</Button>
                 </header>
-                <CalendarGrid>{(d) => <CalendarCell date={d} className="size-8 rounded text-center text-sm leading-8 hover:bg-accent-soft data-[selected]:bg-accent data-[selected]:text-white" />}</CalendarGrid>
+                <CalendarGrid>{(d) => <CalendarCell date={d} className="size-8 rounded text-center text-sm leading-8 hover:bg-accent-soft data-[selected]:bg-accent data-[selected]:text-on-accent" />}</CalendarGrid>
               </Calendar>
             </Dialog>
           </Popover>
@@ -487,7 +487,7 @@ export function JournalScreen({ locale }: { locale: string }) {
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
           Shortcuts <kbd className="text-xs text-ink-muted">?</kbd>
         </button>
-        <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-white disabled:opacity-40"
+        <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent disabled:opacity-40"
           onClick={post} title={problems.length ? problems.join("; ") : "Post this journal"}>
           {status === "queued" ? "Queued…" : "Post entry"}
         </button>
@@ -546,8 +546,8 @@ export function JournalScreen({ locale }: { locale: string }) {
           )}
         </AnimatePresence>
         <div role="row" className="grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
-          {COLS.map((c) => <span key={c} className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
-          <span aria-hidden />
+          {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
+          <span role="columnheader" aria-label="Row actions" />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
@@ -600,11 +600,11 @@ export function JournalScreen({ locale }: { locale: string }) {
                 </div>
               );
             })}
-            <button aria-label={`Delete row ${r + 1}`} tabIndex={-1}
+            <span role="gridcell"><button aria-label={`Delete row ${r + 1}`} tabIndex={-1}
               className="text-ink-muted hover:text-proof-bad"
               onClick={() => { dispatch({ type: "removeLine", id: line.id }); focusCell(Math.min(r, lines.length - 2), focus.c); }}>
               ×
-            </button>
+            </button></span>
           </div>
         ))}
       </div>
@@ -664,7 +664,7 @@ export function JournalScreen({ locale }: { locale: string }) {
               <p key={i} className="mt-1 text-sm text-proof-bad">{err}</p>
             ))}
             <div className="mt-4 flex gap-2">
-              <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-white"
+              <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
                 onClick={() => {
                   dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
                   setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
