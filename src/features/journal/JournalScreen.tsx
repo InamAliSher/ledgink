@@ -233,20 +233,26 @@ export function JournalScreen({ locale }: { locale: string }) {
     reader.readAsDataURL(file);
   };
 
-  const createDocument = (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => {
-    const parsed = parseMoney(amount, currency);
+  const createDocument = (kind: DocKind, contact: string,
+    rawLines: { description: string; amount: string; taxCode: string }[]) => {
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
-    if (!parsed.ok || parsed.amountMinor <= 0n) { setAnnounce("Enter a positive net amount"); return; }
+    const parsedLines = rawLines
+      .filter((l) => l.amount.trim())
+      .map((l) => ({ ...l, parsed: parseMoney(l.amount, currency) }));
+    if (!parsedLines.length || parsedLines.some((l) => !l.parsed.ok || l.parsed.amountMinor <= 0n)) {
+      setAnnounce("Enter a positive net amount on every line");
+      return;
+    }
     const due = journalDate.add({ days: 30 }).toString();
     const doc: Document = {
       id: uuidv7(), number: nextDocNumber(documents, kind), kind,
       contact: contact.trim(), date: journalDate.toString(), dueDate: due,
-      lines: [{
-        description: description.trim() || (kind === "invoice" ? "Services" : "Expense"),
+      lines: parsedLines.map((l) => ({
+        description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
         account: kind === "invoice" ? "4000 Sales" : "5000 Rent",
-        amountMinor: parsed.amountMinor,
-        taxCode: taxCode || undefined,
-      }],
+        amountMinor: l.parsed.ok ? l.parsed.amountMinor : 0n,
+        taxCode: l.taxCode || undefined,
+      })),
       status: "draft", paidMinor: 0n, entrySeq: null,
     };
     setDocuments((prev) => [...prev, doc]);
@@ -667,7 +673,7 @@ export function JournalScreen({ locale }: { locale: string }) {
         )}
         <details className="relative">
           <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">More</summary>
-          <div className="absolute end-0 z-20 mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
+          <div className="absolute start-0 z-20 sm:end-0 sm:start-auto mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
               Import backup
