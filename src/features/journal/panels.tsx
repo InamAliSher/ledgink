@@ -296,6 +296,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   const [contact, setContact] = useState("");
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
+  const [printing, setPrinting] = useState<Document | null>(null);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -356,6 +357,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
                   <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void draft</button>
                 </>
               )}
+              <button className="text-xs underline" onClick={() => setPrinting(doc)}>Print</button>
               {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
                 <button className="text-xs underline" onClick={() => onCreditNote(doc)}>Credit note</button>
               )}
@@ -374,6 +376,40 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           </li>
         ))}
       </ul>
+      {printing && (
+        <div className="print-area mt-4 rounded-lg border border-hairline px-6 py-6" aria-label={`Print ${printing.number}`}>
+          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink</p>
+          <h3 className="mt-1 text-2xl font-semibold">
+            {printing.kind === "invoice" ? "Tax invoice" : "Bill"} {printing.number}
+          </h3>
+          <p className="mt-2 text-sm">{printing.contact}</p>
+          <p className="text-sm text-ink-muted">Issued {printing.date} · Due {printing.dueDate}</p>
+          <table className="mt-4 w-full text-sm">
+            <tbody>
+              {printing.lines.map((l, i) => (
+                <tr key={i} className="border-t border-hairline">
+                  <td className="py-1">{l.description}{l.taxCode ? ` (${l.taxCode})` : ""}</td>
+                  <td className="money py-1 text-end">{money(l.amountMinor)}</td>
+                </tr>
+              ))}
+              <tr className="border-t border-hairline font-semibold">
+                <td className="py-1">Total {currency}</td>
+                <td className="money py-1 text-end">{money(docTotal(printing, pack))}</td>
+              </tr>
+              <tr>
+                <td className="py-1">Balance due</td>
+                <td className="money py-1 text-end">{money(docBalance(printing, pack))}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="no-print mt-4 flex gap-2">
+            <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+              onClick={() => window.print()}>Print / save PDF</button>
+            <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+              onClick={() => setPrinting(null)}>Close</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

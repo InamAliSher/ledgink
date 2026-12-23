@@ -111,3 +111,10 @@ button, summary { transition: transform 80ms ease, background-color 120ms ease; 
 section, main { min-width: 0; }
 table { display: block; overflow-x: auto; max-width: 100%; }
 input, select, textarea { max-width: 100%; }
+
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; border: none; }
+  .no-print { display: none !important; }
+}
