@@ -76,3 +76,33 @@ body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 
 .privacy-blur .money { filter: blur(6px); }
 .privacy-blur .money:hover { filter: none; }
+
+/* Bracket focus: ledger corners on the focused grid cell. */
+[role="gridcell"][tabindex="0"] { position: relative; }
+[role="gridcell"][tabindex="0"]::before,
+[role="gridcell"][tabindex="0"]::after {
+  content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none;
+  border-color: var(--accent); border-style: solid;
+}
+[role="gridcell"][tabindex="0"]::before {
+  top: 1px; inset-inline-start: 1px; border-width: 2px 0 0 2px;
+}
+[role="gridcell"][tabindex="0"]::after {
+  bottom: 1px; inset-inline-end: 1px; border-width: 0 2px 2px 0;
+}
+[dir="rtl"] [role="gridcell"][tabindex="0"]::before { border-width: 2px 2px 0 0; }
+[dir="rtl"] [role="gridcell"][tabindex="0"]::after { border-width: 0 0 2px 2px; }
+
+/* Quiet press feedback, transform only. */
+button:active, summary:active { transform: scale(0.98); }
+button, summary { transition: transform 80ms ease, background-color 120ms ease; }
+
+/* Dialog entrance: fade + 4px rise, no bounce. */
+@keyframes ledgink-dialog-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+[role="dialog"] { animation: ledgink-dialog-in 160ms ease-out; }
+
+/* Row hover stays quiet. */
+[role="row"]:hover { background: color-mix(in oklch, var(--accent-soft) 45%, transparent); }
