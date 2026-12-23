@@ -98,3 +98,60 @@ export function accountLedger(entries: readonly PostedEntry[], account: string):
   }
   return rows;
 }
+
+import { docBalance, type Document } from "./documents";
+import type { CountryPack } from "./tax";
+
+export interface Aging { current: bigint; d30: bigint; d60: bigint; d90plus: bigint }
+
+export function agedReceivables(
+  docs: readonly Document[], pack: CountryPack, today: string,
+): Aging {
+  const aging: Aging = { current: 0n, d30: 0n, d60: 0n, d90plus: 0n };
+  const todayMs = Date.parse(today);
+  for (const doc of docs) {
+    if (doc.kind !== "invoice" || doc.status === "draft") continue;
+    const balance = docBalance(doc, pack);
+    if (balance <= 0n) continue;
+    const days = Math.floor((todayMs - Date.parse(doc.dueDate)) / 86400000);
+    if (days <= 0) aging.current += balance;
+    else if (days <= 30) aging.d30 += balance;
+    else if (days <= 60) aging.d60 += balance;
+    else aging.d90plus += balance;
+  }
+  return aging;
+}
+
+export interface TaxSummaryRow { code: string; net: bigint; tax: bigint }
+
+export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
+  const byCode = new Map<string, TaxSummaryRow>();
+  for (const entry of entries) {
+    for (const line of entry.lines) {
+      if (!line.taxCode || line.isTaxLine) continue;
+      const row = byCode.get(line.taxCode) ?? { code: line.taxCode, net: 0n, tax: 0n };
+      row.net += line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
+      byCode.set(line.taxCode, row);
+    }
+    for (const line of entry.lines) {
+      if (!line.isTaxLine) continue;
+      // Attribute tax line to the entry's first coded line.
+      const coded = entry.lines.find((l) => l.taxCode && !l.isTaxLine);
+      if (!coded?.taxCode) continue;
+      const row = byCode.get(coded.taxCode) ?? { code: coded.taxCode, net: 0n, tax: 0n };
+      row.tax += line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
+      byCode.set(coded.taxCode, row);
+    }
+  }
+  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
+}
+
+export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number): string {
+  const fmt = (n: bigint) => {
+    const sign = n < 0n ? "-" : "";
+    const abs = (n < 0n ? -n : n).toString().padStart(exponent + 1, "0");
+    return exponent === 0 ? sign + abs
+      : `${sign}${abs.slice(0, -exponent)}.${abs.slice(-exponent)}`;
+  };
+  return ["Account,Amount", ...rows.map((r) => `"${r.account.replaceAll('"', '""')}",${fmt(r.amount)}`)].join("\n");
+}
