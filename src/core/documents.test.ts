@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import {
+  docBalance, docPostingLines, docStatus, docTotal, nextDocNumber,
+  paymentLines, type Document,
+} from "./documents";
+import { packFor } from "./tax";
+import { proofTotals } from "./money";
+
+const pack = packFor("PK");
+let n = 0;
+const id = () => `id-${++n}`;
+
+const invoice: Document = {
+  id: "d1", number: "INV-0001", kind: "invoice", contact: "Acme",
+  date: "2026-12-24", dueDate: "2027-01-23",
+  lines: [{ description: "Bookkeeping", account: "4000 Sales", amountMinor: 10000000n, taxCode: "GST18" }],
+  status: "draft", paidMinor: 0n, entrySeq: null,
+};
+const bill: Document = {
+  ...invoice, id: "d2", number: "BILL-0001", kind: "bill", contact: "Landlord",
+  lines: [{ description: "Rent", account: "5000 Rent", amountMinor: 5000000n, taxCode: "GST18" }],
+};
+
+describe("documents", () => {
+  it("invoice total includes 18% tax, posting balances", () => {
+    expect(docTotal(invoice, pack)).toBe(11800000n);
+    const lines = docPostingLines(invoice, pack, id);
+    expect(proofTotals(lines).balanced).toBe(true);
+    expect(lines[0]?.account).toContain("receivable");
+    expect(lines[0]?.amountMinor).toBe(11800000n);
+  });
+  it("bill posting balances with input tax debit", () => {
+    expect(docTotal(bill, pack)).toBe(5900000n);
+    const lines = docPostingLines(bill, pack, id);
+    expect(proofTotals(lines).balanced).toBe(true);
+    expect(lines.at(-1)?.account).toContain("payable");
+  });
+  it("payment lines and status flow", () => {
+    const lines = paymentLines(invoice, 11800000n, "1010 Bank — Main", id);
+    expect(proofTotals(lines).balanced).toBe(true);
+    const posted = { ...invoice, status: "posted" as const };
+    expect(docStatus(posted, pack)).toBe("posted");
+    expect(docStatus({ ...posted, paidMinor: 5000000n }, pack)).toBe("part-paid");
+    expect(docStatus({ ...posted, paidMinor: 11800000n }, pack)).toBe("paid");
+    expect(docBalance({ ...posted, paidMinor: 1800000n }, pack)).toBe(10000000n);
+    expect(() => paymentLines(invoice, 0n, "1010 Bank — Main", id)).toThrow();
+  });
+  it("numbering per kind", () => {
+    expect(nextDocNumber([invoice], "invoice")).toBe("INV-0002");
+    expect(nextDocNumber([invoice], "bill")).toBe("BILL-0001");
+  });
+});

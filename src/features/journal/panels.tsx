@@ -237,3 +237,75 @@ export function Reports({ entries, chart, currency, locale }: {
     </section>
   );
 }
+
+import {
+  docBalance, docStatus, docTotal, type DocKind, type Document,
+} from "../../core/documents";
+import type { CountryPack } from "../../core/tax";
+
+export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay }: {
+  documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
+  contacts: string[];
+  onCreate: (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => void;
+  onPost: (doc: Document) => void;
+  onPay: (doc: Document) => void;
+}) {
+  const [kind, setKind] = useState<DocKind>("invoice");
+  const [contact, setContact] = useState("");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [taxCode, setTaxCode] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Invoices and bills" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Invoices and bills</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select aria-label="Document kind" value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className={inputCls}>
+          <option value="invoice">Invoice</option>
+          <option value="bill">Bill</option>
+        </select>
+        <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
+          onChange={(e) => setContact(e.target.value)} className={inputCls} />
+        <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
+        <input aria-label="Document description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+        <input aria-label="Document amount" placeholder="Amount (net)" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} />
+        <select aria-label="Document tax code" value={taxCode} onChange={(e) => setTaxCode(e.target.value)} className={inputCls}>
+          <option value="">No tax</option>
+          {pack.codes.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+        </select>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onCreate(kind, contact, description, amount, taxCode); setAmount(""); setDescription(""); }}>
+          Add {kind}
+        </button>
+      </div>
+      {documents.length === 0 && <p className="mt-2 text-sm text-ink-muted">No invoices or bills yet.</p>}
+      <ul className="mt-2 space-y-1 text-sm">
+        {documents.map((doc) => (
+          <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+            <span className="font-mono">{doc.number}</span>
+            <span>{doc.contact}</span>
+            <span className="text-ink-muted">{doc.date} · due {doc.dueDate}</span>
+            <span className="money">{money(docTotal(doc, pack))}</span>
+            <span className="text-xs text-ink-muted">
+              {docStatus(doc, pack)}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
+                ? ` · balance ${money(docBalance(doc, pack))}` : ""}
+            </span>
+            <span className="ms-auto flex gap-2">
+              {doc.status === "draft" && (
+                <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
+              )}
+              {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
+                <button className="text-xs underline" onClick={() => onPay(doc)}>
+                  {doc.kind === "invoice" ? "Record receipt" : "Record payment"}
+                </button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
