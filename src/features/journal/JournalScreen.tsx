@@ -841,7 +841,22 @@ export function JournalScreen({ locale }: { locale: string }) {
       <TrialBalance entries={entries} currency={currency} locale={locale} />
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
-        contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument} />
+        contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
+        onVoidDraft={(doc) => {
+          setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
+          setAnnounce(`${doc.number} draft voided`);
+        }}
+        onCreditNote={(doc) => {
+          const cn: Document = {
+            ...doc, id: uuidv7(),
+            number: `CN-${String(documents.filter((d) => d.number.startsWith("CN-")).length + 1).padStart(4, "0")}`,
+            date: journalDate.toString(), dueDate: journalDate.toString(),
+            lines: doc.lines.map((l) => ({ ...l, amountMinor: -l.amountMinor })),
+            status: "draft", paidMinor: 0n, entrySeq: null,
+          };
+          setDocuments((prev) => [...prev, cn]);
+          setAnnounce(`${cn.number} credit note draft created for ${doc.number}`);
+        }} />
       <BankPanel lines={bankLines} currency={currency} locale={locale}
         onImport={(text) => {
           const { lines, errors } = parseBankCsv(text, currency, uuidv7);
