@@ -1,7 +1,7 @@
 // Local persistence shape: versioned JSON, bigint as string.
 // The same bundle is the export/import backup format.
 import type { JournalLine } from "./journal";
-import type { PostedEntry, EntryStatus } from "./ledger";
+import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -15,6 +15,7 @@ export interface SavedState {
   currency: string;
   date: string;
   lockDate: string | null;
+  attachments: Attachment[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -48,6 +49,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     currency: state.currency,
     date: state.date,
     lockDate: state.lockDate,
+    attachments: state.attachments,
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -69,6 +71,7 @@ export function deserializeState(json: string): SavedState | null {
         postedAt: String(e.postedAt), date: String(e.date ?? ""),
         currency: String(e.currency),
         lines: (e.lines as unknown[]).map(lineIn),
+        attachments: Array.isArray(e.attachments) ? (e.attachments as Attachment[]) : [],
         reversesSeq: e.reversesSeq === null ? null : Number(e.reversesSeq),
         prevHash: String(e.prevHash), hash: String(e.hash),
       })),
@@ -84,6 +87,13 @@ export function deserializeState(json: string): SavedState | null {
       currency: String(raw.currency ?? "PKR"),
       date: String(raw.date ?? ""),
       lockDate: typeof raw.lockDate === "string" ? raw.lockDate : null,
+      attachments: Array.isArray(raw.attachments)
+        ? (raw.attachments as Record<string, unknown>[])
+            .filter((a) => typeof a.name === "string" && typeof a.dataUrl === "string"
+              && String(a.dataUrl).startsWith("data:"))
+            .map((a) => ({ id: String(a.id), name: String(a.name), mime: String(a.mime ?? ""),
+              size: Number(a.size ?? 0), dataUrl: String(a.dataUrl) }))
+        : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
       reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined

@@ -31,6 +31,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 <span className="text-ink-muted">{entry.date}</span>
                 <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
                 {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
+                {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{entry.attachments.length} attachment{entry.attachments.length > 1 ? "s" : ""}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
                 <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
                 <button className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>Reverse</button>
