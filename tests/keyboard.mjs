@@ -20,7 +20,7 @@ try {
   const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.reload({ waitUntil: "networkidle" });
 
   const focusedCell = () => page.evaluate(() => document.activeElement?.getAttribute("data-cell"));
@@ -143,7 +143,7 @@ try {
   await page.keyboard.press("Escape");
 
   // Posting: seed journal is balanced; post it, queued then posted.
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.getByText("Post entry").click();
   await wait(150);
@@ -200,7 +200,7 @@ try {
   await page.getByText("Unlock period").click();
 
   // Persistence: posted entries survive reload; mobile + dark render.
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.getByText("Post entry").click();
   await wait(1100);
@@ -208,9 +208,13 @@ try {
   await wait(400);
   check("posted entry survives reload (autosave)", (await proofText()).includes("Posted #1"));
   check("saved indicator shown", (await proofText()).includes("Saved locally"));
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "networkidle" });
+  await wait(600);
+  await expectText("IndexedDB restores after localStorage clear", "Posted #1");
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await mobile.goto("http://localhost:4173/?theme=dark&locale=ur-PK", { waitUntil: "networkidle" });
-  await mobile.evaluate(() => localStorage.clear());
+  await mobile.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await mobile.reload({ waitUntil: "networkidle" });
   const mobileOk = await mobile.evaluate(() =>
     document.documentElement.dir === "rtl" &&

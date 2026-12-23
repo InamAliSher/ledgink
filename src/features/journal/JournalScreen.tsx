@@ -15,6 +15,7 @@ import {
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
+import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
@@ -69,6 +70,32 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
 
+  useEffect(() => {
+    let cancelled = false;
+    void idbLoad().then((json) => {
+      if (cancelled || !json) return;
+      const restored = deserializeState(json);
+      if (!restored) return;
+      const localAt = saved?.savedAt ?? "";
+      if (restored.savedAt <= localAt) return;
+      setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
+      setRecent(restored.recent);
+      setCountry(restored.country);
+      setLockDate(restored.lockDate);
+      setAttachments(restored.attachments);
+      setCurrency((restored.currency as CurrencyCode) || "PKR");
+      try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
+      setEntries(restored.entries);
+      setStatus(restored.status);
+      setDraftId(restored.draftId || uuidv7());
+      setReversesSeq(restored.reversesSeq);
+      dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
+      setAnnounce("Restored from local database");
+    }).catch(() => { /* IndexedDB unavailable: localStorage stands */ });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Autosave: every change lands in local storage, debounced. Queued
   // restores as draft, never as posted.
   useEffect(() => {
@@ -79,6 +106,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
+        void idbSave(json).catch(() => { /* localStorage copy stands */ });
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }

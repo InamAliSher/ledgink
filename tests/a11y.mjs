@@ -19,7 +19,7 @@ try {
   ]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, bypassCSP: true });
     await page.goto(url, { waitUntil: "networkidle" });
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
     await page.reload({ waitUntil: "networkidle" });
     await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
     const results = await page.evaluate(async () =>
