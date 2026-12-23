@@ -49,3 +49,11 @@ GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
 | PapaParse (#1097) reference, exceljs (#489) | TSV/CSV paste shape from spreadsheets, quoted cells, parenthesised negatives | Paste preview dialog, per-cell errors, nothing applies silently |
 | Tax dig verdict (EN 16931 / AU half-up) | Half-up at group level, pack carries mode, zero/exempt/out-of-scope distinct, inclusive back-calc, IN parallel CGST+SGST, GB reverse-charge pair | Tax column, country pack selector AU/PK/GB/IN, Alt+T tax lines |
 | Odoo localisation contents (tax verdict) | Pack structure: codes, components, semantic tax account | Packs are data in core/tax.ts, zero country branches |
+
+## Phase 4 additions
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| Local-first verdict (Actual, #45) | Autosave to local storage, debounced, versioned bundle | Saved locally indicator, posted entries survive reload |
+| EN 16931 export-bundle principle (ledger verdict) | Same bundle is export/import backup JSON | Export backup / Import buttons, corrupt files refused |
+| Tailwind v4 responsive + logical properties | Sidebar becomes top bar, grid scrolls inside its card | 390px dark RTL screenshot, no page overflow |
