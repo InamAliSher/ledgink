@@ -232,17 +232,27 @@ export function JournalScreen({ locale }: { locale: string }) {
     }).catch((err: Error) => setAnnounce(err.message));
   };
 
-  const payDocument = (doc: Document) => {
+  const payDocument = (doc: Document, amountText: string) => {
     const balance = docBalance(doc, pack);
+    let amount = balance;
+    if (amountText.trim()) {
+      const parsed = parseMoney(amountText, currency);
+      if (!parsed.ok || parsed.amountMinor <= 0n || parsed.amountMinor > balance) {
+        setAnnounce("Payment must be positive and no more than the balance");
+        return;
+      }
+      amount = parsed.amountMinor;
+    }
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
       date: journalDate.toString(), lockDate, currency,
-      lines: paymentLines(doc, balance, "1010 Bank — Main", uuidv7),
+      lines: paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
     }).then(({ entry }) => {
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
-        ? { ...d, paidMinor: d.paidMinor + balance, status: "paid" as const } : d));
-      setAnnounce(`${doc.number} paid in full, entry #${entry.seq}`);
+        ? { ...d, paidMinor: d.paidMinor + amount,
+            status: d.paidMinor + amount >= docBalance(d, pack) + d.paidMinor ? "paid" as const : "part-paid" as const } : d));
+      setAnnounce(amount === balance ? `${doc.number} paid in full, entry #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`);
     }).catch((err: Error) => setAnnounce(err.message));
   };
 

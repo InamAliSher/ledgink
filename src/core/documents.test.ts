@@ -50,3 +50,21 @@ describe("documents", () => {
     expect(nextDocNumber([invoice], "bill")).toBe("BILL-0001");
   });
 });
+
+import { allocatePayment } from "./documents";
+
+describe("allocations", () => {
+  it("allocates oldest due first, refuses overpayment", () => {
+    const docs: Document[] = [
+      { ...invoice, id: "a", number: "INV-0001", status: "posted", dueDate: "2027-02-01" },
+      { ...invoice, id: "b", number: "INV-0002", status: "posted", dueDate: "2027-01-01" },
+    ];
+    const allocs = allocatePayment(docs, "Acme", "invoice", 15000000n, pack);
+    expect(allocs).toEqual([
+      { docId: "b", amountMinor: 11800000n },
+      { docId: "a", amountMinor: 3200000n },
+    ]);
+    expect(() => allocatePayment(docs, "Acme", "invoice", 99999999n, pack))
+      .toThrow(/exceeds open balance/);
+  });
+});
