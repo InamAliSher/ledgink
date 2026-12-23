@@ -152,6 +152,7 @@ try {
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
   check("journal date stored on entry", /20\d\d-\d\d-\d\d/.test(await proofText()));
   check("trial balance shown", (await proofText()).includes("Trial balance"));
+  check("reports shown", (await proofText()).includes("Profit and loss") && (await proofText()).includes("Balance sheet balances"));
   // Read-only: typing does not edit a posted entry.
   await page.click('[data-cell="0-1"]');
   await page.keyboard.type("HACK");

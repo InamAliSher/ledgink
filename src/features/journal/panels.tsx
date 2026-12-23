@@ -148,3 +148,92 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
     </div>
   );
 }
+
+import { useState } from "react";
+import { accountLedger, balanceSheet, profitLoss, type ReportLine } from "../../core/reports";
+import type { Account } from "../../core/accounts";
+
+function ReportRows({ lines, currency, locale }: {
+  lines: ReportLine[]; currency: CurrencyCode; locale: string;
+}) {
+  return (
+    <ul className="mt-1 space-y-1 text-sm">
+      {lines.map((l) => (
+        <li key={l.account} className="flex items-center gap-3">
+          <span>{l.account}</span>
+          <span className="money ms-auto">{formatMoney(l.amount, currency, locale)}</span>
+        </li>
+      ))}
+      {lines.length === 0 && <li className="text-ink-muted">None</li>}
+    </ul>
+  );
+}
+
+export function Reports({ entries, chart, currency, locale }: {
+  entries: PostedEntry[]; chart: Account[]; currency: CurrencyCode; locale: string;
+}) {
+  const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
+  if (!entries.length) return null;
+  const pl = profitLoss(entries, chart);
+  const bs = balanceSheet(entries, chart);
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  return (
+    <section aria-label="Reports" className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Profit and loss</h2>
+        <h3 className="mt-2 text-xs font-medium text-ink-muted">Income</h3>
+        <ReportRows lines={pl.income} currency={currency} locale={locale} />
+        <h3 className="mt-2 text-xs font-medium text-ink-muted">Expenses</h3>
+        <ReportRows lines={pl.expenses} currency={currency} locale={locale} />
+        <p className="mt-2 flex border-t border-hairline pt-2 text-sm font-semibold">
+          Net profit <span className="money ms-auto">{money(pl.netProfit)}</span>
+        </p>
+      </div>
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Balance sheet</h2>
+        <h3 className="mt-2 text-xs font-medium text-ink-muted">Assets</h3>
+        <ReportRows lines={bs.assets} currency={currency} locale={locale} />
+        <h3 className="mt-2 text-xs font-medium text-ink-muted">Liabilities</h3>
+        <ReportRows lines={bs.liabilities} currency={currency} locale={locale} />
+        <h3 className="mt-2 text-xs font-medium text-ink-muted">Equity</h3>
+        <ReportRows lines={bs.equity} currency={currency} locale={locale} />
+        <p className="mt-2 flex text-sm">
+          Retained earnings (net profit) <span className="money ms-auto">{money(bs.retainedEarnings)}</span>
+        </p>
+        <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
+          {bs.balances ? "Balance sheet balances." : "Balance sheet does not balance. Investigate."}
+        </p>
+      </div>
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
+        <h2 className="text-sm font-semibold">Account ledger</h2>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {[...accountBalances(entries).keys()].sort().map((account) => (
+            <button key={account} onClick={() => setLedgerAccount(account)}
+              aria-pressed={ledgerAccount === account}
+              className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>
+              {account}
+            </button>
+          ))}
+        </div>
+        {ledgerAccount && (
+          <table className="mt-3 w-full text-sm">
+            <thead><tr className="text-start text-xs text-ink-muted">
+              <th>Entry</th><th>Date</th><th>Description</th>
+              <th className="text-end">Debit</th><th className="text-end">Credit</th><th className="text-end">Balance</th>
+            </tr></thead>
+            <tbody>
+              {accountLedger(entries, ledgerAccount).map((row, i) => (
+                <tr key={i} className="border-t border-hairline">
+                  <td className="font-mono">#{row.seq}</td><td>{row.date}</td><td>{row.description}</td>
+                  <td className="money">{row.debit ? money(row.debit) : ""}</td>
+                  <td className="money">{row.credit ? money(row.credit) : ""}</td>
+                  <td className="money">{money(row.running)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  );
+}

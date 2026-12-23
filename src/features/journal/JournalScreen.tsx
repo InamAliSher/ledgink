@@ -16,7 +16,7 @@ import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { HelpDialog, PasteDialog, PostedEntries, ProofBar, TrialBalance } from "./panels";
+import { HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { spring } from "../../motion/tokens";
 
@@ -702,6 +702,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       )}
 
       <TrialBalance entries={entries} currency={currency} locale={locale} />
+      <Reports entries={entries} chart={accounts} currency={currency} locale={locale} />
 
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
