@@ -159,7 +159,7 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
 }
 
 import { useState } from "react";
-import { accountLedger, balanceSheet, profitLoss, type ReportLine } from "../../core/reports";
+import { accountLedger, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
 import type { Account } from "../../core/accounts";
 
 function ReportRows({ lines, currency, locale }: {
@@ -178,8 +178,9 @@ function ReportRows({ lines, currency, locale }: {
   );
 }
 
-export function Reports({ entries, chart, currency, locale }: {
+export function Reports({ entries, chart, currency, locale, documents, pack, today }: {
   entries: PostedEntry[]; chart: Account[]; currency: CurrencyCode; locale: string;
+  documents: Document[]; pack: CountryPack; today: string;
 }) {
   const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
   if (!entries.length) return null;
@@ -212,6 +213,36 @@ export function Reports({ entries, chart, currency, locale }: {
         <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
           {bs.balances ? "Balance sheet balances." : "Balance sheet does not balance. Investigate."}
         </p>
+      </div>
+      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Aged receivables</h2>
+        {(() => { const a = agedReceivables(documents, pack, today); return (
+          <ul className="mt-2 space-y-1 text-sm">
+            {[["Current", a.current], ["1-30 days overdue", a.d30],
+              ["31-60 days overdue", a.d60], ["Over 60 days", a.d90plus]].map(([label, value]) => (
+              <li key={label as string} className="flex">
+                <span>{label}</span><span className="money ms-auto">{money(value as bigint)}</span>
+              </li>
+            ))}
+          </ul> ); })()}
+        <h2 className="mt-4 text-sm font-semibold">Tax summary</h2>
+        <ul className="mt-2 space-y-1 text-sm">
+          {taxSummary(entries).map((row) => (
+            <li key={row.code} className="flex gap-3">
+              <span className="font-mono">{row.code}</span>
+              <span className="text-ink-muted">net <span className="money">{money(row.net)}</span></span>
+              <span className="ms-auto">tax <span className="money">{money(row.tax)}</span></span>
+            </li>
+          ))}
+          {taxSummary(entries).length === 0 && <li className="text-ink-muted">No coded tax lines yet.</li>}
+        </ul>
+        <button className="mt-3 text-xs underline" onClick={() => {
+          const csv = reportCsv([...balancesOf(entries)].map(([account, amount]) => ({ account, amount })), 2);
+          const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+          const a = document.createElement("a");
+          a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();
+          URL.revokeObjectURL(url);
+        }}>Download trial balance CSV</button>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">Account ledger</h2>
