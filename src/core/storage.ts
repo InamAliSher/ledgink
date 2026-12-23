@@ -14,6 +14,7 @@ export interface SavedState {
   country: string;
   currency: string;
   date: string;
+  lockDate: string | null;
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -46,6 +47,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     country: state.country,
     currency: state.currency,
     date: state.date,
+    lockDate: state.lockDate,
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -81,6 +83,7 @@ export function deserializeState(json: string): SavedState | null {
       country: String(raw.country ?? "PK"),
       currency: String(raw.currency ?? "PKR"),
       date: String(raw.date ?? ""),
+      lockDate: typeof raw.lockDate === "string" ? raw.lockDate : null,
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
       reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined
