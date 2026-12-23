@@ -9,7 +9,7 @@ import { initialJournal, journalReducer, validateLines, type JournalLine } from 
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
-  postEntry, postingProblems, reversalLines,
+  backdateWarning, postEntry, postingProblems, reversalLines,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
@@ -59,6 +59,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [reversesSeq, setReversesSeq] = useState<number | null>(saved?.reversesSeq ?? null);
   const [chainResult, setChainResult] = useState("");
   const [country, setCountry] = useState(saved?.country ?? "PK");
+  const [lockDate, setLockDate] = useState<string | null>(saved?.lockDate ?? null);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
@@ -70,19 +71,19 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -100,6 +101,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
       setRecent(restored.recent);
       setCountry(restored.country);
+      setLockDate(restored.lockDate);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -136,7 +138,7 @@ export function JournalScreen({ locale }: { locale: string }) {
     // ledger accepts it. No server exists yet and the UI says so.
     window.setTimeout(() => {
       void postEntry(entries, {
-        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), currency, lines, reversesSeq,
+        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate, currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
         setStatus("posted");
@@ -458,7 +460,7 @@ export function JournalScreen({ locale }: { locale: string }) {
             </Dialog>
           </Popover>
         </DatePicker>
-        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">Period: open</span>
+        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? `Period locked to ${lockDate}` : "Period: open"}</span>
         <label className="text-xs text-ink-muted">Currency
           <select aria-label="Currency" value={currency} disabled={readOnly}
             onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
@@ -506,6 +508,16 @@ export function JournalScreen({ locale }: { locale: string }) {
               <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
             </label>
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+              onClick={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); }}>
+              Lock period to journal date
+            </button>
+            {lockDate && (
+              <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+                onClick={() => { setLockDate(null); setAnnounce("Period unlocked"); }}>
+                Unlock period
+              </button>
+            )}
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
               Load 20-line fixture

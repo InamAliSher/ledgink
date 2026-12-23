@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  accountBalances, postEntry, postingProblems, reversalLines, verifyChain,
+  accountBalances, backdateWarning, postEntry, postingProblems, reversalLines, verifyChain,
   type PostedEntry,
 } from "./ledger";
 import type { JournalLine } from "./journal";
@@ -64,5 +64,20 @@ describe("posting", () => {
     const withBlank = [...lines(500n), { id: "x", account: "", description: "", amountMinor: 0n }];
     const { entry } = await postEntry([], { ...input("blank"), lines: withBlank });
     expect(entry.lines).toHaveLength(2);
+  });
+});
+
+describe("period lock and backdating", () => {
+  it("refuses posting on or before the lock date", async () => {
+    await expect(postEntry([], { ...input("lock"), lockDate: "2026-12-23" }))
+      .rejects.toThrow(/Period locked/);
+    const ok = await postEntry([], { ...input("open"), date: "2026-12-24", lockDate: "2026-12-23" });
+    expect(ok.entry.date).toBe("2026-12-24");
+  });
+  it("warns on backdating before the latest posted entry", async () => {
+    const e1 = (await postEntry([], input("a"))).entry;
+    expect(backdateWarning([e1], "2026-12-01")).toMatch(/Backdated/);
+    expect(backdateWarning([e1], "2026-12-23")).toBeNull();
+    expect(backdateWarning([], "2026-12-01")).toBeNull();
   });
 });
