@@ -10,7 +10,7 @@ const lines = (a: bigint): JournalLine[] => [
   { id: "l2", account: "1010 Bank — Main", description: "", amountMinor: -a },
 ];
 const input = (key: string, a = 8500000n) =>
-  ({ id: `entry-${key}`, idempotencyKey: key, currency: "PKR", lines: lines(a) });
+  ({ id: `entry-${key}`, idempotencyKey: key, date: "2026-12-23", currency: "PKR", lines: lines(a) });
 
 describe("posting", () => {
   it("posts a balanced journal with seq, hash and genesis prev", async () => {
@@ -52,7 +52,7 @@ describe("posting", () => {
     const reversal = reversalLines(e1, () => `r${n++}`);
     expect(reversal[0]?.description).toContain("Reversal of #1");
     const e2 = (await postEntry([e1], {
-      id: "entry-rev", idempotencyKey: "rev", currency: "PKR",
+      id: "entry-rev", idempotencyKey: "rev", date: "2026-12-24", currency: "PKR",
       lines: reversal, reversesSeq: 1,
     })).entry;
     const balances = accountBalances([e1, e2]);

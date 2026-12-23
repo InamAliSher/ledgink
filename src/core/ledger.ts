@@ -12,6 +12,7 @@ export interface PostedEntry {
   id: string;
   idempotencyKey: string;
   postedAt: string;
+  date: string; // journal date YYYY-MM-DD, accounting date not post time
   currency: string;
   lines: readonly JournalLine[];
   reversesSeq: number | null;
@@ -34,12 +35,13 @@ export function postingProblems(lines: readonly JournalLine[]): string[] {
 
 /** Canonical form: stable key order, bigint as string. Hash input only. */
 export function canonicalEntry(input: {
-  id: string; currency: string; lines: readonly JournalLine[];
+  id: string; date: string; currency: string; lines: readonly JournalLine[];
   reversesSeq: number | null; prevHash: string;
 }): string {
   return JSON.stringify({
     v: 1,
     id: input.id,
+    date: input.date,
     currency: input.currency,
     reversesSeq: input.reversesSeq,
     prevHash: input.prevHash,
@@ -48,6 +50,7 @@ export function canonicalEntry(input: {
       description: l.description,
       amountMinor: l.amountMinor.toString(),
       taxCode: l.taxCode ?? null,
+      isTaxLine: l.isTaxLine ?? false,
     })),
   });
 }
@@ -62,6 +65,7 @@ export async function postEntry(
   input: {
     id: string;
     idempotencyKey: string;
+    date: string;
     currency: string;
     lines: readonly JournalLine[];
     reversesSeq?: number | null;
@@ -74,19 +78,21 @@ export async function postEntry(
   const lines = input.lines
     .filter((l) => l.account.trim() || l.amountMinor !== 0n)
     .map((l) => Object.freeze({ ...l }));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Journal date is required");
   const problems = postingProblems(lines);
   if (problems.length) throw new Error(problems.join("; "));
 
   const prevHash = existing[existing.length - 1]?.hash ?? GENESIS_HASH;
   const reversesSeq = input.reversesSeq ?? null;
   const hash = await sha256Hex(canonicalEntry({
-    id: input.id, currency: input.currency, lines, reversesSeq, prevHash,
+    id: input.id, date: input.date, currency: input.currency, lines, reversesSeq, prevHash,
   }));
   const entry: PostedEntry = Object.freeze({
     seq: existing.length + 1,
     id: input.id,
     idempotencyKey: input.idempotencyKey,
     postedAt: input.postedAt ?? new Date().toISOString(),
+    date: input.date,
     currency: input.currency,
     lines: Object.freeze(lines),
     reversesSeq,
@@ -103,6 +109,8 @@ export function reversalLines(entry: PostedEntry, newId: () => string): JournalL
     account: l.account,
     description: `Reversal of #${entry.seq}${l.description ? `: ${l.description}` : ""}`,
     amountMinor: -l.amountMinor,
+    taxCode: l.taxCode,
+    isTaxLine: l.isTaxLine,
   }));
 }
 
@@ -113,7 +121,7 @@ export async function verifyChain(entries: readonly PostedEntry[]): Promise<{
   for (const entry of entries) {
     if (entry.prevHash !== prevHash) return { ok: false, brokenAtSeq: entry.seq };
     const hash = await sha256Hex(canonicalEntry({
-      id: entry.id, currency: entry.currency, lines: entry.lines,
+      id: entry.id, date: entry.date, currency: entry.currency, lines: entry.lines,
       reversesSeq: entry.reversesSeq, prevHash: entry.prevHash,
     }));
     if (hash !== entry.hash) return { ok: false, brokenAtSeq: entry.seq };

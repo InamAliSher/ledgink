@@ -6,7 +6,7 @@ describe("local persistence bundle", () => {
   it("round-trips lines, entries, tax codes and bigints beyond 2^53", async () => {
     const big = 9007199254740993n;
     const { entry } = await postEntry([], {
-      id: "e1", idempotencyKey: "e1", currency: "PKR",
+      id: "e1", idempotencyKey: "e1", date: "2026-12-23", currency: "PKR",
       lines: [
         { id: "a", account: "5000 Rent", description: "x", amountMinor: big, taxCode: "GST18" },
         { id: "b", account: "1010 Bank", description: "", amountMinor: -big },
@@ -16,7 +16,7 @@ describe("local persistence bundle", () => {
       lines: entry.lines.map((l) => ({ ...l })),
       entries: [entry],
       accounts: [{ code: "5000", name: "Rent", role: "expense" }],
-      recent: ["5000 Rent"], country: "PK", status: "posted",
+      recent: ["5000 Rent"], country: "PK", currency: "PKR", date: "2026-12-23", status: "posted",
       draftId: "e1", reversesSeq: null,
     });
     const back = deserializeState(json);
@@ -27,7 +27,7 @@ describe("local persistence bundle", () => {
   });
   it("queued never restores as posted; corrupt data returns null", () => {
     const json = serializeState({
-      lines: [], entries: [], accounts: [], recent: [], country: "AU",
+      lines: [], entries: [], accounts: [], recent: [], country: "AU", currency: "AUD", date: "",
       status: "queued", draftId: "d", reversesSeq: null,
     });
     expect(deserializeState(json)?.status).toBe("draft");

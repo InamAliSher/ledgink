@@ -115,6 +115,12 @@ try {
   await page.keyboard.press("Alt+t");
   await wait(300);
   check("Alt+T adds 18% tax line", (await proofText()).includes("18,000.00"));
+  await page.keyboard.press("Alt+t");
+  await wait(300);
+  const taxLineCount = await page.evaluate(() =>
+    (document.body.innerText.match(/Sales tax on/g) ?? []).length);
+  check("Alt+T again replaces, never stacks", taxLineCount === 1);
+  await page.keyboard.press("Escape");
 
   // Posting: seed journal is balanced; post it, queued then posted.
   await page.evaluate(() => localStorage.clear());
@@ -124,6 +130,8 @@ try {
   check("queued state shown honestly", (await proofText()).includes("Queued"));
   await wait(900);
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
+  check("journal date stored on entry", /20\d\d-\d\d-\d\d/.test(await proofText()));
+  check("trial balance shown", (await proofText()).includes("Trial balance"));
   // Read-only: typing does not edit a posted entry.
   await page.click('[data-cell="0-1"]');
   await page.keyboard.type("HACK");
@@ -144,6 +152,7 @@ try {
   await wait(200);
 
   // 20-line fixture, keyboard-only traversal to last row.
+  await page.getByText("More", { exact: true }).click();
   await page.getByText("Load 20-line fixture").click();
   await wait(300);
   await page.click('[data-cell="0-0"]');

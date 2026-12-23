@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
+import { MotionConfig } from "motion/react";
 import { JournalScreen } from "../features/journal/JournalScreen";
 import { Playground } from "../features/motion-playground/Playground";
 
@@ -9,8 +10,10 @@ export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const params = new URLSearchParams(location.search);
   const [theme, setTheme] = useState<"light" | "dark">(params.get("theme") === "dark" ? "dark" : "light");
-  const [locale, setLocale] = useState<"en" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en");
+  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
   const [density, setDensity] = useState<"compact" | "comfortable">("compact");
+  const [motion, setMotion] = useState<"system" | "reduced" | "full">("system");
+  const [privacy, setPrivacy] = useState(false);
   const dir = locale === "ur-PK" ? "rtl" : "ltr";
 
   useEffect(() => {
@@ -19,7 +22,8 @@ export function App() {
     root.dataset.density = density;
     root.dir = dir;
     root.lang = locale;
-  }, [theme, density, dir, locale]);
+    root.classList.toggle("privacy-blur", privacy);
+  }, [theme, density, dir, locale, privacy]);
 
   const go = (next: Route) => {
     const apply = () => { setRoute(next); location.hash = `/${next}`; };
@@ -29,6 +33,7 @@ export function App() {
   };
 
   return (
+    <MotionConfig reducedMotion={motion === "system" ? "user" : motion === "reduced" ? "always" : "never"}>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
@@ -50,12 +55,20 @@ export function App() {
               </select></label>
             <label className="flex items-center justify-between gap-2">Locale
               <select aria-label="Locale" value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
-                <option value="en">English</option><option value="ur-PK">اردو (ur-PK)</option>
+                <option value="en-AU">English (AU)</option><option value="ur-PK">اردو (ur-PK)</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">Density
               <select aria-label="Density" value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
                 <option value="compact">32px</option><option value="comfortable">40px</option>
               </select></label>
+            <label className="flex items-center justify-between gap-2">Motion
+              <select aria-label="Motion" value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="system">System</option><option value="reduced">Reduced</option><option value="full">Full</option>
+              </select></label>
+            <label className="flex items-center justify-between gap-2">Privacy blur
+              <input type="checkbox" aria-label="Privacy blur" checked={privacy}
+                onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />
+            </label>
           </div>
         </aside>
         <main className="min-w-0 flex-1">
@@ -63,5 +76,6 @@ export function App() {
         </main>
       </div>
     </I18nProvider>
+    </MotionConfig>
   );
 }

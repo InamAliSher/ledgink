@@ -9,6 +9,7 @@ export interface JournalLine {
   description: string;
   amountMinor: bigint;
   taxCode?: string | undefined;
+  isTaxLine?: boolean | undefined;
 }
 
 export interface JournalState {
