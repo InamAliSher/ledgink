@@ -51,7 +51,7 @@ export function App() {
                 {label}
               </button>
             ))}
-            <p className="hidden px-3 pt-3 text-xs text-ink-muted md:block">Work queue, reports and dashboard come later. Journal first.</p>
+            <p className="hidden px-3 pt-3 text-xs text-ink-muted md:block">Journal, invoices, bills, bank and reports. Local first.</p>
           </nav>
           <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">Theme
