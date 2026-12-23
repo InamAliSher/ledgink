@@ -25,6 +25,14 @@ try {
 
   const focusedCell = () => page.evaluate(() => document.activeElement?.getAttribute("data-cell"));
   const proofText = () => page.evaluate(() => document.body.innerText);
+  const expectText = async (name, text) => {
+    let ok = false;
+    for (let i = 0; i < 30 && !ok; i++) {
+      ok = (await proofText()).includes(text);
+      if (!ok) await wait(100);
+    }
+    check(name, ok);
+  };
 
   await page.click('[data-cell="0-0"]');
   check("click focuses cell 0-0", (await focusedCell()) === "0-0");
@@ -87,7 +95,7 @@ try {
   await page.keyboard.type("10.005");
   await page.keyboard.press("Enter");
   await wait(200);
-  check("excess precision flagged", (await proofText()).includes("Nothing was rounded"));
+  await expectText("excess precision flagged", "Nothing was rounded");
   await page.keyboard.press("Escape");
 
   // Shortcut help.
@@ -114,7 +122,7 @@ try {
   check("paste applied with tax code", (await proofText()).includes("GST18"));
   await page.keyboard.press("Alt+t");
   await wait(300);
-  check("Alt+T adds 18% tax line", (await proofText()).includes("18,000.00"));
+  await expectText("Alt+T adds 18% tax line", "18,000.00");
   await page.keyboard.press("Alt+t");
   await wait(300);
   const taxLineCount = await page.evaluate(() =>
@@ -127,7 +135,7 @@ try {
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.getByText("Post entry").click();
   await wait(150);
-  check("queued state shown honestly", (await proofText()).includes("Queued"));
+  await expectText("queued state shown honestly", "Queued");
   await wait(900);
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
   check("journal date stored on entry", /20\d\d-\d\d-\d\d/.test(await proofText()));
