@@ -1,0 +1,98 @@
+// Account ranking: exact code > code prefix > name prefix > name contains
+// > fuzzy subsequence. Recent use breaks ties. Pure TypeScript.
+export interface Account {
+  code: string;
+  name: string;
+  role: string;
+}
+
+export const accountLabel = (a: Account) => `${a.code} ${a.name}`;
+
+function isSubsequence(needle: string, haystack: string): boolean {
+  let i = 0;
+  for (const ch of haystack) if (ch === needle[i]) i++;
+  return i >= needle.length;
+}
+
+interface Indexed { account: Account; code: string; name: string; label: string; squashed: string }
+const indexCache = new WeakMap<readonly Account[], Indexed[]>();
+function indexed(accounts: readonly Account[]): Indexed[] {
+  let hit = indexCache.get(accounts);
+  if (!hit) {
+    hit = accounts.map((account) => {
+      const code = account.code.toLowerCase();
+      const name = account.name.toLowerCase();
+      return { account, code, name, label: `${code} ${name}`, squashed: `${code}${name.replace(/\s/g, "")}` };
+    });
+    indexCache.set(accounts, hit);
+  }
+  return hit;
+}
+
+export function rankAccounts(
+  accounts: readonly Account[],
+  query: string,
+  recent: readonly string[] = [],
+  limit = 8,
+): Account[] {
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    const recentFirst = [...accounts].sort(
+      (a, b) => recentIndex(recent, a) - recentIndex(recent, b),
+    );
+    return recentFirst.slice(0, limit);
+  }
+  const squashedQ = q.replace(/\s/g, "");
+  const scored: { account: Account; score: number }[] = [];
+  for (const { account, code, name, label, squashed } of indexed(accounts)) {
+    let score = -1;
+    if (code === q) score = 0;
+    else if (code.startsWith(q)) score = 1;
+    else if (name.startsWith(q)) score = 2;
+    else if (label.includes(q)) score = 3;
+    else if (isSubsequence(squashedQ, squashed)) score = 4;
+    if (score >= 0) scored.push({ account, score });
+  }
+  scored.sort((a, b) =>
+    a.score - b.score ||
+    recentIndex(recent, a.account) - recentIndex(recent, b.account) ||
+    a.account.code.localeCompare(b.account.code),
+  );
+  return scored.slice(0, limit).map((s) => s.account);
+}
+
+function recentIndex(recent: readonly string[], account: Account): number {
+  const i = recent.indexOf(accountLabel(account));
+  return i >= 0 ? i : Number.MAX_SAFE_INTEGER;
+}
+
+export const SEED_ACCOUNTS: Account[] = [
+  { code: "1000", name: "Cash", role: "cash" },
+  { code: "1010", name: "Bank — Main", role: "cash" },
+  { code: "1020", name: "Petty cash", role: "cash" },
+  { code: "1100", name: "Accounts receivable", role: "ar_control" },
+  { code: "1200", name: "Inventory", role: "inventory" },
+  { code: "1500", name: "Equipment", role: "fixed_asset" },
+  { code: "2000", name: "Accounts payable", role: "ap_control" },
+  { code: "2100", name: "Tax payable", role: "tax_payable" },
+  { code: "2200", name: "Loans", role: "liability" },
+  { code: "3000", name: "Owner equity", role: "equity" },
+  { code: "3100", name: "Retained earnings", role: "retained_earnings" },
+  { code: "4000", name: "Sales", role: "revenue" },
+  { code: "4100", name: "Other income", role: "revenue" },
+  { code: "5000", name: "Rent", role: "expense" },
+  { code: "5100", name: "Salaries", role: "expense" },
+  { code: "5200", name: "Utilities", role: "expense" },
+  { code: "5300", name: "Bank fees", role: "expense" },
+  { code: "5400", name: "نقدی اکاؤنٹ", role: "cash" },
+];
+
+/** Deterministic 10,000-account fixture for ranking/performance proof. */
+export function generateAccounts(count = 10_000): Account[] {
+  const roles = ["cash", "revenue", "expense", "liability", "equity"];
+  return Array.from({ length: count }, (_, i) => ({
+    code: String(1000 + i),
+    name: `Account ${i} ${i % 97 === 0 ? "کرایہ" : ""}`.trim(),
+    role: roles[i % roles.length]!,
+  }));
+}
