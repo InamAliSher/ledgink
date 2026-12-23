@@ -434,3 +434,40 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
     </section>
   );
 }
+
+import { accountBalances as balancesOf } from "../../core/ledger";
+import { profitLoss as plOf } from "../../core/reports";
+
+export function WorkQueue({ entries, documents, bankLines, pack, currency, locale, chart, today }: {
+  entries: PostedEntry[]; documents: Document[]; bankLines: BankLine[];
+  pack: CountryPack; currency: CurrencyCode; locale: string; chart: Account[]; today: string;
+}) {
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const overdue = documents.filter((d) => d.kind === "invoice" && d.status !== "draft"
+    && docBalance(d, pack) > 0n && d.dueDate < today);
+  const billsDue = documents.filter((d) => d.kind === "bill" && d.status !== "draft"
+    && docBalance(d, pack) > 0n);
+  const unmatched = bankLines.filter((l) => l.matchedEntrySeq === null);
+  const cash = balancesOf(entries).get("1010 Bank — Main") ?? 0n;
+  const profit = plOf(entries, chart).netProfit;
+  const cards: [string, string][] = [
+    ["Cash at bank", money(cash)],
+    ["Net profit", money(profit)],
+    ["Overdue invoices", overdue.length
+      ? `${overdue.length} · ${money(overdue.reduce((n, d) => n + docBalance(d, pack), 0n))}` : "None"],
+    ["Bills to pay", billsDue.length
+      ? `${billsDue.length} · ${money(billsDue.reduce((n, d) => n + docBalance(d, pack), 0n))}` : "None"],
+    ["Unmatched bank lines", unmatched.length ? String(unmatched.length) : "None"],
+    ["Posted entries", String(entries.length)],
+  ];
+  return (
+    <section aria-label="Work queue" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+      {cards.map(([label, value]) => (
+        <div key={label} className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <p className="text-xs text-ink-muted">{label}</p>
+          <p className="money mt-1 text-lg font-semibold">{value}</p>
+        </div>
+      ))}
+    </section>
+  );
+}

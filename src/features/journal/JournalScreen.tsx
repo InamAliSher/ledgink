@@ -17,7 +17,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { BankPanel, ContactsChart, Documents, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { BankPanel, ContactsChart, Documents, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import {
   docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -621,6 +621,10 @@ export function JournalScreen({ locale }: { locale: string }) {
           </select>
         </label>
       </div>
+
+      <WorkQueue entries={entries} documents={documents} bankLines={bankLines}
+        pack={pack} currency={currency} locale={locale} chart={accounts}
+        today={journalDate.toString()} />
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
