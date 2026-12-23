@@ -103,7 +103,7 @@ export function computeTaxLines(
   const groups = new Map<string, bigint>();
   const unknownCodes: string[] = [];
   for (const line of lines) {
-    if (!line.taxCode) continue;
+    if (!line.taxCode || line.isTaxLine) continue;
     const code = pack.codes.find((c) => c.code === line.taxCode);
     if (!code) { unknownCodes.push(line.taxCode); continue; }
     groups.set(code.code, (groups.get(code.code) ?? 0n) + line.amountMinor);

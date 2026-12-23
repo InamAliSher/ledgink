@@ -15,6 +15,8 @@ import {
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
+import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
+import { accountBalances } from "../../core/ledger";
 import { spring } from "../../motion/tokens";
 
 const COLS = ["Account", "Description", "Tax", "Debit", "Credit"] as const;
@@ -49,7 +51,12 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
   const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
   const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
-  const [currency] = useState<CurrencyCode>("PKR");
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    (saved?.currency as CurrencyCode) || "PKR");
+  const [journalDate, setJournalDate] = useState<CalendarDate>(() => {
+    try { return saved?.date ? parseDate(saved.date) : today(getLocalTimeZone()); }
+    catch { return today(getLocalTimeZone()); }
+  });
   const [focus, setFocus] = useState<{ r: number; c: Col }>({ r: 0, c: 0 });
   const [mode, setModeState] = useState<"nav" | "edit">("nav");
   // Synchronous mirror: a second keystroke can arrive before React renders
@@ -71,6 +78,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [chainResult, setChainResult] = useState("");
   const [country, setCountry] = useState(saved?.country ?? "PK");
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
+  const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
 
   // Autosave: every change lands in local storage, debounced. Queued
@@ -79,19 +87,20 @@ export function JournalScreen({ locale }: { locale: string }) {
     const timer = window.setTimeout(() => {
       try {
         const json = serializeState({
-          lines: state.lines, entries, accounts, recent, country,
-          status, draftId, reversesSeq,
+          lines: state.lines, entries, accounts, recent, country, currency,
+          date: journalDate.toString(), status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
-      lines: state.lines, entries, accounts, recent, country, status, draftId, reversesSeq,
+      lines: state.lines, entries, accounts, recent, country, currency,
+      date: journalDate.toString(), status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -109,6 +118,8 @@ export function JournalScreen({ locale }: { locale: string }) {
       setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
       setRecent(restored.recent);
       setCountry(restored.country);
+      setCurrency((restored.currency as CurrencyCode) || "PKR");
+      try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
       setStatus(restored.status);
       setDraftId(restored.draftId || uuidv7());
@@ -121,6 +132,19 @@ export function JournalScreen({ locale }: { locale: string }) {
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
 
+  const addTaxLines = () => {
+    const { drafts, unknownCodes } = computeTaxLines(lines, pack);
+    if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
+    if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
+    // Replace, never stack: existing tax lines are regenerated.
+    const kept = lines.filter((l) => !l.isTaxLine && (l.account.trim() || l.amountMinor !== 0n));
+    dispatch({ type: "replaceAll", lines: [...kept, ...drafts.map((d) => ({
+      id: uuidv7(), account: d.account, description: d.description,
+      amountMinor: d.amountMinor, taxCode: d.taxCode, isTaxLine: true,
+    })), blank()] });
+    setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
+  };
+
   const post = () => {
     if (readOnly) return;
     if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
@@ -130,7 +154,7 @@ export function JournalScreen({ locale }: { locale: string }) {
     // ledger accepts it. No server exists yet and the UI says so.
     window.setTimeout(() => {
       void postEntry(entries, {
-        id: draftId, idempotencyKey: draftId, currency, lines, reversesSeq,
+        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
         setStatus("posted");
@@ -184,6 +208,16 @@ export function JournalScreen({ locale }: { locale: string }) {
       input.setSelectionRange(n, n);
     }
   }, [mode, focus]);
+
+  useEffect(() => {
+    if (!help && !pastePreview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "Escape") { setHelp(false); setPastePreview(null); focusCell(focus.r, focus.c); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [help, pastePreview]);
 
   const suggestions = useMemo(
     () => (mode === "edit" && focus.c === 0 ? rankAccounts(accounts, editText, recent) : []),
@@ -321,20 +355,10 @@ export function JournalScreen({ locale }: { locale: string }) {
       if (e.key.length === 1 || e.code === "Enter" || e.code === "Delete") setAnnounce("Posted entries are read-only. Reverse to correct.");
       return;
     }
-    if (e.altKey && e.code === "KeyT") {
-      e.preventDefault();
-      const { drafts, unknownCodes } = computeTaxLines(lines, pack);
-      if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
-      if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
-      const taxLines: JournalLine[] = drafts.map((d) => ({
-        id: uuidv7(), account: d.account, description: d.description,
-        amountMinor: d.amountMinor, taxCode: undefined,
-      }));
-      const kept = lines.filter((l) => l.account.trim() || l.amountMinor !== 0n);
-      dispatch({ type: "replaceAll", lines: [...kept, ...taxLines, blank()] });
-      setAnnounce(`Added ${taxLines.length} tax line${taxLines.length > 1 ? "s" : ""} from ${country} pack ${pack.version}`);
-      return;
-    }
+    if (e.altKey && e.code === "KeyT") { e.preventDefault(); addTaxLines(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.code === "Enter") { e.preventDefault(); if (modeRef.current === "edit" && !commit()) return; post(); return; }
+    if (e.code === "PageDown") { e.preventDefault(); focusCell(focus.r + 10, focus.c); return; }
+    if (e.code === "PageUp") { e.preventDefault(); focusCell(focus.r - 10, focus.c); return; }
     if (e.altKey && e.code === "KeyB" && line) {
       e.preventDefault();
       if (mode === "edit" && !commit()) return;
@@ -433,7 +457,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           <h1 className="text-xl font-semibold">Journal entry</h1>
           <p className="text-sm text-ink-muted">{status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed{reversesSeq ? ` · reverses #${reversesSeq}` : ""} · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
         </div>
-        <DatePicker aria-label="Journal date" className="ms-auto">
+        <DatePicker aria-label="Journal date" className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
           <Label className="text-xs text-ink-muted">Date</Label>
           <div className="flex items-center gap-1 rounded-md border border-hairline bg-paper-raised px-2 py-1">
             <DateInput>{(s) => <DateSegment segment={s} className="px-0.5 tabular-nums outline-none focus:bg-accent-soft" />}</DateInput>
@@ -453,7 +477,14 @@ export function JournalScreen({ locale }: { locale: string }) {
           </Popover>
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">Period: open</span>
-        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{currency}</span>
+        <label className="text-xs text-ink-muted">Currency
+          <select aria-label="Currency" value={currency} disabled={readOnly}
+            onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+            className="ms-1 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs">
+            {(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) =>
+              <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
         <label className="text-xs text-ink-muted">Tax pack
           <select aria-label="Country tax pack" value={country} onChange={(e) => setCountry(e.target.value)}
             className="ms-1 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs">
@@ -468,20 +499,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           Add line <kbd className="text-xs text-ink-muted">Alt+Enter</kbd>
         </button>
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
-          onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
-          Load 20-line fixture
-        </button>
-        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
-          onClick={() => {
-            const { drafts, unknownCodes } = computeTaxLines(lines, pack);
-            if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
-            if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
-            const kept = lines.filter((l) => l.account.trim() || l.amountMinor !== 0n);
-            dispatch({ type: "replaceAll", lines: [...kept, ...drafts.map((d) => ({
-              id: uuidv7(), account: d.account, description: d.description, amountMinor: d.amountMinor,
-            })), blank()] });
-            setAnnounce(`Added ${drafts.length} tax lines from ${country} pack`);
-          }}>
+          onClick={addTaxLines}>
           Add tax lines <kbd className="text-xs text-ink-muted">Alt+T</kbd>
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
@@ -497,16 +515,25 @@ export function JournalScreen({ locale }: { locale: string }) {
             Reverse #{currentEntry.seq}
           </button>
         )}
-        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
-        <label className="cursor-pointer rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">
-          Import
-          <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
-        </label>
+        <details className="relative">
+          <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">More</summary>
+          <div className="absolute end-0 z-20 mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
+            <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
+              Import backup
+              <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
+            </label>
+            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
+              onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
+              Load 20-line fixture
+            </button>
+          </div>
+        </details>
         <span className="self-center text-xs text-ink-muted" aria-live="polite">
           {savedAt ? `Saved locally ${new Date(savedAt).toLocaleTimeString(locale)}` : "Local autosave on"}
         </span>
-        <span className="ms-auto self-center text-xs text-ink-muted">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
+        <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
 
       {(issues.length > 0 || Object.keys(errors).length > 0) && (
@@ -526,7 +553,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           const text = e.clipboardData.getData("text/plain");
           if (!text.includes("\t") && !text.includes("\n")) return;
           e.preventDefault();
-          setPastePreview(parsePaste(text, currency));
+          setPasteConfirmErrors(false); setPastePreview(parsePaste(text, currency));
         }}>
         <AnimatePresence>
           {status === "posted" && currentEntry && (
@@ -628,6 +655,7 @@ export function JournalScreen({ locale }: { locale: string }) {
             {entries.map((entry) => (
               <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
                 <span className="font-mono">#{entry.seq}</span>
+                <span className="text-ink-muted">{entry.date}</span>
                 <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
                 {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
@@ -666,15 +694,37 @@ export function JournalScreen({ locale }: { locale: string }) {
             <div className="mt-4 flex gap-2">
               <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
                 onClick={() => {
+                  if (pastePreview.errorCount > 0 && !pasteConfirmErrors) {
+                    setPasteConfirmErrors(true);
+                    return;
+                  }
                   dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
                   setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
                   setPastePreview(null);
                   focusCell(focus.r, 0);
-                }}>Apply paste</button>
+                }}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? `Apply with ${pastePreview.errorCount} errors?` : "Apply paste"}</button>
               <button className="rounded-md border border-hairline px-3 py-1" onClick={() => setPastePreview(null)}>Cancel</button>
             </div>
           </div>
         </div>
+      )}
+
+      {entries.length > 0 && (
+        <section aria-label="Trial balance" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <h2 className="text-sm font-semibold">Trial balance <span className="font-normal text-ink-muted">from posted entries</span></h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {[...accountBalances(entries)].sort(([a], [b]) => a.localeCompare(b)).map(([account, balance]) => (
+              <li key={account} className="flex items-center gap-3">
+                <span>{account}</span>
+                <span className="money ms-auto">{balance < 0n ? `(${formatMoney(-balance, currency, locale)})` : formatMoney(balance, currency, locale)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
+            Debits equal credits across the ledger:{" "}
+            {[...accountBalances(entries).values()].reduce((n, b) => n + b, 0n) === 0n ? "yes, net zero" : "NO, investigate"}
+          </p>
+        </section>
       )}
 
       {help && (
@@ -698,7 +748,7 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
   totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean; statusLabel?: string;
 }) {
   return (
-    <div aria-live="polite" className="relative mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <div aria-live="polite" className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3 shadow-md">
       <AnimatePresence>
         {totals.balanced && (
           <m.span key="trace" aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left bg-proof-ok rtl:origin-right"
