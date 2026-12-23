@@ -199,6 +199,18 @@ try {
   await page.evaluate(() => { document.querySelector("details").open = true; });
   await page.getByText("Unlock period").click();
 
+  // Invoice: create, post to AR, record receipt.
+  await page.getByLabel("Contact").fill("Acme Pty");
+  await page.getByLabel("Document description").fill("Bookkeeping December");
+  await page.getByLabel("Document amount").fill("100000");
+  await page.getByLabel("Document tax code").selectOption("GST18");
+  await page.getByText("Add invoice").click();
+  await expectText("invoice created with tax total", "118,000.00");
+  await page.getByText("Post", { exact: true }).click();
+  await expectText("invoice posted", "INV-0001 posted");
+  await page.getByText("Record receipt").click();
+  await expectText("invoice paid", "paid in full");
+
   // Persistence: posted entries survive reload; mobile + dark render.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });

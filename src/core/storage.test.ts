@@ -16,7 +16,7 @@ describe("local persistence bundle", () => {
       lines: entry.lines.map((l) => ({ ...l })),
       entries: [entry],
       accounts: [{ code: "5000", name: "Rent", role: "expense" }],
-      recent: ["5000 Rent"], country: "PK", currency: "PKR", date: "2026-12-23", lockDate: null, attachments: [], status: "posted",
+      recent: ["5000 Rent"], country: "PK", currency: "PKR", date: "2026-12-23", lockDate: null, attachments: [], documents: [], contacts: [], status: "posted",
       draftId: "e1", reversesSeq: null,
     });
     const back = deserializeState(json);
@@ -27,7 +27,7 @@ describe("local persistence bundle", () => {
   });
   it("queued never restores as posted; corrupt data returns null", () => {
     const json = serializeState({
-      lines: [], entries: [], accounts: [], recent: [], country: "AU", currency: "AUD", date: "", lockDate: "2026-11-30", attachments: [],
+      lines: [], entries: [], accounts: [], recent: [], country: "AU", currency: "AUD", date: "", lockDate: "2026-11-30", attachments: [], documents: [], contacts: [],
       status: "queued", draftId: "d", reversesSeq: null,
     });
     expect(deserializeState(json)?.status).toBe("draft");
