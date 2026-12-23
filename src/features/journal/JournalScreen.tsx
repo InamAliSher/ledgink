@@ -33,6 +33,10 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
   const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
   const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
+  const [lastExportAt, setLastExportAt] = useState(() => {
+    try { return localStorage.getItem("ledgink.lastExport") ?? ""; } catch { return ""; }
+  });
+  const [storageKb, setStorageKb] = useState(0);
   const [currency, setCurrency] = useState<CurrencyCode>(
     (saved?.currency as CurrencyCode) || "PKR");
   const [journalDate, setJournalDate] = useState<CalendarDate>(() => {
@@ -75,6 +79,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           date: journalDate.toString(), lockDate, attachments, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
+        setStorageKb(Math.round(json.length / 1024));
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
@@ -92,6 +97,11 @@ export function JournalScreen({ locale }: { locale: string }) {
     a.download = `ledgink-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    try {
+      const now = new Date().toISOString();
+      localStorage.setItem("ledgink.lastExport", now);
+      setLastExportAt(now);
+    } catch { /* ignore */ }
     setAnnounce("Backup exported");
   };
 
@@ -553,6 +563,13 @@ export function JournalScreen({ locale }: { locale: string }) {
         </span>
         <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
+
+      {entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
+        <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
+          {lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
+          Books live only in this browser ({storageKb} KB). Export a backup from More.
+        </p>
+      )}
 
       {attachments.length > 0 && (
         <ul aria-label="Attachments" className="mt-3 flex flex-wrap gap-2 text-sm">
