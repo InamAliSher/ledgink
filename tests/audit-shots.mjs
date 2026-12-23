@@ -20,7 +20,7 @@ try {
   for (const [name, url, w, h] of shots) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     await page.goto(url, { waitUntil: "networkidle" });
-    await page.evaluate(() => localStorage.clear());
+    await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
     await page.reload({ waitUntil: "networkidle" });
     await wait(400);
     await page.screenshot({ path: `/tmp/audit-${name}.png` });
@@ -29,7 +29,7 @@ try {
   // Keypress-to-paint: 50 arrow moves, measure focus change latency.
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.reload({ waitUntil: "networkidle" });
   await page.getByText("More", { exact: true }).click(); await page.getByText("Load 20-line fixture").click();
   await page.click('[data-cell="0-0"]');
