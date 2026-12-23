@@ -1,0 +1,117 @@
+// Keyboard contract proof: drives the built app in headless Chrome.
+// Usage: npm run build && npm run test:keyboard
+import { spawn } from "node:child_process";
+import { chromium } from "playwright-core";
+
+const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
+const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"], { stdio: "ignore" });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+const check = (name, cond) => {
+  console.log(`${cond ? "PASS" : "FAIL"} ${name}`);
+  if (!cond) failures++;
+};
+
+try {
+  for (let i = 0; i < 30; i++) {
+    try { if ((await fetch("http://localhost:4173/")).ok) break; } catch { /* retry */ }
+    await wait(500);
+  }
+  const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+
+  const focusedCell = () => page.evaluate(() => document.activeElement?.getAttribute("data-cell"));
+  const proofText = () => page.evaluate(() => document.body.innerText);
+
+  await page.click('[data-cell="0-0"]');
+  check("click focuses cell 0-0", (await focusedCell()) === "0-0");
+  await page.keyboard.press("ArrowDown");
+  check("ArrowDown moves to 1-0", (await focusedCell()) === "1-0");
+  await page.keyboard.press("ArrowRight");
+  check("ArrowRight moves to 1-1", (await focusedCell()) === "1-1");
+  await page.keyboard.press("ArrowUp");
+  check("ArrowUp moves to 0-1", (await focusedCell()) === "0-1");
+
+  // Type-to-edit a description, Enter commits and moves down.
+  await page.keyboard.type("Rent December final");
+  await page.keyboard.press("Enter");
+  check("type+Enter commits and moves down", (await focusedCell()) === "1-1");
+  check("description saved", (await proofText()).includes("Rent December final"));
+
+  // Money expression in debit of row 3 (blank), then Alt+B on credit side row.
+  await page.click('[data-cell="2-2"]');
+  await page.keyboard.type("120*1.1");
+  await page.keyboard.press("Tab");
+  check("expression 120*1.1 = 132.00 in proof", (await proofText()).includes("132.00"));
+  check("Tab advances to credit cell", (await focusedCell()) === "2-3");
+
+  // Unbalanced now; Alt+B on a new line fills the difference.
+  await page.keyboard.press("Alt+Enter");
+  check("Alt+Enter adds line below", (await focusedCell()) === "3-0");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Alt+b");
+  await wait(300);
+  check("Alt+B balances the journal", (await proofText()).includes("✓ Balanced"));
+
+  // Duplicate + undo + redo.
+  await page.keyboard.press("Alt+d");
+  await wait(200);
+  check("Alt+D duplicates (now unbalanced)", (await proofText()).includes("✕ Unbalanced"));
+  await page.keyboard.press("Control+z");
+  await wait(200);
+  check("Ctrl+Z undo restores balance", (await proofText()).includes("✓ Balanced"));
+
+  // Account suggestion: type code prefix, ArrowDown highlights, Enter selects.
+  await page.click('[data-cell="2-0"]');
+  await page.keyboard.press("Delete");
+  await page.keyboard.type("101");
+  await wait(300);
+  const listVisible = await page.evaluate(() => !!document.querySelector('[role="listbox"]'));
+  check("account suggestions appear", listVisible);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await wait(200);
+  check("highlighted suggestion selected", (await proofText()).includes("Bank — Main"));
+
+  // Excess precision is flagged, not rounded.
+  await page.click('[data-cell="2-2"]');
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("10.005");
+  await page.keyboard.press("Enter");
+  await wait(200);
+  check("excess precision flagged", (await proofText()).includes("Nothing was rounded"));
+  await page.keyboard.press("Escape");
+
+  // Shortcut help.
+  await page.click('[data-cell="0-0"]');
+  await page.keyboard.press("Shift+Slash");
+  await wait(200);
+  check("? opens shortcut help", (await proofText()).includes("Keyboard shortcuts"));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.querySelector('[role="dialog"] button')?.click());
+
+  // 20-line fixture, keyboard-only traversal to last row.
+  await page.getByText("Load 20-line fixture").click();
+  await wait(300);
+  await page.click('[data-cell="0-0"]');
+  for (let i = 0; i < 19; i++) await page.keyboard.press("ArrowDown");
+  check("20-line fixture reachable by keyboard", (await focusedCell()) === "19-0");
+  check("20-line fixture balanced", (await proofText()).includes("✓ Balanced"));
+  await page.screenshot({ path: "/tmp/ledgink-phase1.png" });
+
+  // RTL: ArrowRight moves logically backwards (to previous column).
+  await page.goto("http://localhost:4173/?locale=ur-PK", { waitUntil: "networkidle" });
+  await page.click('[data-cell="0-1"]');
+  await page.keyboard.press("ArrowRight");
+  check("RTL ArrowRight moves to previous column", (await focusedCell()) === "0-0");
+  await page.screenshot({ path: "/tmp/ledgink-phase1-rtl.png" });
+
+  await browser.close();
+} finally {
+  preview.kill();
+}
+console.log(failures ? `${failures} FAILURES` : "ALL KEYBOARD CHECKS PASS");
+process.exit(failures ? 1 : 0);

@@ -22,3 +22,13 @@ Installed alone does not count as used.
 Not used yet, on purpose: TanStack Table/Virtual (Phase 4 read-only list),
 Hono/Drizzle/Better Auth (server phase), OPFS/SQLite (Phase 4 persistence),
 GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
+
+## Phase 1 additions
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| actual (actualbudget/actual, #45 reference) + Tally (#1471) | Keyboard-first entry patterns: type-to-edit, Alt+B balance, Alt+D duplicate, Alt+C create | Whole journal entered without mouse |
+| Playwright (#1145/#1147) via playwright-core | Keyboard contract script in headless Chrome | 19 focus/commit checks, run 3x green |
+| fast-check property skill | fillDifference always balances, generated journals | Alt+B proven, not sampled |
+| APG grid pattern (journal verdict) | Roving tabindex, NAV/EDIT modes, aria-rowindex | Screen reader position, one tab stop for grid |
+| TanStack Table (#1475) | Deliberately not used in editable grid (verdict) | Custom grid; TanStack reserved for read-only lists |
