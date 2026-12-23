@@ -12,10 +12,12 @@ import {
   postEntry, postingProblems, reversalLines, verifyChain,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
+import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
+import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { spring } from "../../motion/tokens";
 
-const COLS = ["Account", "Description", "Debit", "Credit"] as const;
-type Col = 0 | 1 | 2 | 3;
+const COLS = ["Account", "Description", "Tax", "Debit", "Credit"] as const;
+type Col = 0 | 1 | 2 | 3 | 4;
 const blank = (): JournalLine => ({ id: uuidv7(), account: "", description: "", amountMinor: 0n });
 const seed: JournalLine[] = [
   { id: uuidv7(), account: "5000 Rent", description: "Office rent — December", amountMinor: 8500000n },
@@ -58,6 +60,9 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [draftId, setDraftId] = useState(() => uuidv7());
   const [reversesSeq, setReversesSeq] = useState<number | null>(null);
   const [chainResult, setChainResult] = useState("");
+  const [country, setCountry] = useState("PK");
+  const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
+  const pack = packFor(country);
   const readOnly = status !== "draft";
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
@@ -147,8 +152,9 @@ export function JournalScreen({ locale }: { locale: string }) {
   const cellText = (line: JournalLine, c: Col): string => {
     if (c === 0) return line.account;
     if (c === 1) return line.description;
+    if (c === 2) return line.taxCode ?? "";
     const abs = line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
-    const show = c === 2 ? line.amountMinor > 0n : line.amountMinor < 0n;
+    const show = c === 3 ? line.amountMinor > 0n : line.amountMinor < 0n;
     return show ? formatMoney(abs, currency, locale) : "";
   };
 
@@ -176,7 +182,18 @@ export function JournalScreen({ locale }: { locale: string }) {
       dispatch({ type: "setDescription", id: line.id, description: editTextRef.current });
       return true;
     }
-    const side = focus.c === 2 ? 1n : -1n;
+    if (focus.c === 2) {
+      const code = editTextRef.current.trim().toUpperCase();
+      if (code && !pack.codes.some((t) => t.code === code)) {
+        setErrors((e) => ({ ...e, [line.id]: `Unknown ${country} tax code: ${code}` }));
+        setAnnounce(`Unknown ${country} tax code ${code}. Codes: ${pack.codes.map((t) => t.code).join(", ")}`);
+        return false;
+      }
+      setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
+      dispatch({ type: "setTax", id: line.id, taxCode: code });
+      return true;
+    }
+    const side = focus.c === 3 ? 1n : -1n;
     if (!editTextRef.current.trim()) {
       dispatch({ type: "setAmount", id: line.id, amountMinor: 0n });
       setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
@@ -199,8 +216,8 @@ export function JournalScreen({ locale }: { locale: string }) {
   const moveAfterCommit = (dr: number, dc: number) => {
     let r = focus.r + dr;
     let c = focus.c + dc;
-    if (c > 3) { c = 0; r += 1; }
-    if (c < 0) { c = 3; r -= 1; }
+    if (c > 4) { c = 0; r += 1; }
+    if (c < 0) { c = 4; r -= 1; }
     if (r >= lines.length) {
       const line = blank();
       dispatch({ type: "addLine", line, afterId: lines[lines.length - 1]?.id });
@@ -237,7 +254,7 @@ export function JournalScreen({ locale }: { locale: string }) {
     const nextId = ids[(idx + 1) % ids.length];
     const r = lines.findIndex((l) => l.id === nextId);
     if (r >= 0) {
-      focusCell(r, errors[nextId!] ? 2 : 0);
+      focusCell(r, errors[nextId!] ? 3 : 0);
       setAnnounce(errors[nextId!] ?? issues.find((i) => i.id === nextId)?.message ?? "Error");
     }
   };
@@ -248,6 +265,20 @@ export function JournalScreen({ locale }: { locale: string }) {
     // Shortcuts bind on event.code, never event.key (Urdu/Arabic layouts).
     if (readOnly && !(e.code.startsWith("Arrow") || e.code === "Tab" || e.code === "F8" || (e.shiftKey && e.code === "Slash"))) {
       if (e.key.length === 1 || e.code === "Enter" || e.code === "Delete") setAnnounce("Posted entries are read-only. Reverse to correct.");
+      return;
+    }
+    if (e.altKey && e.code === "KeyT") {
+      e.preventDefault();
+      const { drafts, unknownCodes } = computeTaxLines(lines, pack);
+      if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
+      if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
+      const taxLines: JournalLine[] = drafts.map((d) => ({
+        id: uuidv7(), account: d.account, description: d.description,
+        amountMinor: d.amountMinor, taxCode: undefined,
+      }));
+      const kept = lines.filter((l) => l.account.trim() || l.amountMinor !== 0n);
+      dispatch({ type: "replaceAll", lines: [...kept, ...taxLines, blank()] });
+      setAnnounce(`Added ${taxLines.length} tax line${taxLines.length > 1 ? "s" : ""} from ${country} pack ${pack.version}`);
       return;
     }
     if (e.altKey && e.code === "KeyB" && line) {
@@ -318,7 +349,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       case "ArrowRight": e.preventDefault(); moveAfterCommit(0, nextCol); break;
       case "ArrowLeft": e.preventDefault(); moveAfterCommit(0, -nextCol); break;
       case "Home": e.preventDefault(); focusCell(focus.r, 0); break;
-      case "End": e.preventDefault(); focusCell(focus.r, 3); break;
+      case "End": e.preventDefault(); focusCell(focus.r, 4); break;
       case "Tab": e.preventDefault(); moveAfterCommit(0, e.shiftKey ? -1 : 1); break;
       case "Enter": case "F2": e.preventDefault(); startEdit(); break;
       case "Slash":
@@ -329,6 +360,7 @@ export function JournalScreen({ locale }: { locale: string }) {
         if (line) {
           if (focus.c === 0) dispatch({ type: "setAccount", id: line.id, account: "" });
           else if (focus.c === 1) dispatch({ type: "setDescription", id: line.id, description: "" });
+          else if (focus.c === 2) dispatch({ type: "setTax", id: line.id, taxCode: "" });
           else dispatch({ type: "setAmount", id: line.id, amountMinor: 0n });
         }
         break;
@@ -368,6 +400,12 @@ export function JournalScreen({ locale }: { locale: string }) {
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">Period: open</span>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{currency}</span>
+        <label className="text-xs text-ink-muted">Tax pack
+          <select aria-label="Country tax pack" value={country} onChange={(e) => setCountry(e.target.value)}
+            className="ms-1 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs">
+            {COUNTRY_PACKS.map((p) => <option key={p.country} value={p.country}>{p.country} {p.version}</option>)}
+          </select>
+        </label>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -378,6 +416,19 @@ export function JournalScreen({ locale }: { locale: string }) {
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
           Load 20-line fixture
+        </button>
+        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
+          onClick={() => {
+            const { drafts, unknownCodes } = computeTaxLines(lines, pack);
+            if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
+            if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
+            const kept = lines.filter((l) => l.account.trim() || l.amountMinor !== 0n);
+            dispatch({ type: "replaceAll", lines: [...kept, ...drafts.map((d) => ({
+              id: uuidv7(), account: d.account, description: d.description, amountMinor: d.amountMinor,
+            })), blank()] });
+            setAnnounce(`Added ${drafts.length} tax lines from ${country} pack`);
+          }}>
+          Add tax lines <kbd className="text-xs text-ink-muted">Alt+T</kbd>
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
           Shortcuts <kbd className="text-xs text-ink-muted">?</kbd>
@@ -392,7 +443,7 @@ export function JournalScreen({ locale }: { locale: string }) {
             Reverse #{currentEntry.seq}
           </button>
         )}
-        <span className="ms-auto self-center text-xs text-ink-muted">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · F8 next error</span>
+        <span className="ms-auto self-center text-xs text-ink-muted">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
 
       {(issues.length > 0 || Object.keys(errors).length > 0) && (
@@ -406,7 +457,14 @@ export function JournalScreen({ locale }: { locale: string }) {
 
       <div ref={gridRef} role="grid" aria-label="Journal lines" aria-rowcount={lines.length}
         className="relative mt-4 overflow-visible rounded-lg border border-hairline bg-paper-raised"
-        onKeyDown={onGridKeyDown}>
+        onKeyDown={onGridKeyDown}
+        onPaste={(e) => {
+          if (readOnly) return;
+          const text = e.clipboardData.getData("text/plain");
+          if (!text.includes("\t") && !text.includes("\n")) return;
+          e.preventDefault();
+          setPastePreview(parsePaste(text, currency));
+        }}>
         <AnimatePresence>
           {status === "posted" && currentEntry && (
             <m.div key={`stamp-${currentEntry.seq}`} aria-hidden
@@ -424,15 +482,15 @@ export function JournalScreen({ locale }: { locale: string }) {
             </m.div>
           )}
         </AnimatePresence>
-        <div role="row" className="grid grid-cols-[1.4fr_1.6fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
+        <div role="row" className="grid grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
           <span aria-hidden />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
-            className="grid grid-cols-[1.4fr_1.6fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
+            className="grid grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
             style={{ minHeight: "var(--row-height)" }}>
-            {([0, 1, 2, 3] as Col[]).map((c) => {
+            {([0, 1, 2, 3, 4] as Col[]).map((c) => {
               const isFocus = focus.r === r && focus.c === c;
               const editing = isFocus && mode === "edit";
               return (
@@ -442,14 +500,14 @@ export function JournalScreen({ locale }: { locale: string }) {
                   onFocus={() => { if (mode === "nav") setFocus({ r, c }); }}
                   onClick={() => focusCell(r, c)}
                   onDoubleClick={() => { setFocus({ r, c }); setEditText(cellText(line, c)); setMode("edit"); }}
-                  className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 2 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
+                  className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 3 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
                       <input data-edit-input aria-label={`Edit ${COLS[c]}`} value={editText}
                         onFocus={(e) => { const n = e.currentTarget.value.length; e.currentTarget.setSelectionRange(n, n); }}
                         onChange={(e) => { setEditText(e.target.value); setHighlight(-1); }}
                         onBlur={(e) => { if (gridRef.current?.contains(e.relatedTarget as Node)) return; if (commit()) setMode("nav"); }}
-                        className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 2 ? "money" : ""}`} />
+                        className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 3 ? "money" : ""}`} />
                       {c === 0 && suggestions.length > 0 && (
                         <ul role="listbox" aria-label="Account suggestions"
                           className="absolute start-0 top-full z-20 mt-1 w-72 rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
@@ -519,12 +577,49 @@ export function JournalScreen({ locale }: { locale: string }) {
         </section>
       )}
 
+      {pastePreview && (
+        <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setPastePreview(null)}>
+          <div role="dialog" aria-label="Paste preview" className="max-h-[80vh] w-[42rem] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-semibold">Paste preview</h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              {pastePreview.rows.length} rows from row {focus.r + 1}.
+              {pastePreview.errorCount ? ` ${pastePreview.errorCount} cell errors, shown below. Nothing applies until you confirm.` : " No errors."}
+            </p>
+            <table className="mt-3 w-full text-sm">
+              <thead><tr className="text-start text-xs text-ink-muted"><th>Account</th><th>Description</th><th>Tax</th><th className="text-end">Debit</th><th className="text-end">Credit</th></tr></thead>
+              <tbody>
+                {pastePreview.rows.map((row, i) => (
+                  <tr key={i} className="border-t border-hairline">
+                    <td>{row.account}</td><td>{row.description}</td><td>{row.taxCode}</td>
+                    <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
+                    <td className="money">{row.credit ? formatMoney(row.credit, currency, locale) : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pastePreview.rows.flatMap((r) => r.errors).map((err, i) => (
+              <p key={i} className="mt-1 text-sm text-proof-bad">{err}</p>
+            ))}
+            <div className="mt-4 flex gap-2">
+              <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-white"
+                onClick={() => {
+                  dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
+                  setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
+                  setPastePreview(null);
+                  focusCell(focus.r, 0);
+                }}>Apply paste</button>
+              <button className="rounded-md border border-hairline px-3 py-1" onClick={() => setPastePreview(null)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {help && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setHelp(false)}>
           <div role="dialog" aria-label="Keyboard shortcuts" className="w-96 rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-semibold">Keyboard shortcuts</h2>
             <dl className="mt-3 space-y-1 text-sm">
-              {[["Arrows / Tab", "Move between cells"], ["Type / Enter / F2", "Edit cell"], ["Enter (editing)", "Commit, move down"], ["Tab (editing)", "Commit, move next"], ["Esc", "Cancel edit"], ["Alt+B", "Fill balancing amount on this line"], ["Alt+D", "Duplicate line"], ["Alt+C", "Create account from typed text"], ["Alt+Enter", "Add line below"], ["F8", "Jump to next error"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Delete", "Clear cell"]].map(([k, v]) => (
+              {[["Arrows / Tab", "Move between cells"], ["Type / Enter / F2", "Edit cell"], ["Enter (editing)", "Commit, move down"], ["Tab (editing)", "Commit, move next"], ["Esc", "Cancel edit"], ["Alt+B", "Fill balancing amount on this line"], ["Alt+D", "Duplicate line"], ["Alt+C", "Create account from typed text"], ["Alt+Enter", "Add line below"], ["Alt+T", "Add tax lines from pack"], ["Ctrl+V", "Paste rows with preview"], ["F8", "Jump to next error"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Delete", "Clear cell"]].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4"><dt className="font-mono text-xs">{k}</dt><dd className="text-ink-muted">{v}</dd></div>
               ))}
             </dl>

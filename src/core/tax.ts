@@ -1,0 +1,137 @@
+// Tax as data: country packs are versioned bundles, zero country code in
+// core. Rounding is half-up at group level (pack carries the mode).
+// Zero-rated, exempt and out-of-scope stay distinct codes, never merged.
+import type { JournalLine } from "./journal";
+
+export interface TaxComponent {
+  name: string;
+  rateBps: number; // basis points, 1000 = 10%
+  account: string; // semantic account label the tax line posts to
+}
+export interface TaxCode {
+  code: string;
+  label: string;
+  kind: "standard" | "zero" | "exempt" | "out_of_scope" | "reverse_charge";
+  inclusive: boolean; // line amount already includes tax
+  components: TaxComponent[];
+}
+export interface CountryPack {
+  country: string;
+  version: string;
+  rounding: "half_up";
+  codes: TaxCode[];
+}
+
+export const COUNTRY_PACKS: CountryPack[] = [
+  {
+    country: "AU", version: "2026.1", rounding: "half_up",
+    codes: [
+      { code: "GST", label: "GST 10%", kind: "standard", inclusive: false,
+        components: [{ name: "GST", rateBps: 1000, account: "2100 Tax payable" }] },
+      { code: "GST-INC", label: "GST 10% incl.", kind: "standard", inclusive: true,
+        components: [{ name: "GST", rateBps: 1000, account: "2100 Tax payable" }] },
+      { code: "FRE", label: "GST-free", kind: "zero", inclusive: false, components: [] },
+      { code: "EXP", label: "Export", kind: "out_of_scope", inclusive: false, components: [] },
+    ],
+  },
+  {
+    country: "PK", version: "2026.1", rounding: "half_up",
+    codes: [
+      { code: "GST18", label: "Sales tax 18%", kind: "standard", inclusive: false,
+        components: [{ name: "Sales tax", rateBps: 1800, account: "2100 Tax payable" }] },
+      { code: "GST18-INC", label: "Sales tax 18% incl.", kind: "standard", inclusive: true,
+        components: [{ name: "Sales tax", rateBps: 1800, account: "2100 Tax payable" }] },
+      { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
+      { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+    ],
+  },
+  {
+    country: "GB", version: "2026.1", rounding: "half_up",
+    codes: [
+      { code: "VAT20", label: "VAT 20%", kind: "standard", inclusive: false,
+        components: [{ name: "VAT", rateBps: 2000, account: "2100 Tax payable" }] },
+      { code: "VAT5", label: "VAT 5%", kind: "standard", inclusive: false,
+        components: [{ name: "VAT", rateBps: 500, account: "2100 Tax payable" }] },
+      { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
+      { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+      { code: "RC", label: "Reverse charge", kind: "reverse_charge", inclusive: false,
+        components: [{ name: "VAT RC", rateBps: 2000, account: "2100 Tax payable" }] },
+    ],
+  },
+  {
+    country: "IN", version: "2026.1", rounding: "half_up",
+    codes: [
+      // Parallel components: CGST + SGST each half of 18%.
+      { code: "GST18", label: "GST 18% (CGST+SGST)", kind: "standard", inclusive: false,
+        components: [
+          { name: "CGST", rateBps: 900, account: "2100 Tax payable" },
+          { name: "SGST", rateBps: 900, account: "2100 Tax payable" },
+        ] },
+      { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
+      { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+    ],
+  },
+];
+
+export const packFor = (country: string): CountryPack =>
+  COUNTRY_PACKS.find((p) => p.country === country) ?? COUNTRY_PACKS[0]!;
+
+/** Half-up division for possibly-negative bigint numerator. */
+export function divHalfUp(numerator: bigint, denominator: bigint): bigint {
+  const sign = numerator < 0n ? -1n : 1n;
+  const abs = numerator < 0n ? -numerator : numerator;
+  return sign * ((abs * 2n + denominator) / (denominator * 2n));
+}
+
+export interface TaxLineDraft {
+  account: string;
+  description: string;
+  amountMinor: bigint;
+  taxCode: string;
+}
+
+/**
+ * Group lines by tax code, compute tax per component at group level.
+ * Exclusive: tax = net * rate. Inclusive: tax = gross * rate / (1 + rate).
+ * Sign follows the source lines, so a sale credits tax payable and a
+ * purchase debits it. Reverse charge emits a self-cancelling pair.
+ */
+export function computeTaxLines(
+  lines: readonly JournalLine[],
+  pack: CountryPack,
+): { drafts: TaxLineDraft[]; unknownCodes: string[] } {
+  const groups = new Map<string, bigint>();
+  const unknownCodes: string[] = [];
+  for (const line of lines) {
+    if (!line.taxCode) continue;
+    const code = pack.codes.find((c) => c.code === line.taxCode);
+    if (!code) { unknownCodes.push(line.taxCode); continue; }
+    groups.set(code.code, (groups.get(code.code) ?? 0n) + line.amountMinor);
+  }
+  const drafts: TaxLineDraft[] = [];
+  for (const [codeName, base] of groups) {
+    const code = pack.codes.find((c) => c.code === codeName)!;
+    for (const component of code.components) {
+      const rate = BigInt(component.rateBps);
+      const tax = code.inclusive
+        ? divHalfUp(base * rate, 10_000n + rate)
+        : divHalfUp(base * rate, 10_000n);
+      if (tax === 0n) continue;
+      drafts.push({
+        account: component.account,
+        description: `${component.name} on ${code.label} (${pack.country} pack ${pack.version})`,
+        amountMinor: tax,
+        taxCode: code.code,
+      });
+      if (code.kind === "reverse_charge") {
+        drafts.push({
+          account: component.account,
+          description: `${component.name} reverse-charge offset (${pack.country} pack ${pack.version})`,
+          amountMinor: -tax,
+          taxCode: code.code,
+        });
+      }
+    }
+  }
+  return { drafts, unknownCodes: [...new Set(unknownCodes)] };
+}

@@ -41,16 +41,17 @@ try {
   check(`description saved (cell: ${JSON.stringify(descCell)})`, (await proofText()).includes("Rent December final"));
 
   // Money expression in debit of row 3 (blank), then Alt+B on credit side row.
-  await page.click('[data-cell="2-2"]');
+  await page.click('[data-cell="2-3"]');
   await page.keyboard.type("120*1.1", { delay: 10 });
   await page.keyboard.press("Tab");
-  const debitCell = await page.evaluate(() => document.querySelector('[data-cell="2-2"]')?.textContent);
+  const debitCell = await page.evaluate(() => document.querySelector('[data-cell="2-3"]')?.textContent);
   check(`expression 120*1.1 = 132.00 in proof (cell: ${JSON.stringify(debitCell)})`, (await proofText()).includes("132.00"));
-  check("Tab advances to credit cell", (await focusedCell()) === "2-3");
+  check("Tab advances to credit cell", (await focusedCell()) === "2-4");
 
   // Unbalanced now; Alt+B on a new line fills the difference.
   await page.keyboard.press("Alt+Enter");
   check("Alt+Enter adds line below", (await focusedCell()) === "3-0");
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Alt+b");
@@ -78,7 +79,7 @@ try {
   check("highlighted suggestion selected", (await proofText()).includes("Bank — Main"));
 
   // Excess precision is flagged, not rounded.
-  await page.click('[data-cell="2-2"]');
+  await page.click('[data-cell="2-3"]');
   await page.keyboard.press("Enter");
   await page.keyboard.press("Control+a");
   await page.keyboard.type("10.005");
@@ -94,6 +95,24 @@ try {
   check("? opens shortcut help", (await proofText()).includes("Keyboard shortcuts"));
   await page.keyboard.press("Escape");
   await page.evaluate(() => document.querySelector('[role="dialog"] button')?.click());
+
+  // Paste with preview, then tax lines from the PK pack.
+  await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.click('[data-cell="0-0"]');
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "5000 Rent\tDecember\tGST18\t100,000.00\t\n1010 Bank — Main\t\t\t\t100,000.00");
+    document.querySelector('[role="grid"]').dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await wait(300);
+  check("paste preview shown, nothing applied yet", (await proofText()).includes("Paste preview"));
+  await page.getByText("Apply paste").click();
+  await wait(300);
+  check("paste applied with tax code", (await proofText()).includes("GST18"));
+  await page.keyboard.press("Alt+t");
+  await wait(300);
+  check("Alt+T adds 18% tax line", (await proofText()).includes("18,000.00"));
 
   // Posting: seed journal is balanced; post it, queued then posted.
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
