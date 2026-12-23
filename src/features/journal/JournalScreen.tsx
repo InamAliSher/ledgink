@@ -8,6 +8,10 @@ import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../c
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
+import {
+  postEntry, postingProblems, reversalLines, verifyChain,
+  type EntryStatus, type PostedEntry,
+} from "../../core/ledger";
 import { spring } from "../../motion/tokens";
 
 const COLS = ["Account", "Description", "Debit", "Credit"] as const;
@@ -36,12 +40,67 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [recent, setRecent] = useState<string[]>([]);
   const [currency] = useState<CurrencyCode>("PKR");
   const [focus, setFocus] = useState<{ r: number; c: Col }>({ r: 0, c: 0 });
-  const [mode, setMode] = useState<"nav" | "edit">("nav");
-  const [editText, setEditText] = useState("");
+  const [mode, setModeState] = useState<"nav" | "edit">("nav");
+  // Synchronous mirror: a second keystroke can arrive before React renders
+  // EDIT mode, and it must append, never restart the edit and drop char one.
+  const modeRef = useRef<"nav" | "edit">("nav");
+  const setMode = (m: "nav" | "edit") => { modeRef.current = m; setModeState(m); };
+  const [editText, setEditTextState] = useState("");
+  const editTextRef = useRef("");
+  const editStartedAt = useRef(0);
+  const setEditText = (t: string) => { editTextRef.current = t; setEditTextState(t); };
   const [highlight, setHighlight] = useState(-1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [status, setStatus] = useState<EntryStatus>("draft");
+  const [entries, setEntries] = useState<PostedEntry[]>([]);
+  const [draftId, setDraftId] = useState(() => uuidv7());
+  const [reversesSeq, setReversesSeq] = useState<number | null>(null);
+  const [chainResult, setChainResult] = useState("");
+  const readOnly = status !== "draft";
+  const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
+  const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
+
+  const post = () => {
+    if (readOnly) return;
+    if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
+    setStatus("queued");
+    setAnnounce("Queued in the local outbox. Not posted yet.");
+    // Honest queued state: the entry sits in the outbox, then the local
+    // ledger accepts it. No server exists yet and the UI says so.
+    window.setTimeout(() => {
+      void postEntry(entries, {
+        id: draftId, idempotencyKey: draftId, currency, lines, reversesSeq,
+      }).then(({ entry }) => {
+        setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
+        setStatus("posted");
+        setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}`);
+      }).catch((err: Error) => {
+        setStatus("draft");
+        setAnnounce(`Posting failed: ${err.message}`);
+      });
+    }, 650);
+  };
+
+  const newEntry = () => {
+    setErrors({});
+    setReversesSeq(null);
+    setDraftId(uuidv7());
+    setStatus("draft");
+    dispatch({ type: "replaceAll", lines: [blank(), blank()] });
+    focusCell(0, 0);
+  };
+
+  const reverseEntry = (entry: PostedEntry) => {
+    setErrors({});
+    setReversesSeq(entry.seq);
+    setDraftId(uuidv7());
+    setStatus("draft");
+    dispatch({ type: "replaceAll", lines: reversalLines(entry, uuidv7) });
+    setAnnounce(`Reversal draft for entry ${entry.seq}. Review, then post.`);
+    focusCell(0, 0);
+  };
   const gridRef = useRef<HTMLDivElement>(null);
   const lines = state.lines;
   const totals = useMemo(() => proofTotals(lines), [lines]);
@@ -50,11 +109,22 @@ export function JournalScreen({ locale }: { locale: string }) {
   // Keep DOM focus glued to the logical focus after every render, so rapid
   // key repeat and newly added rows never lose the caret.
   useEffect(() => {
-    if (mode === "nav") {
+    if (modeRef.current === "nav") {
       const el = gridRef.current?.querySelector<HTMLElement>(`[data-cell="${focus.r}-${focus.c}"]`);
       if (el && document.activeElement !== el && gridRef.current?.contains(document.activeElement)) el.focus();
     }
   }, [focus, mode, lines.length]);
+
+  useEffect(() => {
+    if (mode !== "edit") return;
+    const input = gridRef.current?.querySelector<HTMLInputElement>("[data-edit-input]");
+    if (input && document.activeElement !== input) {
+      input.focus();
+      input.value = editTextRef.current;
+      const n = input.value.length;
+      input.setSelectionRange(n, n);
+    }
+  }, [mode, focus]);
 
   const suggestions = useMemo(
     () => (mode === "edit" && focus.c === 0 ? rankAccounts(accounts, editText, recent) : []),
@@ -83,8 +153,10 @@ export function JournalScreen({ locale }: { locale: string }) {
   };
 
   const startEdit = (initial?: string) => {
+    if (readOnly) { setAnnounce("Posted entries are read-only. Reverse to correct."); return; }
     const line = lines[focus.r];
     if (!line) return;
+    editStartedAt.current = performance.now();
     setEditText(initial ?? cellText(line, focus.c));
     setHighlight(-1);
     setMode("edit");
@@ -95,22 +167,22 @@ export function JournalScreen({ locale }: { locale: string }) {
     if (!line) return true;
     if (focus.c === 0) {
       const chosen = highlight >= 0 && suggestions[highlight]
-        ? accountLabel(suggestions[highlight]!) : editText.trim();
+        ? accountLabel(suggestions[highlight]!) : editTextRef.current.trim();
       dispatch({ type: "setAccount", id: line.id, account: chosen });
       if (chosen) setRecent((r) => [chosen, ...r.filter((x) => x !== chosen)].slice(0, 10));
       return true;
     }
     if (focus.c === 1) {
-      dispatch({ type: "setDescription", id: line.id, description: editText });
+      dispatch({ type: "setDescription", id: line.id, description: editTextRef.current });
       return true;
     }
     const side = focus.c === 2 ? 1n : -1n;
-    if (!editText.trim()) {
+    if (!editTextRef.current.trim()) {
       dispatch({ type: "setAmount", id: line.id, amountMinor: 0n });
       setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
       return true;
     }
-    const parsed = parseMoney(editText, currency);
+    const parsed = parseMoney(editTextRef.current, currency);
     if (!parsed.ok) {
       setErrors((e) => ({ ...e, [line.id]: parsed.error }));
       setAnnounce(parsed.error);
@@ -174,6 +246,10 @@ export function JournalScreen({ locale }: { locale: string }) {
     if (e.nativeEvent.isComposing) return; // IME guard first
     const line = lines[focus.r];
     // Shortcuts bind on event.code, never event.key (Urdu/Arabic layouts).
+    if (readOnly && !(e.code.startsWith("Arrow") || e.code === "Tab" || e.code === "F8" || (e.shiftKey && e.code === "Slash"))) {
+      if (e.key.length === 1 || e.code === "Enter" || e.code === "Delete") setAnnounce("Posted entries are read-only. Reverse to correct.");
+      return;
+    }
     if (e.altKey && e.code === "KeyB" && line) {
       e.preventDefault();
       if (mode === "edit" && !commit()) return;
@@ -207,11 +283,17 @@ export function JournalScreen({ locale }: { locale: string }) {
       return;
     }
 
-    if (mode === "edit") {
+    if (modeRef.current === "edit") {
+      if ((e.ctrlKey || e.metaKey) && e.code === "KeyA" && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+        setEditText("");
+        gridRef.current?.querySelector<HTMLInputElement>("[data-edit-input]")?.focus();
+        return;
+      }
       // Rapid typing can outrun the edit input mounting; never drop a key.
       if (!(e.target instanceof HTMLInputElement) && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        setEditText((t) => t + e.key);
+        setEditText(editTextRef.current + e.key);
         setHighlight(-1);
         return;
       }
@@ -263,7 +345,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-xl font-semibold">Journal entry</h1>
-          <p className="text-sm text-ink-muted">Draft · Local only · not server-confirmed · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
+          <p className="text-sm text-ink-muted">{status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed{reversesSeq ? ` · reverses #${reversesSeq}` : ""} · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
         </div>
         <DatePicker aria-label="Journal date" className="ms-auto">
           <Label className="text-xs text-ink-muted">Date</Label>
@@ -289,17 +371,27 @@ export function JournalScreen({ locale }: { locale: string }) {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
-        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft"
+        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { dispatch({ type: "addLine", line: blank(), afterId: lines[focus.r]?.id }); focusCell(focus.r + 1, 0, true); }}>
           Add line <kbd className="text-xs text-ink-muted">Alt+Enter</kbd>
         </button>
-        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft"
+        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
           Load 20-line fixture
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
           Shortcuts <kbd className="text-xs text-ink-muted">?</kbd>
         </button>
+        <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-white disabled:opacity-40"
+          onClick={post} title={problems.length ? problems.join("; ") : "Post this journal"}>
+          {status === "queued" ? "Queued…" : "Post entry"}
+        </button>
+        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={newEntry}>New entry</button>
+        {status === "posted" && currentEntry && (
+          <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => reverseEntry(currentEntry)}>
+            Reverse #{currentEntry.seq}
+          </button>
+        )}
         <span className="ms-auto self-center text-xs text-ink-muted">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · F8 next error</span>
       </div>
 
@@ -315,6 +407,23 @@ export function JournalScreen({ locale }: { locale: string }) {
       <div ref={gridRef} role="grid" aria-label="Journal lines" aria-rowcount={lines.length}
         className="relative mt-4 overflow-visible rounded-lg border border-hairline bg-paper-raised"
         onKeyDown={onGridKeyDown}>
+        <AnimatePresence>
+          {status === "posted" && currentEntry && (
+            <m.div key={`stamp-${currentEntry.seq}`} aria-hidden
+              className="pointer-events-none absolute end-64 top-8 z-10 -rotate-6 rounded border-2 border-proof-ok px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-proof-ok"
+              initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 0.9 }} exit={{ opacity: 0 }}
+              transition={spring.stamp}>
+              Posted #{currentEntry.seq}
+            </m.div>
+          )}
+          {status === "queued" && (
+            <m.div key="queued" aria-hidden
+              className="pointer-events-none absolute end-64 top-8 z-10 -rotate-6 rounded border-2 border-warning px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-warning"
+              initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} exit={{ opacity: 0 }}>
+              Queued
+            </m.div>
+          )}
+        </AnimatePresence>
         <div role="row" className="grid grid-cols-[1.4fr_1.6fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
           <span aria-hidden />
@@ -336,9 +445,10 @@ export function JournalScreen({ locale }: { locale: string }) {
                   className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 2 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
-                      <input autoFocus aria-label={`Edit ${COLS[c]}`} value={editText}
+                      <input data-edit-input aria-label={`Edit ${COLS[c]}`} value={editText}
+                        onFocus={(e) => { const n = e.currentTarget.value.length; e.currentTarget.setSelectionRange(n, n); }}
                         onChange={(e) => { setEditText(e.target.value); setHighlight(-1); }}
-                        onBlur={() => { if (commit()) setMode("nav"); }}
+                        onBlur={(e) => { if (gridRef.current?.contains(e.relatedTarget as Node)) return; if (commit()) setMode("nav"); }}
                         className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 2 ? "money" : ""}`} />
                       {c === 0 && suggestions.length > 0 && (
                         <ul role="listbox" aria-label="Account suggestions"
@@ -380,7 +490,34 @@ export function JournalScreen({ locale }: { locale: string }) {
       <p className="mt-2 text-xs text-ink-muted">Expressions like <code className="font-mono">120*1.1</code> parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.</p>
       <p aria-live="polite" className="sr-only">{announce}</p>
 
-      <ProofBar totals={totals} currency={currency} locale={locale} valid={valid} />
+      <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
+        statusLabel={status === "draft" ? "Draft · Local" : status === "queued" ? "Queued · Local outbox" : "Posted · Local ledger"} />
+
+      {entries.length > 0 && (
+        <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <div className="flex items-center gap-3">
+            <h2 className="text-sm font-semibold">Posted entries</h2>
+            <button className="text-xs underline" onClick={() => {
+              void verifyChain(entries).then((r) =>
+                setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
+            }}>Verify hash chain</button>
+            {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
+          </div>
+          <ul className="mt-2 space-y-1 text-sm">
+            {entries.map((entry) => (
+              <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
+                <span className="font-mono">#{entry.seq}</span>
+                <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
+                {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
+                <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
+                <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
+                <button className="ms-auto text-xs underline" onClick={() => reverseEntry(entry)}>Reverse</button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-ink-muted">Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.</p>
+        </section>
+      )}
 
       {help && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setHelp(false)}>
@@ -399,8 +536,8 @@ export function JournalScreen({ locale }: { locale: string }) {
   );
 }
 
-export function ProofBar({ totals, currency, locale, valid }: {
-  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean;
+export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft · Local" }: {
+  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean; statusLabel?: string;
 }) {
   return (
     <div aria-live="polite" className="relative mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -416,7 +553,7 @@ export function ProofBar({ totals, currency, locale, valid }: {
       <span className={`ms-auto inline-flex items-center gap-1.5 text-sm font-medium ${totals.balanced ? "text-proof-ok" : "text-proof-bad"}`}>
         {totals.balanced ? "✓ Balanced" : "✕ Unbalanced"}
       </span>
-      <span className="text-xs text-ink-muted">{valid ? "Valid" : "Needs attention"} · Draft · Local</span>
+      <span className="text-xs text-ink-muted">{valid ? "Valid" : "Needs attention"} · {statusLabel}</span>
     </div>
   );
 }

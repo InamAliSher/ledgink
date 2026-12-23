@@ -32,3 +32,12 @@ GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
 | fast-check property skill | fillDifference always balances, generated journals | Alt+B proven, not sampled |
 | APG grid pattern (journal verdict) | Roving tabindex, NAV/EDIT modes, aria-rowindex | Screen reader position, one tab stop for grid |
 | TanStack Table (#1475) | Deliberately not used in editable grid (verdict) | Custom grid; TanStack reserved for read-only lists |
+
+## Phase 2 additions
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| beancount (#146) + hledger (#697) reference | Append-only journal, correction by reversal, never edit posted | Posted entry read-only, Reverse creates linked draft |
+| medici (#908) reference | Double-entry posting rules: balanced, at least two lines, non-zero | Post refuses with named problems |
+| python-accounting hash-chain work (Inam's PRs) | SHA-256 canonical hash + prev-hash link, verify walks chain | Entry list shows hashes, Verify hash chain button |
+| Motion stamp token (Phase 0 playground) | Queued then Posted stamp over the grid | Honest state change you can see, reduced-motion safe |
