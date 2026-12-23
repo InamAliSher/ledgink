@@ -530,6 +530,17 @@ export function JournalScreen({ locale }: { locale: string }) {
         <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
 
+      {status === "draft" && backdateWarning(entries, journalDate.toString()) && (
+        <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
+          {backdateWarning(entries, journalDate.toString())}. Posting is allowed; the entry will sit before later journals.
+        </p>
+      )}
+      {status === "draft" && lockDate && journalDate.toString() <= lockDate && (
+        <p className="mt-3 rounded-md border border-proof-bad px-3 py-1 text-sm text-proof-bad">
+          Period locked to {lockDate}. This journal cannot post on {journalDate.toString()}.
+        </p>
+      )}
+
       {(issues.length > 0 || Object.keys(errors).length > 0) && (
         <div role="alert" className="mt-3 rounded-lg border border-warning/50 bg-paper-raised px-4 py-2 text-sm">
           {[...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4).map((msg, i) => (
