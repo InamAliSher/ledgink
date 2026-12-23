@@ -17,7 +17,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { BankPanel, ContactsChart, Documents, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { BankPanel, ContactsChart, Documents, OpeningBalances, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import {
   docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -931,6 +931,30 @@ export function JournalScreen({ locale }: { locale: string }) {
           setAnnounce("Journal draft created from bank line. Choose the other account.");
           focusCell(1, 0, true);
         }} />
+      <OpeningBalances chart={accounts} onPost={(rows) => {
+        const parsed = rows.filter((r) => r.account && r.amount.trim())
+          .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
+        if (!parsed.length || parsed.some((r) => !r.parsed.ok)) {
+          setAnnounce("Opening balances need an account and a valid amount on every row");
+          return;
+        }
+        const lines = parsed.map((r) => ({
+          id: uuidv7(), account: r.account, description: "Opening balance",
+          amountMinor: r.parsed.ok ? r.parsed.amountMinor : 0n,
+        }));
+        const difference = -lines.reduce((n, l) => n + l.amountMinor, 0n);
+        if (difference !== 0n) {
+          lines.push({ id: uuidv7(), account: "3100 Retained earnings",
+            description: "Opening balance difference", amountMinor: difference });
+        }
+        void postEntry(entries, {
+          id: uuidv7(), idempotencyKey: `opening-${Date.now()}`,
+          date: journalDate.toString(), lockDate, currency, lines,
+        }).then(({ entry }) => {
+          setEntries((prev) => [...prev, entry]);
+          setAnnounce(`Opening balances posted as entry #${entry.seq}`);
+        }).catch((err: Error) => setAnnounce(err.message));
+      }} />
       <ContactsChart contacts={contacts} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
         onAddContact={(name) => {
