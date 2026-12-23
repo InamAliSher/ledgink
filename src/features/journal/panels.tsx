@@ -1,0 +1,149 @@
+// Journal panels: posted entries, paste preview, trial balance,
+// shortcut help and the pinned proof bar. Split from JournalScreen
+// in the top-notch audit so the grid component stays focused.
+import { AnimatePresence } from "motion/react";
+import { m } from "motion/react";
+import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
+import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
+import type { PastePreview } from "../../core/paste";
+import { spring } from "../../motion/tokens";
+
+export function PostedEntries({ entries, currency, locale, chainResult, setChainResult, onReverse }: {
+  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+  chainResult: string; setChainResult: (v: string) => void;
+  onReverse: (entry: PostedEntry) => void;
+}) {
+  if (!entries.length) return null;
+  return (
+        <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <div className="flex items-center gap-3">
+            <h2 className="text-sm font-semibold">Posted entries</h2>
+            <button className="text-xs underline" onClick={() => {
+              void verifyChain(entries).then((r) =>
+                setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
+            }}>Verify hash chain</button>
+            {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
+          </div>
+          <ul className="mt-2 space-y-1 text-sm">
+            {entries.map((entry) => (
+              <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
+                <span className="font-mono">#{entry.seq}</span>
+                <span className="text-ink-muted">{entry.date}</span>
+                <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
+                {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
+                <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
+                <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
+                <button className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>Reverse</button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-ink-muted">Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.</p>
+        </section>
+  );
+}
+
+export function PasteDialog({ preview, startRow, currency, locale, confirmErrors, onApply, onCancel }: {
+  preview: PastePreview; startRow: number; currency: CurrencyCode; locale: string;
+  confirmErrors: boolean; onApply: () => void; onCancel: () => void;
+}) {
+  const pastePreview = preview;
+  const pasteConfirmErrors = confirmErrors;
+  const focus = { r: startRow };
+  return (
+      
+        <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={onCancel}>
+          <div role="dialog" aria-label="Paste preview" className="max-h-[80vh] w-[42rem] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-semibold">Paste preview</h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              {pastePreview.rows.length} rows from row {focus.r + 1}.
+              {pastePreview.errorCount ? ` ${pastePreview.errorCount} cell errors, shown below. Nothing applies until you confirm.` : " No errors."}
+            </p>
+            <table className="mt-3 w-full text-sm">
+              <thead><tr className="text-start text-xs text-ink-muted"><th>Account</th><th>Description</th><th>Tax</th><th className="text-end">Debit</th><th className="text-end">Credit</th></tr></thead>
+              <tbody>
+                {pastePreview.rows.map((row, i) => (
+                  <tr key={i} className="border-t border-hairline">
+                    <td>{row.account}</td><td>{row.description}</td><td>{row.taxCode}</td>
+                    <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
+                    <td className="money">{row.credit ? formatMoney(row.credit, currency, locale) : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pastePreview.rows.flatMap((r) => r.errors).map((err, i) => (
+              <p key={i} className="mt-1 text-sm text-proof-bad">{err}</p>
+            ))}
+            <div className="mt-4 flex gap-2">
+              <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
+onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? `Apply with ${pastePreview.errorCount} errors?` : "Apply paste"}</button>
+              <button className="rounded-md border border-hairline px-3 py-1" onClick={onCancel}>Cancel</button>
+            </div>
+          </div>
+        </div>
+  );
+}
+
+export function TrialBalance({ entries, currency, locale }: {
+  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+}) {
+  if (!entries.length) return null;
+  return (
+
+      
+        <section aria-label="Trial balance" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <h2 className="text-sm font-semibold">Trial balance <span className="font-normal text-ink-muted">from posted entries</span></h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {[...accountBalances(entries)].sort(([a], [b]) => a.localeCompare(b)).map(([account, balance]) => (
+              <li key={account} className="flex items-center gap-3">
+                <span>{account}</span>
+                <span className="money ms-auto">{balance < 0n ? `(${formatMoney(-balance, currency, locale)})` : formatMoney(balance, currency, locale)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
+            Debits equal credits across the ledger:{" "}
+            {[...accountBalances(entries).values()].reduce((n, b) => n + b, 0n) === 0n ? "yes, net zero" : "NO, investigate"}
+          </p>
+        </section>
+  );
+}
+
+export function HelpDialog({ onClose }: { onClose: () => void }) {
+  const setHelp = (_v: boolean) => onClose();
+  return (
+      
+        <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setHelp(false)}>
+          <div role="dialog" aria-label="Keyboard shortcuts" className="w-96 rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-semibold">Keyboard shortcuts</h2>
+            <dl className="mt-3 space-y-1 text-sm">
+              {[["Arrows / Tab", "Move between cells"], ["Type / Enter / F2", "Edit cell"], ["Enter (editing)", "Commit, move down"], ["Tab (editing)", "Commit, move next"], ["Esc", "Cancel edit"], ["Alt+B", "Fill balancing amount on this line"], ["Alt+D", "Duplicate line"], ["Alt+C", "Create account from typed text"], ["Alt+Enter", "Add line below"], ["Alt+T", "Add tax lines from pack"], ["Ctrl+V", "Paste rows with preview"], ["F8", "Jump to next error"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Delete", "Clear cell"]].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4"><dt className="font-mono text-xs">{k}</dt><dd className="text-ink-muted">{v}</dd></div>
+              ))}
+            </dl>
+            <button autoFocus className="mt-4 rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setHelp(false)}>Close</button>
+          </div>
+        </div>
+  );
+}
+
+export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft · Local" }: {
+  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean; statusLabel?: string;
+}) {
+  return (
+    <div aria-live="polite" className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3 shadow-md">
+      <AnimatePresence>
+        {totals.balanced && (
+          <m.span key="trace" aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left bg-proof-ok rtl:origin-right"
+            initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.settle} />
+        )}
+      </AnimatePresence>
+      <span className="text-sm">Debit <strong className="money">{formatMoney(totals.debit, currency, locale)}</strong></span>
+      <span className="text-sm">Credit <strong className="money">{formatMoney(totals.credit, currency, locale)}</strong></span>
+      <span className="text-sm">Difference <strong className="money">{formatMoney(totals.difference, currency, locale)}</strong></span>
+      <span className={`ms-auto inline-flex items-center gap-1.5 text-sm font-medium ${totals.balanced ? "text-proof-ok" : "text-proof-bad"}`}>
+        {totals.balanced ? "✓ Balanced" : "✕ Unbalanced"}
+      </span>
+      <span className="text-xs text-ink-muted">{valid ? "Valid" : "Needs attention"} · {statusLabel}</span>
+    </div>
+  );
+}
