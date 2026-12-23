@@ -211,6 +211,13 @@ try {
   await page.getByText("Record receipt").click();
   await expectText("invoice paid", "paid in full");
 
+  // Bank import: receipt matches posted payment entry.
+  await page.getByLabel("Bank statement CSV").fill(
+    "Date,Description,Amount\n23/12/2026,Acme receipt,118000.00\n24/12/2026,Unknown,500.00");
+  await page.getByText("Import statement").click();
+  await expectText("bank line matched", "Matched entry");
+  check("bank unmatched shown", (await proofText()).includes("Unmatched"));
+
   // Persistence: posted entries survive reload; mobile + dark render.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
