@@ -37,7 +37,12 @@ export function App() {
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
-          <p className="text-lg font-semibold tracking-tight">Ledgink</p>
+          <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+          <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" className="text-accent">
+            <path d="M2 3h16M10 3v12M4 15h5M11 15h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          </svg>
+          Ledgink
+        </p>
           <p className="text-xs text-ink-muted">Double-entry books in permanent ink.</p>
           <nav className="mt-4 flex gap-1 text-sm md:mt-6 md:block md:space-y-1" aria-label="Primary">
             {([["journal", "Journal"], ["playground", "Motion playground"]] as const).map(([r, label]) => (
