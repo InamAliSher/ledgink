@@ -286,7 +286,7 @@ import type { CountryPack } from "../../core/tax";
 export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay, onCreditNote, onVoidDraft }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   contacts: string[];
-  onCreate: (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => void;
+  onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[]) => void;
   onPost: (doc: Document) => void;
   onCreditNote: (doc: Document) => void;
   onVoidDraft: (doc: Document) => void;
@@ -294,9 +294,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
 }) {
   const [kind, setKind] = useState<DocKind>("invoice");
   const [contact, setContact] = useState("");
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [taxCode, setTaxCode] = useState("");
+  const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
@@ -311,16 +309,31 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
         <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} />
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
-        <input aria-label="Document description" placeholder="Description" value={description}
-          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
-        <input aria-label="Document amount" placeholder="Amount (net)" value={amount}
-          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} />
-        <select aria-label="Document tax code" value={taxCode} onChange={(e) => setTaxCode(e.target.value)} className={inputCls}>
-          <option value="">No tax</option>
-          {pack.codes.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
-        </select>
+        {docLines.map((line, i) => (
+          <span key={i} className="flex flex-wrap gap-2">
+            <input aria-label={i === 0 ? "Document description" : `Document description ${i + 1}`}
+              placeholder="Description" value={line.description}
+              onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
+              className={inputCls} />
+            <input aria-label={i === 0 ? "Document amount" : `Document amount ${i + 1}`}
+              placeholder="Amount (net)" value={line.amount}
+              onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
+              className={`${inputCls} w-32`} />
+            <select aria-label={i === 0 ? "Document tax code" : `Document tax code ${i + 1}`}
+              value={line.taxCode}
+              onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: e.target.value } : l))}
+              className={inputCls}>
+              <option value="">No tax</option>
+              {pack.codes.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
+            </select>
+          </span>
+        ))}
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
+          onClick={() => setDocLines((prev) => [...prev, { description: "", amount: "", taxCode: "" }])}>
+          Add line
+        </button>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => { onCreate(kind, contact, description, amount, taxCode); setAmount(""); setDescription(""); }}>
+          onClick={() => { onCreate(kind, contact, docLines); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
           Add {kind}
         </button>
       </div>

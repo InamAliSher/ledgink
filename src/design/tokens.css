@@ -106,3 +106,8 @@ button, summary { transition: transform 80ms ease, background-color 120ms ease; 
 
 /* Row hover stays quiet. */
 [role="row"]:hover { background: color-mix(in oklch, var(--accent-soft) 45%, transparent); }
+
+/* Mobile containment: panels and tables never widen the page. */
+section, main { min-width: 0; }
+table { display: block; overflow-x: auto; max-width: 100%; }
+input, select, textarea { max-width: 100%; }
