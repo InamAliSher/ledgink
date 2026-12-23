@@ -188,6 +188,16 @@ try {
   check("RTL ArrowRight moves to previous column", (await focusedCell()) === "0-0");
   await page.screenshot({ path: "/tmp/ledgink-phase1-rtl.png" });
 
+  // Period lock: lock to journal date, new entry cannot post that date.
+  await page.getByText("More", { exact: true }).click();
+  await page.getByText("Lock period to journal date").click();
+  await page.getByText("New entry").click();
+  await wait(300);
+  
+  await expectText("period lock blocks posting", "This journal");
+  await page.getByText("More", { exact: true }).click();
+  await page.getByText("Unlock period").click();
+
   // Persistence: posted entries survive reload; mobile + dark render.
   await page.evaluate(() => localStorage.clear());
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });

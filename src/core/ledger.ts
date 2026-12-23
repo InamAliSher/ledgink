@@ -60,12 +60,21 @@ export async function sha256Hex(text: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Backdating into an open period is allowed but never silent. */
+export function backdateWarning(entries: readonly PostedEntry[], date: string): string | null {
+  const latest = entries.reduce((max, e) => (e.date > max ? e.date : max), "");
+  return latest && date < latest
+    ? `Backdated: latest posted entry is ${latest}, this journal is ${date}`
+    : null;
+}
+
 export async function postEntry(
   existing: readonly PostedEntry[],
   input: {
     id: string;
     idempotencyKey: string;
     date: string;
+    lockDate?: string | null;
     currency: string;
     lines: readonly JournalLine[];
     reversesSeq?: number | null;
@@ -79,6 +88,9 @@ export async function postEntry(
     .filter((l) => l.account.trim() || l.amountMinor !== 0n)
     .map((l) => Object.freeze({ ...l }));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Journal date is required");
+  if (input.lockDate && input.date <= input.lockDate) {
+    throw new Error(`Period locked to ${input.lockDate}. Journals on or before that date cannot post.`);
+  }
   const problems = postingProblems(lines);
   if (problems.length) throw new Error(problems.join("; "));
 
