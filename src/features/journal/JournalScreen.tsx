@@ -74,6 +74,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [documents, setDocuments] = useState<Document[]>(saved?.documents ?? []);
   const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
   const [bankLines, setBankLines] = useState<BankLine[]>(saved?.bankLines ?? []);
+  const [templates, setTemplates] = useState(saved?.templates ?? []);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
@@ -101,11 +102,19 @@ export function JournalScreen({ locale }: { locale: string }) {
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -126,7 +135,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -135,12 +144,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -168,11 +177,19 @@ export function JournalScreen({ locale }: { locale: string }) {
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setBankLines(restored.bankLines);
+      setTemplates(restored.templates);
+      setTemplates(restored.templates);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -657,6 +674,18 @@ export function JournalScreen({ locale }: { locale: string }) {
               <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
             </label>
+            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
+              onClick={() => {
+                const name = lines.find((l) => l.description.trim())?.description.trim() || "Recurring journal";
+                setTemplates((prev) => [...prev, {
+                  id: uuidv7(), name,
+                  lines: lines.filter((l) => l.account.trim() || l.amountMinor !== 0n)
+                    .map((l) => ({ ...l, id: uuidv7() })),
+                }]);
+                setAnnounce(`Template saved: ${name}`);
+              }}>
+              Save as recurring template
+            </button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
               Attach file
               <input type="file" className="sr-only" aria-label="Attach file" disabled={readOnly}
@@ -689,6 +718,23 @@ export function JournalScreen({ locale }: { locale: string }) {
           {lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
           Books live only in this browser ({storageKb} KB). Export a backup from More.
         </p>
+      )}
+
+      {templates.length > 0 && (
+        <div aria-label="Recurring templates" className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-xs text-ink-muted">Templates</span>
+          {templates.map((t) => (
+            <span key={t.id} className="flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5">
+              <button className="underline" disabled={readOnly} onClick={() => {
+                dispatch({ type: "replaceAll", lines: [...t.lines.map((l) => ({ ...l, id: uuidv7() })), blank()] });
+                setAnnounce(`Template loaded: ${t.name}`);
+                focusCell(0, 0);
+              }}>{t.name}</button>
+              <button aria-label={`Delete template ${t.name}`} className="text-ink-muted hover:text-proof-bad"
+                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>×</button>
+            </span>
+          ))}
+        </div>
       )}
 
       {attachments.length > 0 && (
