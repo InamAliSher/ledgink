@@ -47,6 +47,7 @@ export function canonicalEntry(input: {
       account: l.account,
       description: l.description,
       amountMinor: l.amountMinor.toString(),
+      taxCode: l.taxCode ?? null,
     })),
   });
 }
