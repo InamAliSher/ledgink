@@ -13,7 +13,12 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   chainResult: string; setChainResult: (v: string) => void;
   onReverse: (entry: PostedEntry) => void;
 }) {
+  const [query, setQuery] = useState("");
   if (!entries.length) return null;
+  const q = query.trim().toLowerCase();
+  const visible = q ? entries.filter((e) =>
+    e.date.includes(q) || String(e.seq) === q ||
+    e.lines.some((l) => l.account.toLowerCase().includes(q) || l.description.toLowerCase().includes(q))) : entries;
   return (
         <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <div className="flex items-center gap-3">
@@ -23,9 +28,12 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
             }}>Verify hash chain</button>
             {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
+            <input aria-label="Search posted entries" placeholder="Search account, description, date"
+              value={query} onChange={(e) => setQuery(e.target.value)}
+              className="ms-auto rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
           </div>
           <ul className="mt-2 space-y-1 text-sm">
-            {entries.map((entry) => (
+            {visible.map((entry) => (
               <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
                 <span className="font-mono">#{entry.seq}</span>
                 <span className="text-ink-muted">{entry.date}</span>
@@ -38,6 +46,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
               </li>
             ))}
           </ul>
+          {visible.length === 0 && <p className="mt-2 text-sm text-ink-muted">No entries match.</p>}
           <p className="mt-2 text-xs text-ink-muted">Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.</p>
         </section>
   );
