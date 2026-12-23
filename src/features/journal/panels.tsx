@@ -243,11 +243,13 @@ import {
 } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 
-export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay }: {
+export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay, onCreditNote, onVoidDraft }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   contacts: string[];
   onCreate: (kind: DocKind, contact: string, description: string, amount: string, taxCode: string) => void;
   onPost: (doc: Document) => void;
+  onCreditNote: (doc: Document) => void;
+  onVoidDraft: (doc: Document) => void;
   onPay: (doc: Document, amount: string) => void;
 }) {
   const [kind, setKind] = useState<DocKind>("invoice");
@@ -296,7 +298,13 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
             </span>
             <span className="ms-auto flex gap-2">
               {doc.status === "draft" && (
-                <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
+                <>
+                  <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
+                  <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void draft</button>
+                </>
+              )}
+              {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
+                <button className="text-xs underline" onClick={() => onCreditNote(doc)}>Credit note</button>
               )}
               {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
                 <span className="flex items-center gap-1">
