@@ -31,3 +31,12 @@ describe("stock count", () => {
     expect(stockHistory([{ at: "t", text: "Stock -3 A, entry #2" }, { at: "t", text: "Other" }])).toHaveLength(1);
   });
 });
+
+import { marginPercent } from "./inventory";
+describe("price list", () => {
+  it("margin percent", () => {
+    expect(marginPercent({ id: "1", sku: "A", name: "A", quantity: 1,
+      unitCostMinor: 6000n, salePriceMinor: 10000n })).toBe(40);
+    expect(marginPercent({ id: "1", sku: "A", name: "A", quantity: 1, unitCostMinor: 6000n })).toBeNull();
+  });
+});
