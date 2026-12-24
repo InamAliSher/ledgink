@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
@@ -28,6 +28,7 @@ import type { Budget } from "../../core/budgets";
 import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines } from "../../core/fx-revaluation";
+import { parseJournalCsv } from "../../core/import-journal";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -1334,6 +1335,15 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
       <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      <ImportJournalPanel onImport={(text) => {
+          const result = parseJournalCsv(text, currency, uuidv7);
+          if (!result.lines.length) {
+            setAnnounce(result.errors.join("; ") || "No journal lines found");
+            return;
+          }
+          dispatch({ type: "replaceAll", lines: result.lines });
+          setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${result.date}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
+        }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
