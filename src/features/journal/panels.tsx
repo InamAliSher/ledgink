@@ -1574,3 +1574,63 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
     </section>
   );
 }
+
+export function PayslipPanel({ currency, locale, onPost }: {
+  currency: CurrencyCode; locale: string;
+  onPost: (employee: string, gross: string, tax: string, superAmt: string) => void;
+}) {
+  const [employees, setEmployees] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("ledgink.employees") ?? "[]") as string[]; }
+    catch { return []; }
+  });
+  const [employee, setEmployee] = useState("");
+  const [gross, setGross] = useState("");
+  const [tax, setTax] = useState("");
+  const [superAmt, setSuperAmt] = useState("");
+  const [open, setOpen] = useState(false);
+  const money = (n: number) => formatMoney(BigInt(Math.round(n * 100)), currency, locale);
+  const net = Number(gross || 0) - Number(tax || 0);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const addEmployee = () => {
+    if (!employee.trim() || employees.includes(employee.trim())) return;
+    const next = [...employees, employee.trim()];
+    setEmployees(next);
+    localStorage.setItem("ledgink.employees", JSON.stringify(next));
+  };
+  return (
+    <section aria-label="Employees and payslips" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Employees and payslips</h2>
+      <div className="no-print mt-2 flex flex-wrap gap-2">
+        <input aria-label="Employee name" placeholder="Employee" value={employee} list="ledgink-employees"
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
+        <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={addEmployee}>Save employee</button>
+        <input inputMode="decimal" autoComplete="off" aria-label="Payslip gross" placeholder="Gross" value={gross}
+          onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Payslip tax withheld" placeholder="Tax withheld" value={tax}
+          onChange={(e) => setTax(e.target.value)} className={`${inputCls} w-32`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Payslip super" placeholder="Super" value={superAmt}
+          onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => setOpen((v) => !v)}>{open ? "Hide payslip" : "Preview payslip"}</button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+          onClick={() => onPost(employee, gross, tax, superAmt)}>Post payroll</button>
+        {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+          onClick={() => window.print()}>Print / save PDF</button>}
+      </div>
+      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees: {employees.join(", ")}</p>}
+      {open && (
+        <div className="print-area mt-4 rounded-lg border border-hairline px-6 py-6">
+          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
+          <h3 className="mt-1 text-2xl font-semibold">{employee || "Employee"}</h3>
+          <ul className="mt-3 space-y-1 text-sm">
+            <li className="flex border-t border-hairline py-1">Gross pay <span className="money ms-auto">{money(Number(gross || 0))}</span></li>
+            <li className="flex border-t border-hairline py-1">Tax withheld <span className="money ms-auto">{money(Number(tax || 0))}</span></li>
+            <li className="flex border-t border-hairline py-1">Superannuation <span className="money ms-auto">{money(Number(superAmt || 0))}</span></li>
+            <li className="flex border-t border-hairline py-1 font-semibold">Net pay <span className="money ms-auto">{money(net)} {currency}</span></li>
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
