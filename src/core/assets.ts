@@ -30,3 +30,10 @@ export function depreciationLines(asset: FixedAsset, newId: () => string): Journ
     { id: newId(), account: "1510 Accumulated depreciation", description: `Depreciation ${asset.name}`, amountMinor: -capped },
   ];
 }
+
+export function acquisitionLines(name: string, costMinor: bigint, paidFrom: string, makeId: () => string): JournalLine[] {
+  return [
+    { id: makeId(), account: "1500 Fixed assets", description: `Asset acquired ${name}`, amountMinor: costMinor },
+    { id: makeId(), account: paidFrom, description: `Asset acquired ${name}`, amountMinor: -costMinor },
+  ];
+}
