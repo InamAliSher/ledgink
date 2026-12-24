@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { suggestCategory } from "./categorise";
+describe("categorise", () => {
+  it("learns from posted history only", () => {
+    const entries = [
+      { lines: [{ account: "5000 Rent", description: "Office rent December", amountMinor: 1n }] },
+      { lines: [{ account: "5000 Rent", description: "Office rent January", amountMinor: 1n }] },
+      { lines: [{ account: "5200 Utilities", description: "Electricity bill", amountMinor: 1n }] },
+    ] as never;
+    expect(suggestCategory(entries, "OFFICE RENT FEB")?.account).toBe("5000 Rent");
+    expect(suggestCategory(entries, "unknown thing")).toBeNull();
+  });
+});
