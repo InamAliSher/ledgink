@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -33,6 +33,7 @@ import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
+import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS } from "../../core/demo-seed";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1458,6 +1459,38 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
+        }} />
+      <DemoSeedPanel hasEntries={entries.length > 0} onSeed={() => {
+          void (async () => {
+            let current = entries;
+            for (const demo of DEMO_ENTRIES) {
+              const { entry } = await postEntry(current, {
+                id: uuidv7(), idempotencyKey: `demo-${demo.description}`,
+                date: journalDate.toString(), lockDate: null, currency,
+                lines: demo.lines.map(([account, amountMinor]) => ({
+                  id: uuidv7(), account, description: demo.description, amountMinor,
+                })),
+              });
+              current = [...current, entry];
+            }
+            setEntries(current);
+            setContacts((prev) => [...new Set([...prev, ...DEMO_CONTACTS])]);
+            setItems((prev) => [...prev, ...DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i }))]);
+            setDocuments((prev) => [...prev,
+              { id: uuidv7(), number: nextDocNumber(prev, "invoice"), kind: "invoice" as const,
+                contact: "Acme Design Co", date: journalDate.toString(),
+                dueDate: journalDate.add({ days: 14 }).toString(),
+                lines: [{ description: "Bookkeeping services", account: "4000 Sales", amountMinor: 15000000n }],
+                status: "draft" as const, paidMinor: 0n, entrySeq: null },
+              { id: uuidv7(), number: nextDocNumber(prev, "bill"), kind: "bill" as const,
+                contact: "City Supplies", date: journalDate.toString(),
+                dueDate: journalDate.add({ days: 30 }).toString(),
+                lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
+                status: "draft" as const, paidMinor: 0n, entrySeq: null },
+            ]);
+            setAnnounce("Demo data loaded: 4 entries, invoice and bill drafts, contacts and items");
+            record("Demo data loaded");
+          })().catch((err: Error) => setAnnounce(err.message));
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
