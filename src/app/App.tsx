@@ -4,6 +4,7 @@ import { I18nProvider } from "react-aria-components";
 import { MotionConfig } from "motion/react";
 import { JournalScreen } from "../features/journal/JournalScreen";
 import { t } from "../i18n/catalog";
+import { filterCommands } from "../core/palette";
 const Playground = lazy(() => import("../features/motion-playground/Playground").then((m) => ({ default: m.Playground })));
 
 type Route = "journal" | "playground";
@@ -21,6 +22,32 @@ export function App() {
   const [density, setDensity] = useState<"compact" | "comfortable">("compact");
   const [motion, setMotion] = useState<"system" | "reduced" | "full">("system");
   const [privacy, setPrivacy] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.code === "KeyK") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        setPaletteQuery("");
+      }
+      if (e.code === "Escape") setPaletteOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const runCommand = (id: string) => {
+    setPaletteOpen(false);
+    if (id === "dark") { setTheme((v) => v === "dark" ? "light" : "dark"); return; }
+    if (id === "urdu") { setLocale((v) => v === "ur-PK" ? "en-AU" : "ur-PK"); return; }
+    setRoute("journal");
+    requestAnimationFrame(() => {
+      const el = id === "journal"
+        ? document.querySelector("h1")
+        : document.querySelector(`section[aria-label="${id}"]`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
   const dir = locale === "ur-PK" ? "rtl" : "ltr";
 
   useEffect(() => {
@@ -90,7 +117,40 @@ export function App() {
         </aside>
         <main className="min-w-0 flex-1">
           {route === "journal" ? <JournalScreen locale={locale} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
-        </main>
+        
+      {paletteOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
+          role="dialog" aria-modal="true" aria-label="Command palette"
+          onClick={() => setPaletteOpen(false)}>
+          <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
+            onClick={(e) => e.stopPropagation()}>
+            <input autoFocus aria-label="Command search" placeholder="Jump to… (Esc closes)"
+              value={paletteQuery} onChange={(e) => setPaletteQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  const first = filterCommands(paletteQuery)[0];
+                  if (first) runCommand(first.id);
+                }
+              }}
+              className="w-full rounded-md border border-hairline bg-paper-raised px-3 py-2 text-sm" />
+            <ul className="mt-2 max-h-72 overflow-auto">
+              {filterCommands(paletteQuery).map((c) => (
+                <li key={c.id}>
+                  <button className="flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper"
+                    onClick={() => runCommand(c.id)}>
+                    <span>{c.label}</span>
+                    <span className="ms-auto text-ink-muted">{c.hint}</span>
+                  </button>
+                </li>
+              ))}
+              {filterCommands(paletteQuery).length === 0 && (
+                <li className="px-3 py-2 text-sm text-ink-muted">No command matches.</li>
+              )}
+            </ul>
+          </div>
+        </div>
+      )}
+</main>
       </div>
     </I18nProvider>
     </MotionConfig>
