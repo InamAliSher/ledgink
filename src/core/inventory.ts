@@ -40,3 +40,11 @@ export function stockAdjustmentLines(
     { id: newId(), account: "1200 Inventory", description: `Stock used ${item.sku}`, amountMinor: -value },
   ];
 }
+
+export function stockCountDelta(item: InventoryItem, counted: number): number {
+  if (!Number.isFinite(counted) || counted < 0) throw new Error("Counted quantity cannot be negative");
+  return counted - item.quantity;
+}
+export function stockHistory(activity: { at: string; text: string }[]) {
+  return activity.filter((a) => a.text.startsWith("Stock ")).slice(-20).reverse();
+}
