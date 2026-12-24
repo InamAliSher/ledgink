@@ -139,6 +139,19 @@ export function App() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
+          {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
+            <div role="note" className="flex flex-wrap items-center gap-3 bg-[#8a5a10] px-4 py-2 text-sm font-medium text-white">
+              <span>Demo only. Use synthetic data, never real books. Books stay in this browser; the host still sees your IP address and browser details. No analytics.</span>
+              <button className="rounded-md bg-white/15 px-3 py-1 underline"
+                onClick={async () => {
+                  Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
+                  indexedDB.deleteDatabase("ledgink");
+                  const keys = await caches?.keys() ?? [];
+                  await Promise.all(keys.filter((k) => k.startsWith("ledgink-")).map((k) => caches.delete(k)));
+                  location.href = `${location.pathname}?demo=1`;
+                }}>Reset demo data</button>
+            </div>
+          )}
           {route === "journal" ? <JournalScreen locale={locale} section={section} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
         
       {paletteOpen && (
