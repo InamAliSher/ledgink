@@ -53,13 +53,13 @@ export function rankAccounts(
     else if (code.startsWith(q)) score = 1;
     else if (name.startsWith(q)) score = 2;
     else if (label.includes(q)) score = 3;
-    else if (isSubsequence(squashedQ, squashed)) score = 4;
+    else if (squashed.includes(squashedQ[0]!) && isSubsequence(squashedQ, squashed)) score = 4;
     if (score >= 0) scored.push({ account, score });
   }
   scored.sort((a, b) =>
     a.score - b.score ||
     recentIndex(recent, a.account) - recentIndex(recent, b.account) ||
-    a.account.code.localeCompare(b.account.code),
+    (a.account.code < b.account.code ? -1 : a.account.code > b.account.code ? 1 : 0),
   );
   return scored.slice(0, limit).map((s) => s.account);
 }

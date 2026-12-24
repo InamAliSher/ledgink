@@ -746,6 +746,7 @@ import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
 import { statement } from "../../core/statements";
 import { searchSku } from "../../core/sku-search";
+import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1631,6 +1632,63 @@ export function PayslipPanel({ currency, locale, onPost }: {
           </ul>
         </div>
       )}
+    </section>
+  );
+}
+
+export function LeavePanel() {
+  const [balances, setBalances] = useState<LeaveBalance[]>(() => {
+    try { return JSON.parse(localStorage.getItem("ledgink.leave") ?? "[]") as LeaveBalance[]; }
+    catch { return []; }
+  });
+  const [employee, setEmployee] = useState("");
+  const [type, setType] = useState("Annual");
+  const [hours, setHours] = useState("");
+  const [note, setNote] = useState("");
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const save = (next: LeaveBalance[]) => {
+    setBalances(next);
+    localStorage.setItem("ledgink.leave", JSON.stringify(next));
+  };
+  const apply = (fn: (b: LeaveBalance) => LeaveBalance) => {
+    try {
+      const existing = balances.find((b) => b.employee === employee.trim() && b.type === type)
+        ?? { employee: employee.trim(), type, accruedHours: 0, takenHours: 0 };
+      if (!existing.employee) throw new Error("Employee required");
+      const updated = fn(existing);
+      save([...balances.filter((b) => !(b.employee === updated.employee && b.type === updated.type)), updated]);
+      setNote(`${updated.employee} ${updated.type}: ${leaveRemaining(updated)} hours remaining`);
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : "Leave refused");
+    }
+  };
+  return (
+    <section aria-label="Leave balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Leave balances</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Leave employee" placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
+        <select aria-label="Leave type" value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
+          <option>Annual</option><option>Personal</option><option>Sick</option><option>Long service</option>
+        </select>
+        <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
+          onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => apply((b) => accrue(b, Number(hours)))}>Accrue</button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+          onClick={() => apply((b) => takeLeave(b, Number(hours)))}>Take leave</button>
+      </div>
+      {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+      <ul className="mt-2 space-y-1 text-sm">
+        {balances.map((b) => (
+          <li key={`${b.employee}-${b.type}`} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{b.employee} · {b.type}</span>
+            <span className="text-ink-muted">accrued {b.accruedHours}h · taken {b.takenHours}h</span>
+            <span className="ms-auto font-medium">{leaveRemaining(b)}h remaining</span>
+          </li>
+        ))}
+        {balances.length === 0 && <li className="text-ink-muted">No leave balances yet.</li>}
+      </ul>
     </section>
   );
 }
