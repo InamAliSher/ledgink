@@ -750,6 +750,7 @@ import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core
 import { superGuarantee } from "../../core/super";
 import { taxBoxes } from "../../core/tax-worksheet";
 import { ublInvoice } from "../../core/ubl";
+import { peppolReadiness, peppolScore } from "../../core/peppol";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1783,6 +1784,41 @@ export function UblPanel({ documents, pack, currency }: {
         ))}
         {invoices.length === 0 && <li className="text-ink-muted">No invoices yet.</li>}
       </ul>
+    </section>
+  );
+}
+
+export function PeppolPanel({ documents }: { documents: Document[] }) {
+  const [supplier, setSupplier] = useState("");
+  const [supplierId, setSupplierId] = useState("");
+  const [buyerId, setBuyerId] = useState("");
+  const doc = documents.find((d) => d.kind === "invoice");
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const checks = doc ? peppolReadiness(doc, supplier, supplierId, buyerId) : [];
+  return (
+    <section aria-label="Peppol readiness" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Peppol readiness check</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
+          onChange={(e) => setSupplier(e.target.value)} className={inputCls} />
+        <input aria-label="Supplier Peppol ID" placeholder="Supplier ID 0151:ABN" value={supplierId}
+          onChange={(e) => setSupplierId(e.target.value)} className={inputCls} />
+        <input aria-label="Buyer Peppol ID" placeholder="Buyer ID scheme:value" value={buyerId}
+          onChange={(e) => setBuyerId(e.target.value)} className={inputCls} />
+      </div>
+      {doc ? (
+        <>
+          <p className="mt-2 text-sm">Readiness for {doc.number}: <strong>{peppolScore(checks)}%</strong></p>
+          <ul className="mt-1 space-y-1 text-sm">
+            {checks.map((c) => (
+              <li key={c.label} className="flex gap-x-2 border-t border-hairline py-1">
+                <span className={c.ok ? "text-proof-ok" : "text-proof-bad"}>{c.ok ? "Ready" : "Missing"}</span>
+                <span>{c.label}</span><span className="ms-auto text-ink-muted">{c.hint}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : <p className="mt-2 text-sm text-ink-muted">Create an invoice first.</p>}
     </section>
   );
 }
