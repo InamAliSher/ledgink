@@ -19,6 +19,7 @@ import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 type PanelsModule = typeof import("./panels");
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
+import { parseBankStatement } from "../../core/bank-formats";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
@@ -61,6 +62,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const BudgetsPanel = panelsModule?.BudgetsPanel ?? EmptyPanel;
   const ProjectsPanel = panelsModule?.ProjectsPanel ?? EmptyPanel;
   const RolesPanel = panelsModule?.RolesPanel ?? EmptyPanel;
+  const WorkflowPanel = panelsModule?.WorkflowPanel ?? EmptyPanel;
   const AuditExportPanel = panelsModule?.AuditExportPanel ?? EmptyPanel;
   const BankRulesPanel = panelsModule?.BankRulesPanel ?? EmptyPanel;
   const FxRevaluationPanel = panelsModule?.FxRevaluationPanel ?? EmptyPanel;
@@ -1257,7 +1259,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         }} />
       <BankPanel lines={bankLines} currency={currency} locale={locale}
         onImport={(text) => {
-          const { lines, errors } = parseBankCsv(text, currency, uuidv7);
+          const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
           setAnnounce(errors.length
             ? `Imported ${lines.length} bank lines. ${errors.join("; ")}`
@@ -1400,6 +1402,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           dispatch({ type: "replaceAll", lines: state.lines.map((l) => ({ ...l, project: name })) });
           setAnnounce(`Draft tagged ${name}`);
         }} />
+      <WorkflowPanel currency={currency} />
       <RolesPanel role={role} onChange={(r) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
       <AuditExportPanel entries={entries} activity={activity} />
       <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts}
