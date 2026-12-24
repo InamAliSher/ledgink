@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { parseReceiptText } from "./receipt";
+describe("receipt", () => {
+  it("vendor date total from OCR text", () => {
+    const draft = parseReceiptText("City Supplies\n24/12/2026\nPaper 1,000.00\nTOTAL 1,180.00");
+    expect(draft).toEqual({ vendor: "City Supplies", date: "2026-12-24", total: "1180.00" });
+  });
+});
