@@ -76,6 +76,9 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
   const [bankLines, setBankLines] = useState<BankLine[]>(saved?.bankLines ?? []);
   const [templates, setTemplates] = useState(saved?.templates ?? []);
+  const [activity, setActivity] = useState(saved?.activity ?? []);
+  const record = (text: string) =>
+    setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
@@ -104,18 +107,34 @@ export function JournalScreen({ locale }: { locale: string }) {
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -136,7 +155,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -145,12 +164,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -179,18 +198,34 @@ export function JournalScreen({ locale }: { locale: string }) {
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setTemplates(restored.templates);
+      setActivity(restored.activity);
+      setActivity(restored.activity);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -269,7 +304,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
-      setAnnounce(`${doc.number} posted as entry #${entry.seq}`);
+      setAnnounce(`${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
     }).catch((err: Error) => setAnnounce(err.message));
   };
 
@@ -690,7 +725,7 @@ export function JournalScreen({ locale }: { locale: string }) {
                   date: journalDate.toString(), lockDate, currency, lines: closeLines,
                 }).then(({ entry }) => {
                   setEntries((prev) => [...prev, entry]);
-                  setAnnounce(`Year-end close posted as entry #${entry.seq}. Lock the period to protect it.`);
+                  setAnnounce(`Year-end close posted as entry #${entry.seq}. Lock the period to protect it.`); record(`Year-end close posted as entry #${entry.seq}`);
                 }).catch((err: Error) => setAnnounce(err.message));
               }}>
               Year-end close
@@ -946,6 +981,19 @@ export function JournalScreen({ locale }: { locale: string }) {
           setAnnounce("Journal draft created from bank line. Choose the other account.");
           focusCell(1, 0, true);
         }} />
+      {activity.length > 0 && (
+        <section aria-label="Activity log" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+          <h2 className="text-sm font-semibold">Activity</h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {[...activity].reverse().slice(0, 20).map((a, i) => (
+              <li key={i} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+                <span className="text-xs text-ink-muted">{a.at.slice(0, 16).replace("T", " ")}</span>
+                <span>{a.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <OpeningBalances chart={accounts} onPost={(rows) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
@@ -967,7 +1015,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           date: journalDate.toString(), lockDate, currency, lines,
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
-          setAnnounce(`Opening balances posted as entry #${entry.seq}`);
+          setAnnounce(`Opening balances posted as entry #${entry.seq}`); record(`Opening balances posted as entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
       <ContactsChart contacts={contacts} documents={documents} pack={pack}
