@@ -2,13 +2,10 @@
 // Journal panels: posted entries, paste preview, trial balance,
 // shortcut help and the pinned proof bar. Split from JournalScreen
 // in the top-notch audit so the grid component stays focused.
-import { AnimatePresence } from "motion/react";
-import { m } from "motion/react";
 import { t, type Locale } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
 import type { PastePreview } from "../../core/paste";
-import { spring } from "../../motion/tokens";
 
 export function PostedEntries({ entries, currency, locale, chainResult, setChainResult, onReverse }: {
   entries: PostedEntry[]; currency: CurrencyCode; locale: string;
@@ -149,12 +146,11 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
 }) {
   return (
     <div aria-live="polite" className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3 shadow-md">
-      <AnimatePresence>
+      <>
         {totals.balanced && (
-          <m.span key="trace" aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left bg-proof-ok rtl:origin-right"
-            initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.settle} />
+          <span key="trace" aria-hidden className="trace-anim absolute inset-x-0 top-0 h-0.5 origin-left bg-proof-ok rtl:origin-right" />
         )}
-      </AnimatePresence>
+      </>
       <span className="text-sm">{t(locale, "debit")} <strong className="money">{formatMoney(totals.debit, currency, locale)}</strong></span>
       <span className="text-sm">{t(locale, "credit")} <strong className="money">{formatMoney(totals.credit, currency, locale)}</strong></span>
       <span className="text-sm">{t(locale, "difference")} <strong className="money">{formatMoney(totals.difference, currency, locale)}</strong></span>

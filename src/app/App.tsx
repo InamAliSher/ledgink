@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { lazy, Suspense, useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
-import { MotionConfig } from "motion/react";
 import { JournalScreen } from "../features/journal/JournalScreen";
 import { t } from "../i18n/catalog";
 import { filterCommands } from "../core/palette";
@@ -69,7 +68,7 @@ export function App() {
   };
 
   return (
-    <MotionConfig reducedMotion={motion === "system" ? "user" : motion === "reduced" ? "always" : "never"}>
+    <>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
@@ -153,6 +152,6 @@ export function App() {
 </main>
       </div>
     </I18nProvider>
-    </MotionConfig>
+    </>
   );
 }
