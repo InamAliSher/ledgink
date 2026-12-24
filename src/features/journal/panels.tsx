@@ -706,6 +706,7 @@ export function PayrollPanel({ onImport }: { onImport: (text: string) => void })
 import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
 import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
+import { roleLabel, type Role } from "../../core/roles";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -828,6 +829,23 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
         ))}
         {totals.length === 0 && <li className="text-ink-muted">No tagged entries yet. Tag a draft, then post it.</li>}
       </ul>
+    </section>
+  );
+}
+
+export function RolesPanel({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
+  return (
+    <section aria-label="Local role" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Local role</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        One device, one role at a time. Viewer can read everything and post nothing.
+      </p>
+      <select aria-label="Role" value={role} onChange={(e) => onChange(e.target.value as Role)}
+        className="mt-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm">
+        {(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => (
+          <option key={r} value={r}>{roleLabel(r)}</option>
+        ))}
+      </select>
     </section>
   );
 }
