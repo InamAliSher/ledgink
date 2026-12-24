@@ -966,9 +966,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </label>
       </div>
 
-      <WorkQueue entries={entries} documents={documents} bankLines={bankLines}
+      {section === "dashboard" && (<WorkQueue entries={entries} documents={documents} bankLines={bankLines}
         pack={pack} currency={currency} locale={locale} chart={accounts}
-        today={journalDate.toString()} />
+        today={journalDate.toString()} />)}
 
       <p aria-live="polite" className="sr-only">{announce}</p>
       {section === "journal" && (<>
@@ -1215,10 +1215,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
         statusLabel={t(locale, status === "draft" ? "draftLocal" : status === "queued" ? "queued" : "postedLocal")} />
       </>)}
-
+      {section === "journal" && (
       <PostedEntries entries={entries} currency={currency} locale={locale}
         chainResult={chainResult} setChainResult={setChainResult} onReverse={reverseEntry} />
-
+      )}
       {pastePreview && (
         <PasteDialog preview={pastePreview} startRow={focus.r} currency={currency} locale={locale}
           confirmErrors={pasteConfirmErrors}
@@ -1231,10 +1231,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-
+      {(section === "reports") && (
       <TrialBalance entries={entries} currency={currency} locale={locale} />
+      )}
+      {(section === "reports") && (
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale}
         documents={documents} pack={pack} today={journalDate.toString()} />
+      )}
+      {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
         onConvert={(doc) => {
@@ -1259,6 +1263,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           setDocuments((prev) => [...prev, cn]);
           setAnnounce(`${cn.number} credit note draft created for ${doc.number}`);
         }} />
+      )}
+      {(section === "bank") && (
       <BankPanel lines={bankLines} currency={currency} locale={locale}
         onImport={(text) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
@@ -1280,6 +1286,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           setAnnounce("Journal draft created from bank line. Choose the other account.");
           focusCell(1, 0, true);
         }} />
+      )}
       {activity.length > 0 && (
         <section aria-label="Activity log" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <h2 className="text-sm font-semibold">Activity</h2>
@@ -1293,6 +1300,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           </ul>
         </section>
       )}
+      {(section === "inventory") && (
       <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
         onAdd={(sku, name, quantity, unitCost) => {
           const cost = parseMoney(unitCost, currency);
@@ -1344,6 +1352,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             setAnnounce(err instanceof Error ? err.message : "Stock count refused");
           }
         }} />
+      )}
+      {(section === "assets") && (
       <AssetsPanel assets={assets} currency={currency} locale={locale}
         onAdd={(name, costText, lifeText) => {
           const cost = parseMoney(costText, currency);
@@ -1382,6 +1392,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             setAnnounce(err instanceof Error ? err.message : "Depreciation refused");
           }
         }} />
+      )}
+      {(section === "reports") && (
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}
         onAdd={(account, month, amountText) => {
           const amount = parseMoney(amountText, currency);
@@ -1394,6 +1406,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           setAnnounce(`Budget set for ${account} ${month}`);
         }}
         onRemove={(id) => setBudgets((prev) => prev.filter((b) => b.id !== id))} />
+      )}
+      {(section === "reports") && (
       <ProjectsPanel projects={projects} entries={entries} currency={currency} locale={locale}
         onAdd={(name) => {
           if (!name.trim()) { setAnnounce("Project needs a name"); return; }
@@ -1404,9 +1418,17 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           dispatch({ type: "replaceAll", lines: state.lines.map((l) => ({ ...l, project: name })) });
           setAnnounce(`Draft tagged ${name}`);
         }} />
+      )}
+      {(section === "settings") && (
       <WorkflowPanel currency={currency} />
+      )}
+      {(section === "settings") && (
       <RolesPanel role={role} onChange={(r) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
+      )}
+      {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} />
+      )}
+      {(section === "bank") && (
       <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts}
         onAdd={(contains, account) => {
           if (!contains.trim() || !account) { setAnnounce("Rule needs text and an account"); return; }
@@ -1421,6 +1443,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           ] });
           setAnnounce(`Categorised draft created: ${account}`);
         }} />
+      )}
+      {(section === "tax") && (
       <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
         onPost={(rows, rate) => {
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
@@ -1434,7 +1458,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
+      )}
+      {(section === "dashboard" || section === "reports") && (
       <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      )}
+      {(section === "bank") && (
       <ImportJournalPanel onImport={(text) => {
           const result = parseJournalCsv(text, currency, uuidv7);
           if (!result.lines.length) {
@@ -1444,6 +1472,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           dispatch({ type: "replaceAll", lines: result.lines });
           setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${result.date}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
         }} />
+      )}
+      {(section === "settings") && (
       <CompaniesPanel companies={companyState.companies} active={companyState.active}
         onSwitch={(name) => {
           localStorage.setItem("ledgink.activeCompany", name);
@@ -1459,7 +1489,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           localStorage.setItem("ledgink.activeCompany", name.trim());
           window.location.reload();
         }} />
+      )}
+      {(section === "dashboard" || section === "invoices") && (
       <RemindersPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      )}
+      {(section === "invoices") && (
       <TimesheetPanel onCreate={(contact, text) => {
           const { rows, errors } = parseTimesheet(text);
           if (!contact.trim() || !rows.length) {
@@ -1475,6 +1509,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           createDocument("invoice", contact, lines, "", "");
           if (errors.length) setAnnounce(`Skipped: ${errors.join("; ")}`);
         }} />
+      )}
+      {(section === "assets") && (
       <LoanPanel currency={currency} locale={locale}
         onPostPayment={(row) => {
           void postEntry(entries, {
@@ -1486,7 +1522,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             setAnnounce(`Loan payment month ${row.month} posted, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
+      )}
+      {(section === "reports") && (
       <ReportPackPanel entries={entries} chart={accounts} documents={documents} pack={pack} currency={currency} locale={locale} />
+      )}
+      {(section === "invoices") && (
       <RecurringPanel list={recurringInvoices} currency={currency} locale={locale}
         onAdd={(contact, description, amount, intervalDays) => {
           const parsed = parseMoney(amount, currency);
@@ -1524,14 +1564,24 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           setAnnounce(`${due.length} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
         }}
         onRemove={(id) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
+      )}
+      {(section === "invoices") && (
       <PaymentLinkPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      )}
+      {(section === "invoices") && (
       <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="invoice" title="Customer statements" />
+      )}
+      {(section === "bills") && (
       <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title="Supplier statements" />
+      )}
+      {(section === "contacts") && (
       <ChartImportPanel onImport={(text) => {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
         }} />
+      )}
+      {(section === "settings") && (
       <DemoSeedPanel hasEntries={entries.length > 0} onSeed={() => {
           void (async () => {
             let current = entries;
@@ -1564,6 +1614,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             record("Demo data loaded");
           })().catch((err: Error) => setAnnounce(err.message));
         }} />
+      )}
+      {(section === "payroll") && (
       <ExpenseClaimsPanel chart={accounts}
         onClaim={(employee, description, amount, account) => {
           const parsed = parseMoney(amount, currency);
@@ -1589,6 +1641,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               setAnnounce(`Reimbursed ${employee}, entry #${entry.seq}`); })
             .catch((err: Error) => setAnnounce(err.message));
         }} />
+      )}
+      {(section === "payroll") && (
       <MileagePanel onPost={(employee, trip, km, rate) => {
           const parsedRate = parseMoney(rate, currency);
           try {
@@ -1602,6 +1656,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               .catch((err: Error) => setAnnounce(err.message));
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Mileage refused"); }
         }} />
+      )}
+      {(section === "orders") && (
       <ReceivingPanel documents={documents} pack={pack} currency={currency} locale={locale}
         onReceive={(doc) => {
           void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
@@ -1617,6 +1673,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               record(`Received ${doc.number}, entry #${entry.seq}`);
             }).catch((err: Error) => setAnnounce(err.message));
         }} />
+      )}
+      {(section === "inventory") && (
       <PriceListPanel items={items} currency={currency} locale={locale}
         onSetPrice={(item, price) => {
           const parsed = parseMoney(price, currency);
@@ -1630,6 +1688,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             [{ description: `${item.sku} ${item.name}`,
                amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
         }} />
+      )}
+      {(section === "inventory") && (
       <BarcodeSearchPanel items={items} currency={currency} locale={locale}
         onInvoice={(item) => {
           if (!item.salePriceMinor) return;
@@ -1637,6 +1697,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             [{ description: `${item.sku} ${item.name}`,
                amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
         }} />
+      )}
+      {(section === "payroll") && (
       <PayslipPanel currency={currency} locale={locale}
         onPost={(employee, gross, tax, superAmt) => {
           const g = parseMoney(gross, currency); const t = parseMoney(tax || "0", currency);
@@ -1653,7 +1715,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               .catch((err: Error) => setAnnounce(err.message));
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Payslip refused"); }
         }} />
+      )}
+      {(section === "payroll") && (
       <LeavePanel />
+      )}
+      {(section === "payroll") && (
       <SuperPanel currency={currency} locale={locale}
         onPost={(employee, earnings, rate) => {
           const parsed = parseMoney(earnings, currency);
@@ -1668,34 +1734,54 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               .catch((err: Error) => setAnnounce(err.message));
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Super refused"); }
         }} />
+      )}
+      {(section === "tax") && (
       <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
         title="BAS worksheet (AU)" codes={["GST", "GST-INC", "FRE", "EXP"]}
         note="Starter worksheet from GST-coded posted lines. G1 is net sales here, add GST for the inclusive label. Not lodgement advice."
         labels={{ sales: "G1 Total sales (net)", purchases: "G11 Non-capital purchases (net)",
           output: "1A GST on sales", input: "1B GST on purchases", net: "Net GST payable / (refund)" }} />
+      )}
+      {(section === "tax") && (
       <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
         title="VAT return boxes (UK)" codes={["VAT20", "VAT5", "ZERO", "EXEMPT", "RC"]}
         note="Starter boxes from VAT-coded posted lines. Box 6 and 7 are net values here. Not filing advice."
         labels={{ sales: "Box 6 Total sales (net)", purchases: "Box 7 Total purchases (net)",
           output: "Box 1 VAT due on sales", input: "Box 4 VAT reclaimed", net: "Box 5 Net VAT payable / (reclaim)" }} />
+      )}
+      {(section === "tax") && (
       <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
         title="GST return summary (NZ)" codes={["GST15", "GST15-INC", "ZERO", "EXEMPT"]}
         note="Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice."
         labels={{ sales: "Total sales (net)", purchases: "Total purchases (net)",
           output: "GST collected", input: "GST credits", net: "Net GST payable / (refund)" }} />
+      )}
+      {(section === "tax") && (
       <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
         title="FBR sales tax summary (PK)" codes={["GST18", "GST18-INC", "ZERO", "EXEMPT"]}
         note="Starter summary from sales-tax-coded posted lines for the FBR monthly return working papers. Annexure detail and filing stay with you or your tax adviser."
         labels={{ sales: "Taxable sales (net)", purchases: "Taxable purchases (net)",
           output: "Output sales tax", input: "Input sales tax", net: "Net sales tax payable / (adjustable)" }} />
+      )}
+      {(section === "tax") && (
       <UblPanel documents={documents} pack={pack} currency={currency} />
+      )}
+      {(section === "tax") && (
       <PeppolPanel documents={documents} />
+      )}
+      {(section === "tax") && (
       <SaftPanel accounts={accounts} entries={entries} currency={currency} />
+      )}
+      {(section === "bills") && (
       <ReceiptPanel onDraft={(vendor, total) => {
           createDocument("bill", vendor,
             [{ description: "Receipt", amount: total, taxCode: "" }], "", "");
         }} />
+      )}
+      {(section === "bank") && (
       <CategorisePanel entries={entries} />
+      )}
+      {(section === "payroll") && (
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
@@ -1709,6 +1795,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
+      )}
+      {(section === "settings") && (
       <OpeningBalances chart={accounts} onPost={(rows) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
@@ -1733,6 +1821,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           setAnnounce(`Opening balances posted as entry #${entry.seq}`); record(`Opening balances posted as entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
+      )}
+      {(section === "contacts") && (
       <ContactsChart contacts={contacts} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
         onAddContact={(name) => {
@@ -1749,6 +1839,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         onToggleArchive={(code) => setAccounts((prev) => prev.map((a) =>
           a.code === code ? { ...a, archived: !a.archived } : a))} />
 
+      )}
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );

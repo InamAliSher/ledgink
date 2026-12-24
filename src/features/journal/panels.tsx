@@ -164,6 +164,7 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
 }
 
 import { useState } from "react";
+import { AriaSelect } from "../../ui/AriaSelect";
 import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
 import type { Account } from "../../core/accounts";
 
@@ -334,13 +335,13 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
     <section aria-label="Invoices and bills" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Invoices and bills")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <select aria-label="Document kind" value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className={inputCls}>
-          <option value="invoice">Invoice</option>
-          <option value="bill">Bill</option>
-          <option value="quote">Quote</option>
-          <option value="so">Sales order</option>
-          <option value="po">Purchase order</option>
-        </select>
+        <AriaSelect label="Document kind" value={kind}
+          onChange={(value) => setKind(value as DocKind)}
+          options={[
+            { value: "invoice", label: "Invoice" }, { value: "bill", label: "Bill" },
+            { value: "quote", label: "Quote" }, { value: "so", label: "Sales order" },
+            { value: "po", label: "Purchase order" },
+          ]} />
         <label className="text-xs text-ink-muted">Contact <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
@@ -1012,12 +1013,9 @@ export function RolesPanel({ role, onChange }: { role: Role; onChange: (role: Ro
       <p className="mt-1 text-sm text-ink-muted">
         One device, one role at a time. Viewer can read everything and post nothing.
       </p>
-      <select aria-label="Role" value={role} onChange={(e) => onChange(e.target.value as Role)}
-        className="mt-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm">
-        {(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => (
-          <option key={r} value={r}>{roleLabel(r)}</option>
-        ))}
-      </select>
+      <AriaSelect label="Role" value={role}
+        onChange={(value) => onChange(value as Role)}
+        options={(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => ({ value: r, label: roleLabel(r) }))} />
     </section>
   );
 }

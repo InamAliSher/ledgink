@@ -21,3 +21,9 @@ src/features/settings/WorkflowPanel.tsx; invoice print is now a
 drawer; cash chart and sparkline added to dashboard. Still remaining:
 CSS aria-label panel filtering, most native selects, full physical
 move of every panel.
+
+Update: CSS aria-label screen filtering deleted; panels render by
+real per-screen composition in JournalScreen. React Aria Select
+component added and used for Document kind and Role. Remaining:
+8 native selects in panels, 4 in App shell, 2 in JournalScreen;
+full physical move of every panel still pending.
