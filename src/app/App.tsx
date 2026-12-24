@@ -47,8 +47,11 @@ export function App() {
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" className="text-accent">
-            <path d="M2 3h16M10 3v12M4 15h5M11 15h5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
+            <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
+            <path d="M13 8h11v3H13zM13 13h6v3h-6z" fill="currentColor" />
+            <circle cx="24" cy="14.5" r="2.4" fill="#8A5A10" />
+            <path d="M6 27h13v2H6z" fill="#8A5A10" />
           </svg>
           Ledgink
         </p>
