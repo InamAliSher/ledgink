@@ -387,6 +387,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
                 <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void</button>
               )}
               <button className="text-xs underline" onClick={() => setPrinting(doc)}>Print</button>
+              <a className="text-xs underline" href={documentMailto(doc, pack, currency, locale)}>Email draft</a>
               {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
                 <button className="text-xs underline" onClick={() => onCreditNote(doc)}>Credit note</button>
               )}
@@ -721,6 +722,7 @@ import { activityCsv, auditCsv } from "../../core/audit-export";
 import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
 import { revaluations, type Revaluation } from "../../core/fx-revaluation";
 import { cashflowForecast } from "../../core/cashflow";
+import { documentMailto } from "../../core/email-draft";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
