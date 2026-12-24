@@ -559,7 +559,7 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
       <h2 className="text-sm font-semibold">
         Bank reconciliation{" "}
         <span className="font-normal text-ink-muted">
-          {lines.length ? `${matched} of ${lines.length} matched` : "import a statement CSV: date, description, amount"}
+          {lines.length ? `${matched} of ${lines.length} matched` : "import CSV, CAMT.053, MT940 or OFX"}
         </span>
       </h2>
       <div className="mt-2 flex flex-wrap items-start gap-2">
@@ -570,8 +570,11 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onImport(text); setText(""); }}>Import statement</button>
       </div>
-      <ul className="mt-2 space-y-1 text-sm">
-        {lines.map((line) => (
+      <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
+        Triage queue · unmatched first
+      </p>
+      <ul className="mt-1 space-y-1 text-sm">
+        {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="text-ink-muted">{line.date}</span>
             <span>{line.description}</span>
