@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -31,6 +31,7 @@ import { revaluationLines } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines } from "../../core/loan";
+import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -98,6 +99,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
   const [projects, setProjects] = useState<string[]>(saved?.projects ?? []);
   const [role, setRole] = useState<Role>(saved?.role ?? "owner");
   const [bankRules, setBankRules] = useState<BankRule[]>(saved?.bankRules ?? []);
+  const [recurringInvoices, setRecurringInvoices] = useState<RecurringInvoice[]>(saved?.recurringInvoices ?? []);
   const record = (text: string) =>
     setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
@@ -272,7 +274,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
         });
         localStorage.setItem(storageKey, json);
         void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
@@ -281,12 +283,12 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -1411,6 +1413,43 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
       <ReportPackPanel entries={entries} chart={accounts} documents={documents} pack={pack} currency={currency} locale={locale} />
+      <RecurringPanel list={recurringInvoices} currency={currency} locale={locale}
+        onAdd={(contact, description, amount, intervalDays) => {
+          const parsed = parseMoney(amount, currency);
+          const days = Number(intervalDays);
+          if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !(days > 0)) {
+            setAnnounce("Recurring needs contact, positive amount and interval");
+            return;
+          }
+          setRecurringInvoices((prev) => [...prev, {
+            id: uuidv7(), contact: contact.trim(), description: description.trim() || "Recurring services",
+            amountMinor: parsed.amountMinor, intervalDays: days,
+            nextDate: journalDate.toString(),
+          }]);
+          setAnnounce(`Recurring invoice added for ${contact.trim()}`);
+        }}
+        onGenerate={() => {
+          const today = journalDate.toString();
+          const due = dueRecurring(recurringInvoices, today);
+          if (!due.length) { setAnnounce("No recurring invoices due"); return; }
+          setDocuments((prev) => {
+            let docs = prev;
+            for (const r of due) {
+              docs = [...docs, {
+                id: uuidv7(), number: nextDocNumber(docs, "invoice"), kind: "invoice" as const,
+                contact: r.contact, date: today,
+                dueDate: journalDate.add({ days: 30 }).toString(),
+                lines: [{ description: r.description, account: "4000 Sales",
+                  amountMinor: r.amountMinor, taxCode: r.taxCode }],
+                status: "draft" as const, paidMinor: 0n, entrySeq: null,
+              }];
+            }
+            return docs;
+          });
+          setRecurringInvoices((prev) => prev.map((r) => due.some((d) => d.id === r.id) ? advance(r) : r));
+          setAnnounce(`${due.length} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
+        }}
+        onRemove={(id) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
