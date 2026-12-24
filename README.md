@@ -11,6 +11,9 @@ live in your browser and export as one JSON backup.
 
 ## Try it
 
+Live demo: https://ledgink-app-demo.pages.dev/ (synthetic data only,
+noindex, no analytics; books stay in your browser).
+
 ```sh
 npm install
 npm run dev
@@ -63,8 +66,7 @@ Single device: books live in local storage and IndexedDB, export/import
 is the backup; there is no server sync yet. Tax worksheets are starter
 summaries from coded lines, not filing advice or lodgement. Roles are
 local only. Urdu is in native review; panel headings are translated,
-deeper strings still English. Trademark and domain are not cleared. No public demo is
-deployed yet.
+deeper strings still English. Trademark and domain are not cleared. Demo is live on Cloudflare Pages with a synthetic-data banner.
 
 Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
 [docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
