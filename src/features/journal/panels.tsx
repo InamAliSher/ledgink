@@ -740,6 +740,7 @@ import { revaluations, type Revaluation } from "../../core/fx-revaluation";
 import { cashflowForecast } from "../../core/cashflow";
 import { documentMailto } from "../../core/email-draft";
 import { overdueInvoices, reminderMailto } from "../../core/reminders";
+import { amortisation, type LoanRow } from "../../core/loan";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1109,6 +1110,47 @@ export function TimesheetPanel({ onCreate }: {
         className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         onClick={() => onCreate(contact, text)}>Create invoice draft</button>
+    </section>
+  );
+}
+
+export function LoanPanel({ currency, locale, onPostPayment }: {
+  currency: CurrencyCode; locale: string;
+  onPostPayment: (row: LoanRow) => void;
+}) {
+  const [principal, setPrincipal] = useState("");
+  const [rate, setRate] = useState("");
+  const [months, setMonths] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  let rows: LoanRow[] = [];
+  try {
+    if (principal && months) rows = amortisation(BigInt(Math.round(Number(principal) * 100)), Number(rate || 0), Number(months));
+  } catch { rows = []; }
+  return (
+    <section aria-label="Loan amortisation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Loan amortisation</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input inputMode="decimal" autoComplete="off" aria-label="Loan principal" placeholder="Principal" value={principal}
+          onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Loan annual rate percent" placeholder="Rate % p.a." value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Loan months" placeholder="Months" value={months}
+          onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} />
+      </div>
+      <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
+        {rows.map((r) => (
+          <li key={r.month} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>Month {r.month}</span>
+            <span>payment <span className="money">{money(r.paymentMinor)}</span></span>
+            <span className="text-ink-muted">interest <span className="money">{money(r.interestMinor)}</span></span>
+            <span className="text-ink-muted">principal <span className="money">{money(r.principalMinor)}</span></span>
+            <span>balance <span className="money">{money(r.balanceMinor)}</span></span>
+            <button className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>Post payment</button>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="text-ink-muted">Enter principal, rate and months for the schedule.</li>}
+      </ul>
     </section>
   );
 }
