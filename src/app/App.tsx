@@ -10,6 +10,7 @@ type Route = "journal" | "playground";
 
 export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
+  const [section, setSection] = useState("dashboard");
   const params = new URLSearchParams(location.search);
   const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
     const q = params.get("theme");
@@ -40,12 +41,13 @@ export function App() {
     if (id === "dark") { setTheme((v) => v === "dark" ? "light" : "dark"); return; }
     if (id === "urdu") { setLocale((v) => v === "ur-PK" ? "en-AU" : "ur-PK"); return; }
     setRoute("journal");
-    requestAnimationFrame(() => {
-      const el = id === "journal"
-        ? document.querySelector("h1")
-        : document.querySelector(`section[aria-label="${id}"]`);
-      el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    const map: Record<string, string> = {
+      journal: "journal", Documents: "invoices", "Bank reconciliation": "bank",
+      Reports: "reports", Inventory: "inventory", "Price list": "inventory",
+      "Barcode SKU search": "inventory", "BAS worksheet (AU)": "tax",
+      "E-invoice UBL export": "tax", "Receipt OCR draft": "bills",
+    };
+    setSection(map[id] ?? "dashboard");
   };
   const dir = locale === "ur-PK" ? "rtl" : "ltr";
 
@@ -72,7 +74,7 @@ export function App() {
     <>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
-        <aside className="flex shrink-0 flex-col border-b border-hairline bg-paper-sunken p-4 md:w-52 md:border-b-0 md:border-e">
+        <aside className="flex shrink-0 flex-col bg-[#171512] p-4 text-[#f7f3ea] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
             <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
@@ -82,31 +84,52 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="text-xs text-ink-muted">{t(locale, "tagline")}</p>
-          <nav className="mt-4 flex gap-1 text-sm md:mt-6 md:block md:space-y-1" aria-label="Primary">
-            {([["journal", t(locale, "journal")], ["playground", t(locale, "playground")]] as const).map(([r, label]) => (
-              <button key={r} onClick={() => go(r)} aria-current={route === r ? "page" : undefined}
-                className={`block w-full rounded-md px-3 py-1.5 text-start transition-colors ${route === r ? "bg-accent-soft font-medium" : "hover:bg-accent-soft/60"}`}>
-                {label}
-              </button>
+          <p className="text-xs text-paper/60">{t(locale, "tagline")}</p>
+          <nav className="mt-5 flex gap-1 overflow-x-auto text-sm md:block md:overflow-visible" aria-label="Primary">
+            {([
+              ["Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
+              ["Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
+              ["Purchases", [["bills", "Bills"], ["bank", "Bank"], ["inventory", "Inventory"]]],
+              ["People & assets", [["payroll", "Payroll"], ["assets", "Assets & loans"]]],
+              ["Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice"], ["settings", "Settings & tools"]]],
+            ] as const).map(([group, items]) => (
+              <div key={group} className="shrink-0 md:mb-3">
+                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-paper/50 md:block">{group}</p>
+                {items.map(([id, label]) => (
+                  <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
+                    onClick={() => { setRoute("journal"); setSection(id); }}
+                    className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-white/12 font-semibold text-white" : "text-paper/75 hover:bg-white/8 hover:text-white"}`}>
+                    <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
+                    {label}
+                  </button>
+                ))}
+              </div>
             ))}
-            <p className="hidden px-3 pt-3 text-xs text-ink-muted md:block">Journal, invoices, bills, bank and reports. Local first.</p>
+            <button onClick={() => go("playground")} aria-current={route === "playground" ? "page" : undefined}
+              className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "playground" ? "nav-active bg-white/12 font-semibold text-white" : "text-paper/75 hover:bg-white/8 hover:text-white"}`}>
+              <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
+              {t(locale, "playground")}
+            </button>
+            <button onClick={() => setPaletteOpen(true)}
+              className="nav-item mt-2 hidden w-full rounded-lg border border-white/15 px-3 py-2 text-start text-paper/70 hover:bg-white/8 md:block">
+              Jump to… <kbd className="float-end text-xs">Ctrl K</kbd>
+            </button>
           </nav>
           <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
-              <select aria-label={t(locale, "theme")} value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+              <select aria-label={t(locale, "theme")} value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
                 <option value="system">{t(locale, "system")}</option><option value="light">{t(locale, "light")}</option><option value="dark">{t(locale, "dark")}</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
-              <select aria-label={t(locale, "locale")} value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+              <select aria-label={t(locale, "locale")} value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
                 <option value="en-AU">English (AU)</option><option value="ur-PK">اردو (ur-PK) · {t(locale, "urduReview")}</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
-              <select aria-label={t(locale, "density")} value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+              <select aria-label={t(locale, "density")} value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
                 <option value="compact">32px</option><option value="comfortable">40px</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
-              <select aria-label={t(locale, "motion")} value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+              <select aria-label={t(locale, "motion")} value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
                 <option value="system">System</option><option value="reduced">Reduced</option><option value="full">Full</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
@@ -116,7 +139,7 @@ export function App() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          {route === "journal" ? <JournalScreen locale={locale} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
+          {route === "journal" ? <JournalScreen locale={locale} section={section} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
