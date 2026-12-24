@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
@@ -27,6 +27,7 @@ import { depreciationLines, type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
 import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
+import { revaluationLines } from "../../core/fx-revaluation";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -1318,6 +1319,19 @@ export function JournalScreen({ locale }: { locale: Locale }) {
             { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
           ] });
           setAnnounce(`Categorised draft created: ${account}`);
+        }} />
+      <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
+        onPost={(rows, rate) => {
+          if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: revaluationLines(rows, rate, uuidv7),
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
+            record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
+          }).catch((err: Error) => setAnnounce(err.message));
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
