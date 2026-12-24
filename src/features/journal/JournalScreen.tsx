@@ -39,6 +39,7 @@ import { receivingLines } from "../../core/receiving";
 import { makePayslip } from "../../core/payslip";
 import { superGuarantee, superLines } from "../../core/super";
 import { fxPaymentLines } from "../../core/fx";
+import { acquisitionLines } from "../../core/assets";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1345,11 +1346,19 @@ export function JournalScreen({ locale }: { locale: Locale }) {
             setAnnounce("Asset needs name, positive cost and life in years");
             return;
           }
-          setAssets((prev) => [...prev, {
-            id: uuidv7(), name: name.trim(), costMinor: cost.amountMinor,
-            lifeYears: life, monthsDepreciated: 0,
-          }]);
-          setAnnounce(`Asset ${name.trim()} added`);
+          const assetId = uuidv7();
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `asset-${assetId}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: acquisitionLines(name.trim(), cost.amountMinor, "1010 Bank — Main", uuidv7),
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setAssets((prev) => [...prev, {
+              id: assetId, name: name.trim(), costMinor: cost.amountMinor,
+              lifeYears: life, monthsDepreciated: 0,
+            }]);
+            setAnnounce(`Asset ${name.trim()} acquired from bank, entry #${entry.seq}`);
+          }).catch((err: Error) => setAnnounce(err.message));
         }}
         onDepreciate={(asset) => {
           try {
