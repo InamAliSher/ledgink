@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Tax as data: country packs are versioned bundles, zero country code in
 // core. Rounding is half-up at group level (pack carries the mode).
 // Zero-rated, exempt and out-of-scope stay distinct codes, never merged.

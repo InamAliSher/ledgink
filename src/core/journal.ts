@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Journal draft model + reducer. Pure TypeScript, zero React imports.
 // Edits are commands, the same shape the future sync log will carry.
 // Signed amountMinor: debit +, credit -. Two columns are presentation only.

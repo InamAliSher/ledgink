@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Paste from spreadsheets: TSV (Excel/Sheets) and CSV with quotes.
 // Parse produces a preview with per-cell errors; nothing applies silently.
 import { parseMoney, type CurrencyCode } from "./money";

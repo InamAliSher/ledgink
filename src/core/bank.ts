@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Bank statement import and matching against posted bank lines.
 import type { PostedEntry } from "./ledger";
 import { parseMoney, type CurrencyCode } from "./money";

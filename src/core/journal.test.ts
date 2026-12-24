@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import * as fc from "fast-check";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "./journal";

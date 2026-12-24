@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { computeTaxLines, divHalfUp, packFor } from "./tax";
 import { applyPaste, parsePaste } from "./paste";
