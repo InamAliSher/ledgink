@@ -45,14 +45,17 @@ backup. Server sync, SQLite/Docker packaging, reports, invoicing and
 filing returns are later phases. Tax packs are starter data, not tax
 advice. Trademark and domain are not cleared yet.
 
-Phase notes live in `docs/PHASE0.md` to `docs/PHASE5.md`; which research
-changed what is in `docs/RESOURCE-USE.md`. Commits are signed; see
-`docs/SIGNING.md`. Name and trademark notes: `TRADEMARK.md`.
+Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
+[docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
+[docs/RESOURCE-USE.md](docs/RESOURCE-USE.md). Commits are signed; see
+[docs/SIGNING.md](docs/SIGNING.md). Name and trademark notes:
+[TRADEMARK.md](TRADEMARK.md) and [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Licence
 
-Apache-2.0. See `LICENSE` and `NOTICE`. The Ledgink name and
-branding are not licensed; see `TRADEMARKS.md`. Contributions use
-the Developer Certificate of Origin (`DCO.md`): sign off commits
-with `git commit -s`. Third-party packages keep their own
-licences; see `THIRD_PARTY_NOTICES.md`.
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The Ledgink
+name and branding are not licensed; see [TRADEMARKS.md](TRADEMARKS.md).
+Contributions use the Developer Certificate of Origin
+([DCO.md](DCO.md)): sign off commits with `git commit -s`.
+Third-party packages keep their own licences; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

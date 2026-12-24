@@ -10,7 +10,9 @@ Decision needed from Inam before anything is submitted anywhere.
   dark mode, ur-PK RTL, mobile shell.
 - Proof: 37 unit/property tests, 31 browser keyboard checks, axe WCAG
   clean, bundle 187KB gz, CI green on GitHub Actions, signed commits.
-- Phase notes docs/PHASE0-5.md, resource-use report, honest limits in README.
+- Phase notes [PHASE0.md](PHASE0.md) to [PHASE5.md](PHASE5.md),
+  [resource-use report](RESOURCE-USE.md), honest limits in
+  [README](../README.md).
 
 ## 60-second demo script
 

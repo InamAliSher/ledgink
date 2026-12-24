@@ -30,13 +30,14 @@ build, verify, then push.
 
 ## Licence and sign-off
 
-Ledgink is Apache-2.0 (see LICENSE and NOTICE). The Ledgink name
-and branding are not licensed; see TRADEMARKS.md.
+Ledgink is Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+The Ledgink name and branding are not licensed; see
+[TRADEMARKS.md](TRADEMARKS.md).
 
 Contributions use the Developer Certificate of Origin, not a CLA.
 Sign off every commit with `git commit -s`, which adds:
 
     Signed-off-by: Your Name <you@example.com>
 
-See DCO.md for the full text. The DCO check on pull requests
+See [DCO.md](DCO.md) for the full text. The DCO check on pull requests
 verifies the sign-off.
