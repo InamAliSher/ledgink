@@ -97,7 +97,6 @@ describe("uuidv7", () => {
   });
 });
 
-import { SEED_ACCOUNTS } from "./accounts";
 describe("seed chart audit", () => {
   it("no duplicate account codes", () => {
     const codes = SEED_ACCOUNTS.map((a) => a.code);
