@@ -21,7 +21,7 @@ import { BankPanel, ContactsChart, Documents, OpeningBalances, WorkQueue, HelpDi
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import {
-  docBalance, docPostingLines, nextDocNumber, paymentLines,
+  convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
 } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
@@ -285,7 +285,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       contact: contact.trim(), date: journalDate.toString(), dueDate: due,
       lines: parsedLines.map((l) => ({
         description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
-        account: kind === "invoice" ? "4000 Sales" : "5000 Rent",
+        account: kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent",
         amountMinor: l.parsed.ok ? l.parsed.amountMinor : 0n,
         taxCode: l.taxCode || undefined,
       })),
@@ -945,6 +945,13 @@ export function JournalScreen({ locale }: { locale: string }) {
         documents={documents} pack={pack} today={journalDate.toString()} />
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
+        onConvert={(doc) => {
+          const converted = convertDocument(doc, documents, uuidv7(),
+            journalDate.toString(), journalDate.add({ days: 30 }).toString());
+          setDocuments((prev) => [...prev, converted]);
+          setAnnounce(`${doc.number} converted to ${converted.number}`);
+          record(`${doc.number} converted to ${converted.number}`);
+        }}
         onVoidDraft={(doc) => {
           setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
           setAnnounce(`${doc.number} draft voided`);

@@ -112,7 +112,7 @@ export function deserializeState(json: string): SavedState | null {
       documents: Array.isArray(raw.documents)
         ? (raw.documents as Record<string, unknown>[]).map((d) => ({
             id: String(d.id), number: String(d.number),
-            kind: d.kind === "bill" ? "bill" as const : "invoice" as const,
+            kind: (["invoice", "bill", "quote", "po"].includes(String(d.kind)) ? String(d.kind) : "invoice") as Document["kind"],
             contact: String(d.contact ?? ""), date: String(d.date ?? ""),
             dueDate: String(d.dueDate ?? ""),
             lines: Array.isArray(d.lines) ? (d.lines as Record<string, unknown>[]).map((l) => ({
