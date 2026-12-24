@@ -18,6 +18,9 @@ export function ClosablePanel() {
   return (
     <section aria-label="Setup and tools" className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">Setup wizard and tools</h2>
+      <div className="mt-2 text-sm"><strong>Help centre.</strong> Tour: Dashboard, Journal
+      Alt+B balance, Invoices create, Bank triage, Reports drill. Empty states tell
+      the next job. Changelog: batches 1-12, Archival Precision, demo live.</div>
       <ol className="mt-2 list-decimal ps-5 text-sm">
         <li>Choose chart template: {Object.keys(CHART_TEMPLATES).join(", ")}</li>
         <li>Preview migration mapping before import</li>
