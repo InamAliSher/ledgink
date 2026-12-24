@@ -148,7 +148,7 @@ export function App() {
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <span className="text-sm font-semibold capitalize">{section.replace("-", " ")}</span>
             <button onClick={() => setPaletteOpen(true)}
-              className="ms-auto flex items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
+              className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
             </button>
             <button onClick={() => { setRoute("journal"); setSection("invoices"); }}
