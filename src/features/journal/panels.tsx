@@ -637,18 +637,20 @@ export function OpeningBalances({ chart, onPost }: {
   );
 }
 
-import { inventoryValue, type InventoryItem } from "../../core/inventory";
+import { inventoryValue, type InventoryItem, stockHistory } from "../../core/inventory";
 
-export function InventoryPanel({ items, currency, locale, onAdd, onAdjust }: {
-  items: InventoryItem[]; currency: CurrencyCode; locale: string;
+export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdjust, onCount }: {
+  items: InventoryItem[]; activity: { at: string; text: string }[]; currency: CurrencyCode; locale: string;
   onAdd: (sku: string, name: string, quantity: string, unitCost: string) => void;
   onAdjust: (item: InventoryItem, delta: string) => void;
+  onCount: (item: InventoryItem, counted: string) => void;
 }) {
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unitCost, setUnitCost] = useState("");
   const [deltas, setDeltas] = useState<Record<string, string>>({});
+  const [counts, setCounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -685,10 +687,24 @@ export function InventoryPanel({ items, currency, locale, onAdd, onAdjust }: {
               <button className="text-xs underline" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
                 Adjust stock
               </button>
+              <input aria-label={`Counted quantity ${item.sku}`} placeholder="Counted"
+                value={counts[item.id] ?? ""}
+                onChange={(e) => setCounts((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+              <button className="text-xs underline" onClick={() => onCount(item, counts[item.id] ?? "")}>
+                Stock count
+              </button>
             </span>
           </li>
         ))}
         {items.length === 0 && <li className="text-ink-muted">No inventory items yet.</li>}
+      </ul>
+      <h3 className="mt-3 text-xs font-semibold">Adjustment history</h3>
+      <ul className="mt-1 space-y-1 text-sm text-ink-muted">
+        {stockHistory(activity).map((a, i) => (
+          <li key={i}>{a.at.slice(0, 10)} · {a.text}</li>
+        ))}
+        {stockHistory(activity).length === 0 && <li>No stock adjustments yet.</li>}
       </ul>
     </section>
   );

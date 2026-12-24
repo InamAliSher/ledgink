@@ -21,7 +21,7 @@ import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internat
 import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
-import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
+import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
@@ -1224,7 +1224,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           </ul>
         </section>
       )}
-      <InventoryPanel items={items} currency={currency} locale={locale}
+      <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
         onAdd={(sku, name, quantity, unitCost) => {
           const cost = parseMoney(unitCost, currency);
           const qty = Number(quantity);
@@ -1254,6 +1254,25 @@ export function JournalScreen({ locale }: { locale: Locale }) {
             }).catch((err: Error) => setAnnounce(err.message));
           } catch (err) {
             setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
+          }
+        }}
+        onCount={(item, countedText) => {
+          try {
+            const delta = stockCountDelta(item, Number(countedText));
+            if (delta === 0) { setAnnounce(`Stock count matches for ${item.sku}`); return; }
+            const lines = stockAdjustmentLines(item, delta, uuidv7);
+            void postEntry(entries, {
+              id: uuidv7(), idempotencyKey: `stock-count-${item.id}-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency, lines,
+            }).then(({ entry }) => {
+              setEntries((prev) => [...prev, entry]);
+              setItems((prev) => prev.map((i) => i.id === item.id
+                ? { ...i, quantity: i.quantity + delta } : i));
+              setAnnounce(`Stock count adjusted for ${item.sku}, entry #${entry.seq}`);
+              record(`Stock ${delta > 0 ? "+" : ""}${delta} ${item.sku} (count), entry #${entry.seq}`);
+            }).catch((err: Error) => setAnnounce(err.message));
+          } catch (err) {
+            setAnnounce(err instanceof Error ? err.message : "Stock count refused");
           }
         }} />
       <AssetsPanel assets={assets} currency={currency} locale={locale}
