@@ -355,13 +355,10 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
               placeholder="Amount (net)" value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
               className={`${inputCls} w-32`} />
-            <select aria-label={i === 0 ? "Document tax code" : `Document tax code ${i + 1}`}
-              value={line.taxCode}
-              onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: e.target.value } : l))}
-              className={inputCls}>
-              <option value="">No tax</option>
-              {pack.codes.map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}
-            </select>
+            <AriaSelect label={i === 0 ? "Document tax code" : `Document tax code ${i + 1}`}
+              value={line.taxCode || "none"}
+              onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
+              options={[{ value: "none", label: "No tax" }, ...pack.codes.map((c) => ({ value: c.code, label: c.code }))]} />
           </span>
         ))}
         <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
@@ -545,11 +542,9 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
             onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} />
           <input aria-label="Account name" placeholder="Name" value={name}
             onChange={(e) => setName(e.target.value)} className={inputCls} />
-          <select aria-label="Account role" value={role} onChange={(e) => setRole(e.target.value)} className={inputCls}>
-            {["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
-              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) =>
-              <option key={r} value={r}>{r}</option>)}
-          </select>
+          <AriaSelect label="Account role" value={role} onChange={setRole}
+            options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
+              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: r }))} />
           <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>Add account</button>
         </div>
@@ -741,13 +736,10 @@ export function OpeningBalances({ chart, onPost }: {
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
           <div key={i} className="flex flex-wrap gap-2">
-            <select aria-label={`Opening account ${i + 1}`} value={row.account}
-              onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: e.target.value } : r))}
-              className={inputCls}>
-              <option value="">Choose account</option>
-              {chart.filter((a) => !a.archived).map((a) =>
-                <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
-            </select>
+            <AriaSelect label={`Opening account ${i + 1}`} value={row.account || "none"}
+              onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
+              options={[{ value: "none", label: "Choose account" },
+                ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
             <input aria-label={`Opening amount ${i + 1}`} placeholder="Signed amount" value={row.amount}
               onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
               className={`${inputCls} w-36`} />
@@ -942,10 +934,10 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
     <section aria-label="Budgets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <select aria-label="Budget account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
-          <option value="">Account</option>
-          {chart.map((a) => <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
-        </select>
+        <AriaSelect label="Budget account" value={account || "none"}
+          onChange={(value) => setAccount(value === "none" ? "" : value)}
+          options={[{ value: "none", label: "Account" },
+            ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
         <input aria-label="Budget month" placeholder="2026-12" value={month}
           onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
@@ -1069,10 +1061,10 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Rule contains" placeholder="Description contains" value={contains}
           onChange={(e) => setContains(e.target.value)} className={inputCls} />
-        <select aria-label="Rule account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
-          <option value="">Account</option>
-          {chart.map((a) => <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
-        </select>
+        <AriaSelect label="Rule account" value={account || "none"}
+          onChange={(value) => setAccount(value === "none" ? "" : value)}
+          options={[{ value: "none", label: "Account" },
+            ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onAdd(contains, account); setContains(""); }}>Add rule</button>
       </div>
@@ -1459,11 +1451,10 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
     <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <select aria-label={`${title} contact`} value={contact}
-          onChange={(e) => setContact(e.target.value)} className={inputCls}>
-          <option value="">Choose contact</option>
-          {contacts.map((c) => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <AriaSelect label={`${title} contact`} value={contact || "none"}
+          onChange={(value) => setContact(value === "none" ? "" : value)}
+          options={[{ value: "none", label: "Choose contact" },
+            ...contacts.map((c) => ({ value: c, label: c }))]} />
         {s && (
           <>
             <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
@@ -1549,10 +1540,10 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
           onChange={(e) => setDescription(e.target.value)} className={inputCls} />
         <input inputMode="decimal" autoComplete="off" aria-label="Claim amount" placeholder="Amount" value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
-        <select aria-label="Claim account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
-          {chart.filter((a) => a.code.startsWith("5")).map((a) =>
-            <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
-        </select>
+        <AriaSelect label="Claim account" value={account}
+          onChange={setAccount}
+          options={chart.filter((a) => a.code.startsWith("5")).map((a) =>
+            ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onClaim(employee, description, amount, account)}>Post claim</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
@@ -1798,9 +1789,8 @@ export function LeavePanel() {
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Leave employee" placeholder="Employee" value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
-        <select aria-label="Leave type" value={type} onChange={(e) => setType(e.target.value)} className={inputCls}>
-          <option>Annual</option><option>Personal</option><option>Sick</option><option>Long service</option>
-        </select>
+        <AriaSelect label="Leave type" value={type} onChange={setType}
+          options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: t }))} />
         <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"

@@ -217,7 +217,8 @@ try {
   await page.getByLabel("Contact", { exact: true }).fill("Acme Pty");
   await page.getByLabel("Document description").fill("Bookkeeping December");
   await page.getByLabel("Document amount").fill("100000");
-  await page.getByLabel("Document tax code").selectOption("GST18");
+  await page.locator("button", { hasText: "No tax" }).first().click();
+  await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
   await page.getByText("Add invoice").click();
   await expectText("invoice created with tax total", "118,000.00");
   await page.getByText("Post", { exact: true }).click();

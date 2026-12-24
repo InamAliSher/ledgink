@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
 import { t } from "../i18n/catalog";
+import { AriaSelect } from "../ui/AriaSelect";
 import { filterCommands } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
@@ -123,21 +124,13 @@ export function App() {
           </nav>
           <div className="mt-4 hidden text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
-              <select aria-label={t(locale, "theme")} value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
-                <option value="system">{t(locale, "system")}</option><option value="light">{t(locale, "light")}</option><option value="dark">{t(locale, "dark")}</option>
-              </select></label>
+              <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
-              <select aria-label={t(locale, "locale")} value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
-                <option value="en-AU">English (AU)</option><option value="ur-PK">اردو (ur-PK) · {t(locale, "urduReview")}</option>
-              </select></label>
+              <AriaSelect dark label={t(locale, "locale")} value={locale} onChange={(value) => setLocale(value as typeof locale)} options={[{ value: "en-AU", label: "English (AU)" }, { value: "ur-PK", label: `اردو (ur-PK) · ${t(locale, "urduReview")}` }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
-              <select aria-label={t(locale, "density")} value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
-                <option value="compact">32px</option><option value="comfortable">40px</option>
-              </select></label>
+              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: "32px" }, { value: "comfortable", label: "40px" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
-              <select aria-label={t(locale, "motion")} value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
-                <option value="system">System</option><option value="reduced">Reduced</option><option value="full">Full</option>
-              </select></label>
+              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: "System" }, { value: "reduced", label: "Reduced" }, { value: "full", label: "Full" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
               <input type="checkbox" aria-label={t(locale, "privacy")} checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />
