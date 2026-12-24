@@ -3,6 +3,7 @@
 // shortcut help and the pinned proof bar. Split from JournalScreen
 // in the top-notch audit so the grid component stays focused.
 import { t, type Locale } from "../../i18n/catalog";
+import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
 import type { PastePreview } from "../../core/paste";
@@ -21,7 +22,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   return (
         <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold">Posted entries</h2>
+            <h2 className="text-sm font-semibold">{panelTitle("Posted entries")}</h2>
             <button className="text-xs underline" onClick={() => {
               void verifyChain(entries).then((r) =>
                 setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
@@ -194,7 +195,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
   return (
     <section aria-label="Reports" className="mt-4 grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Profit and loss</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Profit and loss")}</h2>
         <h3 className="mt-2 text-xs font-medium text-ink-muted">Income</h3>
         <ReportRows lines={pl.income} currency={currency} locale={locale} />
         <h3 className="mt-2 text-xs font-medium text-ink-muted">Expenses</h3>
@@ -204,7 +205,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
         </p>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Balance sheet</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Balance sheet")}</h2>
         <h3 className="mt-2 text-xs font-medium text-ink-muted">Assets</h3>
         <ReportRows lines={bs.assets} currency={currency} locale={locale} />
         <h3 className="mt-2 text-xs font-medium text-ink-muted">Liabilities</h3>
@@ -219,7 +220,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
         </p>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Aged receivables</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Aged receivables")}</h2>
         {(() => { const a = agedReceivables(documents, pack, today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
@@ -259,7 +260,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
         }}>Download trial balance CSV</button>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
-        <h2 className="text-sm font-semibold">Account ledger</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
           {[...accountBalances(entries).keys()].sort().map((account) => (
             <button key={account} onClick={() => setLedgerAccount(account)}
@@ -318,7 +319,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Invoices and bills" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Invoices and bills</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Invoices and bills")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <select aria-label="Document kind" value={kind} onChange={(e) => setKind(e.target.value as DocKind)} className={inputCls}>
           <option value="invoice">Invoice</option>
@@ -466,7 +467,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
   return (
     <section aria-label="Contacts and chart" className="mt-4 grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Contacts</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Contacts")}</h2>
         <div className="mt-2 flex gap-2">
           <input aria-label="New contact" placeholder="New contact" value={contact}
             onChange={(e) => setContact(e.target.value)} className={inputCls} />
@@ -487,7 +488,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
         </ul>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Chart of accounts</h2>
+        <h2 className="text-sm font-semibold">{panelTitle("Chart of accounts")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
           <input aria-label="Account code" placeholder="Code" value={code}
             onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} />
@@ -610,7 +611,7 @@ export function OpeningBalances({ chart, onPost }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Opening balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Opening balances</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Opening balances")}</h2>
       <p className="mt-1 text-xs text-ink-muted">
         Signed amounts: debit positive, credit negative. Difference posts to opening equity so the entry balances.
       </p>
@@ -717,7 +718,7 @@ export function PayrollPanel({ onImport }: { onImport: (text: string) => void })
   const [text, setText] = useState("");
   return (
     <section aria-label="Payroll import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Payroll journal import</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Payroll journal import")}</h2>
       <p className="mt-1 text-xs text-ink-muted">
         CSV: employee, gross, tax withheld, super, net. Gross must equal tax + net.
       </p>
@@ -769,7 +770,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Fixed assets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Fixed assets</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Fixed assets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Asset name" placeholder="Name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
@@ -816,7 +817,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
   const rows = budgetRows(budgets, entries);
   return (
     <section aria-label="Budgets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Budgets</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <select aria-label="Budget account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
           <option value="">Account</option>
@@ -856,7 +857,7 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
   const totals = projectTotals(entries);
   return (
     <section aria-label="Projects" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Projects</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Projects")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Project name" placeholder="Project name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
@@ -885,7 +886,7 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
 export function RolesPanel({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
   return (
     <section aria-label="Local role" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Local role</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Local role")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         One device, one role at a time. Viewer can read everything and post nothing.
       </p>
@@ -911,7 +912,7 @@ export function AuditExportPanel({ entries, activity }: {
   const today = new Date().toISOString().slice(0, 10);
   return (
     <section aria-label="Audit export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Audit export</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Audit export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Every posted line with its hash chain, plus the activity log. For your accountant or auditor.
       </p>
@@ -941,7 +942,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
   const unmatched = lines.filter((l) => l.matchedEntrySeq === null);
   return (
     <section aria-label="Bank rules" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Bank rules</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Bank rules")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
       </p>
@@ -990,7 +991,7 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
   const rows = rate ? revaluations(documents, pack, code.toUpperCase(), rate) : [];
   return (
     <section aria-label="FX revaluation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">FX revaluation</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("FX revaluation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Revaluation currency" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} />
         <input inputMode="decimal" autoComplete="off" aria-label="New exchange rate" placeholder="New rate" value={rate}
@@ -1020,7 +1021,7 @@ export function CashflowPanel({ documents, pack, currency, locale }: {
   let running = 0n;
   return (
     <section aria-label="Cashflow forecast" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Cashflow forecast, next 4 weeks</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Cashflow forecast, next 4 weeks")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => { running += r.netMinor; return (
           <li key={r.label} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
@@ -1041,7 +1042,7 @@ export function ImportJournalPanel({ onImport }: {
   const [text, setText] = useState("");
   return (
     <section aria-label="Import journal" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Import from Xero or QuickBooks</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Import from Xero or QuickBooks")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Paste a journal CSV export. It loads as a draft for review; nothing posts silently.
       </p>
@@ -1062,7 +1063,7 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Companies" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Companies</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Companies")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Separate books per company on this device. Active: <strong>{active}</strong>
       </p>
@@ -1088,7 +1089,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
   const rows = overdueInvoices(documents, pack, new Date().toISOString().slice(0, 10));
   return (
     <section aria-label="Invoice reminders" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Invoice reminders</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Invoice reminders")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => (
           <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
@@ -1114,7 +1115,7 @@ export function TimesheetPanel({ onCreate }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Timesheet to invoice" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Timesheet to invoice</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Timesheet to invoice")}</h2>
       <p className="mt-1 text-sm text-ink-muted">One row per task: description, hours, hourly rate.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Timesheet contact" placeholder="Contact" value={contact}
@@ -1144,7 +1145,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
   } catch { rows = []; }
   return (
     <section aria-label="Loan amortisation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Loan amortisation</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Loan amortisation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input inputMode="decimal" autoComplete="off" aria-label="Loan principal" placeholder="Principal" value={principal}
           onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} />
@@ -1197,7 +1198,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   );
   return (
     <section aria-label="Report pack" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Report pack</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Report pack")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Trial balance, profit and loss, balance sheet, aged receivables and payables, tax summary. One print, save as PDF.
       </p>
@@ -1253,7 +1254,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Recurring invoices" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Recurring invoices</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Recurring contact" placeholder="Contact" value={contact}
@@ -1294,7 +1295,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Payment links" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Payment link</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Payment link")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Paste your own https payment link from your provider. Ledgink never takes payments or a cut.
       </p>
@@ -1379,7 +1380,7 @@ export function ChartImportPanel({ onImport }: { onImport: (text: string) => voi
   const [text, setText] = useState("");
   return (
     <section aria-label="Chart import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Import chart of accounts</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Import chart of accounts")}</h2>
       <p className="mt-1 text-sm text-ink-muted">CSV rows: code, name, optional role. Existing codes are skipped, never overwritten.</p>
       <textarea aria-label="Chart CSV" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder={"6100,Marketing,expense"}
@@ -1395,7 +1396,7 @@ export function DemoSeedPanel({ hasEntries, onSeed }: {
 }) {
   return (
     <section aria-label="Demo data" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Demo data</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Demo data")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         One click adds demo contacts, items, an invoice, a bill and four posted entries.
         {hasEntries ? " Your books already have entries, so seeding is disabled to protect them. Add a new company first for a clean demo." : ""}
@@ -1419,7 +1420,7 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Expense claims" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Expense claims</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Expense claims")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Claim posts expense against Employee reimbursements. Reimburse pays it from bank.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Claim employee" placeholder="Employee" value={employee}
@@ -1451,7 +1452,7 @@ export function MileagePanel({ onPost }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label="Mileage log" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Mileage log</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Mileage log")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Kilometres at your rate per km, posted as travel owed to the employee.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Mileage employee" placeholder="Employee" value={employee}
@@ -1477,7 +1478,7 @@ export function ReceivingPanel({ documents, pack, currency, locale, onReceive }:
   const pos = documents.filter((d) => d.kind === "po");
   return (
     <section aria-label="Purchase order receiving" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Purchase order receiving</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Purchase order receiving")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Receiving posts inventory against accounts payable and converts the order to a bill draft.</p>
       <ul className="mt-2 space-y-1 text-sm">
         {pos.map((d) => (
@@ -1502,7 +1503,7 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
   const money = (n: bigint) => formatMoney(n, currency, locale);
   return (
     <section aria-label="Price list" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Price list</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Price list")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
@@ -1559,7 +1560,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
   };
   return (
     <section aria-label="Barcode SKU search" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Barcode / SKU search</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Barcode / SKU search")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Barcode or SKU" placeholder="Scan or type barcode / SKU" value={query}
           autoComplete="off" onChange={(e) => setQuery(e.target.value)}
@@ -1609,7 +1610,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
   };
   return (
     <section aria-label="Employees and payslips" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Employees and payslips</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Employees and payslips")}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
         <input aria-label="Employee name" placeholder="Employee" value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
@@ -1673,7 +1674,7 @@ export function LeavePanel() {
   };
   return (
     <section aria-label="Leave balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Leave balances</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Leave balances")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Leave employee" placeholder="Employee" value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
@@ -1715,7 +1716,7 @@ export function SuperPanel({ currency, locale, onPost }: {
   try { amount = superGuarantee(BigInt(Math.round(Number(earnings || 0) * 100)), Number(rate || 0)); } catch { amount = 0n; }
   return (
     <section aria-label="Super guarantee" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Super guarantee calculator</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Super guarantee calculator")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.
       </p>
@@ -1775,7 +1776,7 @@ export function UblPanel({ documents, pack, currency }: {
   };
   return (
     <section aria-label="E-invoice UBL export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">E-invoice UBL export</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("E-invoice UBL export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.</p>
       <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
         onChange={(e) => setSupplier(e.target.value)}
@@ -1802,7 +1803,7 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
   const checks = doc ? peppolReadiness(doc, supplier, supplierId, buyerId) : [];
   return (
     <section aria-label="Peppol readiness" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Peppol readiness check</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Peppol readiness check")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
           onChange={(e) => setSupplier(e.target.value)} className={inputCls} />
@@ -1841,7 +1842,7 @@ export function SaftPanel({ accounts, entries, currency }: {
   };
   return (
     <section aria-label="SAF-T export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">SAF-T export</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("SAF-T export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Audit file with chart and {entries.length} posted entries. Country SAF-T variants differ; validate against your authority schema before filing.
       </p>
@@ -1877,7 +1878,7 @@ export function ReceiptPanel({ onDraft }: {
   };
   return (
     <section aria-label="Receipt OCR draft" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Receipt draft (local OCR)</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Receipt draft (local OCR)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Image stays on this device. Review every field; OCR guesses are never posted silently.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input type="file" accept="image/*" aria-label="Receipt image"
@@ -1902,7 +1903,7 @@ export function CategorisePanel({ entries }: { entries: PostedEntry[] }) {
   const suggestion = suggestCategory(entries, description);
   return (
     <section aria-label="Categorise suggestions" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Categorise suggestion (no AI)</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Categorise suggestion (no AI)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Word matching against your own posted history. Nothing leaves this device, no model involved.</p>
       <input aria-label="Bank description" placeholder="Bank line description" value={description}
         onChange={(e) => setDescription(e.target.value)}

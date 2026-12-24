@@ -71,3 +71,39 @@ export function t(locale: Locale, key: MessageKey): string {
 export function intlLocale(locale: Locale): string {
   return locale === "ur-PK" ? "ur-PK-u-nu-latn" : locale;
 }
+
+export const panelHeadings: Record<string, string> = {
+  "Account ledger": "اکاؤنٹ لیجر", "Aged receivables": "پرانے وصول طلب",
+  "Audit export": "آڈٹ برآمد", "Balance sheet": "بیلنس شیٹ",
+  "Bank rules": "بینک رولز", "Barcode / SKU search": "بارکوڈ / SKU تلاش",
+  "Budgets": "بجٹ", "Cashflow forecast, next 4 weeks": "نقد بہاؤ پیش گوئی، اگلے 4 ہفتے",
+  "Categorise suggestion (no AI)": "زمرہ تجویز (بغیر AI)",
+  "Chart of accounts": "کھاتوں کی فہرست", "Companies": "کمپنیاں",
+  "Contacts": "رابطے", "Demo data": "ڈیمو ڈیٹا",
+  "E-invoice UBL export": "ای انوائس UBL برآمد",
+  "Employees and payslips": "ملازمین اور پے سلپس",
+  "Expense claims": "اخراجات کے دعوے", "FX revaluation": "کرنسی دوبارہ قدر",
+  "Fixed assets": "مقررہ اثاثے", "Import chart of accounts": "کھاتوں کی فہرست درآمد",
+  "Import from Xero or QuickBooks": "Xero یا QuickBooks سے درآمد",
+  "Invoice reminders": "انوائس یاد دہانیاں", "Invoices and bills": "انوائس اور بل",
+  "Leave balances": "چھٹی بیلنس", "Loan amortisation": "قرض اقساط",
+  "Local role": "مقامی کردار", "Mileage log": "مائلیج لاگ",
+  "Opening balances": "ابتدائی بیلنس", "Payment link": "ادائیگی لنک",
+  "Payroll journal import": "پے رول جرنل درآمد",
+  "Peppol readiness check": "Peppol تیاری جانچ",
+  "Posted entries": "پوسٹ شدہ اندراجات", "Price list": "قیمت فہرست",
+  "Profit and loss": "نفع و نقصان", "Projects": "پراجیکٹس",
+  "Purchase order receiving": "خرید آرڈر وصولی",
+  "Receipt draft (local OCR)": "رسید مسودہ (مقامی OCR)",
+  "Recurring invoices": "تکراری انوائس", "Report pack": "رپورٹ پیک",
+  "SAF-T export": "SAF-T برآمد", "Super guarantee calculator": "سپر گارنٹی کیلکولیٹر",
+  "Timesheet to invoice": "ٹائم شیٹ سے انوائس", "Trial balance": "ٹرائل بیلنس",
+  "Inventory": "انوینٹری", "Reports": "رپورٹس",
+  "Bank reconciliation": "بینک ملان", "Work queue": "کام کی قطار",
+};
+export function panelTitle(title: string): string {
+  if (typeof document !== "undefined" && document.documentElement.lang === "ur-PK") {
+    return panelHeadings[title.trim()] ?? title;
+  }
+  return title;
+}
