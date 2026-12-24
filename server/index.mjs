@@ -9,7 +9,8 @@ const db = new DatabaseSync(process.env.LEDGINK_DB ?? "ledgink.db");
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT);
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT);
-CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT);`);
+CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT);`);
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
@@ -23,9 +24,10 @@ app.post("/api/auth/register", async (c) => {
 app.post("/api/auth/login", async (c) => {
   const { name, password } = await c.req.json();
   const row = db.prepare("SELECT pass_hash FROM users WHERE name=?").get(name);
-  return row?.pass_hash === hash(password ?? "")
-    ? c.json({ ok: true, token: hash(name + row.pass_hash) })
-    : c.json({ error: "invalid login" }, 401);
+  if (row?.pass_hash !== hash(password ?? "")) return c.json({ error: "invalid login" }, 401);
+  const token = randomUUID();
+  db.prepare("INSERT INTO sessions VALUES (?,?,?)").run(token, name, row.role ?? "owner");
+  return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
 for (const table of ["entries", "documents"]) {
   app.get(`/api/${table}`, (c) => c.json(db.prepare(`SELECT body FROM ${table}`).all()

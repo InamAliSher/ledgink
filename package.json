@@ -40,7 +40,8 @@
     "test:a11y": "node tests/a11y.mjs",
     "check:bundle": "node scripts/bundle-budget.mjs",
     "lint": "oxlint src tests scripts",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "test:e2e": "node tests/e2e.mjs && npm run test:keyboard"
   },
   "type": "module",
   "version": "0.0.0",
