@@ -19,6 +19,7 @@ import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { BankPanel, ContactsChart, Documents, OpeningBalances, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
+import { closingLines } from "../../core/reports";
 import {
   docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -680,6 +681,20 @@ export function JournalScreen({ locale }: { locale: string }) {
               <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
             </label>
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+              onClick={() => {
+                const closeLines = closingLines(entries, accounts, uuidv7);
+                if (!closeLines.length) { setAnnounce("Nothing to close: no income or expense balances"); return; }
+                void postEntry(entries, {
+                  id: uuidv7(), idempotencyKey: `close-${Date.now()}`,
+                  date: journalDate.toString(), lockDate, currency, lines: closeLines,
+                }).then(({ entry }) => {
+                  setEntries((prev) => [...prev, entry]);
+                  setAnnounce(`Year-end close posted as entry #${entry.seq}. Lock the period to protect it.`);
+                }).catch((err: Error) => setAnnounce(err.message));
+              }}>
+              Year-end close
+            </button>
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => {
                 const name = lines.find((l) => l.description.trim())?.description.trim() || "Recurring journal";

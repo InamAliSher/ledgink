@@ -1,3 +1,4 @@
+import type { JournalLine } from "./journal";
 // Reports from posted entries only. Account role comes from the chart;
 // unknown accounts fall back to the leading code digit convention.
 import { accountBalances, type PostedEntry } from "./ledger";
@@ -154,4 +155,34 @@ export function reportCsv(rows: readonly { account: string; amount: bigint }[], 
       : `${sign}${abs.slice(0, -exponent)}.${abs.slice(-exponent)}`;
   };
   return ["Account,Amount", ...rows.map((r) => `"${r.account.replaceAll('"', '""')}",${fmt(r.amount)}`)].join("\n");
+}
+
+/** Closing journal: zero every income and expense balance into
+ *  retained earnings. Balanced by construction. */
+export function closingLines(
+  entries: readonly PostedEntry[], chart: readonly Account[], newId: () => string,
+): JournalLine[] {
+  const balances = accountBalances(entries);
+  const roleOf = (label: string) => {
+    const code = label.split(" ")[0];
+    return chart.find((a) => a.code === code)?.role ?? "";
+  };
+  const lines: JournalLine[] = [];
+  let retained = 0n;
+  for (const [account, balance] of balances) {
+    const role = roleOf(account);
+    if ((role === "revenue" || role === "expense") && balance !== 0n) {
+      lines.push({
+        id: newId(), account, description: "Year-end close",
+        amountMinor: -balance,
+      });
+      retained += balance;
+    }
+  }
+  if (!lines.length) return [];
+  lines.push({
+    id: newId(), account: "3100 Retained earnings",
+    description: "Year-end close", amountMinor: retained,
+  });
+  return lines;
 }
