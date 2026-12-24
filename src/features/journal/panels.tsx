@@ -1001,3 +1001,22 @@ export function CashflowPanel({ documents, pack, currency, locale }: {
     </section>
   );
 }
+
+export function ImportJournalPanel({ onImport }: {
+  onImport: (text: string) => void;
+}) {
+  const [text, setText] = useState("");
+  return (
+    <section aria-label="Import journal" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Import from Xero or QuickBooks</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Paste a journal CSV export. It loads as a draft for review; nothing posts silently.
+      </p>
+      <textarea aria-label="Journal CSV" value={text} onChange={(e) => setText(e.target.value)}
+        rows={4} placeholder="Date,Account,Description,Debit,Credit"
+        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        onClick={() => onImport(text)}>Load as draft</button>
+    </section>
+  );
+}
