@@ -21,6 +21,6 @@ export const Wallet = make(["M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"]);
 export const Building2 = make([]);
 export const BarChart3 = make(["M3 3v16a2 2 0 0 0 2 2h16", "M18 17V9", "M13 17V5", "M8 17v-3"]);
 export const Scale = make(["M12 3v18", "m19 8 3 8a5 5 0 0 1-6 0zV7", "M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1", "m5 8 3 8a5 5 0 0 1-6 0zV7", "M7 21h10"]);
-export const Settings = make(["M9.0 12.0a3.0 3.0 0 1 0 6.0 0a3.0 3.0 0 1 0 -6.0 0"]);
+export const Settings = make(["M4 6h10","M18 6h2","M4 12h4","M12 12h8","M4 18h13","M20 18h0"]);
 export const Search = make(["m21 21-4.34-4.34", "M3.0 11.0a8.0 8.0 0 1 0 16.0 0a8.0 8.0 0 1 0 -16.0 0"]);
 export const Plus = make(["M5 12h14", "M12 5v14"]);
