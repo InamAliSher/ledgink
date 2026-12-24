@@ -21,3 +21,12 @@ describe("i18n catalog", () => {
     expect(new Intl.NumberFormat(intlLocale("ur-PK")).format(1234567)).toBe("1,234,567");
   });
 });
+
+import { panelHeadings } from "./catalog";
+describe("panel headings urdu", () => {
+  it("covers main panels, loanword register", () => {
+    expect(Object.keys(panelHeadings).length).toBeGreaterThan(35);
+    expect(panelHeadings["Invoices and bills"]).toContain("انوائس");
+    expect(panelHeadings["Bank reconciliation"]).toContain("ملان");
+  });
+});
