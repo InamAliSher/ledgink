@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { lazy, Suspense, useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
-import { JournalScreen } from "../features/journal/JournalScreen";
+const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
 import { t } from "../i18n/catalog";
 import { filterCommands } from "../core/palette";
 import {
@@ -158,7 +158,7 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[#8a5a10] px-4 py-2 text-sm font-medium text-white">
-              <span>Demo only. Use synthetic data, never real books. Books stay in this browser; the host still sees your IP address and browser details. No analytics.</span>
+              <span>Demo only. Synthetic data, never real books. Books stay in this browser; host sees IP/browser. No analytics.</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
@@ -169,7 +169,7 @@ export function App() {
                 }}>Reset demo data</button>
             </div>
           )}
-          {route === "journal" ? <JournalScreen locale={locale} section={section} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
+          {route === "journal" ? <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><JournalScreen locale={locale} section={section} /></Suspense> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
