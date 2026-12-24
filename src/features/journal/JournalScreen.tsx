@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -34,6 +34,7 @@ import { loanPaymentLines } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
 import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS } from "../../core/demo-seed";
+import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1491,6 +1492,31 @@ export function JournalScreen({ locale }: { locale: Locale }) {
             setAnnounce("Demo data loaded: 4 entries, invoice and bill drafts, contacts and items");
             record("Demo data loaded");
           })().catch((err: Error) => setAnnounce(err.message));
+        }} />
+      <ExpenseClaimsPanel chart={accounts}
+        onClaim={(employee, description, amount, account) => {
+          const parsed = parseMoney(amount, currency);
+          try {
+            if (!parsed.ok) throw new Error("Claim amount invalid");
+            const lines = expenseClaimLines(employee, description, parsed.amountMinor, account, uuidv7);
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `claim-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency, lines })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Expense claim posted for ${employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Claim refused"); }
+        }}
+        onReimburse={(employee, amount) => {
+          const parsed = parseMoney(amount, currency);
+          if (!parsed.ok || parsed.amountMinor <= 0n || !employee.trim()) {
+            setAnnounce("Reimbursement needs employee and positive amount"); return;
+          }
+          void postEntry(entries, { id: uuidv7(), idempotencyKey: `reimburse-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: reimbursementLines(employee, parsed.amountMinor, uuidv7) })
+            .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+              setAnnounce(`Reimbursed ${employee}, entry #${entry.seq}`); })
+            .catch((err: Error) => setAnnounce(err.message));
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
