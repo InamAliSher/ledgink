@@ -63,7 +63,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
   return (
       
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={onCancel}>
-          <div role="dialog" aria-label="Paste preview" className="max-h-[80vh] w-[42rem] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-label="Paste preview" className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-semibold">Paste preview</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {pastePreview.rows.length} rows from row {focus.r + 1}.
@@ -124,7 +124,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
   return (
       
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={() => setHelp(false)}>
-          <div role="dialog" aria-label="Keyboard shortcuts" className="w-96 rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-label="Keyboard shortcuts" className="w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-semibold">Keyboard shortcuts</h2>
             <dl className="mt-3 space-y-1 text-sm">
               {[["Arrows / Tab", "Move between cells"], ["Type / Enter / F2", "Edit cell"], ["Enter (editing)", "Commit, move down"], ["Tab (editing)", "Commit, move next"], ["Esc", "Cancel edit"], ["Alt+B", "Fill balancing amount on this line"], ["Alt+D", "Duplicate line"], ["Alt+C", "Create account from typed text"], ["Alt+Enter", "Add line below"], ["Alt+T", "Add tax lines from pack"], ["Ctrl+V", "Paste rows with preview"], ["F8", "Jump to next error"], ["Ctrl+Z / Ctrl+Y", "Undo / redo"], ["Delete", "Clear cell"]].map(([k, v]) => (
@@ -341,7 +341,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
         </button>
         <input aria-label="Document currency" placeholder="Currency (blank = base)" value={docCurrency}
           onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-36`} />
-        <input aria-label="Exchange rate" placeholder="Rate to base" value={rate}
+        <input inputMode="decimal" autoComplete="off" aria-label="Exchange rate" placeholder="Rate to base" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
@@ -649,9 +649,9 @@ export function InventoryPanel({ items, currency, locale, onAdd, onAdjust }: {
           onChange={(e) => setSku(e.target.value)} className={`${inputCls} w-28`} />
         <input aria-label="Item name" placeholder="Name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
-        <input aria-label="Item quantity" placeholder="Qty" value={quantity}
+        <input inputMode="decimal" autoComplete="off" aria-label="Item quantity" placeholder="Qty" value={quantity}
           onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} />
-        <input aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
+        <input inputMode="decimal" autoComplete="off" aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
           onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onAdd(sku, name, quantity, unitCost); setSku(""); setName(""); setQuantity(""); setUnitCost(""); }}>
@@ -720,9 +720,9 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Asset name" placeholder="Name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
-        <input aria-label="Asset cost" placeholder="Cost" value={cost}
+        <input inputMode="decimal" autoComplete="off" aria-label="Asset cost" placeholder="Cost" value={cost}
           onChange={(e) => setCost(e.target.value)} className={`${inputCls} w-32`} />
-        <input aria-label="Asset life years" placeholder="Life (years)" value={life}
+        <input inputMode="decimal" autoComplete="off" aria-label="Asset life years" placeholder="Life (years)" value={life}
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onAdd(name, cost, life); setName(""); setCost(""); setLife(""); }}>
