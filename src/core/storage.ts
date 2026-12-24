@@ -22,6 +22,7 @@ export interface SavedState {
   contacts: string[];
   bankLines: BankLine[];
   templates: { id: string; name: string; lines: JournalLine[] }[];
+  activity: { at: string; text: string }[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -63,6 +64,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     contacts: state.contacts,
     bankLines: state.bankLines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString() })),
     templates: state.templates.map((t) => ({ ...t, lines: t.lines.map(lineOut) })),
+    activity: state.activity.slice(-200),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -141,6 +143,11 @@ export function deserializeState(json: string): SavedState | null {
             id: String(t.id), name: String(t.name ?? "Template"),
             lines: Array.isArray(t.lines) ? (t.lines as unknown[]).map(lineIn) : [],
           }))
+        : [],
+      activity: Array.isArray(raw.activity)
+        ? (raw.activity as Record<string, unknown>[])
+            .map((a) => ({ at: String(a.at ?? ""), text: String(a.text ?? "") }))
+            .filter((a) => a.text)
         : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
