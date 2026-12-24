@@ -10,8 +10,8 @@
   --ink-text: oklch(0.24 0.015 70);
   --ink-text-muted: oklch(0.48 0.012 70);
   --ink-hairline: oklch(0.88 0.008 80);
-  --ink-accent: oklch(0.45 0.11 255); /* fountain-pen blue */
-  --ink-accent-soft: oklch(0.93 0.03 255);
+  --ink-accent: oklch(0.27 0.02 70); /* iron-gall ink, zero blue */
+  --ink-accent-soft: oklch(0.92 0.03 80); /* brass tint */
   --ink-proof-ok: oklch(0.43 0.12 160);
   --ink-proof-bad: oklch(0.47 0.16 28);
   --ink-warning: oklch(0.5 0.13 75);
@@ -37,12 +37,12 @@
   --ink-text: oklch(0.92 0.008 85);
   --ink-text-muted: oklch(0.68 0.01 80);
   --ink-hairline: oklch(0.32 0.01 70);
-  --ink-accent: oklch(0.72 0.1 255);
-  --ink-accent-soft: oklch(0.3 0.05 255);
+  --ink-accent: oklch(0.85 0.02 80);
+  --ink-accent-soft: oklch(0.32 0.03 75);
   --ink-proof-ok: oklch(0.72 0.12 160);
   --ink-proof-bad: oklch(0.72 0.15 28);
   --ink-warning: oklch(0.78 0.13 75);
-  --on-accent: oklch(0.16 0.02 255);
+  --on-accent: oklch(0.18 0.02 70);
 }
 [data-density="comfortable"] { --row-height: 40px; }
 [dir="rtl"] { --row-height: 36px; }

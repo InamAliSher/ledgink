@@ -4,13 +4,23 @@ import { I18nProvider } from "react-aria-components";
 import { JournalScreen } from "../features/journal/JournalScreen";
 import { t } from "../i18n/catalog";
 import { filterCommands } from "../core/palette";
+import {
+  LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
+  Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
+} from "../ui/icons";
+const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
+  dashboard: LayoutDashboard, journal: BookOpen, invoices: FileText, orders: ClipboardList,
+  contacts: Users, bills: Receipt, bank: Landmark, inventory: Package, payroll: Wallet,
+  assets: Building2, reports: BarChart3, tax: Scale, settings: Settings,
+};
 const Playground = lazy(() => import("../features/motion-playground/Playground").then((m) => ({ default: m.Playground })));
 
 type Route = "journal" | "playground";
 
 export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
-  const [section, setSection] = useState("dashboard");
+  const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
+  const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   const params = new URLSearchParams(location.search);
   const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
     const q = params.get("theme");
@@ -85,7 +95,7 @@ export function App() {
           Ledgink
         </p>
           <p className="text-xs text-[#a89f8d]">{t(locale, "tagline")}</p>
-          <nav className="mt-5 flex gap-1 overflow-x-auto text-sm md:block md:overflow-visible" aria-label="Primary">
+          <nav className="mt-5 hidden text-sm md:block" aria-label="Primary">
             {([
               ["Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
               ["Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
@@ -99,23 +109,19 @@ export function App() {
                   <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
                     onClick={() => { setRoute("journal"); setSection(id); }}
                     className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-white/12 font-semibold text-white" : "text-[#d8d2c4] hover:bg-white/8 hover:text-white"}`}>
-                    <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
+                    {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
+                      return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[#e0a947]" />; })()}
                     {label}
                   </button>
                 ))}
               </div>
             ))}
-            <button onClick={() => go("playground")} aria-current={route === "playground" ? "page" : undefined}
-              className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "playground" ? "nav-active bg-white/12 font-semibold text-white" : "text-[#d8d2c4] hover:bg-white/8 hover:text-white"}`}>
-              <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
-              {t(locale, "playground")}
-            </button>
             <button onClick={() => setPaletteOpen(true)}
               className="nav-item mt-2 hidden w-full rounded-lg border border-white/15 px-3 py-2 text-start text-[#c9c2b2] hover:bg-white/8 md:block">
               Jump to… <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
-          <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
+          <div className="mt-4 hidden text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
               <select aria-label={t(locale, "theme")} value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-white/20 bg-[#26221c] px-1 py-0.5 text-[#f7f3ea]">
                 <option value="system">{t(locale, "system")}</option><option value="light">{t(locale, "light")}</option><option value="dark">{t(locale, "dark")}</option>
@@ -138,7 +144,18 @@ export function App() {
             </label>
           </div>
         </aside>
-        <main className="min-w-0 flex-1">
+        <main className="min-w-0 flex-1 pb-16 md:pb-0">
+          <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
+            <span className="text-sm font-semibold capitalize">{section.replace("-", " ")}</span>
+            <button onClick={() => setPaletteOpen(true)}
+              className="ms-auto flex items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
+              <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
+            </button>
+            <button onClick={() => { setRoute("journal"); setSection("invoices"); }}
+              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
+              <Plus aria-hidden size={15} /> Create
+            </button>
+          </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[#8a5a10] px-4 py-2 text-sm font-medium text-white">
               <span>Demo only. Use synthetic data, never real books. Books stay in this browser; the host still sees your IP address and browser details. No analytics.</span>
@@ -187,6 +204,19 @@ export function App() {
         </div>
       )}
 </main>
+        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/10 bg-[#171512] py-2 text-[#d8d2c4] md:hidden">
+          {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Tools"]] as const).map(([id, label]) => {
+            const Icon = NAV_ICONS[id] ?? LayoutDashboard;
+            return (
+              <button key={id} aria-current={section === id ? "page" : undefined}
+                onClick={() => { setRoute("journal"); setSection(id); }}
+                className={`flex min-w-14 flex-col items-center gap-0.5 text-[11px] ${section === id ? "font-semibold text-white" : ""}`}>
+                <Icon aria-hidden size={19} strokeWidth={1.8} className={section === id ? "text-[#e0a947]" : ""} />
+                {label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </I18nProvider>
     </>
