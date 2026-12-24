@@ -11,3 +11,6 @@ Nothing submitted, registered, published or spent.
 Batch15-16: comparative reports, importer roundtrip, Urdu
 completeness, optional server API, capture approve, sync UI note.
 Gates #2 #3 #4 remain Inam/external only.
+
+Batches 17-21 audit depth, screen/perf/security, docs, summary.
+Main tests deployment reported each batch. Gates #2 #3 #4 Inam.
