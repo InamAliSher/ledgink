@@ -7,3 +7,7 @@ Waiting on Inam only: human 20-line timing, realme phone run,
 native Urdu read, trademark spend/registration decision,
 sync direction, DeveloperWeek send, release publish approval.
 Nothing submitted, registered, published or spent.
+
+Batch15-16: comparative reports, importer roundtrip, Urdu
+completeness, optional server API, capture approve, sync UI note.
+Gates #2 #3 #4 remain Inam/external only.
