@@ -66,3 +66,5 @@ Third-party packages keep their own licences; see
 
 `docker compose up --build`, then open http://localhost:8080. The image
 serves the static app only; your books stay in your browser.
+
+Accessibility: see [ACCESSIBILITY.md](ACCESSIBILITY.md).

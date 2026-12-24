@@ -41,3 +41,6 @@ Sign off every commit with `git commit -s`, which adds:
 
 See [DCO.md](DCO.md) for the full text. The DCO check on pull requests
 verifies the sign-off.
+
+Accessibility barriers are bugs. See [ACCESSIBILITY.md](ACCESSIBILITY.md)
+before changing keyboard, focus, colour or motion behaviour.
