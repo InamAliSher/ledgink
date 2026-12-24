@@ -271,6 +271,12 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
           ))}
         </div>
         {ledgerAccount && (
+          <div role="dialog" aria-label={`Account drill ${ledgerAccount}`}
+            className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <h3 className="font-semibold">{ledgerAccount}</h3>
+              <button className="ms-auto text-sm underline" onClick={() => setLedgerAccount("")}>Close</button>
+            </div>
           <table className="mt-3 w-full text-sm">
             <thead><tr className="text-start text-xs text-ink-muted">
               <th>Entry</th><th>Date</th><th>Description</th>
@@ -287,6 +293,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </section>
