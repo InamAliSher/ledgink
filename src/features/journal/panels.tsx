@@ -1089,3 +1089,26 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
     </section>
   );
 }
+
+export function TimesheetPanel({ onCreate }: {
+  onCreate: (contact: string, text: string) => void;
+}) {
+  const [contact, setContact] = useState("");
+  const [text, setText] = useState("");
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Timesheet to invoice" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Timesheet to invoice</h2>
+      <p className="mt-1 text-sm text-ink-muted">One row per task: description, hours, hourly rate.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Timesheet contact" placeholder="Contact" value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls} />
+      </div>
+      <textarea aria-label="Timesheet rows" value={text} onChange={(e) => setText(e.target.value)}
+        rows={4} placeholder={"Bookkeeping,7.5,2000"}
+        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        onClick={() => onCreate(contact, text)}>Create invoice draft</button>
+    </section>
+  );
+}
