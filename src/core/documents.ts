@@ -6,7 +6,7 @@ import type { JournalLine } from "./journal";
 import { computeTaxLines, type CountryPack } from "./tax";
 import { convertMinor } from "./fx";
 
-export type DocKind = "invoice" | "bill" | "quote" | "po";
+export type DocKind = "invoice" | "bill" | "quote" | "po" | "so";
 export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
 
 export interface DocLine {
@@ -150,7 +150,7 @@ export function paymentLines(
 export function convertDocument(
   doc: Document, docs: readonly Document[], newId: string, date: string, dueDate: string,
 ): Document {
-  const kind: DocKind = doc.kind === "quote" ? "invoice" : "bill";
+  const kind: DocKind = doc.kind === "po" ? "bill" : "invoice";
   return {
     ...doc, id: newId, kind, number: nextDocNumber(docs, kind),
     date, dueDate, status: "draft", paidMinor: 0n, entrySeq: null,
@@ -159,7 +159,7 @@ export function convertDocument(
 }
 
 export function nextDocNumber(docs: readonly Document[], kind: DocKind): string {
-  const prefix = { invoice: "INV", bill: "BILL", quote: "QTE", po: "PO" }[kind];
+  const prefix = { invoice: "INV", bill: "BILL", quote: "QTE", po: "PO", so: "SO" }[kind];
   const count = docs.filter((d) => d.kind === kind).length + 1;
   return `${prefix}-${String(count).padStart(4, "0")}`;
 }

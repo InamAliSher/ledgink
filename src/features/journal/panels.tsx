@@ -322,6 +322,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           <option value="invoice">Invoice</option>
           <option value="bill">Bill</option>
           <option value="quote">Quote</option>
+          <option value="so">Sales order</option>
           <option value="po">Purchase order</option>
         </select>
         <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
@@ -372,18 +373,18 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
                 ? ` · balance ${money(docBalance(doc, pack))}` : ""}
             </span>
             <span className="ms-auto flex gap-2">
-              {(doc.kind === "quote" || doc.kind === "po") && (
+              {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
                 <button className="text-xs underline" onClick={() => onConvert(doc)}>
-                  Convert to {doc.kind === "quote" ? "invoice" : "bill"}
+                  Convert to {doc.kind === "po" ? "bill" : "invoice"}
                 </button>
               )}
-              {doc.status === "draft" && doc.kind !== "quote" && doc.kind !== "po" && (
+              {doc.status === "draft" && doc.kind !== "quote" && doc.kind !== "po" && doc.kind !== "so" && (
                 <>
                   <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
                   <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void draft</button>
                 </>
               )}
-              {(doc.kind === "quote" || doc.kind === "po") && (
+              {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
                 <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void</button>
               )}
               <button className="text-xs underline" onClick={() => setPrinting(doc)}>Print</button>
@@ -410,7 +411,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
         <div className="print-area mt-4 rounded-lg border border-hairline px-6 py-6" aria-label={`Print ${printing.number}`}>
           <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink</p>
           <h3 className="mt-1 text-2xl font-semibold">
-            {{ invoice: "Tax invoice", bill: "Bill", quote: "Quote", po: "Purchase order" }[printing.kind]} {printing.number}
+            {{ invoice: "Tax invoice", bill: "Bill", quote: "Quote", po: "Purchase order", so: "Sales order" }[printing.kind]} {printing.number}
           </h3>
           <p className="mt-2 text-sm">{printing.contact}</p>
           <p className="text-sm text-ink-muted">Issued {printing.date} · Due {printing.dueDate}</p>
