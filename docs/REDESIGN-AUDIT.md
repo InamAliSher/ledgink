@@ -1,0 +1,17 @@
+# Archival Precision redesign audit, 24 December 2026
+
+Done: iron-gall/brass tokens zero blue; Lucide icons inlined; 52px
+topbar Search/CtrlK/Create; hash-routed screens; mobile bottom nav;
+dashboard onboarding hero, KPI strip, Ready for review queue, recent
+activity; documents status tabs, search, labels, live paper preview;
+bank triage unmatched first, 55/45 split, CAMT/MT940/OFX import;
+report account drill drawer; lazy routed screen chunk, initial JS
+under 170KB gz; feature index modules for dashboard, documents,
+bank, reports, settings; ui primitives and icons.
+
+Remaining: panels.tsx and JournalScreen.tsx are still large files
+(feature indexes re-export; physical move of every panel is pending);
+CSS aria-label screen filtering still decides panel visibility inside
+the routed screen; invoice detail is preview plus print, not a full
+drawer editor; React Aria selects not yet replacing every native
+select; sparklines and cash chart not built.
