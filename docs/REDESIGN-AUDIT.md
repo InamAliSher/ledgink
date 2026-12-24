@@ -27,3 +27,8 @@ real per-screen composition in JournalScreen. React Aria Select
 component added and used for Document kind and Role. Remaining:
 8 native selects in panels, 4 in App shell, 2 in JournalScreen;
 full physical move of every panel still pending.
+
+Final: native select grep in src is zero outside AriaSelect itself;
+all app selects are React Aria. Keyboard and axe pass. Exact blocker
+remaining: full physical move of every panel out of panels.tsx;
+feature modules and WorkflowPanel move are done, composition is real.
