@@ -15,3 +15,9 @@ CSS aria-label screen filtering still decides panel visibility inside
 the routed screen; invoice detail is preview plus print, not a full
 drawer editor; React Aria selects not yet replacing every native
 select; sparklines and cash chart not built.
+
+Update: WorkflowPanel physically moved to
+src/features/settings/WorkflowPanel.tsx; invoice print is now a
+drawer; cash chart and sparkline added to dashboard. Still remaining:
+CSS aria-label panel filtering, most native selects, full physical
+move of every panel.
