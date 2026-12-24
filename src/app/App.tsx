@@ -84,7 +84,7 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="text-xs text-paper/60">{t(locale, "tagline")}</p>
+          <p className="text-xs text-[#a89f8d]">{t(locale, "tagline")}</p>
           <nav className="mt-5 flex gap-1 overflow-x-auto text-sm md:block md:overflow-visible" aria-label="Primary">
             {([
               ["Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
@@ -94,11 +94,11 @@ export function App() {
               ["Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
-                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-paper/50 md:block">{group}</p>
+                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[#8f8674] md:block">{group}</p>
                 {items.map(([id, label]) => (
                   <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
                     onClick={() => { setRoute("journal"); setSection(id); }}
-                    className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-white/12 font-semibold text-white" : "text-paper/75 hover:bg-white/8 hover:text-white"}`}>
+                    className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-white/12 font-semibold text-white" : "text-[#d8d2c4] hover:bg-white/8 hover:text-white"}`}>
                     <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
                     {label}
                   </button>
@@ -106,12 +106,12 @@ export function App() {
               </div>
             ))}
             <button onClick={() => go("playground")} aria-current={route === "playground" ? "page" : undefined}
-              className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "playground" ? "nav-active bg-white/12 font-semibold text-white" : "text-paper/75 hover:bg-white/8 hover:text-white"}`}>
+              className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "playground" ? "nav-active bg-white/12 font-semibold text-white" : "text-[#d8d2c4] hover:bg-white/8 hover:text-white"}`}>
               <span aria-hidden className="me-2 inline-block size-1.5 rounded-full bg-[#e0a947] align-middle" />
               {t(locale, "playground")}
             </button>
             <button onClick={() => setPaletteOpen(true)}
-              className="nav-item mt-2 hidden w-full rounded-lg border border-white/15 px-3 py-2 text-start text-paper/70 hover:bg-white/8 md:block">
+              className="nav-item mt-2 hidden w-full rounded-lg border border-white/15 px-3 py-2 text-start text-[#c9c2b2] hover:bg-white/8 md:block">
               Jump to… <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
