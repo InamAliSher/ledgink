@@ -80,7 +80,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     bankLines: state.bankLines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString() })),
     templates: state.templates.map((t) => ({ ...t, lines: t.lines.map(lineOut) })),
     activity: state.activity.slice(-200),
-    items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString() })),
+    items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString(), salePriceMinor: i.salePriceMinor?.toString() })),
     assets: state.assets.map((a) => ({ ...a, costMinor: a.costMinor.toString() })),
     budgets: state.budgets.map((b) => ({ ...b, amountMinor: b.amountMinor.toString() })),
     projects: state.projects,
@@ -178,6 +178,7 @@ export function deserializeState(json: string): SavedState | null {
             id: String(i.id), sku: String(i.sku ?? ""), name: String(i.name ?? ""),
             quantity: Number(i.quantity ?? 0),
             unitCostMinor: BigInt(String(i.unitCostMinor ?? "0")),
+            salePriceMinor: i.salePriceMinor ? BigInt(String(i.salePriceMinor)) : undefined,
           }))
         : [],
       assets: Array.isArray(raw.assets)
