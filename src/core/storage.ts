@@ -8,6 +8,7 @@ import type { BankLine } from "./bank";
 import type { InventoryItem } from "./inventory";
 import type { FixedAsset } from "./assets";
 import type { Budget } from "./budgets";
+import type { Role } from "./roles";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -31,6 +32,7 @@ export interface SavedState {
   assets: FixedAsset[];
   budgets: Budget[];
   projects: string[];
+  role: Role;
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -78,6 +80,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     assets: state.assets.map((a) => ({ ...a, costMinor: a.costMinor.toString() })),
     budgets: state.budgets.map((b) => ({ ...b, amountMinor: b.amountMinor.toString() })),
     projects: state.projects,
+    role: state.role,
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -186,6 +189,7 @@ export function deserializeState(json: string): SavedState | null {
           }))
         : [],
       projects: Array.isArray(raw.projects) ? raw.projects.map(String) : [],
+      role: raw.role === "bookkeeper" || raw.role === "viewer" ? raw.role : "owner",
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
       reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined

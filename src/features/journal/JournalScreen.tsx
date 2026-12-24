@@ -18,13 +18,14 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
+import { canPost, type Role } from "../../core/roles";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -87,6 +88,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
   const [assets, setAssets] = useState<FixedAsset[]>(saved?.assets ?? []);
   const [budgets, setBudgets] = useState<Budget[]>(saved?.budgets ?? []);
   const [projects, setProjects] = useState<string[]>(saved?.projects ?? []);
+  const [role, setRole] = useState<Role>(saved?.role ?? "owner");
   const record = (text: string) =>
     setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
@@ -261,7 +263,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -270,12 +272,12 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -538,6 +540,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
   };
 
   const post = () => {
+    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     if (readOnly) return;
     if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
     setStatus("queued");
@@ -1298,6 +1301,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           dispatch({ type: "replaceAll", lines: state.lines.map((l) => ({ ...l, project: name })) });
           setAnnounce(`Draft tagged ${name}`);
         }} />
+      <RolesPanel role={role} onChange={(r) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
