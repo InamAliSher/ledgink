@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 import { MotionConfig } from "motion/react";
 import { JournalScreen } from "../features/journal/JournalScreen";
+import { t } from "../i18n/catalog";
 const Playground = lazy(() => import("../features/motion-playground/Playground").then((m) => ({ default: m.Playground })));
 
 type Route = "journal" | "playground";
@@ -51,9 +52,9 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="text-xs text-ink-muted">Double-entry books in permanent ink.</p>
+          <p className="text-xs text-ink-muted">{t(locale, "tagline")}</p>
           <nav className="mt-4 flex gap-1 text-sm md:mt-6 md:block md:space-y-1" aria-label="Primary">
-            {([["journal", "Journal"], ["playground", "Motion playground"]] as const).map(([r, label]) => (
+            {([["journal", t(locale, "journal")], ["playground", t(locale, "playground")]] as const).map(([r, label]) => (
               <button key={r} onClick={() => go(r)} aria-current={route === r ? "page" : undefined}
                 className={`block w-full rounded-md px-3 py-1.5 text-start transition-colors ${route === r ? "bg-accent-soft font-medium" : "hover:bg-accent-soft/60"}`}>
                 {label}
@@ -62,24 +63,24 @@ export function App() {
             <p className="hidden px-3 pt-3 text-xs text-ink-muted md:block">Journal, invoices, bills, bank and reports. Local first.</p>
           </nav>
           <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
-            <label className="flex items-center justify-between gap-2">Theme
-              <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
-                <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+            <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
+              <select aria-label={t(locale, "theme")} value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="system">{t(locale, "system")}</option><option value="light">{t(locale, "light")}</option><option value="dark">{t(locale, "dark")}</option>
               </select></label>
-            <label className="flex items-center justify-between gap-2">Locale
-              <select aria-label="Locale" value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
-                <option value="en-AU">English (AU)</option><option value="ur-PK">اردو (ur-PK)</option>
+            <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
+              <select aria-label={t(locale, "locale")} value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+                <option value="en-AU">English (AU)</option><option value="ur-PK">اردو (ur-PK) · {t(locale, "urduReview")}</option>
               </select></label>
-            <label className="flex items-center justify-between gap-2">Density
-              <select aria-label="Density" value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+            <label className="flex items-center justify-between gap-2">{t(locale, "density")}
+              <select aria-label={t(locale, "density")} value={density} onChange={(e) => setDensity(e.target.value as typeof density)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
                 <option value="compact">32px</option><option value="comfortable">40px</option>
               </select></label>
-            <label className="flex items-center justify-between gap-2">Motion
-              <select aria-label="Motion" value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
+            <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
+              <select aria-label={t(locale, "motion")} value={motion} onChange={(e) => setMotion(e.target.value as typeof motion)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
                 <option value="system">System</option><option value="reduced">Reduced</option><option value="full">Full</option>
               </select></label>
-            <label className="flex items-center justify-between gap-2">Privacy blur
-              <input type="checkbox" aria-label="Privacy blur" checked={privacy}
+            <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
+              <input type="checkbox" aria-label={t(locale, "privacy")} checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />
             </label>
           </div>

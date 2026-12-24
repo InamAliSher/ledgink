@@ -4,6 +4,7 @@
 // in the top-notch audit so the grid component stays focused.
 import { AnimatePresence } from "motion/react";
 import { m } from "motion/react";
+import { t, type Locale } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
 import type { PastePreview } from "../../core/paste";
@@ -138,7 +139,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
 }
 
 export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft · Local" }: {
-  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: string; valid: boolean; statusLabel?: string;
+  totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: Locale; valid: boolean; statusLabel?: string;
 }) {
   return (
     <div aria-live="polite" className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 overflow-hidden rounded-lg border border-hairline bg-paper-raised px-4 py-3 shadow-md">
@@ -148,11 +149,11 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
             initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.settle} />
         )}
       </AnimatePresence>
-      <span className="text-sm">Debit <strong className="money">{formatMoney(totals.debit, currency, locale)}</strong></span>
-      <span className="text-sm">Credit <strong className="money">{formatMoney(totals.credit, currency, locale)}</strong></span>
-      <span className="text-sm">Difference <strong className="money">{formatMoney(totals.difference, currency, locale)}</strong></span>
+      <span className="text-sm">{t(locale, "debit")} <strong className="money">{formatMoney(totals.debit, currency, locale)}</strong></span>
+      <span className="text-sm">{t(locale, "credit")} <strong className="money">{formatMoney(totals.credit, currency, locale)}</strong></span>
+      <span className="text-sm">{t(locale, "difference")} <strong className="money">{formatMoney(totals.difference, currency, locale)}</strong></span>
       <span className={`ms-auto inline-flex items-center gap-1.5 text-sm font-medium ${totals.balanced ? "text-proof-ok" : "text-proof-bad"}`}>
-        {totals.balanced ? "✓ Balanced" : "✕ Unbalanced"}
+        {totals.balanced ? `✓ ${t(locale, "balanced")}` : `✕ ${t(locale, "unbalanced")}`}
       </span>
       <span className="text-xs text-ink-muted">{valid ? "Valid" : "Needs attention"} · {statusLabel}</span>
     </div>
