@@ -15,10 +15,10 @@ import {
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
-import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
+import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
@@ -29,6 +29,7 @@ import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
+import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -39,9 +40,11 @@ import { spring } from "../../motion/tokens";
 
 export function JournalScreen({ locale }: { locale: Locale }) {
   const rtl = locale === "ur-PK";
+  const [companyState] = useState(loadCompanies);
+  const storageKey = storageKeyFor(companyState.active);
   const [saved] = useState(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey);
       return raw ? deserializeState(raw) : null;
     } catch { return null; }
   });
@@ -108,7 +111,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     let cancelled = false;
-    void idbLoad().then((json) => {
+    void idbLoad(idbKeyFor(companyState.active)).then((json) => {
       if (cancelled || !json) return;
       const restored = deserializeState(json);
       if (!restored) return;
@@ -269,8 +272,8 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           lines: state.lines, entries, accounts, recent, country, currency,
           date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, status, draftId, reversesSeq,
         });
-        localStorage.setItem(STORAGE_KEY, json);
-        void idbSave(json).catch(() => { /* localStorage copy stands */ });
+        localStorage.setItem(storageKey, json);
+        void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(new Date().toISOString());
       } catch { /* storage full or blocked: draft stays in memory */ }
@@ -1343,6 +1346,21 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           }
           dispatch({ type: "replaceAll", lines: result.lines });
           setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${result.date}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
+        }} />
+      <CompaniesPanel companies={companyState.companies} active={companyState.active}
+        onSwitch={(name) => {
+          localStorage.setItem("ledgink.activeCompany", name);
+          window.location.reload();
+        }}
+        onAdd={(name) => {
+          if (!name.trim() || companyState.companies.includes(name.trim())) {
+            setAnnounce("Company needs a new name");
+            return;
+          }
+          localStorage.setItem("ledgink.companies",
+            JSON.stringify([...companyState.companies, name.trim()]));
+          localStorage.setItem("ledgink.activeCompany", name.trim());
+          window.location.reload();
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
