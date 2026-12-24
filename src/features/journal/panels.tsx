@@ -749,6 +749,7 @@ import { searchSku } from "../../core/sku-search";
 import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
 import { superGuarantee } from "../../core/super";
 import { taxBoxes } from "../../core/tax-worksheet";
+import { ublInvoice } from "../../core/ubl";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1749,6 +1750,38 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
             <span>{label}</span><span className="money ms-auto">{money(value)}</span>
           </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+export function UblPanel({ documents, pack, currency }: {
+  documents: Document[]; pack: CountryPack; currency: CurrencyCode;
+}) {
+  const [supplier, setSupplier] = useState("");
+  const invoices = documents.filter((d) => d.kind === "invoice");
+  const download = (doc: Document) => {
+    const blob = new Blob([ublInvoice(doc, pack, supplier || "My books", currency)], { type: "application/xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `${doc.number}.xml`; a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <section aria-label="E-invoice UBL export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">E-invoice UBL export</h2>
+      <p className="mt-1 text-sm text-ink-muted">UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.</p>
+      <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
+        onChange={(e) => setSupplier(e.target.value)}
+        className="mt-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+      <ul className="mt-2 space-y-1 text-sm">
+        {invoices.map((d) => (
+          <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
+            <span>{d.number} · {d.contact}</span>
+            <button className="ms-auto text-xs underline" onClick={() => download(d)}>Download UBL XML</button>
+          </li>
+        ))}
+        {invoices.length === 0 && <li className="text-ink-muted">No invoices yet.</li>}
       </ul>
     </section>
   );
