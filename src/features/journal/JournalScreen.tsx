@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
@@ -86,6 +86,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
   const [items, setItems] = useState<InventoryItem[]>(saved?.items ?? []);
   const [assets, setAssets] = useState<FixedAsset[]>(saved?.assets ?? []);
   const [budgets, setBudgets] = useState<Budget[]>(saved?.budgets ?? []);
+  const [projects, setProjects] = useState<string[]>(saved?.projects ?? []);
   const record = (text: string) =>
     setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
@@ -260,7 +261,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -269,12 +270,12 @@ export function JournalScreen({ locale }: { locale: Locale }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -1287,6 +1288,16 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           setAnnounce(`Budget set for ${account} ${month}`);
         }}
         onRemove={(id) => setBudgets((prev) => prev.filter((b) => b.id !== id))} />
+      <ProjectsPanel projects={projects} entries={entries} currency={currency} locale={locale}
+        onAdd={(name) => {
+          if (!name.trim()) { setAnnounce("Project needs a name"); return; }
+          setProjects((prev) => prev.includes(name.trim()) ? prev : [...prev, name.trim()]);
+          setAnnounce(`Project ${name.trim()} added`);
+        }}
+        onTagDraft={(name) => {
+          dispatch({ type: "replaceAll", lines: state.lines.map((l) => ({ ...l, project: name })) });
+          setAnnounce(`Draft tagged ${name}`);
+        }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
