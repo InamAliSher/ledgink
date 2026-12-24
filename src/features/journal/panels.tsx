@@ -752,6 +752,7 @@ import { taxBoxes } from "../../core/tax-worksheet";
 import { ublInvoice } from "../../core/ubl";
 import { peppolReadiness, peppolScore } from "../../core/peppol";
 import { saftXml } from "../../core/saft";
+import { parseReceiptText } from "../../core/receipt";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1844,6 +1845,51 @@ export function SaftPanel({ accounts, entries, currency }: {
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent" onClick={download}>
         Download SAF-T XML
       </button>
+    </section>
+  );
+}
+
+export function ReceiptPanel({ onDraft }: {
+  onDraft: (vendor: string, total: string) => void;
+}) {
+  const [text, setText] = useState("");
+  const [note, setNote] = useState("");
+  const draft = parseReceiptText(text);
+  const scanImage = async (file: File) => {
+    const Detector = (window as unknown as { TextDetector?: new () => {
+      detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]>;
+    } }).TextDetector;
+    if (!Detector) {
+      setNote("Local text detection is not supported in this browser. Paste OCR text from your phone scanner; nothing leaves this device either way.");
+      return;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const found = await new Detector().detect(bitmap);
+      setText(found.map((f) => f.rawValue).join("\n"));
+      setNote(found.length ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
+    } catch {
+      setNote("Could not read that image locally. Paste OCR text instead.");
+    }
+  };
+  return (
+    <section aria-label="Receipt OCR draft" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Receipt draft (local OCR)</h2>
+      <p className="mt-1 text-sm text-ink-muted">Image stays on this device. Review every field; OCR guesses are never posted silently.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input type="file" accept="image/*" aria-label="Receipt image"
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
+      </div>
+      <textarea aria-label="Receipt OCR text" placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
+        onChange={(e) => setText(e.target.value)} rows={4}
+        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+      {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+      <p className="mt-1 text-sm">
+        Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date || "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
+      </p>
+      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        disabled={!draft.vendor || !draft.total}
+        onClick={() => onDraft(draft.vendor, draft.total)}>Create bill draft</button>
     </section>
   );
 }
