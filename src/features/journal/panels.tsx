@@ -1394,3 +1394,37 @@ export function DemoSeedPanel({ hasEntries, onSeed }: {
     </section>
   );
 }
+
+export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
+  chart: { code: string; name: string }[];
+  onClaim: (employee: string, description: string, amount: string, account: string) => void;
+  onReimburse: (employee: string, amount: string) => void;
+}) {
+  const [employee, setEmployee] = useState("");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [account, setAccount] = useState("5700 Travel and mileage");
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Expense claims" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Expense claims</h2>
+      <p className="mt-1 text-sm text-ink-muted">Claim posts expense against Employee reimbursements. Reimburse pays it from bank.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Claim employee" placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
+        <input aria-label="Claim description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Claim amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
+        <select aria-label="Claim account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
+          {chart.filter((a) => a.code.startsWith("5")).map((a) =>
+            <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
+        </select>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => onClaim(employee, description, amount, account)}>Post claim</button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+          onClick={() => onReimburse(employee, amount)}>Reimburse</button>
+      </div>
+    </section>
+  );
+}
