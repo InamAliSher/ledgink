@@ -9,6 +9,7 @@ export interface InventoryItem {
   name: string;
   quantity: number;
   unitCostMinor: bigint;
+  salePriceMinor?: bigint | undefined;
 }
 
 export function inventoryValue(items: readonly InventoryItem[]): bigint {
@@ -47,4 +48,9 @@ export function stockCountDelta(item: InventoryItem, counted: number): number {
 }
 export function stockHistory(activity: { at: string; text: string }[]) {
   return activity.filter((a) => a.text.startsWith("Stock ")).slice(-20).reverse();
+}
+
+export function marginPercent(item: InventoryItem): number | null {
+  if (!item.salePriceMinor || item.salePriceMinor <= 0n) return null;
+  return Math.round(Number(item.salePriceMinor - item.unitCostMinor) / Number(item.salePriceMinor) * 1000) / 10;
 }

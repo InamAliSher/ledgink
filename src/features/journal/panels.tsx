@@ -638,7 +638,7 @@ export function OpeningBalances({ chart, onPost }: {
   );
 }
 
-import { inventoryValue, type InventoryItem, stockHistory } from "../../core/inventory";
+import { inventoryValue, marginPercent, type InventoryItem, stockHistory } from "../../core/inventory";
 
 export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdjust, onCount }: {
   items: InventoryItem[]; activity: { at: string; text: string }[]; currency: CurrencyCode; locale: string;
@@ -1477,6 +1477,40 @@ export function ReceivingPanel({ documents, pack, currency, locale, onReceive }:
           </li>
         ))}
         {pos.length === 0 && <li className="text-ink-muted">No purchase orders. Create one in Documents.</li>}
+      </ul>
+    </section>
+  );
+}
+
+export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice }: {
+  items: InventoryItem[]; currency: CurrencyCode; locale: string;
+  onSetPrice: (item: InventoryItem, price: string) => void;
+  onInvoice: (item: InventoryItem) => void;
+}) {
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  return (
+    <section aria-label="Price list" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Price list</h2>
+      <ul className="mt-2 space-y-1 text-sm">
+        {items.map((item) => (
+          <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+            <span className="font-mono">{item.sku}</span><span>{item.name}</span>
+            <span className="text-ink-muted">cost <span className="money">{money(item.unitCostMinor)}</span></span>
+            <span>price <span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : "not set"}</span></span>
+            {marginPercent(item) !== null && <span className="text-proof-ok">margin {marginPercent(item)}%</span>}
+            <span className="ms-auto flex items-center gap-1">
+              <input inputMode="decimal" autoComplete="off" aria-label={`Sale price ${item.sku}`} placeholder="Sale price"
+                value={prices[item.id] ?? ""}
+                onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+              <button className="text-xs underline" onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
+              <button className="text-xs underline" disabled={!item.salePriceMinor}
+                onClick={() => onInvoice(item)}>Invoice one</button>
+            </span>
+          </li>
+        ))}
+        {items.length === 0 && <li className="text-ink-muted">Add inventory items first.</li>}
       </ul>
     </section>
   );
