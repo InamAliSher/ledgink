@@ -1,0 +1,9 @@
+# Final report batch14, 24 December 2026
+
+Regression: 130 unit tests, keyboard pass, axe clean,
+links clean, bundle under budget, CI and CodeQL green.
+Live demo https://ledgink-app-demo.pages.dev/
+Waiting on Inam only: human 20-line timing, realme phone run,
+native Urdu read, trademark spend/registration decision,
+sync direction, DeveloperWeek send, release publish approval.
+Nothing submitted, registered, published or spent.
