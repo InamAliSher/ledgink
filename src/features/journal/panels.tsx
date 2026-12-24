@@ -748,6 +748,7 @@ import { statement } from "../../core/statements";
 import { searchSku } from "../../core/sku-search";
 import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
 import { superGuarantee } from "../../core/super";
+import { taxBoxes } from "../../core/tax-worksheet";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1722,6 +1723,33 @@ export function SuperPanel({ currency, locale, onPost }: {
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onPost(employee, earnings, rate)}>Post super payable</button>
       </div>
+    </section>
+  );
+}
+
+export function TaxWorksheetPanel({ entries, currency, locale, title, codes, labels, note }: {
+  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+  title: string; codes: string[]; note: string;
+  labels: { sales: string; purchases: string; output: string; input: string; net: string };
+}) {
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const b = taxBoxes(entries, codes);
+  const rows: [string, bigint][] = [
+    [labels.sales, b.salesNetMinor], [labels.purchases, b.purchasesNetMinor],
+    [labels.output, b.outputTaxMinor], [labels.input, b.inputTaxMinor],
+    [labels.net, b.netTaxMinor],
+  ];
+  return (
+    <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <p className="mt-1 text-sm text-ink-muted">{note}</p>
+      <ul className="mt-2 space-y-1 text-sm">
+        {rows.map(([label, value]) => (
+          <li key={label} className="flex border-t border-hairline py-1">
+            <span>{label}</span><span className="money ms-auto">{money(value)}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
