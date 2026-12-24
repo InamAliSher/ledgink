@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -38,6 +38,7 @@ import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
 import { makePayslip } from "../../core/payslip";
+import { superGuarantee, superLines } from "../../core/super";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1586,6 +1587,20 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Payslip refused"); }
         }} />
       <LeavePanel />
+      <SuperPanel currency={currency} locale={locale}
+        onPost={(employee, earnings, rate) => {
+          const parsed = parseMoney(earnings, currency);
+          try {
+            if (!parsed.ok || !employee.trim()) throw new Error("Super needs employee and earnings");
+            const amount = superGuarantee(parsed.amountMinor, Number(rate));
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `super-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency,
+              lines: superLines(employee, amount, uuidv7) })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Super payable posted for ${employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Super refused"); }
+        }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }

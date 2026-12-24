@@ -747,6 +747,7 @@ import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
 import { statement } from "../../core/statements";
 import { searchSku } from "../../core/sku-search";
 import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
+import { superGuarantee } from "../../core/super";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1689,6 +1690,38 @@ export function LeavePanel() {
         ))}
         {balances.length === 0 && <li className="text-ink-muted">No leave balances yet.</li>}
       </ul>
+    </section>
+  );
+}
+
+export function SuperPanel({ currency, locale, onPost }: {
+  currency: CurrencyCode; locale: string;
+  onPost: (employee: string, earnings: string, rate: string) => void;
+}) {
+  const [employee, setEmployee] = useState("");
+  const [earnings, setEarnings] = useState("");
+  const [rate, setRate] = useState("12");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  let amount = 0n;
+  try { amount = superGuarantee(BigInt(Math.round(Number(earnings || 0) * 100)), Number(rate || 0)); } catch { amount = 0n; }
+  return (
+    <section aria-label="Super guarantee" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Super guarantee calculator</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Super employee" placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Qualifying earnings" placeholder="Qualifying earnings" value={earnings}
+          onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Super rate percent" placeholder="Rate %" value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} />
+        <span className="self-center text-sm">Super <span className="money font-medium">{money(amount)}</span></span>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => onPost(employee, earnings, rate)}>Post super payable</button>
+      </div>
     </section>
   );
 }
