@@ -315,6 +315,11 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   const [payRates, setPayRates] = useState<Record<string, string>>({});
   const [printing, setPrinting] = useState<Document | null>(null);
   const [docCurrency, setDocCurrency] = useState("");
+  const [statusTab, setStatusTab] = useState("all");
+  const [docSearch, setDocSearch] = useState("");
+  const visibleDocs = documents.filter((doc) =>
+    (statusTab === "all" || docStatus(doc, pack) === statusTab)
+    && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())));
   const [rate, setRate] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
@@ -329,8 +334,8 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           <option value="so">Sales order</option>
           <option value="po">Purchase order</option>
         </select>
-        <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
-          onChange={(e) => setContact(e.target.value)} className={inputCls} />
+        <label className="text-xs text-ink-muted">Contact <input aria-label="Contact" placeholder="Contact" value={contact} list="ledgink-contacts"
+          onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
@@ -364,9 +369,22 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           Add {kind}
         </button>
       </div>
-      {documents.length === 0 && <p className="mt-2 text-sm text-ink-muted">No invoices or bills yet.</p>}
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+        {(["all", "draft", "open", "part-paid", "paid", "overdue"] as const).map((tab) => (
+          <button key={tab} aria-pressed={statusTab === tab} onClick={() => setStatusTab(tab)}
+            className={`rounded-full border border-hairline px-3 py-1 text-xs capitalize ${statusTab === tab ? "bg-accent font-medium text-on-accent" : ""}`}>
+            {tab}
+          </button>
+        ))}
+        <label className="ms-auto text-xs text-ink-muted">Search
+          <input aria-label="Search documents" value={docSearch}
+            onChange={(e) => setDocSearch(e.target.value)}
+            className="ms-1 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+        </label>
+      </div>
+      {visibleDocs.length === 0 && <p className="mt-2 text-sm text-ink-muted">No documents match. Create one above.</p>}
       <ul className="mt-2 space-y-1 text-sm">
-        {documents.map((doc) => (
+        {visibleDocs.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
             <span>{doc.contact}</span>
