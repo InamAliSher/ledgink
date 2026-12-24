@@ -25,7 +25,7 @@ export function Playground({ dir = "ltr" }: { dir?: "ltr" | "rtl" }) {
 
       <div>
         <h2 className="text-sm font-semibold">Proof settle</h2>
-        <ProofBar totals={totals} currency="PKR" locale="en" valid />
+        <ProofBar totals={totals} currency="PKR" locale="en-AU" valid />
         <button className="mt-2 rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft" onClick={() => setBalanced((b) => !b)}>
           Toggle balance
         </button>
