@@ -926,7 +926,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : section.charAt(0).toUpperCase() + section.slice(1)}</h1>
-          <p className="text-sm text-ink-muted">{status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed{reversesSeq ? ` · reverses #${reversesSeq}` : ""} · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
+          <p className="text-sm text-ink-muted">{section === "journal"
+            ? `${status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed${reversesSeq ? ` · reverses #${reversesSeq}` : ""} · ${mode === "edit" ? "Editing" : "Navigating"} row ${focus.r + 1}, ${COLS[focus.c]}`
+            : "Local only · your books stay in this browser"}</p>
         </div>
         <DatePicker aria-label="Journal date" className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
           <Label className="text-xs text-ink-muted">Date</Label>

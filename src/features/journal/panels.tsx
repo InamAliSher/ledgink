@@ -588,24 +588,68 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   const unmatched = bankLines.filter((l) => l.matchedEntrySeq === null);
   const cash = balancesOf(entries).get("1010 Bank — Main") ?? 0n;
   const profit = plOf(entries, chart).netProfit;
-  const cards: [string, string][] = [
-    ["Cash at bank", money(cash)],
-    ["Net profit", money(profit)],
-    ["Overdue invoices", overdue.length
-      ? `${overdue.length} · ${money(overdue.reduce((n, d) => n + docBalance(d, pack), 0n))}` : "None"],
-    ["Bills to pay", billsDue.length
-      ? `${billsDue.length} · ${money(billsDue.reduce((n, d) => n + docBalance(d, pack), 0n))}` : "None"],
-    ["Unmatched bank lines", unmatched.length ? String(unmatched.length) : "None"],
-    ["Posted entries", String(entries.length)],
+  const empty = entries.length === 0 && documents.length === 0;
+  const queue = [
+    ...overdue.map((d) => ({ label: `Chase overdue invoice ${d.number} · ${d.contact}`, value: money(docBalance(d, pack)) })),
+    ...billsDue.map((d) => ({ label: `Pay bill ${d.number} · ${d.contact}`, value: money(docBalance(d, pack)) })),
+    ...unmatched.slice(0, 5).map((l) => ({ label: `Review bank line · ${l.description}`, value: money(l.amountMinor) })),
   ];
-  return (
-    <section aria-label="Work queue" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
-      {cards.map(([label, value]) => (
-        <div key={label} className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-          <p className="text-xs text-ink-muted">{label}</p>
-          <p className="money mt-1 text-lg font-semibold">{value}</p>
+  if (empty) {
+    return (
+      <section aria-label="Work queue" className="mt-4 rounded-xl border border-hairline bg-paper-raised px-6 py-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Ledger desk</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">Your books, in permanent ink.</h2>
+        <p className="mt-2 max-w-xl text-sm text-ink-muted">
+          Start with demo data in Settings, post a journal entry, or create your first invoice.
+          Everything stays in this browser.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-sm">
+          <span className="rounded-md bg-accent px-3 py-1.5 font-medium text-on-accent">1 · Load demo data</span>
+          <span className="rounded-md border border-hairline px-3 py-1.5">2 · Review the work queue</span>
+          <span className="rounded-md border border-hairline px-3 py-1.5">3 · Post with proof</span>
         </div>
-      ))}
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Work queue" className="mt-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
+        {([["Cash at bank", money(cash)], ["Net profit", money(profit)],
+          ["Overdue invoices", overdue.length ? String(overdue.length) : "None"],
+          ["Posted entries", String(entries.length)]] as [string, string][]).map(([label, value]) => (
+          <div key={label} className="bg-paper-raised px-4 py-3">
+            <p className="text-xs text-ink-muted">{label}</p>
+            <p className="money mt-1 text-xl font-semibold tracking-tight">{value}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Ready for review</h2>
+        {queue.length === 0
+          ? <p className="mt-1 text-sm text-ink-muted">Nothing waiting. Books are clear.</p>
+          : <ul className="mt-1 divide-y divide-hairline text-sm">
+              {queue.map((q, i) => (
+                <li key={i} className="flex items-center gap-3 py-2">
+                  <span className="size-1.5 shrink-0 rounded-full bg-[#8a5a10]" aria-hidden />
+                  <span>{q.label}</span>
+                  <span className="money ms-auto font-medium">{q.value}</span>
+                </li>
+              ))}
+            </ul>}
+      </div>
+      <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Recent activity</h2>
+        <ul className="mt-1 divide-y divide-hairline text-sm">
+          {entries.slice(-5).reverse().map((e) => (
+            <li key={e.seq} className="flex gap-3 py-2">
+              <span className="text-ink-muted">#{e.seq}</span>
+              <span>{e.date}</span>
+              <span className="truncate">{e.lines[0]?.description || e.lines[0]?.account}</span>
+              <span className="money ms-auto">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
