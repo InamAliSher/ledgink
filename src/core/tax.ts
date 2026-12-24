@@ -47,6 +47,17 @@ export const COUNTRY_PACKS: CountryPack[] = [
     ],
   },
   {
+    country: "NZ", version: "2026.1", rounding: "half_up",
+    codes: [
+      { code: "GST15", label: "GST 15%", kind: "standard", inclusive: false,
+        components: [{ name: "GST", rateBps: 1500, account: "2100 Tax payable" }] },
+      { code: "GST15-INC", label: "GST 15% incl.", kind: "standard", inclusive: true,
+        components: [{ name: "GST", rateBps: 1500, account: "2100 Tax payable" }] },
+      { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
+      { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+    ],
+  },
+  {
     country: "GB", version: "2026.1", rounding: "half_up",
     codes: [
       { code: "VAT20", label: "VAT 20%", kind: "standard", inclusive: false,
