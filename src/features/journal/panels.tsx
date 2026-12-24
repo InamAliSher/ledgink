@@ -710,7 +710,6 @@ import { roleLabel, type Role } from "../../core/roles";
 import { activityCsv, auditCsv } from "../../core/audit-export";
 import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
 import { revaluations, type Revaluation } from "../../core/fx-revaluation";
-import type { CountryPack } from "../../core/tax";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
