@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -29,6 +29,7 @@ import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
+import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1382,6 +1383,21 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           window.location.reload();
         }} />
       <RemindersPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      <TimesheetPanel onCreate={(contact, text) => {
+          const { rows, errors } = parseTimesheet(text);
+          if (!contact.trim() || !rows.length) {
+            setAnnounce(errors.join("; ") || "Timesheet needs contact and rows");
+            return;
+          }
+          const lines = rows.map((r) => {
+            const rate = parseMoney(r.rate, currency);
+            const amount = rate.ok ? timesheetAmountMinor(r.hours, rate.amountMinor) : 0n;
+            return { description: `${r.description} (${r.hours}h @ ${r.rate})`,
+              amount: (Number(amount) / 100).toFixed(2), taxCode: "" };
+          });
+          createDocument("invoice", contact, lines, "", "");
+          if (errors.length) setAnnounce(`Skipped: ${errors.join("; ")}`);
+        }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
