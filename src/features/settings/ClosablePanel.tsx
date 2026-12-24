@@ -49,6 +49,12 @@ export function ClosablePanel() {
       <label className="mt-2 block text-sm">Capture inbox camera
         <input type="file" accept="image/*" capture="environment" className="ms-2" />
       </label>
+    <form className="mt-3" onSubmit={(e) => e.preventDefault()}>
+        <label className="text-sm">Feedback (local only)
+          <input name="feedback" className="ms-2 rounded-md border border-hairline px-2 py-1" />
+        </label>
+        <button className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm">Save feedback</button>
+      </form>
     </section>
   );
 }
