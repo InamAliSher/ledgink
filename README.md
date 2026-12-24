@@ -55,15 +55,15 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-100 unit tests, keyboard contract and axe checks in CI.
+103 unit tests, keyboard contract and axe checks in CI.
 
 ## Honest limits
 
 Single device: books live in local storage and IndexedDB, export/import
 is the backup; there is no server sync yet. Tax worksheets are starter
 summaries from coded lines, not filing advice or lodgement. Roles are
-local only. Urdu is in native review; deeper panel strings are still
-English. Trademark and domain are not cleared. No public demo is
+local only. Urdu is in native review; panel headings are translated,
+deeper strings still English. Trademark and domain are not cleared. No public demo is
 deployed yet.
 
 Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
