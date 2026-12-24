@@ -369,6 +369,23 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           Add {kind}
         </button>
       </div>
+      <div aria-label="Live preview" className="mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{kind} preview</p>
+        <p className="mt-2 text-lg font-semibold">{contact || "Contact name"}</p>
+        <ul className="mt-2 divide-y divide-hairline text-sm">
+          {docLines.map((line, i) => (
+            <li key={i} className="flex py-1.5">
+              <span>{line.description || "Line description"}</span>
+              <span className="money ms-auto">{line.amount || "0.00"}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 border-t border-hairline pt-2 text-sm">
+          Total <span className="money float-end font-semibold">
+            {docLines.reduce((n, l) => n + (Number(l.amount) || 0), 0).toFixed(2)}
+          </span>
+        </p>
+      </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
         {(["all", "draft", "open", "part-paid", "paid", "overdue"] as const).map((tab) => (
           <button key={tab} aria-pressed={statusTab === tab} onClick={() => setStatusTab(tab)}
@@ -562,13 +579,22 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
           {lines.length ? `${matched} of ${lines.length} matched` : "import CSV, CAMT.053, MT940 or OFX"}
         </span>
       </h2>
-      <div className="mt-2 flex flex-wrap items-start gap-2">
+      <div className="mt-2 grid gap-4 md:grid-cols-[55%_45%]">
+        <div className="flex flex-wrap items-start gap-2">
         <textarea aria-label="Bank statement CSV" rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={"Date,Description,Amount\n23/12/2026,Client receipt,118000.00"}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onImport(text); setText(""); }}>Import statement</button>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Suggestions</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Rule, match and memory suggestions appear in Bank rules and Categorise below,
+            with reasons. Nothing posts without your review.
+          </p>
+        </div>
       </div>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         Triage queue · unmatched first
