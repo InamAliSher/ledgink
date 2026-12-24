@@ -1,3 +1,5 @@
+![Ledgink](brand/b-proofline-l/lockup.svg)
+
 # Ledgink
 
 Double-entry books in permanent ink.
