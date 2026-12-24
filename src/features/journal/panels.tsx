@@ -743,6 +743,7 @@ import { overdueInvoices, reminderMailto } from "../../core/reminders";
 import { amortisation, type LoanRow } from "../../core/loan";
 import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
+import { statement } from "../../core/statements";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1307,6 +1308,57 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
         ))}
         {open.length === 0 && <li className="text-ink-muted">No open invoices.</li>}
       </ul>
+    </section>
+  );
+}
+
+export function StatementPanel({ documents, pack, currency, locale, kind, title }: {
+  documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
+  kind: "invoice" | "bill"; title: string;
+}) {
+  const contacts = [...new Set(documents.filter((d) => d.kind === kind).map((d) => d.contact))].sort();
+  const [contact, setContact] = useState("");
+  const [open, setOpen] = useState(false);
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const s = contact ? statement(documents, pack, contact, kind) : null;
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <div className="no-print mt-2 flex flex-wrap gap-2">
+        <select aria-label={`${title} contact`} value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls}>
+          <option value="">Choose contact</option>
+          {contacts.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        {s && (
+          <>
+            <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+              onClick={() => setOpen((v) => !v)}>{open ? "Hide" : "Preview"}</button>
+            {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+              onClick={() => window.print()}>Print / save PDF</button>}
+          </>
+        )}
+      </div>
+      {open && s && (
+        <div className="print-area mt-4 rounded-lg border border-hairline px-6 py-6">
+          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink statement</p>
+          <h3 className="mt-1 text-2xl font-semibold">{contact}</h3>
+          <ul className="mt-3 space-y-1 text-sm">
+            {s.rows.map((r) => (
+              <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+                <span>{r.doc.date} · {r.doc.number}</span>
+                <span>total <span className="money">{money(r.totalMinor)}</span></span>
+                <span className="text-ink-muted">paid <span className="money">{money(r.paidMinor)}</span></span>
+                <span className="ms-auto">balance <span className="money">{money(r.balanceMinor)}</span></span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 flex border-t border-hairline pt-2 text-sm font-semibold">
+            Balance due <span className="money ms-auto">{money(s.balanceMinor)} {currency}</span>
+          </p>
+        </div>
+      )}
     </section>
   );
 }
