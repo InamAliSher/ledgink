@@ -85,3 +85,15 @@ describe("allocations", () => {
       .toThrow(/exceeds open balance/);
   });
 });
+
+describe("sales orders", () => {
+  it("numbered SO and convert to invoice", () => {
+    const so = { id: "1", number: "SO-0001", kind: "so", contact: "Acme", date: "2026-12-24",
+      dueDate: "2027-01-23", status: "draft", paidMinor: 0n, entrySeq: null,
+      lines: [{ description: "Widgets", account: "4000 Sales", amountMinor: 10000n }] } as never;
+    expect(nextDocNumber([so], "so")).toBe("SO-0002");
+    const inv = convertDocument(so, [so], "2", "2026-12-24", "2027-01-23");
+    expect(inv.kind).toBe("invoice");
+    expect(inv.number).toBe("INV-0001");
+  });
+});
