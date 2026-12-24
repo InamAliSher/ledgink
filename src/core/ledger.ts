@@ -58,6 +58,7 @@ export function canonicalEntry(input: {
     attachments: (input.attachments ?? []).map((a) => ({ id: a.id, name: a.name, size: a.size })),
     prevHash: input.prevHash,
     lines: input.lines.map((l) => ({
+      ...(l.project ? { project: l.project } : {}),
       account: l.account,
       description: l.description,
       amountMinor: l.amountMinor.toString(),

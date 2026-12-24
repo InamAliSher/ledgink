@@ -30,6 +30,7 @@ export interface SavedState {
   items: InventoryItem[];
   assets: FixedAsset[];
   budgets: Budget[];
+  projects: string[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -38,7 +39,7 @@ export interface SavedState {
 const lineOut = (l: JournalLine) => ({
   id: l.id, account: l.account, description: l.description,
   amountMinor: l.amountMinor.toString(), taxCode: l.taxCode ?? null,
-  isTaxLine: l.isTaxLine ?? false,
+  isTaxLine: l.isTaxLine ?? false, project: l.project ?? null,
 });
 const lineIn = (raw: unknown): JournalLine => {
   const l = raw as Record<string, unknown>;
@@ -48,6 +49,7 @@ const lineIn = (raw: unknown): JournalLine => {
     amountMinor: BigInt(String(l.amountMinor ?? "0")),
     taxCode: l.taxCode ? String(l.taxCode) : undefined,
     isTaxLine: l.isTaxLine === true ? true : undefined,
+    project: l.project ? String(l.project) : undefined,
   };
 };
 
@@ -75,6 +77,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString() })),
     assets: state.assets.map((a) => ({ ...a, costMinor: a.costMinor.toString() })),
     budgets: state.budgets.map((b) => ({ ...b, amountMinor: b.amountMinor.toString() })),
+    projects: state.projects,
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -182,6 +185,7 @@ export function deserializeState(json: string): SavedState | null {
             amountMinor: BigInt(String(b.amountMinor ?? "0")),
           }))
         : [],
+      projects: Array.isArray(raw.projects) ? raw.projects.map(String) : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),
       reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined

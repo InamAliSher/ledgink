@@ -11,6 +11,7 @@ export interface JournalLine {
   amountMinor: bigint;
   taxCode?: string | undefined;
   isTaxLine?: boolean | undefined;
+  project?: string | undefined;
 }
 
 export interface JournalState {
