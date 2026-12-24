@@ -700,3 +700,50 @@ export function PayrollPanel({ onImport }: { onImport: (text: string) => void })
     </section>
   );
 }
+
+import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
+
+export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
+  assets: FixedAsset[]; currency: CurrencyCode; locale: string;
+  onAdd: (name: string, cost: string, lifeYears: string) => void;
+  onDepreciate: (asset: FixedAsset) => void;
+}) {
+  const [name, setName] = useState("");
+  const [cost, setCost] = useState("");
+  const [life, setLife] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Fixed assets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Fixed assets</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Asset name" placeholder="Name" value={name}
+          onChange={(e) => setName(e.target.value)} className={inputCls} />
+        <input aria-label="Asset cost" placeholder="Cost" value={cost}
+          onChange={(e) => setCost(e.target.value)} className={`${inputCls} w-32`} />
+        <input aria-label="Asset life years" placeholder="Life (years)" value={life}
+          onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onAdd(name, cost, life); setName(""); setCost(""); setLife(""); }}>
+          Add asset
+        </button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {assets.map((asset) => (
+          <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+            <span>{asset.name}</span>
+            <span className="text-ink-muted">
+              cost {money(asset.costMinor)} · {asset.lifeYears}y · {asset.monthsDepreciated} months
+            </span>
+            <span>book value <span className="money">{money(bookValue(asset))}</span></span>
+            <span className="text-ink-muted">{money(monthlyDepreciation(asset))}/month</span>
+            <button className="ms-auto text-xs underline" onClick={() => onDepreciate(asset)}>
+              Post depreciation
+            </button>
+          </li>
+        ))}
+        {assets.length === 0 && <li className="text-ink-muted">No fixed assets yet.</li>}
+      </ul>
+    </section>
+  );
+}

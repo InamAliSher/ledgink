@@ -5,6 +5,7 @@ import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
 import type { Document } from "./documents";
 import type { BankLine } from "./bank";
 import type { InventoryItem } from "./inventory";
+import type { FixedAsset } from "./assets";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -25,6 +26,7 @@ export interface SavedState {
   templates: { id: string; name: string; lines: JournalLine[] }[];
   activity: { at: string; text: string }[];
   items: InventoryItem[];
+  assets: FixedAsset[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -68,6 +70,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     templates: state.templates.map((t) => ({ ...t, lines: t.lines.map(lineOut) })),
     activity: state.activity.slice(-200),
     items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString() })),
+    assets: state.assets.map((a) => ({ ...a, costMinor: a.costMinor.toString() })),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -159,6 +162,14 @@ export function deserializeState(json: string): SavedState | null {
             id: String(i.id), sku: String(i.sku ?? ""), name: String(i.name ?? ""),
             quantity: Number(i.quantity ?? 0),
             unitCostMinor: BigInt(String(i.unitCostMinor ?? "0")),
+          }))
+        : [],
+      assets: Array.isArray(raw.assets)
+        ? (raw.assets as Record<string, unknown>[]).map((a) => ({
+            id: String(a.id), name: String(a.name ?? ""),
+            costMinor: BigInt(String(a.costMinor ?? "0")),
+            lifeYears: Number(a.lifeYears ?? 1),
+            monthsDepreciated: Number(a.monthsDepreciated ?? 0),
           }))
         : [],
       status: raw.status === "posted" ? "posted" : "draft",

@@ -74,6 +74,8 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "1020", name: "Petty cash", role: "cash" },
   { code: "1100", name: "Accounts receivable", role: "ar_control" },
   { code: "1200", name: "Inventory", role: "inventory" },
+  { code: "1500", name: "Fixed assets", role: "fixed_asset" },
+  { code: "1510", name: "Accumulated depreciation", role: "fixed_asset" },
   { code: "1500", name: "Equipment", role: "fixed_asset" },
   { code: "2000", name: "Accounts payable", role: "ap_control" },
   { code: "2100", name: "Tax payable", role: "tax_payable" },
@@ -88,6 +90,7 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "5150", name: "Cost of goods sold", role: "expense" },
   { code: "5200", name: "Utilities", role: "expense" },
   { code: "5300", name: "Bank fees", role: "expense" },
+  { code: "5500", name: "Depreciation", role: "expense" },
   { code: "5400", name: "نقدی اکاؤنٹ", role: "cash" },
 ];
 
