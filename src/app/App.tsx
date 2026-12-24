@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 import { MotionConfig } from "motion/react";
 import { JournalScreen } from "../features/journal/JournalScreen";
-import { Playground } from "../features/motion-playground/Playground";
+const Playground = lazy(() => import("../features/motion-playground/Playground").then((m) => ({ default: m.Playground })));
 
 type Route = "journal" | "playground";
 
 export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const params = new URLSearchParams(location.search);
-  const [theme, setTheme] = useState<"light" | "dark">(params.get("theme") === "dark" ? "dark" : "light");
+  const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
+    const q = params.get("theme");
+    if (q === "dark" || q === "light") return q;
+    const saved = localStorage.getItem("ledgink.theme");
+    return saved === "dark" || saved === "light" || saved === "system" ? saved : "system";
+  });
   const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
   const [density, setDensity] = useState<"compact" | "comfortable">("compact");
   const [motion, setMotion] = useState<"system" | "reduced" | "full">("system");
@@ -19,7 +24,9 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = theme;
+    root.dataset.theme = theme === "system"
+      ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
+    localStorage.setItem("ledgink.theme", theme);
     root.dataset.density = density;
     root.dir = dir;
     root.lang = locale;
@@ -57,7 +64,7 @@ export function App() {
           <div className="mt-4 flex flex-wrap gap-3 text-xs md:mt-auto md:block md:space-y-2">
             <label className="flex items-center justify-between gap-2">Theme
               <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
-                <option value="light">Light</option><option value="dark">Dark</option>
+                <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
               </select></label>
             <label className="flex items-center justify-between gap-2">Locale
               <select aria-label="Locale" value={locale} onChange={(e) => setLocale(e.target.value as typeof locale)} className="rounded border border-hairline bg-paper-raised px-1 py-0.5">
@@ -78,7 +85,7 @@ export function App() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          {route === "journal" ? <JournalScreen locale={locale} /> : <Playground dir={dir} />}
+          {route === "journal" ? <JournalScreen locale={locale} /> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
         </main>
       </div>
     </I18nProvider>
