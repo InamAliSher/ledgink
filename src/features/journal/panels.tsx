@@ -1154,3 +1154,71 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     </section>
   );
 }
+
+export function ReportPackPanel({ entries, chart, documents, pack, currency, locale }: {
+  entries: PostedEntry[]; chart: Account[]; documents: Document[]; pack: CountryPack;
+  currency: CurrencyCode; locale: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const today = new Date().toISOString().slice(0, 10);
+  const pl = profitLoss(entries, chart);
+  const bs = balanceSheet(entries, chart);
+  const ar = agedReceivables(documents, pack, today);
+  const ap = agedPayables(documents, pack, today);
+  const balances = [...accountBalances(entries).entries()].sort();
+  const section = (title: string, rows: [string, bigint][]) => (
+    <div className="mt-4">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ul className="mt-1 space-y-1 text-sm">
+        {rows.map(([label, value]) => (
+          <li key={label} className="flex border-t border-hairline py-1">
+            <span>{label}</span><span className="money ms-auto">{money(value)}</span>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="text-ink-muted">Nothing yet.</li>}
+      </ul>
+    </div>
+  );
+  return (
+    <section aria-label="Report pack" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Report pack</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Trial balance, profit and loss, balance sheet, aged receivables and payables, tax summary. One print, save as PDF.
+      </p>
+      <div className="no-print mt-2 flex gap-2">
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => setOpen((v) => !v)}>{open ? "Hide pack" : "Preview pack"}</button>
+        {open && (
+          <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+            onClick={() => window.print()}>Print / save PDF</button>
+        )}
+      </div>
+      {open && (
+        <div className="print-area mt-4 rounded-lg border border-hairline px-6 py-6">
+          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink report pack</p>
+          <h3 className="mt-1 text-2xl font-semibold">Reports at {today}</h3>
+          {section("Trial balance", balances)}
+          {section("Profit and loss", [
+            ...pl.income.map((l): [string, bigint] => [l.account, l.amount]),
+            ...pl.expenses.map((l): [string, bigint] => [l.account, -l.amount]),
+            ["Net profit", pl.netProfit],
+          ])}
+          {section("Balance sheet", [
+            ...bs.assets.map((l): [string, bigint] => [l.account, l.amount]),
+            ...bs.liabilities.map((l): [string, bigint] => [l.account, l.amount]),
+            ...bs.equity.map((l): [string, bigint] => [l.account, l.amount]),
+            ["Retained earnings", bs.retainedEarnings],
+          ])}
+          {section("Aged receivables", [["Current", ar.current], ["1-30 days", ar.d30], ["31-60 days", ar.d60], ["Over 60 days", ar.d90plus]])}
+          {section("Aged payables", [["Current", ap.current], ["1-30 days", ap.d30], ["31-60 days", ap.d60], ["Over 60 days", ap.d90plus]])}
+          {section("Tax summary", taxSummary(entries).map((r): [string, bigint] => [`${r.code} tax`, r.tax]))}
+          <p className="mt-4 text-xs text-ink-muted">
+            {bs.balances ? "Balance sheet balances." : "Balance sheet does not balance. Investigate."}
+            {" "}Generated locally by Ledgink.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
