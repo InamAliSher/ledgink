@@ -306,12 +306,13 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   onCreditNote: (doc: Document) => void;
   onConvert: (doc: Document) => void;
   onVoidDraft: (doc: Document) => void;
-  onPay: (doc: Document, amount: string) => void;
+  onPay: (doc: Document, amount: string, payRate?: string) => void;
 }) {
   const [kind, setKind] = useState<DocKind>("invoice");
   const [contact, setContact] = useState("");
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
+  const [payRates, setPayRates] = useState<Record<string, string>>({});
   const [printing, setPrinting] = useState<Document | null>(null);
   const [docCurrency, setDocCurrency] = useState("");
   const [rate, setRate] = useState("");
@@ -401,7 +402,13 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
                     value={payAmounts[doc.id] ?? ""}
                     onChange={(e) => setPayAmounts((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                     className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-                  <button className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "")}>
+                  {doc.currency && (
+                    <input aria-label={`Payment rate ${doc.number}`} placeholder="Pay rate"
+                      value={payRates[doc.id] ?? ""}
+                      onChange={(e) => setPayRates((prev) => ({ ...prev, [doc.id]: e.target.value }))}
+                      className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+                  )}
+                  <button className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "", payRates[doc.id] ?? "")}>
                     {doc.kind === "invoice" ? "Record receipt" : "Record payment"}
                   </button>
                 </span>

@@ -22,3 +22,28 @@ export function convertMinor(amountMinor: bigint, rateText: string): bigint {
   const rounded = remainder * 2n >= rate.den ? quotient + 1n : quotient;
   return sign * rounded;
 }
+
+import type { JournalLine } from "./journal";
+export function fxPaymentLines(
+  kind: string, number: string, foreignMinor: bigint,
+  docRate: string, payRate: string, makeId: () => string,
+): JournalLine[] {
+  const atDoc = convertMinor(foreignMinor, docRate);
+  const atPay = convertMinor(foreignMinor, payRate);
+  const diff = atPay - atDoc;
+  const lines: JournalLine[] = kind === "invoice"
+    ? [
+        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: atPay },
+        { id: makeId(), account: "1100 Accounts receivable", description: `Payment ${number} @ ${docRate}`, amountMinor: -atDoc },
+      ]
+    : [
+        { id: makeId(), account: "2000 Accounts payable", description: `Payment ${number} @ ${docRate}`, amountMinor: atDoc },
+        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: -atPay },
+      ];
+  if (diff !== 0n) {
+    lines.push({ id: makeId(), account: "4900 FX gain/loss",
+      description: `FX ${diff > 0n === (kind === "invoice") ? "gain" : "loss"} ${number}`,
+      amountMinor: kind === "invoice" ? -diff : diff });
+  }
+  return lines;
+}
