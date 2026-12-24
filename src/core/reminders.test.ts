@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { overdueInvoices, reminderMailto } from "./reminders";
+import { packFor } from "./tax";
+describe("reminders", () => {
+  it("lists overdue invoices oldest first with mailto", () => {
+    const doc = (dueDate: string) => ({ id: dueDate, number: "INV-1", kind: "invoice", contact: "Acme",
+      date: "2026-11-01", dueDate, status: "posted", paidMinor: 0n, entrySeq: 1,
+      lines: [{ id: "l", description: "x", amountMinor: 10000n }] }) as never;
+    const rows = overdueInvoices([doc("2026-12-20"), doc("2026-12-01"), doc("2027-01-01")],
+      packFor("PK"), "2026-12-24");
+    expect(rows.map((r) => r.daysOverdue)).toEqual([23, 4]);
+    expect(decodeURIComponent(reminderMailto(rows[0]!, "PKR", "en-AU"))).toContain("23 days overdue");
+  });
+});
