@@ -48,7 +48,7 @@ GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
 |---|---|---|
 | PapaParse (#1097) reference, exceljs (#489) | TSV/CSV paste shape from spreadsheets, quoted cells, parenthesised negatives | Paste preview dialog, per-cell errors, nothing applies silently |
 | Tax dig verdict (EN 16931 / AU half-up) | Half-up at group level, pack carries mode, zero/exempt/out-of-scope distinct, inclusive back-calc, IN parallel CGST+SGST, GB reverse-charge pair | Tax column, country pack selector AU/PK/GB/IN, Alt+T tax lines |
-| Odoo localisation contents (tax verdict) | Pack structure: codes, components, semantic tax account | Packs are data in core/tax.ts, zero country branches |
+| Odoo localisation contents (tax verdict) | Pack structure: codes, components, semantic tax account | Packs are data in [src/core/tax.ts](../src/core/tax.ts), zero country branches |
 
 ## Phase 4 additions
 

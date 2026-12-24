@@ -14,7 +14,7 @@ Scope: scaffold, tokens, motion playground, ur-PK smoke, money parser + tests.
 - Motion playground: proof settle trace, posting stamp with honest
   Draft → Queued (not posted) → Posted states, palette rail glide,
   drawer from the overlay ladder. Reduced motion respected.
-- Money core (`src/core/money.ts`, zero React imports): exact expression
+- Money core ([src/core/money.ts](../src/core/money.ts), zero React imports): exact expression
   parser (`120*1.1`), ISO exponents JPY 0 / PKR·USD·EUR 2 / KWD 3 / CLF 4,
   Urdu and Arabic-Indic digit normalisation, excess precision flagged and
   never rounded, exact beyond 2^53 minor units.
