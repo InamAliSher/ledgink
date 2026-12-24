@@ -65,3 +65,11 @@ GSAP/Aceternity/Magic kits (refuse list), number-flow for money (RTL blocker).
 | axe-core (Deque) | WCAG 2 A/AA audit on journal light, dark RTL, playground | Grid ARIA children fixed, on-accent token, proof colours darkened; 0 violations |
 | GitHub Actions | CI on every push: tests, import guard, build, bundle budget, keyboard + a11y on runner Chrome | Red build cannot hide |
 | CSP practice | script-src self, no inline, referrer none | Axe injection blocked by CSP in test, proving it live |
+
+Modern shell redesign, 24 December 2026: impeccable in-app restraint
+shaped grouped navigation and screen focus; emil-design-eng
+micro-interactions shaped nav hover, press and screen entrance;
+claude-design-references shaped ink sidebar depth; taste-skill
+restraint kept marketing effects out of product UI; shadcn React Aria
+patterns kept controls accessible; Motion stayed in the lazy
+playground while CSS carries shell animation under the bundle budget.
