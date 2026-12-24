@@ -37,3 +37,7 @@ Panel moves batch 1: 46 panels physically split from panels.tsx
 (2032 lines) into panels-a.tsx through panels-h.tsx (170-566 lines
 each); panels.tsx is a 10-line barrel. Tests and keyboard pass.
 JournalScreen.tsx remains 1839 lines.
+
+JournalScreen split: composition extracted to ScreenPanels.tsx
+(668 lines); JournalScreen.tsx 1839 to 1232 lines (shell and grid).
+Redesign remaining: zero. Screenshot matrix seeded final.
