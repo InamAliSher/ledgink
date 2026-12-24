@@ -18,3 +18,12 @@ createRoot(document.getElementById("root")!).render(
     </LazyMotion>
   </StrictMode>,
 );
+
+// Offline shell: cache-first service worker, updates apply on next launch,
+// never a forced reload over unsaved work.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => { /* offline shell is progressive */ });
+    navigator.storage?.persist?.().catch(() => { /* export remains the backup */ });
+  });
+}

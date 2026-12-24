@@ -1030,7 +1030,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       )}
 
       <div ref={gridRef} role="grid" aria-label="Journal lines" aria-rowcount={lines.length}
-        className="relative mt-4 overflow-x-auto rounded-lg border border-hairline bg-paper-raised"
+        className="journal-grid relative mt-4 overflow-x-auto rounded-lg border border-hairline bg-paper-raised"
         onKeyDown={onGridKeyDown}
         onPaste={(e) => {
           if (readOnly) return;
@@ -1056,38 +1056,46 @@ export function JournalScreen({ locale }: { locale: string }) {
             </m.div>
           )}
         </AnimatePresence>
-        <div role="row" className="grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
+        <div role="row" className="journal-head grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
           <span role="columnheader" aria-label="Row actions" />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
-            className="grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
+            className="journal-row grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 border-t border-hairline px-3"
             style={{ minHeight: "var(--row-height)" }}>
             {([0, 1, 2, 3, 4] as Col[]).map((c) => {
               const isFocus = focus.r === r && focus.c === c;
               const editing = isFocus && mode === "edit";
               return (
-                <div key={c} role="gridcell" data-cell={`${r}-${c}`}
+                <div key={c} role="gridcell" data-cell={`${r}-${c}`} data-label={COLS[c]}
                   aria-label={`Row ${r + 1} ${COLS[c]}${cellText(line, c) ? `: ${cellText(line, c)}` : ""}`}
                   tabIndex={isFocus ? 0 : -1}
                   onFocus={() => { if (mode === "nav") setFocus({ r, c }); }}
-                  onClick={() => focusCell(r, c)}
+                  onClick={() => {
+                    focusCell(r, c);
+                    if (!readOnly && matchMedia("(pointer: coarse)").matches) {
+                      setEditText(cellText(line, c)); setMode("edit");
+                    }
+                  }}
                   onDoubleClick={() => { setFocus({ r, c }); setEditText(cellText(line, c)); setMode("edit"); }}
                   className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 3 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
                       <input data-edit-input aria-label={`Edit ${COLS[c]}`} value={editText}
+                        inputMode={c >= 3 ? "decimal" : c === 2 ? "text" : undefined}
+                        autoCapitalize={c === 2 ? "characters" : undefined}
+                        autoComplete="off" enterKeyHint="next"
                         onFocus={(e) => { const n = e.currentTarget.value.length; e.currentTarget.setSelectionRange(n, n); }}
                         onChange={(e) => { setEditText(e.target.value); setHighlight(-1); }}
                         onBlur={(e) => { if (gridRef.current?.contains(e.relatedTarget as Node)) return; if (commit()) setMode("nav"); }}
                         className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 3 ? "money" : ""}`} />
                       {c === 0 && suggestions.length > 0 && (
                         <ul role="listbox" aria-label="Account suggestions"
-                          className="absolute start-0 top-full z-20 mt-1 w-72 rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
+                          className="absolute start-0 top-full z-20 mt-1 w-[min(18rem,calc(100vw-3rem))] rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
                           {suggestions.map((a, i) => (
                             <li key={accountLabel(a)} role="option" aria-selected={i === highlight}
-                              className={`cursor-pointer rounded px-2 py-1 text-sm ${i === highlight ? "bg-accent-soft" : ""}`}
+                              className={`cursor-pointer rounded px-2 py-2 text-sm ${i === highlight ? "bg-accent-soft" : ""}`}
                               onMouseDown={(e) => {
                                 e.preventDefault();
                                 dispatch({ type: "setAccount", id: line.id, account: accountLabel(a) });
