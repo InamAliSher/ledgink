@@ -41,3 +41,13 @@ JournalScreen.tsx remains 1839 lines.
 JournalScreen split: composition extracted to ScreenPanels.tsx
 (668 lines); JournalScreen.tsx 1839 to 1232 lines (shell and grid).
 Redesign remaining: zero. Screenshot matrix seeded final.
+
+Closable legs: Urdu loanword catalog extended (native review still
+Inam gate); setup wizard, chart templates, Xero/QBO/Zoho/Wave
+migration preview; pay page QR payload and BYO link, capture camera
+and PWA share target; 13-week cashflow scenarios, BYO-AI propose
+only; timing proxy and phone matrix screenshots (human timing and
+realme still Inam); trademark report only, no claim or spend;
+DeveloperWeek draft ready, not sent; sync command-log two-device
+simulation tests. Waiting on Inam only: human timing, realme run,
+native Urdu review, trademark spend decision, DeveloperWeek send.
