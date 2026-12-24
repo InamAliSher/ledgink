@@ -138,6 +138,12 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+
+const companyKey = (name: string) => {
+  const active = localStorage.getItem("ledgink.activeCompany") ?? "My books";
+  return active === "My books" ? `ledgink.${name}` : `ledgink.${name}.${active.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+};
+
 export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft · Local" }: {
   totals: ReturnType<typeof proofTotals>; currency: CurrencyCode; locale: Locale; valid: boolean; statusLabel?: string;
 }) {
@@ -1285,7 +1291,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
 export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
 }) {
-  const [link, setLink] = useState(() => localStorage.getItem("ledgink.paymentLink") ?? "");
+  const [link, setLink] = useState(() => localStorage.getItem(companyKey("paymentLink")) ?? "");
   const [copied, setCopied] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const open = documents.filter((d) => d.kind === "invoice" && d.status !== "draft" && docBalance(d, pack) > 0n);
@@ -1297,7 +1303,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
         Paste your own https payment link from your provider. Ledgink never takes payments or a cut.
       </p>
       <input aria-label="Your payment link" placeholder="https://…" value={link}
-        onChange={(e) => { setLink(e.target.value); localStorage.setItem("ledgink.paymentLink", e.target.value); }}
+        onChange={(e) => { setLink(e.target.value); localStorage.setItem(companyKey("paymentLink"), e.target.value); }}
         className={`${inputCls} mt-2 w-full`} />
       {link && !isSafePaymentLink(link) && (
         <p className="mt-1 text-sm text-proof-bad">Link must start with https://</p>
@@ -1588,7 +1594,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
   onPost: (employee: string, gross: string, tax: string, superAmt: string) => void;
 }) {
   const [employees, setEmployees] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem("ledgink.employees") ?? "[]") as string[]; }
+    try { return JSON.parse(localStorage.getItem(companyKey("employees")) ?? "[]") as string[]; }
     catch { return []; }
   });
   const [employee, setEmployee] = useState("");
@@ -1603,7 +1609,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
     if (!employee.trim() || employees.includes(employee.trim())) return;
     const next = [...employees, employee.trim()];
     setEmployees(next);
-    localStorage.setItem("ledgink.employees", JSON.stringify(next));
+    localStorage.setItem(companyKey("employees"), JSON.stringify(next));
   };
   return (
     <section aria-label="Employees and payslips" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -1645,7 +1651,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
 
 export function LeavePanel() {
   const [balances, setBalances] = useState<LeaveBalance[]>(() => {
-    try { return JSON.parse(localStorage.getItem("ledgink.leave") ?? "[]") as LeaveBalance[]; }
+    try { return JSON.parse(localStorage.getItem(companyKey("leave")) ?? "[]") as LeaveBalance[]; }
     catch { return []; }
   });
   const [employee, setEmployee] = useState("");
@@ -1655,7 +1661,7 @@ export function LeavePanel() {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const save = (next: LeaveBalance[]) => {
     setBalances(next);
-    localStorage.setItem("ledgink.leave", JSON.stringify(next));
+    localStorage.setItem(companyKey("leave"), JSON.stringify(next));
   };
   const apply = (fn: (b: LeaveBalance) => LeaveBalance) => {
     try {
