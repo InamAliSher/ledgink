@@ -73,3 +73,7 @@ claude-design-references shaped ink sidebar depth; taste-skill
 restraint kept marketing effects out of product UI; shadcn React Aria
 patterns kept controls accessible; Motion stayed in the lazy
 playground while CSS carries shell animation under the bundle budget.
+
+Next legs resource use: Hono and Node SQLite for server, inventory
+FIFO and payroll starters from accounting digs, UBL validator from
+Peppol dig, virtual window from performance dig.
