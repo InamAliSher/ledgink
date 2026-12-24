@@ -156,3 +156,81 @@ body { min-height: 100svh; }
 @media (prefers-reduced-motion: reduce) {
   .stamp-anim, .trace-anim { animation: none; }
 }
+
+/* Modern shell screens: each nav shows only its panels */
+.app-screen > section[aria-label] { display: none; }
+.screen-dashboard > section[aria-label="Work queue"],
+.screen-dashboard > section[aria-label="Cashflow forecast"],
+.screen-dashboard > section[aria-label="Invoice reminders"],
+.screen-journal > section[aria-label="Posted entries"],
+.screen-invoices > section[aria-label="Invoices and bills"],
+.screen-invoices > section[aria-label="Recurring invoices"],
+.screen-invoices > section[aria-label="Invoice reminders"],
+.screen-invoices > section[aria-label="Payment links"],
+.screen-invoices > section[aria-label="Customer statements"],
+.screen-invoices > section[aria-label="Timesheet to invoice"],
+.screen-bills > section[aria-label="Invoices and bills"],
+.screen-bills > section[aria-label="Supplier statements"],
+.screen-bills > section[aria-label="Receipt OCR draft"],
+.screen-orders > section[aria-label="Invoices and bills"],
+.screen-orders > section[aria-label="Purchase order receiving"],
+.screen-contacts > section[aria-label="Contacts and chart"],
+.screen-contacts > section[aria-label="Chart import"],
+.screen-bank > section[aria-label="Bank reconciliation"],
+.screen-bank > section[aria-label="Bank rules"],
+.screen-bank > section[aria-label="Categorise suggestions"],
+.screen-bank > section[aria-label="Import journal"],
+.screen-inventory > section[aria-label="Inventory"],
+.screen-inventory > section[aria-label="Price list"],
+.screen-inventory > section[aria-label="Barcode SKU search"],
+.screen-payroll > section[aria-label="Employees and payslips"],
+.screen-payroll > section[aria-label="Leave balances"],
+.screen-payroll > section[aria-label="Super guarantee"],
+.screen-payroll > section[aria-label="Payroll import"],
+.screen-payroll > section[aria-label="Expense claims"],
+.screen-payroll > section[aria-label="Mileage log"],
+.screen-assets > section[aria-label="Fixed assets"],
+.screen-assets > section[aria-label="Loan amortisation"],
+.screen-reports > section[aria-label="Trial balance"],
+.screen-reports > section[aria-label="Reports"],
+.screen-reports > section[aria-label="Report pack"],
+.screen-reports > section[aria-label="Budgets"],
+.screen-reports > section[aria-label="Projects"],
+.screen-reports > section[aria-label="Audit export"],
+.screen-reports > section[aria-label="Cashflow forecast"],
+.screen-tax > section[aria-label="BAS worksheet (AU)"],
+.screen-tax > section[aria-label="VAT return boxes (UK)"],
+.screen-tax > section[aria-label="GST return summary (NZ)"],
+.screen-tax > section[aria-label="FBR sales tax summary (PK)"],
+.screen-tax > section[aria-label="E-invoice UBL export"],
+.screen-tax > section[aria-label="Peppol readiness"],
+.screen-tax > section[aria-label="SAF-T export"],
+.screen-tax > section[aria-label="FX revaluation"],
+.screen-settings > section[aria-label="Companies"],
+.screen-settings > section[aria-label="Local role"],
+.screen-settings > section[aria-label="Demo data"],
+.screen-settings > section[aria-label="Opening balances"] { display: block; }
+.screen-dashboard > section[aria-label="Work queue"] { display: grid; }
+.screen-reports > section[aria-label="Reports"] { display: grid; }
+/* Richer modern surfaces */
+.app-screen > section[aria-label] {
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.18);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+.app-screen > section[aria-label]:hover {
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 40px -20px rgb(0 0 0 / 0.28);
+}
+.nav-item { position: relative; transition: background 160ms ease, color 160ms ease, transform 120ms ease; }
+.nav-item:hover { transform: translateX(2px); }
+[dir="rtl"] .nav-item:hover { transform: translateX(-2px); }
+.nav-item:active { transform: scale(0.98); }
+.nav-active::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 3px; background: #e0a947;
+}
+@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.app-screen { animation: screen-in 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .app-screen, .nav-item { animation: none; transition: none; }
+}

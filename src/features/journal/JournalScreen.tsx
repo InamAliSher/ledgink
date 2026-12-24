@@ -48,7 +48,7 @@ import {
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 
-export function JournalScreen({ locale }: { locale: Locale }) {
+export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const [panelsModule, setPanelsModule] = useState<PanelsModule | null>(null);
   useEffect(() => {
     let live = true;
@@ -920,10 +920,10 @@ export function JournalScreen({ locale }: { locale: Locale }) {
   };
 
   return (
-    <section aria-label={t(locale, "journalEntry")} className="mx-auto max-w-5xl p-3 sm:p-6">
+    <section aria-label={t(locale, "journalEntry")} className={`app-screen screen-${section} mx-auto max-w-6xl p-3 sm:p-6`}>
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <h1 className="text-xl font-semibold">{t(locale, "journalEntry")}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : section.charAt(0).toUpperCase() + section.slice(1)}</h1>
           <p className="text-sm text-ink-muted">{status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed{reversesSeq ? ` · reverses #${reversesSeq}` : ""} · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
         </div>
         <DatePicker aria-label="Journal date" className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
@@ -966,6 +966,8 @@ export function JournalScreen({ locale }: { locale: Locale }) {
         pack={pack} currency={currency} locale={locale} chart={accounts}
         today={journalDate.toString()} />
 
+      <p aria-live="polite" className="sr-only">{announce}</p>
+      {section === "journal" && (<>
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { dispatch({ type: "addLine", line: blank(), afterId: lines[focus.r]?.id }); focusCell(focus.r + 1, 0, true); }}>
@@ -1205,10 +1207,10 @@ export function JournalScreen({ locale }: { locale: Locale }) {
         ))}
       </div>
       <p className="mt-2 text-xs text-ink-muted">Expressions like <code className="font-mono">120*1.1</code> parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.</p>
-      <p aria-live="polite" className="sr-only">{announce}</p>
 
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
         statusLabel={t(locale, status === "draft" ? "draftLocal" : status === "queued" ? "queued" : "postedLocal")} />
+      </>)}
 
       <PostedEntries entries={entries} currency={currency} locale={locale}
         chainResult={chainResult} setChainResult={setChainResult} onReverse={reverseEntry} />

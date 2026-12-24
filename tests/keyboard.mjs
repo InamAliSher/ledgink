@@ -20,8 +20,10 @@ try {
   const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
-  await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
+  await page.evaluate(async () => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); const regs = await navigator.serviceWorker?.getRegistrations() ?? []; await Promise.all(regs.map((r) => r.unregister())); const keys = await caches?.keys() ?? []; await Promise.all(keys.map((k) => caches.delete(k))); });
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
 
   const focusedCell = () => page.evaluate(() => document.activeElement?.getAttribute("data-cell"));
   const proofText = () => page.evaluate(() => document.body.innerText);
@@ -120,6 +122,8 @@ try {
 
   // Paste with preview, then tax lines from the PK pack.
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
   await page.click('[data-cell="0-0"]');
   await page.evaluate(() => {
     const dt = new DataTransfer();
@@ -145,14 +149,20 @@ try {
   // Posting: seed journal is balanced; post it, queued then posted.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
   await page.getByText("Post entry").click();
   await wait(150);
   await expectText("queued state shown honestly", "Queued");
   await wait(900);
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
   check("journal date stored on entry", /20\d\d-\d\d-\d\d/.test(await proofText()));
+  await page.locator("nav").getByRole("button", { name: /Reports/ }).click();
+  await wait(300);
   check("trial balance shown", (await proofText()).includes("Trial balance"));
   check("reports shown", (await proofText()).includes("Profit and loss") && (await proofText()).includes("Balance sheet balances"));
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
   // Read-only: typing does not edit a posted entry.
   await page.click('[data-cell="0-1"]');
   await page.keyboard.type("HACK");
@@ -184,6 +194,8 @@ try {
 
   // RTL: ArrowRight moves logically backwards (to previous column).
   await page.goto("http://localhost:4173/?locale=ur-PK", { waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /جرنل/ }).click();
+  await wait(300);
   await page.click('[data-cell="0-1"]');
   await page.keyboard.press("ArrowRight");
   check("RTL ArrowRight moves to previous column", (await focusedCell()) === "0-0");
@@ -200,6 +212,8 @@ try {
   await page.getByText("Unlock period").click();
 
   // Invoice: create, post to AR, record receipt.
+  await page.locator("nav").getByRole("button", { name: /Invoices/ }).click();
+  await wait(300);
   await page.getByLabel("Contact", { exact: true }).fill("Acme Pty");
   await page.getByLabel("Document description").fill("Bookkeeping December");
   await page.getByLabel("Document amount").fill("100000");
@@ -212,6 +226,8 @@ try {
   await expectText("invoice paid", "paid in full");
 
   // Bank import: receipt matches posted payment entry.
+  await page.locator("nav").getByRole("button", { name: /Bank/ }).click();
+  await wait(300);
   await page.getByLabel("Bank statement CSV").fill(
     "Date,Description,Amount\n23/12/2026,Acme receipt,118000.00\n24/12/2026,Unknown,500.00");
   await page.getByText("Import statement").click();
@@ -221,9 +237,12 @@ try {
   // Persistence: posted entries survive reload; mobile + dark render.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
   await page.getByText("Post entry").click();
   await wait(1100);
   await page.reload({ waitUntil: "networkidle" });
+  await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
   await wait(400);
   check("posted entry survives reload (autosave)", (await proofText()).includes("Posted #1"));
   check("saved indicator shown", (await proofText()).includes("Saved locally"));
