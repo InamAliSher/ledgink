@@ -73,3 +73,19 @@ describe("aging, tax summary, csv", () => {
       .toBe('Account,Amount\n"4000 Sales",118.00');
   });
 });
+
+import { closingLines } from "./reports";
+import { proofTotals } from "./money";
+
+describe("year-end close", () => {
+  it("zeroes income and expense into retained earnings", async () => {
+    const sale = await entry("s", [["1010 Bank — Main", 10000n], ["4000 Sales", -10000n]]);
+    const rent = await entry("r", [["5000 Rent", 3000n], ["1010 Bank — Main", -3000n]]);
+    let n = 0;
+    const lines = closingLines([sale, rent], SEED_ACCOUNTS, () => `c-${++n}`);
+    expect(proofTotals(lines).balanced).toBe(true);
+    const retained = lines.find((l) => l.account.includes("Retained"));
+    expect(retained?.amountMinor).toBe(-7000n); // profit 70 to equity credit
+    expect(closingLines([], SEED_ACCOUNTS, () => "x")).toEqual([]);
+  });
+});
