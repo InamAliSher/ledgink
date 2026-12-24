@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { Account } from "./accounts";
+const ROLES = ["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
+  "tax_payable", "equity", "retained_earnings", "revenue", "expense"];
+export function roleForCode(code: string): string {
+  const first = code[0];
+  return first === "1" ? "fixed_asset" : first === "2" ? "liability"
+    : first === "3" ? "equity" : first === "4" ? "revenue" : "expense";
+}
+export function parseChartCsv(text: string, existing: Account[]) {
+  const accounts: Account[] = []; const errors: string[] = [];
+  const seen = new Set(existing.map((a) => a.code));
+  text.split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
+    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    if (i === 0 && /code|account/i.test(row) && !/^\d/.test(cells[0] ?? "")) return;
+    const [code, name, role] = cells;
+    if (!code || !/^\d+$/.test(code) || !name) { errors.push(`Row ${i + 1}: needs numeric code and name`); return; }
+    if (seen.has(code)) { errors.push(`Row ${i + 1}: code ${code} already exists, skipped`); return; }
+    seen.add(code);
+    accounts.push({ code, name, role: role && ROLES.includes(role) ? role : roleForCode(code) });
+  });
+  return { accounts, errors };
+}
