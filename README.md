@@ -61,3 +61,8 @@ Contributions use the Developer Certificate of Origin
 ([DCO.md](DCO.md)): sign off commits with `git commit -s`.
 Third-party packages keep their own licences; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Docker
+
+`docker compose up --build`, then open http://localhost:8080. The image
+serves the static app only; your books stay in your browser.
