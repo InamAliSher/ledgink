@@ -169,19 +169,17 @@ export function PayslipPanel({ currency, locale, onPost }: {
 
 
 export function LeavePanel() {
+  // Leave balances carry employee names: memory only, never stored.
   const [balances, setBalances] = useState<LeaveBalance[]>(() => {
-    try { return JSON.parse(localStorage.getItem(companyKey("leave")) ?? "[]") as LeaveBalance[]; }
-    catch { return []; }
+    try { localStorage.removeItem(companyKey("leave")); } catch { /* ignore */ }
+    return [];
   });
   const [employee, setEmployee] = useState("");
   const [type, setType] = useState("Annual");
   const [hours, setHours] = useState("");
   const [note, setNote] = useState("");
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
-  const save = (next: LeaveBalance[]) => {
-    setBalances(next);
-    localStorage.setItem(companyKey("leave"), JSON.stringify(next));
-  };
+  const save = (next: LeaveBalance[]) => { setBalances(next); };
   const apply = (fn: (b: LeaveBalance) => LeaveBalance) => {
     try {
       const existing = balances.find((b) => b.employee === employee.trim() && b.type === type)
@@ -197,6 +195,7 @@ export function LeavePanel() {
   return (
     <section aria-label="Leave balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Leave balances")}</h2>
+      <p className="mt-1 text-sm text-ink-muted">This session only. Employee names are not stored.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Leave employee" placeholder="Employee" value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
