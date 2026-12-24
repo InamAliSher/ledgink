@@ -84,6 +84,7 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "4100", name: "Other income", role: "revenue" },
   { code: "5000", name: "Rent", role: "expense" },
   { code: "5100", name: "Salaries", role: "expense" },
+  { code: "5150", name: "Cost of goods sold", role: "expense" },
   { code: "5200", name: "Utilities", role: "expense" },
   { code: "5300", name: "Bank fees", role: "expense" },
   { code: "5400", name: "نقدی اکاؤنٹ", role: "cash" },
