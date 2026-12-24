@@ -7,3 +7,5 @@
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   } catch (e) { /* first paint falls back to light */ }
 })();
+
+if (window.top !== window.self) { try { window.top.location = window.self.location; } catch { document.documentElement.style.display = "none"; } }
