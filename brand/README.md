@@ -14,3 +14,9 @@ wordmark lockup.
 
 Colours: ink `#2a251f`, fountain-pen blue `#2f4fa3`, paper `#faf7f0`.
 Audit: A and B 98/100, C 90/100 (logo-design svg_audit).
+
+Rebuild round: A restored to spec (debit/credit blocks, short stem with
+gap, double proof rules), B double foot with staggered lines, seated ink
+dot and a micro favicon variant. Brass (`#8A5A10` light, `#E0A947` dark)
+vs cobalt (`#2f4fa3` light, `#7ea0e0` dark) variants side by side;
+wordmark outlined to paths; Urdu lockups included.
