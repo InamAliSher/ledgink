@@ -741,6 +741,7 @@ import { cashflowForecast } from "../../core/cashflow";
 import { documentMailto } from "../../core/email-draft";
 import { overdueInvoices, reminderMailto } from "../../core/reminders";
 import { amortisation, type LoanRow } from "../../core/loan";
+import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1219,6 +1220,52 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
           </p>
         </div>
       )}
+    </section>
+  );
+}
+
+export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRemove }: {
+  list: RecurringInvoice[]; currency: CurrencyCode; locale: string;
+  onAdd: (contact: string, description: string, amount: string, intervalDays: string) => void;
+  onGenerate: () => void; onRemove: (id: string) => void;
+}) {
+  const [contact, setContact] = useState("");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [interval, setInterval] = useState("30");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const today = new Date().toISOString().slice(0, 10);
+  const due = dueRecurring(list, today);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Recurring invoices" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Recurring invoices</h2>
+      <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Recurring contact" placeholder="Contact" value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls} />
+        <input aria-label="Recurring description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Recurring amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
+          onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={onGenerate}>
+          Generate due drafts
+        </button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {list.map((r) => (
+          <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{r.contact} · {r.description}</span>
+            <span className="money">{money(r.amountMinor)}</span>
+            <span className="text-ink-muted">every {r.intervalDays} days · next {r.nextDate}</span>
+            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

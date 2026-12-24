@@ -10,6 +10,7 @@ import type { FixedAsset } from "./assets";
 import type { Budget } from "./budgets";
 import type { Role } from "./roles";
 import type { BankRule } from "./bank-rules";
+import type { RecurringInvoice } from "./recurring";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -35,6 +36,7 @@ export interface SavedState {
   projects: string[];
   role: Role;
   bankRules: BankRule[];
+  recurringInvoices: RecurringInvoice[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -84,6 +86,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     projects: state.projects,
     role: state.role,
     bankRules: state.bankRules,
+    recurringInvoices: state.recurringInvoices.map((r) => ({ ...r, amountMinor: r.amountMinor.toString() })),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -196,6 +199,14 @@ export function deserializeState(json: string): SavedState | null {
       bankRules: Array.isArray(raw.bankRules)
         ? (raw.bankRules as Record<string, unknown>[]).map((r) => ({
             id: String(r.id), contains: String(r.contains ?? ""), account: String(r.account ?? ""),
+          }))
+        : [],
+      recurringInvoices: Array.isArray(raw.recurringInvoices)
+        ? (raw.recurringInvoices as Record<string, unknown>[]).map((r) => ({
+            id: String(r.id), contact: String(r.contact ?? ""), description: String(r.description ?? ""),
+            amountMinor: BigInt(String(r.amountMinor ?? "0")),
+            taxCode: typeof r.taxCode === "string" ? r.taxCode : undefined,
+            intervalDays: Number(r.intervalDays ?? 30), nextDate: String(r.nextDate ?? ""),
           }))
         : [],
       status: raw.status === "posted" ? "posted" : "draft",
