@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -30,6 +30,7 @@ import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
+import { loanPaymentLines } from "../../core/loan";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1397,6 +1398,17 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           });
           createDocument("invoice", contact, lines, "", "");
           if (errors.length) setAnnounce(`Skipped: ${errors.join("; ")}`);
+        }} />
+      <LoanPanel currency={currency} locale={locale}
+        onPostPayment={(row) => {
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: loanPaymentLines(row, uuidv7),
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setAnnounce(`Loan payment month ${row.month} posted, entry #${entry.seq}`);
+          }).catch((err: Error) => setAnnounce(err.message));
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
