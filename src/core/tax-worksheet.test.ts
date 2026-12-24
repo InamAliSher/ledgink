@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { taxBoxes } from "./tax-worksheet";
+describe("tax worksheet", () => {
+  it("BAS boxes from coded lines", () => {
+    const entry = { lines: [
+      { account: "1100 Accounts receivable", description: "", amountMinor: 110000n },
+      { account: "4000 Sales", description: "", amountMinor: -100000n, taxCode: "GST" },
+      { account: "2100 Tax payable", description: "GST", amountMinor: -10000n, isTaxLine: true },
+    ] } as never;
+    const boxes = taxBoxes([entry], ["GST", "GST-INC", "FRE"]);
+    expect(boxes.salesNetMinor).toBe(100000n);
+    expect(boxes.outputTaxMinor).toBe(10000n);
+    expect(boxes.netTaxMinor).toBe(10000n);
+  });
+});
