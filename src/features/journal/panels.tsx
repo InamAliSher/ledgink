@@ -674,3 +674,23 @@ export function InventoryPanel({ items, currency, locale, onAdd, onAdjust }: {
     </section>
   );
 }
+
+export function PayrollPanel({ onImport }: { onImport: (text: string) => void }) {
+  const [text, setText] = useState("");
+  return (
+    <section aria-label="Payroll import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Payroll journal import</h2>
+      <p className="mt-1 text-xs text-ink-muted">
+        CSV: employee, gross, tax withheld, super, net. Gross must equal tax + net.
+      </p>
+      <div className="mt-2 flex flex-wrap items-start gap-2">
+        <textarea aria-label="Payroll CSV" rows={3} value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={"Employee,Gross,Tax,Super,Net\nAyesha,200000,30000,22000,170000"}
+          className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onImport(text); setText(""); }}>Post payroll journal</button>
+      </div>
+    </section>
+  );
+}
