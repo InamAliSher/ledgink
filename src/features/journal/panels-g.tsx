@@ -110,9 +110,11 @@ export function PayslipPanel({ currency, locale, onPost }: {
   currency: CurrencyCode; locale: string;
   onPost: (employee: string, gross: string, tax: string, superAmt: string) => void;
 }) {
+  // Employee names are sensitive: memory only, never localStorage.
+  // Purge any names stored by older versions.
   const [employees, setEmployees] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem(companyKey("employees")) ?? "[]") as string[]; }
-    catch { return []; }
+    try { localStorage.removeItem(companyKey("employees")); } catch { /* ignore */ }
+    return [];
   });
   const [employee, setEmployee] = useState("");
   const [gross, setGross] = useState("");
@@ -126,7 +128,6 @@ export function PayslipPanel({ currency, locale, onPost }: {
     if (!employee.trim() || employees.includes(employee.trim())) return;
     const next = [...employees, employee.trim()];
     setEmployees(next);
-    localStorage.setItem(companyKey("employees"), JSON.stringify(next));
   };
   return (
     <section aria-label="Employees and payslips" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -149,7 +150,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => window.print()}>Print / save PDF</button>}
       </div>
-      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees: {employees.join(", ")}</p>}
+      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees (this session only, names are not stored): {employees.join(", ")}</p>}
       {open && (
         <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
