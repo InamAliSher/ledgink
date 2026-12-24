@@ -14,3 +14,17 @@ describe("tax worksheet", () => {
     expect(boxes.netTaxMinor).toBe(10000n);
   });
 });
+
+describe("vat boxes", () => {
+  it("UK VAT output less input", () => {
+    const sale = { lines: [
+      { account: "4000 Sales", description: "", amountMinor: -100000n, taxCode: "VAT20" },
+      { account: "2100 Tax payable", description: "VAT", amountMinor: -20000n, isTaxLine: true },
+    ] } as never;
+    const buy = { lines: [
+      { account: "5000 Rent", description: "", amountMinor: 50000n, taxCode: "VAT20" },
+      { account: "2100 Tax payable", description: "VAT", amountMinor: 10000n, isTaxLine: true },
+    ] } as never;
+    expect(taxBoxes([sale, buy], ["VAT20"]).netTaxMinor).toBe(10000n);
+  });
+});
