@@ -707,6 +707,7 @@ import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/asse
 import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
 import { roleLabel, type Role } from "../../core/roles";
+import { activityCsv, auditCsv } from "../../core/audit-export";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -846,6 +847,36 @@ export function RolesPanel({ role, onChange }: { role: Role; onChange: (role: Ro
           <option key={r} value={r}>{roleLabel(r)}</option>
         ))}
       </select>
+    </section>
+  );
+}
+
+export function AuditExportPanel({ entries, activity }: {
+  entries: PostedEntry[]; activity: { at: string; text: string }[];
+}) {
+  const download = (name: string, text: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    URL.revokeObjectURL(url);
+  };
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <section aria-label="Audit export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Audit export</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Every posted line with its hash chain, plus the activity log. For your accountant or auditor.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries))}>
+          Download audit CSV ({entries.length} entries)
+        </button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+          onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
+          Download activity CSV
+        </button>
+      </div>
     </section>
   );
 }
