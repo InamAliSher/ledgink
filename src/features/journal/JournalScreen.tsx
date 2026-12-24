@@ -337,7 +337,8 @@ export function JournalScreen({ locale }: { locale: string }) {
   };
 
   const createDocument = (kind: DocKind, contact: string,
-    rawLines: { description: string; amount: string; taxCode: string }[]) => {
+    rawLines: { description: string; amount: string; taxCode: string }[],
+    docCurrency: string, rate: string) => {
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
@@ -357,6 +358,8 @@ export function JournalScreen({ locale }: { locale: string }) {
         taxCode: l.taxCode || undefined,
       })),
       status: "draft", paidMinor: 0n, entrySeq: null,
+      currency: docCurrency.trim() || undefined,
+      rate: rate.trim() || undefined,
     };
     setDocuments((prev) => [...prev, doc]);
     setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);

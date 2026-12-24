@@ -286,7 +286,7 @@ import type { CountryPack } from "../../core/tax";
 export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   contacts: string[];
-  onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[]) => void;
+  onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
   onPost: (doc: Document) => void;
   onCreditNote: (doc: Document) => void;
   onConvert: (doc: Document) => void;
@@ -298,6 +298,8 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const [printing, setPrinting] = useState<Document | null>(null);
+  const [docCurrency, setDocCurrency] = useState("");
+  const [rate, setRate] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -336,8 +338,12 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
           onClick={() => setDocLines((prev) => [...prev, { description: "", amount: "", taxCode: "" }])}>
           Add line
         </button>
+        <input aria-label="Document currency" placeholder="Currency (blank = base)" value={docCurrency}
+          onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-36`} />
+        <input aria-label="Exchange rate" placeholder="Rate to base" value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => { onCreate(kind, contact, docLines); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
+          onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
           Add {kind}
         </button>
       </div>
@@ -348,7 +354,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
             <span className="font-mono">{doc.number}</span>
             <span>{doc.contact}</span>
             <span className="text-ink-muted">{doc.date} · due {doc.dueDate}</span>
-            <span className="money">{money(docTotal(doc, pack))}</span>
+            <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
               {docStatus(doc, pack)}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
                 ? ` · balance ${money(docBalance(doc, pack))}` : ""}

@@ -54,6 +54,13 @@ describe("documents", () => {
     expect(nextDocNumber([quote], "quote")).toBe("QTE-0002");
     expect(nextDocNumber([], "po")).toBe("PO-0001");
   });
+  it("foreign currency posting converts and still balances", () => {
+    const usd: Document = { ...invoice, currency: "USD", rate: "278.50" };
+    const lines = docPostingLines(usd, pack, id);
+    expect(proofTotals(lines).balanced).toBe(true);
+    expect(lines[0]?.amountMinor).toBe(11800000n * 27850n / 100n);
+    expect(lines[0]?.description).toContain("USD @ 278.50");
+  });
   it("numbering per kind", () => {
     expect(nextDocNumber([invoice], "invoice")).toBe("INV-0002");
     expect(nextDocNumber([invoice], "bill")).toBe("BILL-0001");

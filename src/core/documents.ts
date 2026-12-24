@@ -3,6 +3,7 @@
 // Bill: Dr Expense, Dr Tax receivable (same tax account), Cr Accounts payable.
 import type { JournalLine } from "./journal";
 import { computeTaxLines, type CountryPack } from "./tax";
+import { convertMinor } from "./fx";
 
 export type DocKind = "invoice" | "bill" | "quote" | "po";
 export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
@@ -25,6 +26,8 @@ export interface Document {
   status: DocStatus;
   paidMinor: bigint;
   entrySeq: number | null;
+  currency?: string | undefined;
+  rate?: string | undefined;
 }
 
 export const AR_ACCOUNT = "1100 Accounts receivable";
@@ -103,6 +106,23 @@ export function docPostingLines(
       id: newId(), account: AP_ACCOUNT,
       description: `${doc.number} ${doc.contact}`, amountMinor: -total,
     });
+  }
+  if (doc.rate && doc.rate !== "1") {
+    const converted = lines.map((l) => ({
+      ...l,
+      description: `${l.description} (${doc.currency ?? ""} @ ${doc.rate})`,
+      amountMinor: convertMinor(l.amountMinor, doc.rate!),
+    }));
+    // Per-line rounding can drift a minor unit; the control line absorbs it.
+    const drift = -converted.reduce((n, l) => n + l.amountMinor, 0n);
+    if (drift !== 0n) {
+      const control = doc.kind === "invoice" || doc.kind === "quote" ? 0 : converted.length - 1;
+      converted[control] = {
+        ...converted[control]!,
+        amountMinor: converted[control]!.amountMinor + drift,
+      };
+    }
+    return converted;
   }
   return lines;
 }
