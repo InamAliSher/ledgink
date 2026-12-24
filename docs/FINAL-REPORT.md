@@ -15,3 +15,4 @@ Gates #2 #3 #4 remain Inam/external only.
 Batches 17-21 audit depth, screen/perf/security, docs, summary.
 Main tests deployment reported each batch. Gates #2 #3 #4 Inam.
 Batch22-23 continuous audit improve, deployment reported.
+Batch24-25 continuous, deployment 9a374bce.
