@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  docBalance, docPostingLines, docStatus, docTotal, nextDocNumber,
+  convertDocument, docBalance, docPostingLines, docStatus, docTotal, nextDocNumber,
   paymentLines, type Document,
 } from "./documents";
 import { packFor } from "./tax";
@@ -44,6 +44,15 @@ describe("documents", () => {
     expect(docStatus({ ...posted, paidMinor: 11800000n }, pack)).toBe("paid");
     expect(docBalance({ ...posted, paidMinor: 1800000n }, pack)).toBe(10000000n);
     expect(() => paymentLines(invoice, 0n, "1010 Bank — Main", id)).toThrow();
+  });
+  it("quote converts to invoice with fresh numbering", () => {
+    const quote: Document = { ...invoice, id: "q1", number: "QTE-0001", kind: "quote" };
+    const converted = convertDocument(quote, [invoice, quote], "new", "2026-12-24", "2027-01-23");
+    expect(converted.kind).toBe("invoice");
+    expect(converted.number).toBe("INV-0002");
+    expect(converted.lines).toEqual(invoice.lines);
+    expect(nextDocNumber([quote], "quote")).toBe("QTE-0002");
+    expect(nextDocNumber([], "po")).toBe("PO-0001");
   });
   it("numbering per kind", () => {
     expect(nextDocNumber([invoice], "invoice")).toBe("INV-0002");

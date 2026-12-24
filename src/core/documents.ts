@@ -4,7 +4,7 @@
 import type { JournalLine } from "./journal";
 import { computeTaxLines, type CountryPack } from "./tax";
 
-export type DocKind = "invoice" | "bill";
+export type DocKind = "invoice" | "bill" | "quote" | "po";
 export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
 
 export interface DocLine {
@@ -124,8 +124,21 @@ export function paymentLines(
   ];
 }
 
+/** Quote becomes an invoice, purchase order becomes a bill.
+ *  Lines, contact and tax carry over; numbering is fresh. */
+export function convertDocument(
+  doc: Document, docs: readonly Document[], newId: string, date: string, dueDate: string,
+): Document {
+  const kind: DocKind = doc.kind === "quote" ? "invoice" : "bill";
+  return {
+    ...doc, id: newId, kind, number: nextDocNumber(docs, kind),
+    date, dueDate, status: "draft", paidMinor: 0n, entrySeq: null,
+    lines: doc.lines.map((l) => ({ ...l })),
+  };
+}
+
 export function nextDocNumber(docs: readonly Document[], kind: DocKind): string {
-  const prefix = kind === "invoice" ? "INV" : "BILL";
+  const prefix = { invoice: "INV", bill: "BILL", quote: "QTE", po: "PO" }[kind];
   const count = docs.filter((d) => d.kind === kind).length + 1;
   return `${prefix}-${String(count).padStart(4, "0")}`;
 }
