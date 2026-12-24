@@ -11,7 +11,8 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT);
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
-CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT);`);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT);
+CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
@@ -69,6 +70,19 @@ app.post("/api/restore", async (c) => {
   }
   return c.json({ ok: true });
 });
+// Self-hosted relay: encrypted blobs only, server never sees plaintext
+// or passphrase. Envelope shape validated, content opaque.
+app.post("/api/sync/:room", async (c) => {
+  const envelope = await c.req.json();
+  if (envelope?.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher)
+    return c.json({ error: "encrypted envelope required" }, 400);
+  db.prepare("INSERT INTO sync_blobs(room, envelope) VALUES (?,?)")
+    .run(c.req.param("room"), JSON.stringify(envelope));
+  return c.json({ ok: true }, 201);
+});
+app.get("/api/sync/:room", (c) => c.json(
+  db.prepare("SELECT envelope FROM sync_blobs WHERE room=? ORDER BY seq")
+    .all(c.req.param("room")).map((row) => JSON.parse(row.envelope))));
 app.use("/*", serveStatic({ root: "./dist" }));
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 8080) });
 console.log("Ledgink Hono SQLite server listening");

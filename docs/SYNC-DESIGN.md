@@ -34,3 +34,12 @@
 - IndexedDB migration before or after public demo?
 - File-sync only, self-hosted server, or both?
 - Passphrase-encrypted backup export now (local only) or with sync?
+
+## Decision implemented, 24 December 2026: both, file first
+
+Encrypted file-sync export/import (AES-GCM, PBKDF2 310k) is the
+default path. Self-hosted Hono relay is optional and stores
+encrypted envelopes only, no plaintext, no passphrase. Merge is
+union by command id; same-id different payload is a flagged
+conflict, never a silent winner. Two-device simulation tests in
+src/core/sync.test.ts.
