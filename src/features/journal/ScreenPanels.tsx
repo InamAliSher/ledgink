@@ -245,7 +245,8 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
         }} />
       )}
       {(section === "settings") && (
-      <WorkflowPanel currency={currency} />
+      <><WorkflowPanel currency={currency} />
+      <ClosablePanel /></>
       )}
       {(section === "settings") && (
       <RolesPanel role={role} onChange={(r) => { setRole(r); setAnnounce(`Role: ${r}`); }} />

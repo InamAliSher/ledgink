@@ -107,3 +107,10 @@ export function panelTitle(title: string): string {
   }
   return title;
 }
+
+export const urduLoanwords = {
+  debit: "ڈیبٹ", credit: "کریڈٹ", journal: "جرنل", ledger: "لیجر",
+  invoice: "انوائس", bill: "بل", bank: "بینک", tax: "ٹیکس",
+  setup: "سیٹ اپ", migration: "منتقلی", capture: "کیپچر ان باکس",
+  cashflow: "کیش فلو", sync: "سنک", proposal: "تجویز",
+};
