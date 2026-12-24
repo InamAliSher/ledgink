@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { bookValue, depreciationLines, monthlyDepreciation, type FixedAsset } from "./assets";
 import { proofTotals } from "./money";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // IndexedDB bundle store: same versioned JSON as localStorage,
 // larger quota. localStorage remains the synchronous fallback.
 const DB_NAME = "ledgink";

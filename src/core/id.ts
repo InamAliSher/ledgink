@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // UUIDv7: time-ordered ids for journal lines and future sync commands.
 export function uuidv7(now = Date.now()): string {
   const bytes = new Uint8Array(16);

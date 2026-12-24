@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Journal fixtures: seed entry and the 20-line keyboard fixture.
 import { accountLabel, SEED_ACCOUNTS } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";

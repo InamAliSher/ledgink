@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Account ranking: exact code > code prefix > name prefix > name contains
 // > fuzzy subsequence. Recent use breaks ties. Pure TypeScript.
 export interface Account {

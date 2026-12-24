@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Ledgink money core. Pure TypeScript, zero React/DOM imports.
 // Signed bigint amount_minor: debit +, credit -. Never Number() on money.
 export const CURRENCY_EXPONENTS = {

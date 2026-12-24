@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Exact exchange-rate conversion: rate is base currency per 1 unit
 // of document currency, parsed as a rational, rounded half-up once.
 export function parseRate(text: string): { num: bigint; den: bigint } | null {

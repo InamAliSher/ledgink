@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { JournalLine } from "./journal";
 // Reports from posted entries only. Account role comes from the chart;
 // unknown accounts fall back to the leading code digit convention.
