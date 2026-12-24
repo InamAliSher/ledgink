@@ -18,7 +18,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -36,6 +36,7 @@ import { parseChartCsv } from "../../core/chart-import";
 import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS } from "../../core/demo-seed";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { mileageAmountMinor, mileageLines } from "../../core/mileage";
+import { receivingLines } from "../../core/receiving";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -1531,6 +1532,21 @@ export function JournalScreen({ locale }: { locale: Locale }) {
                 setAnnounce(`Mileage posted for ${employee}, entry #${entry.seq}`); })
               .catch((err: Error) => setAnnounce(err.message));
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Mileage refused"); }
+        }} />
+      <ReceivingPanel documents={documents} pack={pack} currency={currency} locale={locale}
+        onReceive={(doc) => {
+          void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: receivingLines(doc, pack, uuidv7) })
+            .then(({ entry }) => {
+              setEntries((prev) => [...prev, entry]);
+              setDocuments((prev) => {
+                const bill = convertDocument(doc, prev, uuidv7(), journalDate.toString(), journalDate.add({ days: 30 }).toString());
+                return [...prev.filter((d) => d.id !== doc.id), bill];
+              });
+              setAnnounce(`Goods received for ${doc.number}, entry #${entry.seq}, bill draft created`);
+              record(`Received ${doc.number}, entry #${entry.seq}`);
+            }).catch((err: Error) => setAnnounce(err.message));
         }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
