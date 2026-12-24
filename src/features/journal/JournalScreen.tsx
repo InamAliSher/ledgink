@@ -1606,6 +1606,16 @@ export function JournalScreen({ locale }: { locale: Locale }) {
         note="Starter worksheet from GST-coded posted lines. G1 is net sales here, add GST for the inclusive label. Not lodgement advice."
         labels={{ sales: "G1 Total sales (net)", purchases: "G11 Non-capital purchases (net)",
           output: "1A GST on sales", input: "1B GST on purchases", net: "Net GST payable / (refund)" }} />
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="VAT return boxes (UK)" codes={["VAT20", "VAT5", "ZERO", "EXEMPT", "RC"]}
+        note="Starter boxes from VAT-coded posted lines. Box 6 and 7 are net values here. Not filing advice."
+        labels={{ sales: "Box 6 Total sales (net)", purchases: "Box 7 Total purchases (net)",
+          output: "Box 1 VAT due on sales", input: "Box 4 VAT reclaimed", net: "Box 5 Net VAT payable / (reclaim)" }} />
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="GST return summary (NZ)" codes={["GST15", "GST15-INC", "ZERO", "EXEMPT"]}
+        note="Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice."
+        labels={{ sales: "Total sales (net)", purchases: "Total purchases (net)",
+          output: "GST collected", input: "GST credits", net: "Net GST payable / (refund)" }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
