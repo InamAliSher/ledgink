@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Append-only posting engine. Pure TypeScript, zero React imports.
 // A posted entry is immutable: corrections are reversal entries, never edits.
 // Each entry carries a SHA-256 hash over its canonical form plus the

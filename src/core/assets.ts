@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Fixed assets: straight-line depreciation, posted as real journals.
 import type { JournalLine } from "./journal";
 

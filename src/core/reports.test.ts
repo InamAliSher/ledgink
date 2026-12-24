@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { postEntry } from "./ledger";
 import { accountLedger, balanceSheet, profitLoss, roleOf } from "./reports";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Local persistence shape: versioned JSON, bigint as string.
 // The same bundle is the export/import backup format.
 import type { JournalLine } from "./journal";

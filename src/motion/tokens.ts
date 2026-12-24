@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // House motion tokens. Alive interface, immovable accounting:
 // money values swap instantly, never roll through false balances.
 export const duration = { instant: 0, fast: 0.12, base: 0.2, slow: 0.32 } as const;

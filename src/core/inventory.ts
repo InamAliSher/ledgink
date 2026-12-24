@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Inventory basics: items, quantity on hand, weighted value,
 // stock adjustments that post real journals.
 import type { JournalLine } from "./journal";

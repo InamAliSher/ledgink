@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Payroll journal import: employee,gross,tax withheld,super,net.
 // Validates gross = tax + net per row; posts one balanced journal.
 import type { JournalLine } from "./journal";

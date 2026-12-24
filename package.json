@@ -39,5 +39,6 @@
     "lint": "oxlint src tests scripts"
   },
   "type": "module",
-  "version": "0.0.0"
+  "version": "0.0.0",
+  "license": "Apache-2.0"
 }

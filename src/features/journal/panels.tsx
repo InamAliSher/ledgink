@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Journal panels: posted entries, paste preview, trial balance,
 // shortcut help and the pinned proof bar. Split from JournalScreen
 // in the top-notch audit so the grid component stays focused.

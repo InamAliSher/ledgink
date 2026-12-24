@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Invoices and bills: documents that post real journals.
 // Invoice: Dr Accounts receivable, Cr Sales, Cr Tax payable.
 // Bill: Dr Expense, Dr Tax receivable (same tax account), Cr Accounts payable.
