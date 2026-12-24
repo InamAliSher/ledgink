@@ -1,0 +1,23 @@
+// Exact exchange-rate conversion: rate is base currency per 1 unit
+// of document currency, parsed as a rational, rounded half-up once.
+export function parseRate(text: string): { num: bigint; den: bigint } | null {
+  const match = text.trim().match(/^(\d+)(?:\.(\d+))?$/);
+  if (!match) return null;
+  const frac = match[2] ?? "";
+  const den = 10n ** BigInt(frac.length);
+  const num = BigInt(match[1]!) * den + (frac ? BigInt(frac) : 0n);
+  if (num <= 0n) return null;
+  return { num, den };
+}
+
+export function convertMinor(amountMinor: bigint, rateText: string): bigint {
+  const rate = parseRate(rateText);
+  if (!rate) throw new Error(`Unreadable exchange rate "${rateText}"`);
+  const sign = amountMinor < 0n ? -1n : 1n;
+  const abs = amountMinor < 0n ? -amountMinor : amountMinor;
+  const scaled = abs * rate.num;
+  const quotient = scaled / rate.den;
+  const remainder = scaled % rate.den;
+  const rounded = remainder * 2n >= rate.den ? quotient + 1n : quotient;
+  return sign * rounded;
+}
