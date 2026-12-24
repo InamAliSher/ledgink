@@ -8,3 +8,4 @@ export { ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, Rece
 export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel } from "./panels-g";
 export { PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel } from "./panels-h";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
+export { ClosablePanel } from "../settings/ClosablePanel";

@@ -65,6 +65,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const ProjectsPanel = panelsModule?.ProjectsPanel ?? EmptyPanel;
   const RolesPanel = panelsModule?.RolesPanel ?? EmptyPanel;
   const WorkflowPanel = panelsModule?.WorkflowPanel ?? EmptyPanel;
+  const ClosablePanel = panelsModule?.ClosablePanel ?? EmptyPanel;
   const AuditExportPanel = panelsModule?.AuditExportPanel ?? EmptyPanel;
   const BankRulesPanel = panelsModule?.BankRulesPanel ?? EmptyPanel;
   const FxRevaluationPanel = panelsModule?.FxRevaluationPanel ?? EmptyPanel;
@@ -1225,7 +1226,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );
