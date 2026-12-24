@@ -95,8 +95,8 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
           setAnnounce(errors.length
-            ? `Imported ${lines.length} bank lines. ${errors.join("; ")}`
-            : `Imported ${lines.length} bank lines`);
+            ? `Imported ${lines.length} bank lines (${format}). ${errors.join("; ")}`
+            : `Imported ${lines.length} bank lines (${format})`);
         }}
         onCreateDraft={(line) => {
           setStatus("draft");
