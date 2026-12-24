@@ -38,6 +38,7 @@ import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
 import { makePayslip } from "../../core/payslip";
 import { superGuarantee, superLines } from "../../core/super";
+import { fxPaymentLines } from "../../core/fx";
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
@@ -584,7 +585,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
     }).catch((err: Error) => setAnnounce(err.message));
   };
 
-  const payDocument = (doc: Document, amountText: string) => {
+  const payDocument = (doc: Document, amountText: string, payRate = "") => {
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
@@ -598,7 +599,9 @@ export function JournalScreen({ locale }: { locale: Locale }) {
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
       date: journalDate.toString(), lockDate, currency,
-      lines: paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
+      lines: doc.currency && doc.rate && payRate.trim()
+        ? fxPaymentLines(doc.kind, doc.number, amount, doc.rate, payRate.trim(), uuidv7)
+        : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
     }).then(({ entry }) => {
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id

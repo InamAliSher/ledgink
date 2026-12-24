@@ -12,3 +12,12 @@ describe("fx conversion", () => {
     expect(() => convertMinor(100n, "0")).toThrow();
   });
 });
+
+import { fxPaymentLines } from "./fx";
+describe("fx payment", () => {
+  it("gain balances", () => {
+    const lines = fxPaymentLines("invoice", "INV-1", 10000n, "278.50", "280.00", () => "x");
+    expect(lines.reduce((n, l) => n + l.amountMinor, 0n)).toBe(0n);
+    expect(lines.at(-1)?.account).toContain("4900");
+  });
+});
