@@ -18,3 +18,11 @@ describe("fixed assets", () => {
       .toThrow(/fully depreciated/);
   });
 });
+
+import { acquisitionLines } from "./assets";
+describe("acquisition", () => {
+  it("balances against bank", () => {
+    expect(acquisitionLines("Laptop", 100000n, "1010 Bank — Main", () => "x")
+      .reduce((n, l) => n + l.amountMinor, 0n)).toBe(0n);
+  });
+});
