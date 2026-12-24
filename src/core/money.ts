@@ -133,11 +133,12 @@ export function formatMoney(amountMinor: bigint, currency: CurrencyCode, locale 
   const scale = 10n ** BigInt(exp);
   const whole = exp === 0 ? abs : abs / scale;
   const frac = exp === 0 ? 0n : abs % scale;
-  const wholeText = new Intl.NumberFormat(locale, { useGrouping: true }).format(whole);
+  const intl = locale === "ur-PK" ? "ur-PK-u-nu-latn" : locale;
+  const wholeText = new Intl.NumberFormat(intl, { useGrouping: true }).format(whole);
   if (exp === 0) return `${negative ? "-" : ""}${wholeText}`;
   // Decimal separator from the locale, fraction digits kept Latin for the grid
   // (bidi-isolated by the caller); grouping above follows the locale.
-  const sep = new Intl.NumberFormat(locale).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
+  const sep = new Intl.NumberFormat(intl).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
   return `${negative ? "-" : ""}${wholeText}${sep}${frac.toString().padStart(exp, "0")}`;
 }
 

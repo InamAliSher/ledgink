@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { catalog, intlLocale, t } from "./catalog";
+
+describe("i18n catalog", () => {
+  it("ur-PK covers every en-AU key, no empty strings", () => {
+    for (const key of Object.keys(catalog["en-AU"]) as (keyof typeof catalog["en-AU"])[]) {
+      expect(catalog["ur-PK"][key], key).toBeTruthy();
+      expect(t("ur-PK", key)).toBe(catalog["ur-PK"][key]);
+    }
+  });
+  it("loanword register, traps avoided", () => {
+    expect(t("ur-PK", "debit")).toBe("ڈیبٹ");
+    expect(t("ur-PK", "credit")).toBe("کریڈٹ");
+    expect(t("ur-PK", "bank")).toContain("ملان");
+    expect(t("ur-PK", "bank")).not.toContain("مصالحت");
+    expect(t("ur-PK", "draftLocal")).toContain("مسودہ");
+  });
+  it("digits pinned latn", () => {
+    expect(intlLocale("ur-PK")).toBe("ur-PK-u-nu-latn");
+    expect(new Intl.NumberFormat(intlLocale("ur-PK")).format(1234567)).toBe("1,234,567");
+  });
+});

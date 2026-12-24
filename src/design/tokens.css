@@ -143,3 +143,8 @@ body { min-height: 100svh; }
   .journal-row [role="gridcell"]:last-child { grid-column: 1 / -1; min-height: 48px; text-align: end; }
   .journal-row [role="gridcell"]:last-child button { min-width: 48px; min-height: 48px; }
 }
+
+/* Urdu typography: Nastaliq headings/prose, Naskh grid/controls. */
+[dir="rtl"] h1, [dir="rtl"] h2 { font-family: "Noto Nastaliq Urdu", serif; line-height: 2.2; }
+[dir="rtl"] { letter-spacing: normal; }
+.money { unicode-bidi: isolate; direction: ltr; }

@@ -3,7 +3,7 @@
 Double-entry books in permanent ink.
 
 Global, local-first, open-source accounting. Keyboard-first journal entry,
-exact money, append-only posting with a hash chain, tax as data, Urdu RTL
+exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
 and dark mode from day one. No account, no server, no tracking: your books
 live in your browser and export as one JSON backup.
 

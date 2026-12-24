@@ -29,9 +29,10 @@ import {
   type DocKind, type Document,
 } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
+import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 import { spring } from "../../motion/tokens";
 
-export function JournalScreen({ locale }: { locale: string }) {
+export function JournalScreen({ locale }: { locale: Locale }) {
   const rtl = locale === "ur-PK";
   const [saved] = useState(() => {
     try {
@@ -840,10 +841,10 @@ export function JournalScreen({ locale }: { locale: string }) {
   };
 
   return (
-    <section aria-label="Journal entry" className="mx-auto max-w-5xl p-3 sm:p-6">
+    <section aria-label={t(locale, "journalEntry")} className="mx-auto max-w-5xl p-3 sm:p-6">
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <h1 className="text-xl font-semibold">Journal entry</h1>
+          <h1 className="text-xl font-semibold">{t(locale, "journalEntry")}</h1>
           <p className="text-sm text-ink-muted">{status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed{reversesSeq ? ` · reverses #${reversesSeq}` : ""} · {mode === "edit" ? "Editing" : "Navigating"} row {focus.r + 1}, {COLS[focus.c]}</p>
         </div>
         <DatePicker aria-label="Journal date" className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
@@ -1029,7 +1030,7 @@ export function JournalScreen({ locale }: { locale: string }) {
         </div>
       )}
 
-      <div ref={gridRef} role="grid" aria-label="Journal lines" aria-rowcount={lines.length}
+      <div ref={gridRef} role="grid" aria-label={t(locale, "journalLines")} aria-rowcount={lines.length}
         className="journal-grid relative mt-4 overflow-x-auto rounded-lg border border-hairline bg-paper-raised"
         onKeyDown={onGridKeyDown}
         onPaste={(e) => {
@@ -1057,7 +1058,7 @@ export function JournalScreen({ locale }: { locale: string }) {
           )}
         </AnimatePresence>
         <div role="row" className="journal-head grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
-          {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{c}</span>)}
+          {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{t(locale, c.toLowerCase() as MessageKey)}</span>)}
           <span role="columnheader" aria-label="Row actions" />
         </div>
         {lines.map((line, r) => (
@@ -1068,8 +1069,8 @@ export function JournalScreen({ locale }: { locale: string }) {
               const isFocus = focus.r === r && focus.c === c;
               const editing = isFocus && mode === "edit";
               return (
-                <div key={c} role="gridcell" data-cell={`${r}-${c}`} data-label={COLS[c]}
-                  aria-label={`Row ${r + 1} ${COLS[c]}${cellText(line, c) ? `: ${cellText(line, c)}` : ""}`}
+                <div key={c} role="gridcell" data-cell={`${r}-${c}`} data-label={t(locale, COLS[c].toLowerCase() as MessageKey)}
+                  aria-label={`${t(locale, "row")} ${r + 1} ${t(locale, COLS[c].toLowerCase() as MessageKey)}${cellText(line, c) ? `: ${cellText(line, c)}` : ""}`}
                   tabIndex={isFocus ? 0 : -1}
                   onFocus={() => { if (mode === "nav") setFocus({ r, c }); }}
                   onClick={() => {
@@ -1082,7 +1083,7 @@ export function JournalScreen({ locale }: { locale: string }) {
                   className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 3 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
-                      <input data-edit-input aria-label={`Edit ${COLS[c]}`} value={editText}
+                      <input data-edit-input aria-label={`${t(locale, "edit")} ${t(locale, COLS[c].toLowerCase() as MessageKey)}`} value={editText}
                         inputMode={c >= 3 ? "decimal" : c === 2 ? "text" : undefined}
                         autoCapitalize={c === 2 ? "characters" : undefined}
                         autoComplete="off" enterKeyHint="next"
@@ -1119,7 +1120,7 @@ export function JournalScreen({ locale }: { locale: string }) {
                 </div>
               );
             })}
-            <span role="gridcell"><button aria-label={`Delete row ${r + 1}`} tabIndex={-1}
+            <span role="gridcell"><button aria-label={`${t(locale, "deleteRow")} ${r + 1}`} tabIndex={-1}
               className="text-ink-muted hover:text-proof-bad"
               onClick={() => { dispatch({ type: "removeLine", id: line.id }); focusCell(Math.min(r, lines.length - 2), focus.c); }}>
               ×
@@ -1131,7 +1132,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       <p aria-live="polite" className="sr-only">{announce}</p>
 
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
-        statusLabel={status === "draft" ? "Draft · Local" : status === "queued" ? "Queued · Local outbox" : "Posted · Local ledger"} />
+        statusLabel={t(locale, status === "draft" ? "draftLocal" : status === "queued" ? "queued" : "postedLocal")} />
 
       <PostedEntries entries={entries} currency={currency} locale={locale}
         chainResult={chainResult} setChainResult={setChainResult} onReverse={reverseEntry} />
