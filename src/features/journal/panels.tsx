@@ -720,6 +720,7 @@ import { roleLabel, type Role } from "../../core/roles";
 import { activityCsv, auditCsv } from "../../core/audit-export";
 import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
 import { revaluations, type Revaluation } from "../../core/fx-revaluation";
+import { cashflowForecast } from "../../core/cashflow";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -971,6 +972,29 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">Enter a new rate to preview open foreign documents.</li>}
+      </ul>
+    </section>
+  );
+}
+
+export function CashflowPanel({ documents, pack, currency, locale }: {
+  documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
+}) {
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const rows = cashflowForecast(documents, pack, new Date().toISOString().slice(0, 10));
+  let running = 0n;
+  return (
+    <section aria-label="Cashflow forecast" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Cashflow forecast, next 4 weeks</h2>
+      <ul className="mt-2 space-y-1 text-sm">
+        {rows.map((r) => { running += r.netMinor; return (
+          <li key={r.label} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{r.label}</span>
+            <span className="text-proof-ok">in <span className="money">{money(r.inMinor)}</span></span>
+            <span className="text-proof-bad">out <span className="money">{money(r.outMinor)}</span></span>
+            <span className="ms-auto">net <span className="money">{money(r.netMinor)}</span>
+              {" "}· running <span className="money">{money(running)}</span></span>
+          </li> ); })}
       </ul>
     </section>
   );
