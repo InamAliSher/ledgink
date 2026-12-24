@@ -617,3 +617,60 @@ export function OpeningBalances({ chart, onPost }: {
     </section>
   );
 }
+
+import { inventoryValue, type InventoryItem } from "../../core/inventory";
+
+export function InventoryPanel({ items, currency, locale, onAdd, onAdjust }: {
+  items: InventoryItem[]; currency: CurrencyCode; locale: string;
+  onAdd: (sku: string, name: string, quantity: string, unitCost: string) => void;
+  onAdjust: (item: InventoryItem, delta: string) => void;
+}) {
+  const [sku, setSku] = useState("");
+  const [name, setName] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [unitCost, setUnitCost] = useState("");
+  const [deltas, setDeltas] = useState<Record<string, string>>({});
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Inventory" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">
+        Inventory <span className="font-normal text-ink-muted">value {money(inventoryValue(items))}</span>
+      </h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Item SKU" placeholder="SKU" value={sku}
+          onChange={(e) => setSku(e.target.value)} className={`${inputCls} w-28`} />
+        <input aria-label="Item name" placeholder="Name" value={name}
+          onChange={(e) => setName(e.target.value)} className={inputCls} />
+        <input aria-label="Item quantity" placeholder="Qty" value={quantity}
+          onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} />
+        <input aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
+          onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onAdd(sku, name, quantity, unitCost); setSku(""); setName(""); setQuantity(""); setUnitCost(""); }}>
+          Add item
+        </button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {items.map((item) => (
+          <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+            <span className="font-mono">{item.sku}</span>
+            <span>{item.name}</span>
+            <span className="text-ink-muted">{item.quantity} on hand · {money(item.unitCostMinor)} each</span>
+            <span className="money">{money(BigInt(Math.round(item.quantity)) * item.unitCostMinor)}</span>
+            <span className="ms-auto flex items-center gap-1">
+              <input aria-label={`Adjust quantity ${item.sku}`} placeholder="+5 or -3"
+                value={deltas[item.id] ?? ""}
+                onChange={(e) => setDeltas((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+              <button className="text-xs underline" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
+                Adjust stock
+              </button>
+            </span>
+          </li>
+        ))}
+        {items.length === 0 && <li className="text-ink-muted">No inventory items yet.</li>}
+      </ul>
+    </section>
+  );
+}

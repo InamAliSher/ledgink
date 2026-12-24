@@ -1,0 +1,41 @@
+// Inventory basics: items, quantity on hand, weighted value,
+// stock adjustments that post real journals.
+import type { JournalLine } from "./journal";
+
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  name: string;
+  quantity: number;
+  unitCostMinor: bigint;
+}
+
+export function inventoryValue(items: readonly InventoryItem[]): bigint {
+  return items.reduce(
+    (n, item) => n + BigInt(Math.round(item.quantity)) * item.unitCostMinor, 0n,
+  );
+}
+
+/** Receive stock: Dr Inventory Cr Accounts payable.
+ *  Write off / use stock: Dr Cost of goods sold Cr Inventory. */
+export function stockAdjustmentLines(
+  item: InventoryItem, deltaQty: number, newId: () => string,
+): JournalLine[] {
+  if (!Number.isFinite(deltaQty) || deltaQty === 0) {
+    throw new Error("Quantity change must be non-zero");
+  }
+  if (item.quantity + deltaQty < 0) {
+    throw new Error("Stock cannot go below zero");
+  }
+  const value = BigInt(Math.round(Math.abs(deltaQty))) * item.unitCostMinor;
+  if (deltaQty > 0) {
+    return [
+      { id: newId(), account: "1200 Inventory", description: `Stock received ${item.sku} ${item.name}`, amountMinor: value },
+      { id: newId(), account: "2000 Accounts payable", description: `Stock received ${item.sku}`, amountMinor: -value },
+    ];
+  }
+  return [
+    { id: newId(), account: "5150 Cost of goods sold", description: `Stock used ${item.sku} ${item.name}`, amountMinor: value },
+    { id: newId(), account: "1200 Inventory", description: `Stock used ${item.sku}`, amountMinor: -value },
+  ];
+}
