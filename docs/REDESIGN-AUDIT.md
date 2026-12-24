@@ -32,3 +32,8 @@ Final: native select grep in src is zero outside AriaSelect itself;
 all app selects are React Aria. Keyboard and axe pass. Exact blocker
 remaining: full physical move of every panel out of panels.tsx;
 feature modules and WorkflowPanel move are done, composition is real.
+
+Panel moves batch 1: 46 panels physically split from panels.tsx
+(2032 lines) into panels-a.tsx through panels-h.tsx (170-566 lines
+each); panels.tsx is a 10-line barrel. Tests and keyboard pass.
+JournalScreen.tsx remains 1839 lines.
