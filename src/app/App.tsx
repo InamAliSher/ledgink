@@ -51,6 +51,7 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.lang = locale;
     root.dataset.theme = theme === "system"
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
     localStorage.setItem("ledgink.theme", theme);
