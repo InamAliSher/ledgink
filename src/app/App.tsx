@@ -137,7 +137,8 @@ export function App() {
             </label>
           </div>
         </aside>
-        <main className="min-w-0 flex-1 pb-16 md:pb-0">
+        <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
+        <main id="main" className="min-w-0 flex-1 pb-16 md:pb-0">
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <span className="text-sm font-semibold capitalize">{section.replace("-", " ")}</span>
             <button onClick={() => setPaletteOpen(true)}
