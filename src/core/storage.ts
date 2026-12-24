@@ -7,6 +7,7 @@ import type { Document } from "./documents";
 import type { BankLine } from "./bank";
 import type { InventoryItem } from "./inventory";
 import type { FixedAsset } from "./assets";
+import type { Budget } from "./budgets";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -28,6 +29,7 @@ export interface SavedState {
   activity: { at: string; text: string }[];
   items: InventoryItem[];
   assets: FixedAsset[];
+  budgets: Budget[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -72,6 +74,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     activity: state.activity.slice(-200),
     items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString() })),
     assets: state.assets.map((a) => ({ ...a, costMinor: a.costMinor.toString() })),
+    budgets: state.budgets.map((b) => ({ ...b, amountMinor: b.amountMinor.toString() })),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -171,6 +174,12 @@ export function deserializeState(json: string): SavedState | null {
             costMinor: BigInt(String(a.costMinor ?? "0")),
             lifeYears: Number(a.lifeYears ?? 1),
             monthsDepreciated: Number(a.monthsDepreciated ?? 0),
+          }))
+        : [],
+      budgets: Array.isArray(raw.budgets)
+        ? (raw.budgets as Record<string, unknown>[]).map((b) => ({
+            id: String(b.id), account: String(b.account ?? ""), month: String(b.month ?? ""),
+            amountMinor: BigInt(String(b.amountMinor ?? "0")),
           }))
         : [],
       status: raw.status === "posted" ? "posted" : "draft",

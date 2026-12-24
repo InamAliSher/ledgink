@@ -704,6 +704,7 @@ export function PayrollPanel({ onImport }: { onImport: (text: string) => void })
 }
 
 import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
+import { budgetRows, type Budget } from "../../core/budgets";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -745,6 +746,50 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           </li>
         ))}
         {assets.length === 0 && <li className="text-ink-muted">No fixed assets yet.</li>}
+      </ul>
+    </section>
+  );
+}
+
+export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd, onRemove }: {
+  budgets: Budget[]; entries: PostedEntry[]; chart: { code: string; name: string }[];
+  currency: CurrencyCode; locale: string;
+  onAdd: (account: string, month: string, amount: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [account, setAccount] = useState("");
+  const [month, setMonth] = useState("");
+  const [amount, setAmount] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const rows = budgetRows(budgets, entries);
+  return (
+    <section aria-label="Budgets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Budgets</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select aria-label="Budget account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
+          <option value="">Account</option>
+          {chart.map((a) => <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
+        </select>
+        <input aria-label="Budget month" placeholder="2026-12" value={month}
+          onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} />
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{r.account} · {r.month}</span>
+            <span className="text-ink-muted">budget <span className="money">{money(r.amountMinor)}</span></span>
+            <span>actual <span className="money">{money(r.actualMinor)}</span></span>
+            <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
+              variance <span className="money">{money(r.varianceMinor)}</span></span>
+            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="text-ink-muted">No budgets yet.</li>}
       </ul>
     </section>
   );
