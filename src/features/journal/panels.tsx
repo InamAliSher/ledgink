@@ -161,7 +161,7 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
 }
 
 import { useState } from "react";
-import { accountLedger, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
+import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
 import type { Account } from "../../core/accounts";
 
 function ReportRows({ lines, currency, locale }: {
@@ -219,6 +219,16 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">Aged receivables</h2>
         {(() => { const a = agedReceivables(documents, pack, today); return (
+          <ul className="mt-2 space-y-1 text-sm">
+            {[["Current", a.current], ["1-30 days overdue", a.d30],
+              ["31-60 days overdue", a.d60], ["Over 60 days", a.d90plus]].map(([label, value]) => (
+              <li key={label as string} className="flex">
+                <span>{label}</span><span className="money ms-auto">{money(value as bigint)}</span>
+              </li>
+            ))}
+          </ul> ); })()}
+        <h2 className="mt-4 text-sm font-semibold">Aged payables</h2>
+        {(() => { const a = agedPayables(documents, pack, today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
               ["31-60 days overdue", a.d60], ["Over 60 days", a.d90plus]].map(([label, value]) => (

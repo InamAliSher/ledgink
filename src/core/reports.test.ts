@@ -41,7 +41,7 @@ describe("reports", () => {
   });
 });
 
-import { agedReceivables, reportCsv, taxSummary } from "./reports";
+import { agedPayables, agedReceivables, reportCsv, taxSummary } from "./reports";
 import { packFor } from "./tax";
 import type { Document } from "./documents";
 
@@ -61,6 +61,8 @@ describe("aging, tax summary, csv", () => {
     expect(aging.d30).toBe(10000n);
     expect(aging.d90plus).toBe(10000n);
     expect(aging.d60).toBe(0n);
+    const bill = { ...doc("2026-12-01"), kind: "bill" as const };
+    expect(agedPayables([bill], packFor("PK"), "2026-12-24").d30).toBe(10000n);
   });
   it("tax summary and csv", async () => {
     const e = await entry("tax", [["1100 Accounts receivable", 11800n], ["4000 Sales", -10000n], ["2100 Tax payable", -1800n]]);

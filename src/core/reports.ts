@@ -109,10 +109,22 @@ export interface Aging { current: bigint; d30: bigint; d60: bigint; d90plus: big
 export function agedReceivables(
   docs: readonly Document[], pack: CountryPack, today: string,
 ): Aging {
+  return aged(docs, pack, today, "invoice");
+}
+
+export function agedPayables(
+  docs: readonly Document[], pack: CountryPack, today: string,
+): Aging {
+  return aged(docs, pack, today, "bill");
+}
+
+function aged(
+  docs: readonly Document[], pack: CountryPack, today: string, kind: "invoice" | "bill",
+): Aging {
   const aging: Aging = { current: 0n, d30: 0n, d60: 0n, d90plus: 0n };
   const todayMs = Date.parse(today);
   for (const doc of docs) {
-    if (doc.kind !== "invoice" || doc.status === "draft") continue;
+    if (doc.kind !== kind || doc.status === "draft") continue;
     const balance = docBalance(doc, pack);
     if (balance <= 0n) continue;
     const days = Math.floor((todayMs - Date.parse(doc.dueDate)) / 86400000);
