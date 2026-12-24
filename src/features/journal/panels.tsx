@@ -751,6 +751,7 @@ import { superGuarantee } from "../../core/super";
 import { taxBoxes } from "../../core/tax-worksheet";
 import { ublInvoice } from "../../core/ubl";
 import { peppolReadiness, peppolScore } from "../../core/peppol";
+import { saftXml } from "../../core/saft";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1819,6 +1820,30 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
           </ul>
         </>
       ) : <p className="mt-2 text-sm text-ink-muted">Create an invoice first.</p>}
+    </section>
+  );
+}
+
+export function SaftPanel({ accounts, entries, currency }: {
+  accounts: { code: string; name: string; role: string }[];
+  entries: PostedEntry[]; currency: CurrencyCode;
+}) {
+  const download = () => {
+    const blob = new Blob([saftXml(accounts as never, entries, "My books", currency)], { type: "application/xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "ledgink-saft.xml"; a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <section aria-label="SAF-T export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">SAF-T export</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Audit file with chart and {entries.length} posted entries. Country SAF-T variants differ; validate against your authority schema before filing.
+      </p>
+      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent" onClick={download}>
+        Download SAF-T XML
+      </button>
     </section>
   );
 }
