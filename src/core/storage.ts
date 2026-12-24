@@ -127,6 +127,8 @@ export function deserializeState(json: string): SavedState | null {
               ? String(d.status) : "draft") as Document["status"],
             paidMinor: BigInt(String(d.paidMinor ?? "0")),
             entrySeq: d.entrySeq === null || d.entrySeq === undefined ? null : Number(d.entrySeq),
+            currency: d.currency ? String(d.currency) : undefined,
+            rate: d.rate ? String(d.rate) : undefined,
           }))
         : [],
       contacts: Array.isArray(raw.contacts)
