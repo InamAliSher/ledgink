@@ -148,3 +148,11 @@ body { min-height: 100svh; }
 [dir="rtl"] h1, [dir="rtl"] h2 { font-family: "Noto Nastaliq Urdu", serif; line-height: 2.2; }
 [dir="rtl"] { letter-spacing: normal; }
 .money { unicode-bidi: isolate; direction: ltr; }
+
+@keyframes ledgink-stamp { from { transform: scale(1.6) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(-6deg); opacity: 0.9; } }
+@keyframes ledgink-trace { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stamp-anim { animation: ledgink-stamp 240ms cubic-bezier(0.2, 1.4, 0.4, 1); }
+.trace-anim { animation: ledgink-trace 320ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-anim, .trace-anim { animation: none; }
+}

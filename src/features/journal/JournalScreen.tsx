@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { AnimatePresence, m } from "motion/react";
 import {
   Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker,
   DateSegment, Dialog, Heading, Label, Popover,
@@ -18,7 +17,7 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+type PanelsModule = typeof import("./panels");
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -46,9 +45,61 @@ import {
 } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
-import { spring } from "../../motion/tokens";
 
 export function JournalScreen({ locale }: { locale: Locale }) {
+  const [panelsModule, setPanelsModule] = useState<PanelsModule | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("./panels").then((mod) => { if (live) setPanelsModule(mod); });
+    return () => { live = false; };
+  }, []);
+  const EmptyPanel = () => null;
+  const AssetsPanel = panelsModule?.AssetsPanel ?? EmptyPanel;
+  const BankPanel = panelsModule?.BankPanel ?? EmptyPanel;
+  const BudgetsPanel = panelsModule?.BudgetsPanel ?? EmptyPanel;
+  const ProjectsPanel = panelsModule?.ProjectsPanel ?? EmptyPanel;
+  const RolesPanel = panelsModule?.RolesPanel ?? EmptyPanel;
+  const AuditExportPanel = panelsModule?.AuditExportPanel ?? EmptyPanel;
+  const BankRulesPanel = panelsModule?.BankRulesPanel ?? EmptyPanel;
+  const FxRevaluationPanel = panelsModule?.FxRevaluationPanel ?? EmptyPanel;
+  const CashflowPanel = panelsModule?.CashflowPanel ?? EmptyPanel;
+  const ImportJournalPanel = panelsModule?.ImportJournalPanel ?? EmptyPanel;
+  const CompaniesPanel = panelsModule?.CompaniesPanel ?? EmptyPanel;
+  const RemindersPanel = panelsModule?.RemindersPanel ?? EmptyPanel;
+  const TimesheetPanel = panelsModule?.TimesheetPanel ?? EmptyPanel;
+  const LoanPanel = panelsModule?.LoanPanel ?? EmptyPanel;
+  const ReportPackPanel = panelsModule?.ReportPackPanel ?? EmptyPanel;
+  const RecurringPanel = panelsModule?.RecurringPanel ?? EmptyPanel;
+  const PaymentLinkPanel = panelsModule?.PaymentLinkPanel ?? EmptyPanel;
+  const StatementPanel = panelsModule?.StatementPanel ?? EmptyPanel;
+  const ChartImportPanel = panelsModule?.ChartImportPanel ?? EmptyPanel;
+  const DemoSeedPanel = panelsModule?.DemoSeedPanel ?? EmptyPanel;
+  const ExpenseClaimsPanel = panelsModule?.ExpenseClaimsPanel ?? EmptyPanel;
+  const MileagePanel = panelsModule?.MileagePanel ?? EmptyPanel;
+  const ReceivingPanel = panelsModule?.ReceivingPanel ?? EmptyPanel;
+  const PriceListPanel = panelsModule?.PriceListPanel ?? EmptyPanel;
+  const BarcodeSearchPanel = panelsModule?.BarcodeSearchPanel ?? EmptyPanel;
+  const PayslipPanel = panelsModule?.PayslipPanel ?? EmptyPanel;
+  const LeavePanel = panelsModule?.LeavePanel ?? EmptyPanel;
+  const SuperPanel = panelsModule?.SuperPanel ?? EmptyPanel;
+  const TaxWorksheetPanel = panelsModule?.TaxWorksheetPanel ?? EmptyPanel;
+  const UblPanel = panelsModule?.UblPanel ?? EmptyPanel;
+  const PeppolPanel = panelsModule?.PeppolPanel ?? EmptyPanel;
+  const SaftPanel = panelsModule?.SaftPanel ?? EmptyPanel;
+  const ReceiptPanel = panelsModule?.ReceiptPanel ?? EmptyPanel;
+  const CategorisePanel = panelsModule?.CategorisePanel ?? EmptyPanel;
+  const ContactsChart = panelsModule?.ContactsChart ?? EmptyPanel;
+  const Documents = panelsModule?.Documents ?? EmptyPanel;
+  const InventoryPanel = panelsModule?.InventoryPanel ?? EmptyPanel;
+  const OpeningBalances = panelsModule?.OpeningBalances ?? EmptyPanel;
+  const PayrollPanel = panelsModule?.PayrollPanel ?? EmptyPanel;
+  const WorkQueue = panelsModule?.WorkQueue ?? EmptyPanel;
+  const HelpDialog = panelsModule?.HelpDialog ?? EmptyPanel;
+  const PasteDialog = panelsModule?.PasteDialog ?? EmptyPanel;
+  const PostedEntries = panelsModule?.PostedEntries ?? EmptyPanel;
+  const ProofBar = panelsModule?.ProofBar ?? EmptyPanel;
+  const Reports = panelsModule?.Reports ?? EmptyPanel;
+  const TrialBalance = panelsModule?.TrialBalance ?? EmptyPanel;
   const rtl = locale === "ur-PK";
   const [companyState] = useState(loadCompanies);
   const storageKey = storageKeyFor(companyState.active);
@@ -1064,23 +1115,20 @@ export function JournalScreen({ locale }: { locale: Locale }) {
           e.preventDefault();
           setPasteConfirmErrors(false); setPastePreview(parsePaste(text, currency));
         }}>
-        <AnimatePresence>
+        <>
           {status === "posted" && currentEntry && (
-            <m.div key={`stamp-${currentEntry.seq}`} aria-hidden
-              className="pointer-events-none absolute end-64 top-8 z-10 -rotate-6 rounded border-2 border-proof-ok px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-proof-ok"
-              initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 0.9 }} exit={{ opacity: 0 }}
-              transition={spring.stamp}>
+            <div key={`stamp-${currentEntry.seq}`} aria-hidden
+              className="stamp-anim pointer-events-none absolute end-64 top-8 z-10 rounded border-2 border-proof-ok px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-proof-ok">
               Posted #{currentEntry.seq}
-            </m.div>
+            </div>
           )}
           {status === "queued" && (
-            <m.div key="queued" aria-hidden
-              className="pointer-events-none absolute end-64 top-8 z-10 -rotate-6 rounded border-2 border-warning px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-warning"
-              initial={{ opacity: 0 }} animate={{ opacity: 0.9 }} exit={{ opacity: 0 }}>
+            <div key="queued" aria-hidden
+              className="stamp-anim pointer-events-none absolute end-64 top-8 z-10 rounded border-2 border-warning px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-warning">
               Queued
-            </m.div>
+            </div>
           )}
-        </AnimatePresence>
+        </>
         <div role="row" className="journal-head grid min-w-[36rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_2rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{t(locale, c.toLowerCase() as MessageKey)}</span>)}
           <span role="columnheader" aria-label="Row actions" />
