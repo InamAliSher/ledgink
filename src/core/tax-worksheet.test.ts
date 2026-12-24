@@ -28,3 +28,13 @@ describe("vat boxes", () => {
     expect(taxBoxes([sale, buy], ["VAT20"]).netTaxMinor).toBe(10000n);
   });
 });
+
+describe("fbr summary", () => {
+  it("PK output less input at 18 percent lines", () => {
+    const sale = { lines: [
+      { account: "4000 Sales", description: "", amountMinor: -100000n, taxCode: "GST18" },
+      { account: "2100 Tax payable", description: "Sales tax", amountMinor: -18000n, isTaxLine: true },
+    ] } as never;
+    expect(taxBoxes([sale], ["GST18"]).netTaxMinor).toBe(18000n);
+  });
+});

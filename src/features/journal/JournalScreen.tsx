@@ -1616,6 +1616,11 @@ export function JournalScreen({ locale }: { locale: Locale }) {
         note="Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice."
         labels={{ sales: "Total sales (net)", purchases: "Total purchases (net)",
           output: "GST collected", input: "GST credits", net: "Net GST payable / (refund)" }} />
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="FBR sales tax summary (PK)" codes={["GST18", "GST18-INC", "ZERO", "EXEMPT"]}
+        note="Starter summary from sales-tax-coded posted lines for the FBR monthly return working papers. Annexure detail and filing stay with you or your tax adviser."
+        labels={{ sales: "Taxable sales (net)", purchases: "Taxable purchases (net)",
+          output: "Output sales tax", input: "Input sales tax", net: "Net sales tax payable / (adjustable)" }} />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
