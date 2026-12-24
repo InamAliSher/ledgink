@@ -4,6 +4,7 @@ import type { JournalLine } from "./journal";
 import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
 import type { Document } from "./documents";
 import type { BankLine } from "./bank";
+import type { InventoryItem } from "./inventory";
 import type { Account } from "./accounts";
 
 export interface SavedState {
@@ -23,6 +24,7 @@ export interface SavedState {
   bankLines: BankLine[];
   templates: { id: string; name: string; lines: JournalLine[] }[];
   activity: { at: string; text: string }[];
+  items: InventoryItem[];
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
@@ -65,6 +67,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     bankLines: state.bankLines.map((l) => ({ ...l, amountMinor: l.amountMinor.toString() })),
     templates: state.templates.map((t) => ({ ...t, lines: t.lines.map(lineOut) })),
     activity: state.activity.slice(-200),
+    items: state.items.map((i) => ({ ...i, unitCostMinor: i.unitCostMinor.toString() })),
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
@@ -148,6 +151,13 @@ export function deserializeState(json: string): SavedState | null {
         ? (raw.activity as Record<string, unknown>[])
             .map((a) => ({ at: String(a.at ?? ""), text: String(a.text ?? "") }))
             .filter((a) => a.text)
+        : [],
+      items: Array.isArray(raw.items)
+        ? (raw.items as Record<string, unknown>[]).map((i) => ({
+            id: String(i.id), sku: String(i.sku ?? ""), name: String(i.name ?? ""),
+            quantity: Number(i.quantity ?? 0),
+            unitCostMinor: BigInt(String(i.unitCostMinor ?? "0")),
+          }))
         : [],
       status: raw.status === "posted" ? "posted" : "draft",
       draftId: String(raw.draftId ?? ""),

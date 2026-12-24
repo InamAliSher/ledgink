@@ -17,9 +17,10 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { BankPanel, ContactsChart, Documents, OpeningBalances, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { BankPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
+import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -77,6 +78,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [bankLines, setBankLines] = useState<BankLine[]>(saved?.bankLines ?? []);
   const [templates, setTemplates] = useState(saved?.templates ?? []);
   const [activity, setActivity] = useState(saved?.activity ?? []);
+  const [items, setItems] = useState<InventoryItem[]>(saved?.items ?? []);
   const record = (text: string) =>
     setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
@@ -108,33 +110,65 @@ export function JournalScreen({ locale }: { locale: string }) {
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -155,7 +189,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -164,12 +198,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -199,33 +233,65 @@ export function JournalScreen({ locale }: { locale: string }) {
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setTemplates(restored.templates);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setActivity(restored.activity);
+      setItems(restored.items);
+      setItems(restored.items);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -1001,6 +1067,38 @@ export function JournalScreen({ locale }: { locale: string }) {
           </ul>
         </section>
       )}
+      <InventoryPanel items={items} currency={currency} locale={locale}
+        onAdd={(sku, name, quantity, unitCost) => {
+          const cost = parseMoney(unitCost, currency);
+          const qty = Number(quantity);
+          if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
+            setAnnounce("Item needs SKU, name, quantity and unit cost");
+            return;
+          }
+          setItems((prev) => [...prev, {
+            id: uuidv7(), sku: sku.trim(), name: name.trim(),
+            quantity: qty, unitCostMinor: cost.amountMinor,
+          }]);
+          setAnnounce(`Item ${sku.trim()} added`);
+        }}
+        onAdjust={(item, deltaText) => {
+          const delta = Number(deltaText);
+          try {
+            const lines = stockAdjustmentLines(item, delta, uuidv7);
+            void postEntry(entries, {
+              id: uuidv7(), idempotencyKey: `stock-${item.id}-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency, lines,
+            }).then(({ entry }) => {
+              setEntries((prev) => [...prev, entry]);
+              setItems((prev) => prev.map((i) => i.id === item.id
+                ? { ...i, quantity: i.quantity + delta } : i));
+              setAnnounce(`Stock adjusted for ${item.sku}, entry #${entry.seq}`);
+              record(`Stock ${delta > 0 ? "+" : ""}${delta} ${item.sku}, entry #${entry.seq}`);
+            }).catch((err: Error) => setAnnounce(err.message));
+          } catch (err) {
+            setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
+          }
+        }} />
       <OpeningBalances chart={accounts} onPost={(rows) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
