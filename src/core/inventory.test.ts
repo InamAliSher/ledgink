@@ -21,3 +21,13 @@ describe("inventory", () => {
     expect(() => stockAdjustmentLines(item, 0, id)).toThrow();
   });
 });
+
+import { stockCountDelta, stockHistory } from "./inventory";
+describe("stock count", () => {
+  it("delta from counted quantity and history filter", () => {
+    const item = { id: "1", sku: "A", name: "A", quantity: 10, unitCostMinor: 100n };
+    expect(stockCountDelta(item, 7)).toBe(-3);
+    expect(() => stockCountDelta(item, -1)).toThrow();
+    expect(stockHistory([{ at: "t", text: "Stock -3 A, entry #2" }, { at: "t", text: "Other" }])).toHaveLength(1);
+  });
+});
