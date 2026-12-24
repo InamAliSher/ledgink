@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { AriaSelect } from "../../ui/AriaSelect";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker,
@@ -951,18 +952,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? `Period locked to ${lockDate}` : "Period: open"}</span>
         <label className="text-xs text-ink-muted">Currency
-          <select aria-label="Currency" value={currency} disabled={readOnly}
-            onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-            className="ms-1 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs">
-            {(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) =>
-              <option key={c} value={c}>{c}</option>)}
-          </select>
+          <AriaSelect label="Currency" value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
         <label className="text-xs text-ink-muted">Tax pack
-          <select aria-label="Country tax pack" value={country} onChange={(e) => setCountry(e.target.value)}
-            className="ms-1 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs">
-            {COUNTRY_PACKS.map((p) => <option key={p.country} value={p.country}>{p.country} {p.version}</option>)}
-          </select>
+          <AriaSelect label="Country tax pack" value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
         </label>
       </div>
 
