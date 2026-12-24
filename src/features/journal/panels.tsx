@@ -753,6 +753,7 @@ import { ublInvoice } from "../../core/ubl";
 import { peppolReadiness, peppolScore } from "../../core/peppol";
 import { saftXml } from "../../core/saft";
 import { parseReceiptText } from "../../core/receipt";
+import { suggestCategory } from "../../core/categorise";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -1890,6 +1891,27 @@ export function ReceiptPanel({ onDraft }: {
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         disabled={!draft.vendor || !draft.total}
         onClick={() => onDraft(draft.vendor, draft.total)}>Create bill draft</button>
+    </section>
+  );
+}
+
+export function CategorisePanel({ entries }: { entries: PostedEntry[] }) {
+  const [description, setDescription] = useState("");
+  const suggestion = suggestCategory(entries, description);
+  return (
+    <section aria-label="Categorise suggestions" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Categorise suggestion (no AI)</h2>
+      <p className="mt-1 text-sm text-ink-muted">Word matching against your own posted history. Nothing leaves this device, no model involved.</p>
+      <input aria-label="Bank description" placeholder="Bank line description" value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+      <p className="mt-2 text-sm">
+        {description.trim()
+          ? suggestion
+            ? <>Suggested account <strong>{suggestion.account}</strong> (match score {suggestion.score})</>
+            : "No suggestion from history yet. Categorise once and it learns the words."
+          : "Type a bank description to see the suggestion."}
+      </p>
     </section>
   );
 }
