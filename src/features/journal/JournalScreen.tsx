@@ -17,11 +17,12 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { BankPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { AssetsPanel, BankPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
+import { depreciationLines, type FixedAsset } from "../../core/assets";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -80,6 +81,7 @@ export function JournalScreen({ locale }: { locale: string }) {
   const [templates, setTemplates] = useState(saved?.templates ?? []);
   const [activity, setActivity] = useState(saved?.activity ?? []);
   const [items, setItems] = useState<InventoryItem[]>(saved?.items ?? []);
+  const [assets, setAssets] = useState<FixedAsset[]>(saved?.assets ?? []);
   const record = (text: string) =>
     setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
@@ -112,64 +114,128 @@ export function JournalScreen({ locale }: { locale: string }) {
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -190,7 +256,7 @@ export function JournalScreen({ locale }: { locale: string }) {
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, status, draftId, reversesSeq,
         });
         localStorage.setItem(STORAGE_KEY, json);
         void idbSave(json).catch(() => { /* localStorage copy stands */ });
@@ -199,12 +265,12 @@ export function JournalScreen({ locale }: { locale: string }) {
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, status, draftId, reversesSeq,
     });
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
@@ -235,64 +301,128 @@ export function JournalScreen({ locale }: { locale: string }) {
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setDocuments(restored.documents);
       setContacts(restored.contacts);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setBankLines(restored.bankLines);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setTemplates(restored.templates);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setActivity(restored.activity);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setItems(restored.items);
+      setAssets(restored.assets);
+      setAssets(restored.assets);
       setCurrency((restored.currency as CurrencyCode) || "PKR");
       try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
       setEntries(restored.entries);
@@ -1101,6 +1231,36 @@ export function JournalScreen({ locale }: { locale: string }) {
             }).catch((err: Error) => setAnnounce(err.message));
           } catch (err) {
             setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
+          }
+        }} />
+      <AssetsPanel assets={assets} currency={currency} locale={locale}
+        onAdd={(name, costText, lifeText) => {
+          const cost = parseMoney(costText, currency);
+          const life = Number(lifeText);
+          if (!name.trim() || !cost.ok || cost.amountMinor <= 0n || !Number.isFinite(life) || life <= 0) {
+            setAnnounce("Asset needs name, positive cost and life in years");
+            return;
+          }
+          setAssets((prev) => [...prev, {
+            id: uuidv7(), name: name.trim(), costMinor: cost.amountMinor,
+            lifeYears: life, monthsDepreciated: 0,
+          }]);
+          setAnnounce(`Asset ${name.trim()} added`);
+        }}
+        onDepreciate={(asset) => {
+          try {
+            const lines = depreciationLines(asset, uuidv7);
+            void postEntry(entries, {
+              id: uuidv7(), idempotencyKey: `dep-${asset.id}-${asset.monthsDepreciated}`,
+              date: journalDate.toString(), lockDate, currency, lines,
+            }).then(({ entry }) => {
+              setEntries((prev) => [...prev, entry]);
+              setAssets((prev) => prev.map((a) => a.id === asset.id
+                ? { ...a, monthsDepreciated: a.monthsDepreciated + 1 } : a));
+              setAnnounce(`Depreciation posted for ${asset.name}, entry #${entry.seq}`);
+            }).catch((err: Error) => setAnnounce(err.message));
+          } catch (err) {
+            setAnnounce(err instanceof Error ? err.message : "Depreciation refused");
           }
         }} />
       <PayrollPanel onImport={(text) => {
