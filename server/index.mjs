@@ -33,6 +33,9 @@ for (const table of ["entries", "documents"]) {
   app.get(`/api/${table}`, (c) => c.json(db.prepare(`SELECT body FROM ${table}`).all()
     .map((row) => JSON.parse(row.body))));
   app.post(`/api/${table}`, async (c) => {
+    const token = c.req.header("authorization")?.replace("Bearer ", "");
+    const session = token ? db.prepare("SELECT role FROM sessions WHERE token=?").get(token) : null;
+    if (session?.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
     const body = await c.req.json();
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
