@@ -1,0 +1,57 @@
+// Payroll journal import: employee,gross,tax withheld,super,net.
+// Validates gross = tax + net per row; posts one balanced journal.
+import type { JournalLine } from "./journal";
+import { parseMoney, type CurrencyCode } from "./money";
+
+export interface PayrollRow {
+  employee: string;
+  grossMinor: bigint;
+  taxMinor: bigint;
+  superMinor: bigint;
+  netMinor: bigint;
+}
+
+export function parsePayrollCsv(text: string, currency: CurrencyCode): {
+  rows: PayrollRow[]; errors: string[];
+} {
+  const rows: PayrollRow[] = [];
+  const errors: string[] = [];
+  text.trim().split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
+    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    if (i === 0 && /employee|name/i.test(cells[0] ?? "")) return;
+    const [employee, gross, tax, superAmt, net] = cells;
+    const parsed = [gross, tax, superAmt, net].map((v) => parseMoney(v ?? "", currency));
+    if (!employee || parsed.some((p) => !p.ok)) {
+      errors.push(`Row ${i + 1}: unreadable payroll row`);
+      return;
+    }
+    const [g, t, s, n] = parsed.map((p) => (p.ok ? p.amountMinor : 0n)) as
+      [bigint, bigint, bigint, bigint];
+    if (g !== t + n) {
+      errors.push(`Row ${i + 1} ${employee}: gross does not equal tax + net`);
+      return;
+    }
+    rows.push({ employee, grossMinor: g, taxMinor: t, superMinor: s, netMinor: n });
+  });
+  return { rows, errors };
+}
+
+export function payrollLines(rows: readonly PayrollRow[], newId: () => string): JournalLine[] {
+  const total = (pick: (r: PayrollRow) => bigint) => rows.reduce((n, r) => n + pick(r), 0n);
+  const gross = total((r) => r.grossMinor);
+  const tax = total((r) => r.taxMinor);
+  const superAmt = total((r) => r.superMinor);
+  const net = total((r) => r.netMinor);
+  const lines: JournalLine[] = [
+    { id: newId(), account: "5100 Salaries", description: `Payroll gross ${rows.length} employees`, amountMinor: gross },
+  ];
+  if (superAmt > 0n) {
+    lines.push({ id: newId(), account: "5100 Salaries", description: "Superannuation expense", amountMinor: superAmt });
+    lines.push({ id: newId(), account: "2250 Super payable", description: "Super payable", amountMinor: -superAmt });
+  }
+  if (tax > 0n) {
+    lines.push({ id: newId(), account: "2100 Tax payable", description: "PAYG withholding payable", amountMinor: -tax });
+  }
+  lines.push({ id: newId(), account: "1010 Bank — Main", description: "Net pay", amountMinor: -net });
+  return lines;
+}

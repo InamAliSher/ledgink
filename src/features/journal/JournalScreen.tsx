@@ -17,10 +17,11 @@ import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, STORAGE_KEY } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-import { BankPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
+import { BankPanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } from "./panels";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
 import { stockAdjustmentLines, type InventoryItem } from "../../core/inventory";
+import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import {
   convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
   type DocKind, type Document,
@@ -1099,6 +1100,19 @@ export function JournalScreen({ locale }: { locale: string }) {
             setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
           }
         }} />
+      <PayrollPanel onImport={(text) => {
+        const { rows, errors } = parsePayrollCsv(text, currency);
+        if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
+        void postEntry(entries, {
+          id: uuidv7(), idempotencyKey: `payroll-${Date.now()}`,
+          date: journalDate.toString(), lockDate, currency,
+          lines: payrollLines(rows, uuidv7),
+        }).then(({ entry }) => {
+          setEntries((prev) => [...prev, entry]);
+          setAnnounce(`Payroll posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
+          record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
+        }).catch((err: Error) => setAnnounce(err.message));
+      }} />
       <OpeningBalances chart={accounts} onPost={(rows) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
