@@ -1452,6 +1452,7 @@ export function JournalScreen({ locale }: { locale: Locale }) {
         onRemove={(id) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       <PaymentLinkPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="invoice" title="Customer statements" />
+      <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title="Supplier statements" />
       <PayrollPanel onImport={(text) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
