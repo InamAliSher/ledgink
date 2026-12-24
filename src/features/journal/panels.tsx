@@ -708,6 +708,8 @@ import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
 import { roleLabel, type Role } from "../../core/roles";
 import { activityCsv, auditCsv } from "../../core/audit-export";
+import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
+import type { BankLine } from "../../core/bank";
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
@@ -877,6 +879,56 @@ export function AuditExportPanel({ entries, activity }: {
           Download activity CSV
         </button>
       </div>
+    </section>
+  );
+}
+
+export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateDraft }: {
+  rules: BankRule[]; lines: BankLine[]; chart: { code: string; name: string }[];
+  onAdd: (contains: string, account: string) => void;
+  onRemove: (id: string) => void;
+  onCreateDraft: (line: BankLine, account: string) => void;
+}) {
+  const [contains, setContains] = useState("");
+  const [account, setAccount] = useState("");
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const unmatched = lines.filter((l) => l.matchedEntrySeq === null);
+  return (
+    <section aria-label="Bank rules" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">Bank rules</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Rule contains" placeholder="Description contains" value={contains}
+          onChange={(e) => setContains(e.target.value)} className={inputCls} />
+        <select aria-label="Rule account" value={account} onChange={(e) => setAccount(e.target.value)} className={inputCls}>
+          <option value="">Account</option>
+          {chart.map((a) => <option key={a.code} value={`${a.code} ${a.name}`}>{a.code} {a.name}</option>)}
+        </select>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          onClick={() => { onAdd(contains, account); setContains(""); }}>Add rule</button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {rules.map((r) => (
+          <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
+            <span>“{r.contains}” → {r.account}</span>
+            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+          </li>
+        ))}
+        {unmatched.map((l) => {
+          const suggested = suggestAccount(l, rules);
+          return suggested ? (
+            <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+              <span>{l.date} {l.description}</span>
+              <span className="text-proof-ok">→ {suggested}</span>
+              <button className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
+                Create categorised draft
+              </button>
+            </li>
+          ) : null;
+        })}
+      </ul>
     </section>
   );
 }
