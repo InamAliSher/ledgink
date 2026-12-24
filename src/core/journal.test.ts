@@ -96,3 +96,11 @@ describe("uuidv7", () => {
     expect(uuidv7()).not.toBe(uuidv7());
   });
 });
+
+import { SEED_ACCOUNTS } from "./accounts";
+describe("seed chart audit", () => {
+  it("no duplicate account codes", () => {
+    const codes = SEED_ACCOUNTS.map((a) => a.code);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+});

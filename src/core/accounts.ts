@@ -77,7 +77,6 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "1200", name: "Inventory", role: "inventory" },
   { code: "1500", name: "Fixed assets", role: "fixed_asset" },
   { code: "1510", name: "Accumulated depreciation", role: "fixed_asset" },
-  { code: "1500", name: "Equipment", role: "fixed_asset" },
   { code: "2000", name: "Accounts payable", role: "ap_control" },
   { code: "2100", name: "Tax payable", role: "tax_payable" },
   { code: "2200", name: "Loans", role: "liability" },
