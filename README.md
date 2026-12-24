@@ -20,7 +20,7 @@ Open the journal, click a cell, and type. Press `?` for shortcuts.
 
 - Arrows / Tab move, type to edit, Enter commits down, Esc cancels
 - `Alt+B` fill balancing amount, `Alt+D` duplicate, `Alt+C` create account
-- `Alt+T` add tax lines from the country pack (AU, PK, GB, IN)
+- `Alt+T` add tax lines from the country pack (AU, PK, GB, IN, NZ)
 - Paste rows from a spreadsheet; preview shows errors before anything applies
 - Post entry: Draft → Queued (local outbox) → Posted. Posted entries never
   edit; corrections are reversals, and every hash links to the one before
@@ -40,16 +40,36 @@ npm run test:keyboard # browser keyboard contract (needs Chrome)
 npm run test:a11y     # axe-core, WCAG 2 A/AA
 ```
 
+## What is in
+
+Journal grid with proof bar, period lock, attachments, hash chain and
+reversals. Invoices, bills, quotes, purchase and sales orders, credit
+notes, recurring invoices, statements, reminders, payment-link copy,
+UBL e-invoice export and a Peppol readiness check. Contacts, chart
+import, bank import with rules and AI-free categorise suggestions,
+Xero/QBO journal import, local receipt OCR draft. Inventory with price
+list, barcode search and stock counts. Payroll import, payslips, leave,
+super calculator, expense claims and mileage. Budgets, projects, roles,
+multi-company books, multi-currency with FX revaluation, fixed assets,
+loans, timesheets. Reports: trial balance, profit and loss, balance
+sheet, aged receivables and payables, cashflow forecast, tax summary,
+BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
+export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
+100 unit tests, keyboard contract and axe checks in CI.
+
 ## Honest limits
 
-Single device for now: data lives in local storage, export/import is the
-backup. Server sync, SQLite/Docker packaging, reports, invoicing and
-filing returns are later phases. Tax packs are starter data, not tax
-advice. Trademark and domain are not cleared yet.
+Single device: books live in local storage and IndexedDB, export/import
+is the backup; there is no server sync yet. Tax worksheets are starter
+summaries from coded lines, not filing advice or lodgement. Roles are
+local only. Urdu is in native review; deeper panel strings are still
+English. Trademark and domain are not cleared. No public demo is
+deployed yet.
 
 Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
 [docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
-[docs/RESOURCE-USE.md](docs/RESOURCE-USE.md). Commits are signed; see
+[docs/RESOURCE-USE.md](docs/RESOURCE-USE.md). Latest deep audit:
+[docs/AUDIT-2026-12-24.md](docs/AUDIT-2026-12-24.md). Commits are signed; see
 [docs/SIGNING.md](docs/SIGNING.md). Name and trademark notes:
 [TRADEMARK.md](TRADEMARK.md) and [TRADEMARKS.md](TRADEMARKS.md).
 
