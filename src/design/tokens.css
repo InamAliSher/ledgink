@@ -208,6 +208,7 @@ body { min-height: 100svh; }
 .screen-tax > section[aria-label="FX revaluation"],
 .screen-settings > section[aria-label="Companies"],
 .screen-settings > section[aria-label="Local role"],
+.screen-settings section[aria-label="Approvals and inbox"],
 .screen-settings > section[aria-label="Demo data"],
 .screen-settings > section[aria-label="Opening balances"] { display: block; }
 .screen-dashboard > section[aria-label="Work queue"] { display: grid; }
