@@ -343,7 +343,7 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
         </div>
       </div>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
-        Triage queue · unmatched first
+        Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX
       </p>
       <ul className="mt-1 space-y-1 text-sm">
         {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
