@@ -18,7 +18,7 @@ try { db.exec('ALTER TABLE sessions ADD COLUMN expires_at INTEGER'); } catch {}
 CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
-const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(t):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
+const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(hash(t)):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
 app.post("/api/auth/register", async (c) => {
   const { name, password } = await c.req.json();
@@ -27,12 +27,16 @@ app.post("/api/auth/register", async (c) => {
   catch { return c.json({ error: "user exists" }, 409); }
   return c.json({ ok: true });
 });
+const loginFails=new Map();
 app.post("/api/auth/login", async (c) => {
+  const ip=c.req.header("x-forwarded-for")??"local";
+  const rec=loginFails.get(ip);
+  if(rec&&rec.n>=10&&Date.now()-rec.at<15*60*1000) return c.json({error:"too many attempts"},429);
   const { name, password } = await c.req.json();
   const row = db.prepare("SELECT pass_hash, role FROM users WHERE name=?").get(name);
-  if (!row || !verifyPassword(password ?? "", row.pass_hash)) return c.json({ error: "invalid login" }, 401);
+  if (!row || !verifyPassword(password ?? "", row.pass_hash)) { const r=loginFails.get(ip)??{n:0,at:Date.now()}; r.n++; r.at=Date.now(); loginFails.set(ip,r); return c.json({ error: "invalid login" }, 401); } loginFails.delete(ip);
   const token = randomUUID();
-  db.prepare("INSERT INTO sessions VALUES (?,?,?,?)").run(token, name, row.role ?? "owner", Date.now() + 30*24*60*60*1000);
+  db.prepare("INSERT INTO sessions VALUES (?,?,?,?)").run(hash(token), name, row.role ?? "owner", Date.now() + 30*24*60*60*1000);
   return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
 for (const table of ["entries", "documents"]) {

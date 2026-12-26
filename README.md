@@ -4,7 +4,7 @@
 
 Double-entry books in permanent ink.
 
-Global, local-first, open-source accounting. Keyboard-first journal entry,
+Local-first, open-source accounting for small books (global claim is a goal, not proven). Keyboard-first journal entry,
 exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
 and dark mode from day one. Browser books live locally by default and export as one JSON backup.
 Optional self-host server (Hono + SQLite, scrypt auth, 30-day sessions,
