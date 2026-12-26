@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PostedEntry } from "./ledger";
-const cell = (v: string | number) => `"${String(v).replaceAll('"', '""')}"`;
+const cell = (v: string | number) => { const t = String(v); const safe = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t; return `"${safe.replaceAll('"', '""')}"`; };
 export function auditCsv(entries: PostedEntry[]): string {
   const rows = ["seq,date,currency,account,description,project,tax_code,amount_minor,entry_hash,prev_hash,reverses_seq"];
   for (const e of entries) for (const l of e.lines) {
