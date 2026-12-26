@@ -140,7 +140,7 @@ export function CashflowPanel({ documents, pack, currency, locale }: {
   let running = 0n;
   return (
     <section aria-label="Cashflow forecast" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{panelTitle("Cashflow forecast, next 4 weeks")}</h2>
+      <h2 className="text-sm font-semibold">{panelTitle("Cashflow forecast · next 4 weeks · in, out, net")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => { running += r.netMinor; return (
           <li key={r.label} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
