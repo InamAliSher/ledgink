@@ -22,3 +22,14 @@ describe("tie-out",()=>{
   expect(total).toBe(0n);
  });
 });
+
+describe("backup roundtrip exact",()=>{
+ it("serialize deserialize preserves entries",async()=>{
+  const { serializeState, deserializeState } = await import("./storage");
+  const a=await postEntry([],{id:"b1",idempotencyKey:"b1",date:"2026-12-23",currency:"PKR",lines:lines(999n)});
+  const json=serializeState({lines:[],entries:[a.entry],accounts:[],recent:[],country:"PK",currency:"PKR",date:"2026-12-23",lockDate:null,attachments:[],documents:[],contacts:[],bankLines:[],templates:[],activity:[],items:[],assets:[],budgets:[],projects:[],role:"owner",bankRules:[],recurringInvoices:[],status:"draft",draftId:"d",reversesSeq:null} as never);
+  const back=deserializeState(json);
+  expect(back!.entries[0]?.hash).toBe(a.entry.hash);
+  expect(back!.entries[0]?.lines[0]?.amountMinor).toBe(999n);
+ });
+});
