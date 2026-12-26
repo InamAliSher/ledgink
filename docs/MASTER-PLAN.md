@@ -56,3 +56,9 @@ Dashboard ready, Journal ready, Invoices ready, Orders ready,
 Contacts ready, Bills ready, Bank ready, Inventory ready, Payroll starter,
 Assets ready, Reports ready, Tax starter (selected pack only),
 Settings ready. Payroll/tax are starter data, not filing advice.
+
+## Six surfaces
+Home, Banking, Sales, Purchases, Books, Settings. Current 13 nav items
+map into these six; no surface ships as a dead panel.
+Build order: split monolith and remove ts-nocheck, demo seed default,
+IndexedDB canonical, auto snapshot, DB invariants, work queue, bank rec v1.
