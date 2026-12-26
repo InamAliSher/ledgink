@@ -73,3 +73,11 @@ A ledger proof, B reports tie-out, C sales/purchases cycle,
 D banking reconciliation, E period close and backup restore.
 MVP boundary: gates A-D plus selected-pack tax starter. No filing,
 no Peppol sending, no payroll filing claims inside MVP.
+
+## Screen detail
+Each screen: header with company/date/currency, work queue first,
+primary table, detail drawer, empty state with next action, announce
+region for results. Acceptance per screen is the screens smoke test
+plus seeded non-zero values where the screen reports money.
+P0 foundation and ledger, P1 workflows and banking, P2 insight,
+mobile, Urdu, release gates.
