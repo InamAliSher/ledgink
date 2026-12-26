@@ -14,3 +14,11 @@ describe("proof: replay, immutability, exact balances",()=>{
   expect(dup.duplicate).toBe(true);
  },30000);
 });
+
+describe("tie-out",()=>{
+ it("balances sum to zero across accounts",async()=>{
+  const a=await postEntry([],{id:"t1",idempotencyKey:"t1",date:"2026-12-23",currency:"PKR",lines:lines(12345n)});
+  const total=[...accountBalances([a.entry]).values()].reduce((s,v)=>s+v,0n);
+  expect(total).toBe(0n);
+ });
+});
