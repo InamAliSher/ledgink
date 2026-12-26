@@ -41,3 +41,12 @@ describe("period lock proof",()=>{
   expect(ok.entry.seq).toBe(1);
  });
 });
+
+describe("reversal proof",()=>{
+ it("reversal lines cancel",async()=>{
+  const { reversalLines } = await import("./ledger");
+  const a=await postEntry([],{id:"r1",idempotencyKey:"r1",date:"2026-12-23",currency:"PKR",lines:lines(500n)});
+  const rev=reversalLines(a.entry,()=>"x");
+  expect(rev[0]?.amountMinor).toBe(-500n);
+ });
+});
