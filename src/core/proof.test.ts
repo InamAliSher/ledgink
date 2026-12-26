@@ -65,3 +65,9 @@ describe("unbalanced refused proof",()=>{
   await expect(postEntry([],{id:"u1",idempotencyKey:"u1",date:"2026-12-23",currency:"PKR",lines:bad})).rejects.toThrow(/unbalanced/);
  });
 });
+
+describe("zero journal refused",()=>{
+ it("zero total throws",async()=>{
+  await expect(postEntry([],{id:"z1",idempotencyKey:"z1",date:"2026-12-23",currency:"PKR",lines:lines(0n)})).rejects.toThrow();
+ });
+});
