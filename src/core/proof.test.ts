@@ -50,3 +50,11 @@ describe("reversal proof",()=>{
   expect(rev[0]?.amountMinor).toBe(-500n);
  });
 });
+
+describe("hash tamper proof",()=>{
+ it("tampered entry breaks chain",async()=>{
+  const a=await postEntry([],{id:"h1",idempotencyKey:"h1",date:"2026-12-23",currency:"PKR",lines:lines(700n)});
+  const tampered={...a.entry,lines:a.entry.lines.map((l,i)=>i===0?{...l,amountMinor:1n}:l)};
+  expect((await verifyChain([tampered as never])).ok).toBe(false);
+ });
+});
