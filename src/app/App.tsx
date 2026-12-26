@@ -22,6 +22,11 @@ export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
+  useEffect(() => {
+    const onHash = () => setSectionState(location.hash.replace("#/", "") || "dashboard");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const params = new URLSearchParams(location.search);
   const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
     const q = params.get("theme");
