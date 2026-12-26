@@ -1,0 +1,38 @@
+# Ledgink master plan
+
+Principle: one screen, one job. Every screen must load seeded, show
+non-zero meaningful data in demo, never crash, never stack unrelated
+country worksheets. Money is signed bigint minor units. Posted entries
+are append-only, hash-chained, idempotent. Corrections are reversals.
+
+## Screens, in order
+1. Dashboard: cash, receivables, payables, overdue, work queue, forecast.
+2. Journal: keyboard grid, proof bar, post, reverse, attachments, lock.
+3. Invoices: list, detail preview, create, post, pay, credit note, print.
+4. Quotes and orders: convert to invoice, sales order fulfilment.
+5. Contacts: customers, suppliers, statements, balances.
+6. Bills: create, post, pay, expense claims, mileage, receipt draft.
+7. Bank: import CSV/CAMT/MT940/OFX, triage, rules, match, reconcile.
+8. Inventory: items, price list, barcode, stock count, COGS.
+9. Payroll: employees, payslips, leave, super, timesheets.
+10. Assets and loans: register, depreciation, acquisition, loan schedule.
+11. Reports: trial balance, P&L, balance sheet, aged, cashflow, pack.
+12. Tax and e-invoice: only selected country pack worksheet, UBL, Peppol readiness.
+13. Settings and tools: company, chart, backup/restore, sync, roles, audit export.
+
+## Data model
+JournalLine, PostedEntry (seq, hash, prevHash, idempotencyKey, frozen),
+Document, Contact, BankLine, InventoryItem, FixedAsset, Budget, Account.
+Tax is versioned country-pack data, never core branches.
+
+## Workflows
+Quote -> invoice -> post -> payment -> statement.
+Bill -> post -> payment. Bank line -> match or create entry.
+Period close: reconcile bank, review aged, tax worksheet, lock date.
+
+## Phases
+Phase 1: every screen loads seeded without crash (smoke test in CI).
+Phase 2: demo seed non-zero on dashboard, tax, reports, bank.
+Phase 3: remove ts-nocheck, typed ctx.
+Phase 4: IndexedDB canonical, cross-tab lock.
+Phase 5: real-phone and native Urdu gates.
