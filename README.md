@@ -6,8 +6,12 @@ Double-entry books in permanent ink.
 
 Global, local-first, open-source accounting. Keyboard-first journal entry,
 exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
-and dark mode from day one. No account, no server, no tracking: your books
-live in your browser and export as one JSON backup.
+and dark mode from day one. Browser books live locally by default and export as one JSON backup.
+Optional self-host server (Hono + SQLite, scrypt auth, 30-day sessions,
+encrypted sync relay) is in [server/index.mjs](server/index.mjs). Encrypted
+file sync (AES-GCM, PBKDF2) is in [src/core/sync.ts](src/core/sync.ts).
+Prototype boundaries: tax/payroll are starter data, not filing advice;
+Urdu deeper strings await native review; trademark not cleared.
 
 ## Try it
 
