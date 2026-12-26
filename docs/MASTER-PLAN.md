@@ -81,3 +81,5 @@ region for results. Acceptance per screen is the screens smoke test
 plus seeded non-zero values where the screen reports money.
 P0 foundation and ledger, P1 workflows and banking, P2 insight,
 mobile, Urdu, release gates.
+
+Commit messages describe the improvement, never batch numbers.
