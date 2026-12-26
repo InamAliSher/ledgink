@@ -432,7 +432,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </svg>
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Ready for review</h2>
+        <h2 className="text-sm font-semibold">Ready for review · overdue first</h2>
         {queue.length === 0
           ? <p className="mt-1 text-sm text-ink-muted">Nothing waiting. Books are clear.</p>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
