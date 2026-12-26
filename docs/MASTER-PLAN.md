@@ -67,3 +67,9 @@ IndexedDB canonical, auto snapshot, DB invariants, work queue, bank rec v1.
 Module locks, cash coding in bank triage, tie-out reports (trial balance
 equals balance sheet equals P&L retained), mobile contracts (360px, 48px
 targets, no overflow), backup zip dry-run restore before any release.
+
+## Release gates A-E
+A ledger proof, B reports tie-out, C sales/purchases cycle,
+D banking reconciliation, E period close and backup restore.
+MVP boundary: gates A-D plus selected-pack tax starter. No filing,
+no Peppol sending, no payroll filing claims inside MVP.
