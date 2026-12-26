@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 const exe = `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
 const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"],
   { cwd: `${process.env.HOME}/workspace/ledgink`, stdio: "ignore", detached: true });
@@ -26,6 +28,9 @@ try {
     await page.screenshot({ path: `/tmp/audit-${name}.png` });
     await page.close();
   }
+  const hashes = shots.map(([name]) => createHash("sha256").update(readFileSync(`/tmp/audit-${name}.png`)).digest("hex"));
+  if (new Set(hashes).size !== hashes.length) throw new Error("duplicate screenshot hash: screens not distinct");
+  console.log("screenshot hashes distinct:", hashes.length);
   // Keypress-to-paint: 50 arrow moves, measure focus change latency.
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
