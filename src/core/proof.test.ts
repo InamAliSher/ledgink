@@ -58,3 +58,10 @@ describe("hash tamper proof",()=>{
   expect((await verifyChain([tampered as never])).ok).toBe(false);
  });
 });
+
+describe("unbalanced refused proof",()=>{
+ it("unbalanced journal throws",async()=>{
+  const bad=[{id:"a",account:"5000 Rent",description:"",amountMinor:100n},{id:"b",account:"1010 Bank",description:"",amountMinor:-99n}];
+  await expect(postEntry([],{id:"u1",idempotencyKey:"u1",date:"2026-12-23",currency:"PKR",lines:bad})).rejects.toThrow(/unbalanced/);
+ });
+});
