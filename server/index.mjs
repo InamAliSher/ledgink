@@ -9,13 +9,11 @@ import { hashPassword, verifyPassword } from "./password.mjs";
 const db = new DatabaseSync(process.env.LEDGINK_DB ?? "ledgink.db");
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT, owner TEXT);
-try { db.exec('ALTER TABLE entries ADD COLUMN owner TEXT'); } catch {}
-try { db.exec('ALTER TABLE documents ADD COLUMN owner TEXT'); } catch {}
-CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT);
+CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT, owner TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT, expires_at INTEGER);
-try { db.exec('ALTER TABLE sessions ADD COLUMN expires_at INTEGER'); } catch {}
 CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
+for (const sql of ["ALTER TABLE entries ADD COLUMN owner TEXT","ALTER TABLE documents ADD COLUMN owner TEXT","ALTER TABLE sessions ADD COLUMN expires_at INTEGER"]) { try { db.exec(sql); } catch {} }
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(hash(t)):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
