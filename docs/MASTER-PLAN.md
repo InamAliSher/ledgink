@@ -36,3 +36,23 @@ Phase 2: demo seed non-zero on dashboard, tax, reports, bank.
 Phase 3: remove ts-nocheck, typed ctx.
 Phase 4: IndexedDB canonical, cross-tab lock.
 Phase 5: real-phone and native Urdu gates.
+
+## Four layers
+1. Ledger core: money, journal, posting, hash chain, tax packs.
+2. Workflows: sales, purchases, banking, payroll, inventory, assets.
+3. Insight: reports, tax worksheets, cashflow, audit export.
+4. Platform: storage, sync, server auth, PWA, i18n.
+
+Navigation is a work queue by default: dashboard first, overdue first,
+unmatched bank first. Unfinished capability is hidden, never a dead panel.
+
+## Milestones
+Ledger -> reports -> sales/purchases -> banking -> period close.
+Each milestone acceptance: seeded screen loads, non-zero demo values,
+unit + keyboard + screens smoke green, CI green, live deployment.
+
+## Capability matrix
+Dashboard ready, Journal ready, Invoices ready, Orders ready,
+Contacts ready, Bills ready, Bank ready, Inventory ready, Payroll starter,
+Assets ready, Reports ready, Tax starter (selected pack only),
+Settings ready. Payroll/tax are starter data, not filing advice.
