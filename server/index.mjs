@@ -11,7 +11,8 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT);
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
-CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT, expires_at INTEGER);
+try { db.exec('ALTER TABLE sessions ADD COLUMN expires_at INTEGER'); } catch {}
 CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -28,7 +29,7 @@ app.post("/api/auth/login", async (c) => {
   const row = db.prepare("SELECT pass_hash, role FROM users WHERE name=?").get(name);
   if (!row || !verifyPassword(password ?? "", row.pass_hash)) return c.json({ error: "invalid login" }, 401);
   const token = randomUUID();
-  db.prepare("INSERT INTO sessions VALUES (?,?,?)").run(token, name, row.role ?? "owner");
+  db.prepare("INSERT INTO sessions VALUES (?,?,?,?)").run(token, name, row.role ?? "owner", Date.now() + 30*24*60*60*1000);
   return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
 for (const table of ["entries", "documents"]) {
@@ -36,8 +37,9 @@ for (const table of ["entries", "documents"]) {
     .map((row) => JSON.parse(row.body))));
   app.post(`/api/${table}`, async (c) => {
     const token = c.req.header("authorization")?.replace("Bearer ", "");
-    const session = token ? db.prepare("SELECT role FROM sessions WHERE token=?").get(token) : null;
-    if (session?.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
+    const session = token ? db.prepare("SELECT role, expires_at FROM sessions WHERE token=?").get(token) : null;
+    if (!session || (session.expires_at && session.expires_at < Date.now())) return c.json({ error: "login required" }, 401);
+    if (session.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
     const body = await c.req.json();
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
@@ -50,6 +52,9 @@ for (const table of ["entries", "documents"]) {
     return c.json(stored, 201);
   });
   app.delete(`/api/${table}/:id`, (c) => {
+    const token = c.req.header("authorization")?.replace("Bearer ", "");
+    const session = token ? db.prepare("SELECT role, expires_at FROM sessions WHERE token=?").get(token) : null;
+    if (!session || session.role === "viewer" || (session.expires_at && session.expires_at < Date.now())) return c.json({ error: "login required" }, 401);
     db.prepare(`DELETE FROM ${table} WHERE id=?`).run(c.req.param("id"));
     return c.json({ ok: true });
   });
