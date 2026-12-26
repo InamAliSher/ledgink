@@ -342,6 +342,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
         });
         localStorage.setItem(storageKey, json);
+        try { const snapKey = storageKey + ".snapshot"; const prev = localStorage.getItem(snapKey); if (!prev || Date.now() - (JSON.parse(prev).at ?? 0) > 3600000) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
         void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(new Date().toISOString());
