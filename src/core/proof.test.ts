@@ -33,3 +33,11 @@ describe("backup roundtrip exact",()=>{
   expect(back!.entries[0]?.lines[0]?.amountMinor).toBe(999n);
  });
 });
+
+describe("period lock proof",()=>{
+ it("locked date refused, next day posts",async()=>{
+  await expect(postEntry([],{id:"l1",idempotencyKey:"l1",date:"2026-12-23",currency:"PKR",lines:lines(100n),lockDate:"2026-12-23"})).rejects.toThrow(/Period locked/);
+  const ok=await postEntry([],{id:"l2",idempotencyKey:"l2",date:"2026-12-24",currency:"PKR",lines:lines(100n),lockDate:"2026-12-23"});
+  expect(ok.entry.seq).toBe(1);
+ });
+});
