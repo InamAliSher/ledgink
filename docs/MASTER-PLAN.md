@@ -62,3 +62,8 @@ Home, Banking, Sales, Purchases, Books, Settings. Current 13 nav items
 map into these six; no surface ships as a dead panel.
 Build order: split monolith and remove ts-nocheck, demo seed default,
 IndexedDB canonical, auto snapshot, DB invariants, work queue, bank rec v1.
+
+## P0 order
+Module locks, cash coding in bank triage, tie-out reports (trial balance
+equals balance sheet equals P&L retained), mobile contracts (360px, 48px
+targets, no overflow), backup zip dry-run restore before any release.
