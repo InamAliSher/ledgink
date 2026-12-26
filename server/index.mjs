@@ -8,7 +8,9 @@ import { hashPassword, verifyPassword } from "./password.mjs";
 
 const db = new DatabaseSync(process.env.LEDGINK_DB ?? "ledgink.db");
 db.exec(`PRAGMA journal_mode=WAL;
-CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT);
+CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT, owner TEXT);
+try { db.exec('ALTER TABLE entries ADD COLUMN owner TEXT'); } catch {}
+try { db.exec('ALTER TABLE documents ADD COLUMN owner TEXT'); } catch {}
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT, expires_at INTEGER);
@@ -16,6 +18,7 @@ try { db.exec('ALTER TABLE sessions ADD COLUMN expires_at INTEGER'); } catch {}
 CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(t):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
 app.post("/api/auth/register", async (c) => {
   const { name, password } = await c.req.json();
@@ -33,51 +36,46 @@ app.post("/api/auth/login", async (c) => {
   return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
 for (const table of ["entries", "documents"]) {
-  app.get(`/api/${table}`, (c) => c.json(db.prepare(`SELECT body FROM ${table}`).all()
-    .map((row) => JSON.parse(row.body))));
+  app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name).map((row)=>JSON.parse(row.body))); });
   app.post(`/api/${table}`, async (c) => {
     const token = c.req.header("authorization")?.replace("Bearer ", "");
-    const session = token ? db.prepare("SELECT role, expires_at FROM sessions WHERE token=?").get(token) : null;
-    if (!session || (session.expires_at && session.expires_at < Date.now())) return c.json({ error: "login required" }, 401);
+    const session = auth(c);
+    if (!session) return c.json({ error: "login required" }, 401);
     if (session.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
     const body = await c.req.json();
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
     if (table === "entries") {
-      db.prepare("INSERT OR REPLACE INTO entries VALUES (?,?,?)")
-        .run(id, JSON.stringify(stored), hash(JSON.stringify(stored)));
+      try{db.prepare("INSERT INTO entries VALUES (?,?,?,?)").run(id, JSON.stringify(stored), hash(JSON.stringify(stored)), session.name);}catch{return c.json({error:"entry exists, append-only"},409);}
     } else {
-      db.prepare("INSERT OR REPLACE INTO documents VALUES (?,?)").run(id, JSON.stringify(stored));
+      db.prepare("INSERT OR REPLACE INTO documents VALUES (?,?,?)").run(id, JSON.stringify(stored), session.name);
     }
     return c.json(stored, 201);
   });
   app.delete(`/api/${table}/:id`, (c) => {
-    const token = c.req.header("authorization")?.replace("Bearer ", "");
-    const session = token ? db.prepare("SELECT role, expires_at FROM sessions WHERE token=?").get(token) : null;
-    if (!session || session.role === "viewer" || (session.expires_at && session.expires_at < Date.now())) return c.json({ error: "login required" }, 401);
-    db.prepare(`DELETE FROM ${table} WHERE id=?`).run(c.req.param("id"));
+    const session = auth(c);
+    if (!session || session.role === "viewer") return c.json({ error: "login required" }, 401);
+    if (table === "entries") return c.json({ error: "entries are append-only" }, 403);
+    db.prepare(`DELETE FROM ${table} WHERE id=? AND owner=?`).run(c.req.param("id"), session.name);
     return c.json({ ok: true });
   });
 }
-app.get("/api/backup", (c) => c.json({
-  entries: db.prepare("SELECT body FROM entries").all().map((r) => JSON.parse(r.body)),
-  documents: db.prepare("SELECT body FROM documents").all().map((r) => JSON.parse(r.body)),
-}));
+app.get("/api/backup", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json({entries: db.prepare("SELECT body FROM entries WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body)), documents: db.prepare("SELECT body FROM documents WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body))}); });
 app.post("/api/restore", async (c) => {
+  const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"login required"},401);
   const bundle = await c.req.json();
   for (const entry of bundle.entries ?? []) {
-    db.prepare("INSERT OR REPLACE INTO entries VALUES (?,?,?)")
-      .run(entry.id ?? randomUUID(), JSON.stringify(entry), hash(JSON.stringify(entry)));
+    try{db.prepare("INSERT INTO entries VALUES (?,?,?,?)").run(entry.id ?? randomUUID(), JSON.stringify(entry), hash(JSON.stringify(entry)), s.name);}catch{}
   }
   for (const doc of bundle.documents ?? []) {
-    db.prepare("INSERT OR REPLACE INTO documents VALUES (?,?)")
-      .run(doc.id ?? randomUUID(), JSON.stringify(doc));
+    db.prepare("INSERT OR REPLACE INTO documents VALUES (?,?,?)").run(doc.id ?? randomUUID(), JSON.stringify(doc), s.name);
   }
   return c.json({ ok: true });
 });
 // Self-hosted relay: encrypted blobs only, server never sees plaintext
 // or passphrase. Envelope shape validated, content opaque.
 app.post("/api/sync/:room", async (c) => {
+  if(!auth(c)) return c.json({error:"login required"},401);
   const envelope = await c.req.json();
   if (envelope?.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher)
     return c.json({ error: "encrypted envelope required" }, 400);
@@ -85,9 +83,9 @@ app.post("/api/sync/:room", async (c) => {
     .run(c.req.param("room"), JSON.stringify(envelope));
   return c.json({ ok: true }, 201);
 });
-app.get("/api/sync/:room", (c) => c.json(
+app.get("/api/sync/:room", (c) => auth(c) ? c.json(
   db.prepare("SELECT envelope FROM sync_blobs WHERE room=? ORDER BY seq")
-    .all(c.req.param("room")).map((row) => JSON.parse(row.envelope))));
+    .all(c.req.param("room")).map((row) => JSON.parse(row.envelope))) : c.json({error:"login required"},401));
 app.use("/*", serveStatic({ root: "./dist" }));
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 8080) });
 console.log("Ledgink Hono SQLite server listening");
