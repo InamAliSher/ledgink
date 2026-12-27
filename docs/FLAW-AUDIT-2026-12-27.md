@@ -189,3 +189,8 @@ CI and CodeQL success, live asset matches dist.
 Contact, opening-balance, and stock fields now show visible labels,
 and stock buttons carry the SKU. Checks: 184 unit tests, screens and
 keyboard pass, CI and CodeQL success, live asset matches dist.
+
+Payroll CSV, journal CSV, and posted-entry search now show visible
+labels; empty journal import is disabled with a reason. Checks: 184
+unit tests, screens and keyboard pass, CI and CodeQL success, live
+asset matches dist.
