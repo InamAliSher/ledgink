@@ -185,3 +185,7 @@ matches dist.
 Document payment fields show visible labels and row actions carry the
 document number. Checks: 184 unit tests, screens and keyboard pass,
 CI and CodeQL success, live asset matches dist.
+
+Contact, opening-balance, and stock fields now show visible labels,
+and stock buttons carry the SKU. Checks: 184 unit tests, screens and
+keyboard pass, CI and CodeQL success, live asset matches dist.
