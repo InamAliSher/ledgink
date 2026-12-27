@@ -107,3 +107,11 @@ export function generateAccounts(count = 10_000): Account[] {
     role: roles[i % roles.length]!,
   }));
 }
+
+export const ACCOUNT_ROLE_LABELS: Record<string, string> = {
+  cash: "Cash", ar_control: "Receivables control", inventory: "Inventory",
+  fixed_asset: "Fixed asset", ap_control: "Payables control", liability: "Liability",
+  tax_payable: "Tax payable", equity: "Equity", retained_earnings: "Retained earnings",
+  revenue: "Revenue", expense: "Expense",
+};
+export const accountRoleLabel = (role: string) => ACCOUNT_ROLE_LABELS[role] ?? role;
