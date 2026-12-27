@@ -45,7 +45,8 @@
     "test:screens": "node tests/screens.mjs",
     "test:design": "node tests/design-shots.mjs",
     "check:notices": "node scripts/check-notices.mjs",
-    "check:readme": "node scripts/check-readme.mjs"
+    "check:readme": "node scripts/check-readme.mjs",
+    "check:resources": "node scripts/check-resources.mjs"
   },
   "type": "module",
   "version": "0.0.0",
