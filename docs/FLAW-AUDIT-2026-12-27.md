@@ -109,3 +109,7 @@ unit tests, lint 0, bundle within budget, screens and keyboard pass.
 Accessible-name spacing fixed for document add and due date, cashflow
 in/out/net/running, and contribution amount. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success.
+
+Budgets and projects now show visible field labels and spaced totals.
+Checks: 184 unit tests, lint 0, screens and keyboard pass, CI and
+CodeQL success.
