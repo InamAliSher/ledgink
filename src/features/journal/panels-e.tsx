@@ -53,6 +53,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
   const [principal, setPrincipal] = useState("");
   const [rate, setRate] = useState("");
   const [months, setMonths] = useState("");
+  const [lender, setLender] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let rows: LoanRow[] = [];
@@ -64,6 +65,8 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     <section aria-label="Loan amortisation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Loan amortisation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Loan lender" placeholder="Lender" value={lender}
+          onChange={(e) => setLender(e.target.value)} className={inputCls} />
         <input inputMode="decimal" autoComplete="off" aria-label="Loan principal" placeholder="Principal" value={principal}
           onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Loan annual rate percent" placeholder="Rate % p.a." value={rate}
@@ -71,6 +74,13 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
         <input inputMode="decimal" autoComplete="off" aria-label="Loan months" placeholder="Months" value={months}
           onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} />
       </div>
+      {rows.length > 0 && (
+        <p className="mt-2 text-sm text-ink-muted">
+          {lender.trim() ? `${lender.trim()} · ` : ""}{rows.length} payments · total{" "}
+          <span className="money">{money(rows.reduce((a, r) => a + r.paymentMinor, 0n))}</span>
+          {" · interest "}<span className="money">{money(rows.reduce((a, r) => a + r.interestMinor, 0n))}</span>
+        </p>
+      )}
       <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
         {rows.map((r) => (
           <li key={r.month} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
