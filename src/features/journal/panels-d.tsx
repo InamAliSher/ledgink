@@ -165,7 +165,8 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd }: {
         ))}
         <input aria-label="New company name" placeholder="New company" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!name.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onAdd(name)}>Add company</button>
       </div>
     </section>
