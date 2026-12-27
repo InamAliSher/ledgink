@@ -1,51 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t, type Locale } from "../../i18n/catalog";
+
 import { panelTitle } from "../../i18n/catalog";
-import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
-import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
-import type { PastePreview } from "../../core/paste";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
-import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
-import type { Account } from "../../core/accounts";
-import {
-  docBalance, docStatus, docTotal, type DocKind, type Document,
-} from "../../core/documents";
-import type { CountryPack } from "../../core/tax";
-import type { BankLine } from "../../core/bank";
-import { accountBalances as balancesOf } from "../../core/ledger";
-import { profitLoss as plOf } from "../../core/reports";
-import { inventoryValue, marginPercent, type InventoryItem, stockHistory } from "../../core/inventory";
-import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
-import { budgetRows, type Budget } from "../../core/budgets";
-import { projectTotals } from "../../core/projects";
-import { roleLabel, type Role } from "../../core/roles";
-import { activityCsv, auditCsv } from "../../core/audit-export";
-import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
-import { revaluations, type Revaluation } from "../../core/fx-revaluation";
-import { cashflowForecast } from "../../core/cashflow";
-import { documentMailto } from "../../core/email-draft";
-import { overdueInvoices, reminderMailto } from "../../core/reminders";
-import { amortisation, type LoanRow } from "../../core/loan";
-import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
-import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
-import { statement } from "../../core/statements";
-import { searchSku } from "../../core/sku-search";
-import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
-import { superGuarantee } from "../../core/super";
-import { taxBoxes } from "../../core/tax-worksheet";
-import { ublInvoice } from "../../core/ubl";
-import { peppolReadiness, peppolScore } from "../../core/peppol";
-import { saftXml } from "../../core/saft";
-import { parseReceiptText } from "../../core/receipt";
-import { suggestCategory } from "../../core/categorise";
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
+import { docTotal, type Document } from "../../core/documents";
+import type { CountryPack } from "../../core/tax";
+
+import { marginPercent, type InventoryItem } from "../../core/inventory";
+
 
 export function ChartImportPanel({ onImport }: { onImport: (text: string) => void }) {
   const [text, setText] = useState("");
@@ -61,7 +26,6 @@ export function ChartImportPanel({ onImport }: { onImport: (text: string) => voi
     </section>
   );
 }
-
 
 export function DemoSeedPanel({ hasEntries, onSeed }: {
   hasEntries: boolean; onSeed: () => void;
@@ -79,7 +43,6 @@ export function DemoSeedPanel({ hasEntries, onSeed }: {
     </section>
   );
 }
-
 
 export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
   chart: { code: string; name: string }[];
@@ -115,7 +78,6 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
   );
 }
 
-
 export function MileagePanel({ onPost }: {
   onPost: (employee: string, trip: string, km: string, rate: string) => void;
 }) {
@@ -144,7 +106,6 @@ export function MileagePanel({ onPost }: {
   );
 }
 
-
 export function ReceivingPanel({ documents, pack, currency, locale, onReceive }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   onReceive: (doc: Document) => void;
@@ -168,7 +129,6 @@ export function ReceivingPanel({ documents, pack, currency, locale, onReceive }:
     </section>
   );
 }
-
 
 export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice }: {
   items: InventoryItem[]; currency: CurrencyCode; locale: string;

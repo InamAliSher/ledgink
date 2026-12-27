@@ -1,27 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import { AriaSelect } from "../../ui/AriaSelect";
-import { useEffect, useMemo, useReducer, useRef, useState, type ComponentType, type Dispatch, type SetStateAction } from "react";
-import {
-  Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker,
-  DateSegment, Dialog, Heading, Label, Popover,
-} from "react-aria-components";
-import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
-import { initialJournal, journalReducer, validateLines, type JournalCommand, type JournalLine } from "../../core/journal";
-import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
+
+import { type ComponentType, type Dispatch, type SetStateAction } from "react";
+
+import { parseMoney, type CurrencyCode } from "../../core/money";
+import { type JournalCommand, type JournalLine } from "../../core/journal";
+import { type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import {
-  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry as postEntryCore, postingProblems, reversalLines, type Attachment,
-  type EntryStatus, type PostedEntry,
-} from "../../core/ledger";
-import { COUNTRY_PACKS, computeTaxLines, packFor, type CountryPack } from "../../core/tax";
-import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
-import { deserializeState, serializeState } from "../../core/storage";
-import { idbLoad, idbSave } from "../../core/idb";
-import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-type PanelsModule = typeof import("./panels");
+import { postEntry as postEntryCore, type EntryStatus, type PostedEntry } from "../../core/ledger";
+import { type CountryPack } from "../../core/tax";
+
+import { parseDate, type CalendarDate } from "@internationalized/date";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { parseBankStatement } from "../../core/bank-formats";
-import { closingLines } from "../../core/reports";
+
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
@@ -40,16 +31,12 @@ import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
 import { makePayslip } from "../../core/payslip";
 import { superGuarantee, superLines } from "../../core/super";
-import { fxPaymentLines } from "../../core/fx";
-import { acquisitionLines } from "../../core/assets";
-import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
-import {
-  convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
-  type DocKind, type Document,
-} from "../../core/documents";
-import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
-import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 
+import { acquisitionLines } from "../../core/assets";
+
+import { convertDocument, nextDocNumber, type DocKind, type Document } from "../../core/documents";
+import { blank, type Col } from "./fixtures";
+import { type Locale } from "../../i18n/catalog";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type PanelComponent = ComponentType<any>;
@@ -129,16 +116,11 @@ export interface ScreenPanelsContext {
   InventoryPanel: PanelComponent;
   OpeningBalances: PanelComponent;
   PayrollPanel: PanelComponent;
-  WorkQueue: PanelComponent;
-  HelpDialog: PanelComponent;
-  PasteDialog: PanelComponent;
-  PostedEntries: PanelComponent;
-  ProofBar: PanelComponent;
   Reports: PanelComponent;
   TrialBalance: PanelComponent;
 }
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
-  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = ctx;
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance } = ctx;
   const postEntry: typeof postEntryCore = async (...args) => {
     if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
     return postEntryCore(...args);
