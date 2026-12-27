@@ -6,7 +6,7 @@ export function AriaSelect({ label, value, onChange, options, dark = false }: {
   options: { value: string; label: string }[];
 }) {
   return (
-    <Select aria-label={label} selectedKey={value}
+    <Select selectedKey={value}
       onSelectionChange={(key) => onChange(String(key))} className="inline-block">
       <Label className="sr-only">{label}</Label>
       <Button className={dark ? "rounded-md border border-[var(--hairline)] bg-[var(--sidebar-hover)] px-2 py-1 text-sm text-[var(--sidebar-text)]" : "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm"}>
