@@ -526,7 +526,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         Inventory <span className="font-normal text-ink-muted">value {money(inventoryValue(items))}</span>
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Quantities support three decimals. {lowStockItems(items).length
+        Weighted-average unit cost. Quantities support three decimals. {lowStockItems(items).length
           ? `Low stock: ${lowStockItems(items).map((i) => `${i.sku} (${i.quantity})`).join(", ")}`
           : "No low-stock items at 5 or fewer."}
       </p>
@@ -544,7 +544,11 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           Add item
         </button>
       </div>
-      <ul className="mt-2 space-y-1 text-sm">
+      <div className="mt-2 flex flex-wrap gap-x-3 border-b border-hairline pb-1 text-xs font-semibold text-ink-muted">
+        <span>SKU</span><span>Item</span><span>On hand · unit cost</span><span>Value</span>
+        <span className="ms-auto">Adjust / count</span>
+      </div>
+      <ul className="mt-1 space-y-1 text-sm">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span>
