@@ -144,14 +144,14 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
-            <span className="text-ink-muted">cost <span className="money">{money(item.unitCostMinor)}</span></span>
-            <span>price <span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : "not set"}</span></span>
+            <span className="text-ink-muted">cost{" "}<span className="money">{money(item.unitCostMinor)}</span></span>
+            <span>price{" "}<span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : "not set"}</span></span>
             {marginPercent(item) !== null && <span className="text-proof-ok">margin {marginPercent(item)}%</span>}
             <span className="ms-auto flex items-center gap-1">
-              <input inputMode="decimal" autoComplete="off" aria-label={`Sale price ${item.sku}`} placeholder="Sale price"
+              <label className="text-xs">Sale price <input inputMode="decimal" autoComplete="off" aria-label={`Sale price ${item.sku}`} placeholder="Sale price"
                 value={prices[item.id] ?? ""}
                 onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+                className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
               <button aria-label={`Set price ${item.sku}`} className="text-xs underline" disabled={!prices[item.id]?.trim()} onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
               <button aria-label={`Invoice one ${item.sku} ${item.name}`} className="text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
                 onClick={() => onInvoice(item)}>Invoice one</button>
