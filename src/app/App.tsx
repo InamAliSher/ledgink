@@ -23,6 +23,10 @@ export function App() {
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
+    document.title = `Ledgink · ${section.charAt(0).toUpperCase() + section.slice(1)}`;
+    window.scrollTo({ top: 0 });
+  }, [section]);
+  useEffect(() => {
     const onHash = () => setSectionState(location.hash.replace("#/", "") || "dashboard");
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
