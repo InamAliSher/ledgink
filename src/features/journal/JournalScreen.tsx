@@ -893,6 +893,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         <details className="relative">
           <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">More</summary>
           <div className="absolute start-0 z-20 sm:end-0 sm:start-auto mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
+            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">Backup</p>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={() => void restoreSnapshot()}>Restore hourly snapshot</button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
@@ -931,6 +932,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               <input type="file" className="sr-only" aria-label="Attach file" disabled={readOnly}
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.target.value = ""; }} />
             </label>
+            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">Period</p>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); }}>
               Lock period to journal date
