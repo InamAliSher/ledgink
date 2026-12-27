@@ -7,6 +7,8 @@ import type { PastePreview } from "../../core/paste";
 import { useState } from "react";
 
 import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
+import { closeChecklist, closeReady } from "../../core/close-checklist";
+import type { BankLine } from "../../core/bank";
 import type { Account } from "../../core/accounts";
 import { type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
@@ -179,9 +181,9 @@ function ReportRows({ lines, currency, locale }: {
   );
 }
 
-export function Reports({ entries, chart, currency, locale, documents, pack, today }: {
+export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today }: {
   entries: PostedEntry[]; chart: Account[]; currency: CurrencyCode; locale: string;
-  documents: Document[]; pack: CountryPack; today: string;
+  documents: Document[]; bankLines: BankLine[]; pack: CountryPack; today: string;
 }) {
   const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
   const [from, setFrom] = useState("");
@@ -197,6 +199,23 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
         <label>To / as at <input type="date" aria-label="Reports to date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>All dates</button>}
         <span className="text-ink-muted">Profit and loss uses the period. Balance sheet is as at the end date.</span>
+      </div>
+      <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Period close checklist</h2>
+        <ul className="mt-2 space-y-1 text-sm">
+          {closeChecklist(entries, documents, bankLines, pack, today).map((check) => (
+            <li key={check.label} className="flex gap-2">
+              <span aria-hidden>{check.ok ? "✓" : "○"}</span>
+              <span>{check.label}</span>
+              <span className="ms-auto text-ink-muted">{check.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm text-ink-muted">
+          {closeReady(closeChecklist(entries, documents, bankLines, pack, today))
+            ? "Ready to lock the period in Journal."
+            : "Clear the open items, then lock the period in Journal."}
+        </p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">

@@ -143,7 +143,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "reports") && (
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale}
-        documents={documents} pack={pack} today={journalDate.toString()} />
+        documents={documents} bankLines={bankLines} pack={pack} today={journalDate.toString()} />
       )}
       {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents key={section} initialKind={section === "bills" ? "bill" : section === "orders" ? "quote" : "invoice"} documents={documents} pack={pack} currency={currency} locale={locale}
