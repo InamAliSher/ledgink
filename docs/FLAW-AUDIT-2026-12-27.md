@@ -132,3 +132,6 @@ CodeQL success.
 
 Timesheet now shows visible field labels. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success.
+
+Recurring invoices now show visible field labels. Checks: 184 unit
+tests, screens and keyboard pass, CI and CodeQL success.
