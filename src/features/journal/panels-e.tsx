@@ -232,12 +232,15 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
       {link && !isSafePaymentLink(link) && (
         <p className="mt-1 text-sm text-proof-bad">Link must start with https://</p>
       )}
+      {!link && open.length > 0 && (
+        <p className="mt-1 text-xs text-ink-muted">Add your https payment link to enable copying.</p>
+      )}
       <ul className="mt-2 space-y-1 text-sm">
         {open.map((d) => (
           <li key={d.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
             <span className="money">{money(docBalance(d, pack))}</span>
-            <button className="ms-auto text-xs underline" disabled={!isSafePaymentLink(link)}
+            <button aria-label={`Copy payment request ${d.number}`} className="ms-auto text-xs underline disabled:opacity-50" disabled={!isSafePaymentLink(link)}
               onClick={() => {
                 void navigator.clipboard.writeText(paymentRequestText(d, pack, currency, locale, link));
                 setCopied(d.number);
