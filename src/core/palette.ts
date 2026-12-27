@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 export interface PaletteCommand { id: string; label: string; hint: string }
 export const PALETTE_COMMANDS: PaletteCommand[] = [
+  { id: "dashboard", label: "Dashboard", hint: "Work queue" },
   { id: "journal", label: "Journal", hint: "Entry grid" },
+  { id: "orders", label: "Quotes and orders", hint: "Orders" },
+  { id: "contacts", label: "Contacts", hint: "Customers and suppliers" },
+  { id: "bills", label: "Bills", hint: "Payables" },
+  { id: "payroll", label: "Payroll", hint: "Employees" },
+  { id: "assets", label: "Assets and loans", hint: "Depreciation" },
+  { id: "settings", label: "Settings", hint: "Backup and sync" },
   { id: "Documents", label: "Invoices and bills", hint: "Documents" },
   { id: "Bank reconciliation", label: "Bank reconciliation", hint: "Import and match" },
   { id: "Reports", label: "Reports", hint: "Trial balance, P&L" },
