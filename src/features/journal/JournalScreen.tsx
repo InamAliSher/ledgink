@@ -829,7 +829,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     <section aria-label={section === "journal" ? t(locale, "journalEntry") : section} className={`app-screen screen-${section} mx-auto max-w-6xl p-3 sm:p-6`}>
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : section.charAt(0).toUpperCase() + section.slice(1)}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : ({ orders: "Quotes & orders", assets: "Assets & loans", tax: "Tax & e-invoice", settings: "Settings & tools" } as Record<string, string>)[section] ?? section.charAt(0).toUpperCase() + section.slice(1)}</h1>
           <p className="text-sm text-ink-muted">{section === "journal"
             ? `${status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed${reversesSeq ? ` · reverses #${reversesSeq}` : ""} · ${mode === "edit" ? "Editing" : "Navigating"} row ${focus.r + 1}, ${COLS[focus.c]}`
             : "Local only · your books stay in this browser"}</p>
