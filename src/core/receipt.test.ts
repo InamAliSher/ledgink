@@ -14,3 +14,10 @@ describe("receipt guards", () => {
       .toEqual({ vendor: "City Supplies", date: "", total: "1180.00" });
   });
 });
+
+describe("receipt supplier label", () => {
+  it("reads labelled supplier over heading", () => {
+    expect(parseReceiptText("Tax Invoice\nSupplier: City Supplies\nDate: 2026-12-24\nGrand total 1,180.00").vendor)
+      .toBe("City Supplies");
+  });
+});
