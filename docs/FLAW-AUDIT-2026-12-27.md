@@ -4,3 +4,5 @@ Open: ScreenPanels ts-nocheck untyped ctx (670 lines, many implicit any), demo s
 Plan: flaws first, design audit dark/light, redesign, rerun audit, fix all, manual browser every option.
 
 Board: internal Muse board decides, developer implements best, reports each step.
+
+27 Dec checks: 13 screens pass, a11y clean dark RTL + playground.
