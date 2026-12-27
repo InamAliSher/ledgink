@@ -8,23 +8,32 @@ export interface FixedAsset {
   costMinor: bigint;
   lifeYears: number;
   monthsDepreciated: number;
+  salvageMinor?: bigint | undefined;
 }
 
+const totalMonths = (asset: FixedAsset) => Math.max(1, Math.round(asset.lifeYears * 12));
+const salvage = (asset: FixedAsset) => asset.salvageMinor ?? 0n;
+const depreciable = (asset: FixedAsset) => asset.costMinor > salvage(asset)
+  ? asset.costMinor - salvage(asset) : 0n;
 export function monthlyDepreciation(asset: FixedAsset): bigint {
-  const months = BigInt(Math.max(1, Math.round(asset.lifeYears * 12)));
-  return asset.costMinor / months;
+  return depreciable(asset) / BigInt(totalMonths(asset));
 }
 
 export function bookValue(asset: FixedAsset): bigint {
-  const accumulated = monthlyDepreciation(asset) * BigInt(asset.monthsDepreciated);
+  const monthsDone = Math.min(asset.monthsDepreciated, totalMonths(asset));
+  const accumulated = monthsDone >= totalMonths(asset)
+    ? depreciable(asset)
+    : monthlyDepreciation(asset) * BigInt(monthsDone);
   const value = asset.costMinor - accumulated;
-  return value > 0n ? value : 0n;
+  return value > salvage(asset) ? value : salvage(asset);
 }
 
 export function depreciationLines(asset: FixedAsset, newId: () => string): JournalLine[] {
-  if (bookValue(asset) <= 0n) throw new Error("Asset is fully depreciated");
-  const amount = monthlyDepreciation(asset);
-  const capped = amount > bookValue(asset) ? bookValue(asset) : amount;
+  const remaining = bookValue(asset) - salvage(asset);
+  if (remaining <= 0n) throw new Error("Asset is fully depreciated");
+  const lastMonth = asset.monthsDepreciated >= totalMonths(asset) - 1;
+  const amount = lastMonth ? remaining : monthlyDepreciation(asset);
+  const capped = amount > remaining ? remaining : amount;
   return [
     { id: newId(), account: "5500 Depreciation", description: `Depreciation ${asset.name}`, amountMinor: capped },
     { id: newId(), account: "1510 Accumulated depreciation", description: `Depreciation ${asset.name}`, amountMinor: -capped },
