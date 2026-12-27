@@ -182,7 +182,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   return (
     <section aria-label="Recurring invoices" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only.</p>
+      <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only. Add needs contact, amount and interval.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Recurring contact" placeholder="Contact" value={contact}
           onChange={(e) => setContact(e.target.value)} className={inputCls} />
@@ -192,7 +192,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
           onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
           Generate due drafts
@@ -204,7 +204,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
             <span>{r.contact} · {r.description}</span>
             <span className="money">{money(r.amountMinor)}</span>
             <span className="text-ink-muted">every {r.intervalDays} days · next {r.nextDate}</span>
-            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+            <button aria-label={`Remove recurring ${r.contact} ${r.description}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
           </li>
         ))}
       </ul>
