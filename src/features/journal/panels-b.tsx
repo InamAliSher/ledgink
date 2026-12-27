@@ -91,10 +91,14 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
           onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-36`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Exchange rate" placeholder="Rate to base" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
           Add {kind}
         </button>
+        {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
+          <span className="text-xs text-ink-muted">Add a contact and an amount first.</span>
+        )}
       </div>
       <div aria-label="Live preview" className="mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{kind} preview</p>
