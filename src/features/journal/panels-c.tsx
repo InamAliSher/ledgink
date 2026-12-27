@@ -29,10 +29,10 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
         CSV: employee, gross, {terms.tax}, {terms.contribution}, net. Gross must equal tax + net; the contribution is on top.
       </p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
-        <textarea aria-label="Payroll CSV" rows={3} value={text}
+        <label className="w-full max-w-xl text-sm">Payroll CSV <textarea aria-label="Payroll CSV" rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={`Employee,Gross,Tax,${terms.contribution},Net\nAyesha,200000,30000,22000,170000`}
-          className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+          className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <label className="text-sm">Pay period
           <input type="month" aria-label="Pay period" value={period} onChange={(e) => setPeriod(e.target.value)}
             className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
