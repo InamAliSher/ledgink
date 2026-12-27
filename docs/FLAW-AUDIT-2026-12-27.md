@@ -198,3 +198,7 @@ asset matches dist.
 SAF-T export now has From/To period controls, an in-period count, and
 invalid-range blocking. Checks: 184 unit tests, screens and keyboard
 pass, CI and CodeQL success, live asset matches dist.
+
+Tax worksheet now shows the in-period entry count and warns on an
+invalid date range. Checks: 184 unit tests, screens and keyboard
+pass, CI and CodeQL success, live asset matches dist.
