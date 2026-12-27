@@ -8,7 +8,7 @@ export function AriaSelect({ label, value, onChange, options, dark = false }: {
   return (
     <Select selectedKey={value}
       onSelectionChange={(key) => onChange(String(key))} className="inline-block">
-      <Label className="sr-only">{label}</Label>
+      <Label className={dark ? "sr-only" : "mb-0.5 block text-xs text-ink-muted"}>{label}</Label>
       <Button className={dark ? "rounded-md border border-[var(--hairline)] bg-[var(--sidebar-hover)] px-2 py-1 text-sm text-[var(--sidebar-text)]" : "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm"}>
         <SelectValue />
         <span aria-hidden="true"> ▾</span>
