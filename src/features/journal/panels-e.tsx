@@ -236,7 +236,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
             </button>
           </li>
         ))}
-        {open.length === 0 && <li className="text-ink-muted">No open invoices.</li>}
+        {open.length === 0 && <li className="text-ink-muted">No posted unpaid invoices. Draft invoices appear here after posting.</li>}
       </ul>
     </section>
   );
