@@ -94,7 +94,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
-          Add {kind}
+          Add{" "}{kind}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
           <span className="text-xs text-ink-muted">Add a contact and an amount first.</span>
