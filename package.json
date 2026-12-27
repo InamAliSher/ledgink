@@ -42,7 +42,8 @@
     "lint": "oxlint src tests scripts",
     "check:links": "node scripts/check-links.mjs",
     "test:e2e": "node tests/e2e.mjs && npm run test:keyboard",
-    "test:screens": "node tests/screens.mjs"
+    "test:screens": "node tests/screens.mjs",
+    "test:design": "node tests/design-shots.mjs"
   },
   "type": "module",
   "version": "0.0.0",

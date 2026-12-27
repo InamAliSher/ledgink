@@ -77,3 +77,14 @@ playground while CSS carries shell animation under the bundle budget.
 Next legs resource use: Hono and Node SQLite for server, inventory
 FIFO and payroll starters from accounting digs, UBL validator from
 Peppol dig, virtual window from performance dig.
+
+
+## 27 December master programme
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| clean-code + debugging-pro skills | Removed duplicated restore setters; typed ScreenPanels context | Backup/IndexedDB restore now applies budgets, projects, role, bank rules and recurring invoices; project tagging crash fixed |
+| testing-pro + Playwright verification | Seeded screen assertions, 360px overflow, light/dark screenshots | Dashboard, bank, reports and tax prove non-zero demo values; design captures are hash-distinct |
+| impeccable + taste-skill + modern-web-guidance | Separate light/dark sidebar, brass, demo and card-shadow tokens; colour-scheme per theme | Light is warm paper, dark is deep ink, controls match the active theme |
+| security-audit + OWASP guidance | Server auth, owner scope, append-only entries, hashed session tokens, login rate limit | Earlier roast security gaps closed and covered by server checks |
+| humanizer | README, audit and UI wording | Plain labels, no filing or sync claims beyond what is built |
