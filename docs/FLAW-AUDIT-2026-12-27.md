@@ -119,3 +119,6 @@ tests, screens and keyboard pass, CI and CodeQL success.
 
 Assets, contacts and chart now show visible field labels. Checks: 184
 unit tests, screens and keyboard pass, CI and CodeQL success.
+
+Loans now show visible field labels. Checks: 184 unit tests, screens
+and keyboard pass, CI and CodeQL success.
