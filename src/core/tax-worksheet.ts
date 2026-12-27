@@ -5,9 +5,10 @@ export interface TaxBoxes {
   outputTaxMinor: bigint; inputTaxMinor: bigint; netTaxMinor: bigint;
   wagesMinor: bigint; withholdingMinor: bigint;
 }
-export function taxBoxes(entries: readonly PostedEntry[], codes: string[]): TaxBoxes {
+export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from = "", to = ""): TaxBoxes {
   let sales = 0n, purchases = 0n, output = 0n, input = 0n, wages = 0n, withholding = 0n;
   for (const entry of entries) {
+    if ((from && entry.date < from) || (to && entry.date > to)) continue;
     const coded = entry.lines.some((l) => l.taxCode && codes.includes(l.taxCode));
     for (const line of entry.lines) {
       if (line.taxCode && codes.includes(line.taxCode) && !line.isTaxLine) {
