@@ -63,7 +63,10 @@ export function App() {
     if (id === "urdu") { setLocale((v) => v === "ur-PK" ? "en-AU" : "ur-PK"); return; }
     setRoute("journal");
     const map: Record<string, string> = {
-      journal: "journal", Documents: "invoices", "Bank reconciliation": "bank",
+      dashboard: "dashboard", journal: "journal", orders: "orders",
+      contacts: "contacts", bills: "bills", payroll: "payroll",
+      assets: "assets", settings: "settings",
+      Documents: "invoices", "Bank reconciliation": "bank",
       Reports: "reports", Inventory: "inventory", "Price list": "inventory",
       "Barcode SKU search": "inventory", "BAS worksheet (AU)": "tax",
       "E-invoice UBL export": "tax", "Receipt OCR draft": "bills",
@@ -148,7 +151,7 @@ export function App() {
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
             </button>
-            <details className="relative">
+            <details className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
                 <Plus aria-hidden size={15} /> Create
               </summary>
@@ -216,12 +219,12 @@ export function App() {
       )}
 </main>
         <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] py-2 text-[var(--sidebar-muted)] md:hidden">
-          {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Tools"]] as const).map(([id, label]) => {
+          {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Settings"]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (
               <button key={id} aria-current={section === id ? "page" : undefined}
                 onClick={() => { setRoute("journal"); setSection(id); }}
-                className={`flex min-w-14 flex-col items-center gap-0.5 text-[11px] ${section === id ? "font-semibold text-white" : ""}`}>
+                className={`flex min-w-14 flex-col items-center gap-0.5 text-[11px] ${section === id ? "font-semibold text-[var(--sidebar-text)]" : ""}`}>
                 <Icon aria-hidden size={19} strokeWidth={1.8} className={section === id ? "text-[var(--brass)]" : ""} />
                 {label}
               </button>
