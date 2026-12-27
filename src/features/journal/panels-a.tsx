@@ -49,7 +49,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{entry.attachments.length} attachment{entry.attachments.length > 1 ? "s" : ""}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
                 <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
-                <button className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>Reverse</button>
+                <button aria-label={`Reverse entry ${entry.seq}`} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>Reverse</button>
               </li>
             ))}
           </ul>
