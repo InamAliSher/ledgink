@@ -141,3 +141,7 @@ screens and keyboard pass, CI and CodeQL success.
 
 Statement preview and print buttons now carry contact context. Checks:
 184 unit tests, screens and keyboard pass, CI and CodeQL success.
+
+Chart import now shows a visible label, labelled example and empty
+disabled state. Checks: 184 unit tests, screens and keyboard pass, CI
+and CodeQL success.
