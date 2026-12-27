@@ -101,3 +101,7 @@ empty actions, migration example label, payroll claims and mileage,
 timesheet and loan button context. Checks: 184 unit tests, lint 0,
 links 42 files / 32 links / 0 problems, bundle 241.9KB gz of 350KB,
 screens and keyboard pass, CI and CodeQL success.
+
+Receipt draft, contribution post, barcode search, receiving and loan
+payment controls now carry context or disabled reasons. Checks: 184
+unit tests, lint 0, bundle within budget, screens and keyboard pass.
