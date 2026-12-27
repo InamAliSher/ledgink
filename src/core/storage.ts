@@ -184,6 +184,7 @@ export function deserializeState(json: string): SavedState | null {
             quantity: Number(i.quantity ?? 0),
             unitCostMinor: BigInt(String(i.unitCostMinor ?? "0")),
             salePriceMinor: i.salePriceMinor ? BigInt(String(i.salePriceMinor)) : undefined,
+            unit: typeof i.unit === "string" && i.unit ? i.unit : undefined,
           }))
         : [],
       assets: Array.isArray(raw.assets)
