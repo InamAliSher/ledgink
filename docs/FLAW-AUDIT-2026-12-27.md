@@ -135,3 +135,6 @@ screens and keyboard pass, CI and CodeQL success.
 
 Recurring invoices now show visible field labels. Checks: 184 unit
 tests, screens and keyboard pass, CI and CodeQL success.
+
+Payment link now shows a visible field label. Checks: 184 unit tests,
+screens and keyboard pass, CI and CodeQL success.
