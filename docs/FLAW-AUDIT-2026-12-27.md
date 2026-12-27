@@ -252,3 +252,4 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - Fixed: journal Remove column clipping, sidebar double highlight, Create menu persistence, City Supplies seeded as Supplier, disabled buttons now visibly disabled.
 - Checked in code: document Add reason, recurring due count, cashflow seeded January due dates (unit test), ytd/ABN strings absent. Treat remaining QA items as leads to verify live on a clean profile.
 - CI and CodeQL success verified for 9a262e4 on 28 Dec 2026. Erase-all-books wording not present in current code.
+- Accessibility recheck after visible dropdown labels, 28 Dec 2026: journal light, journal dark RTL, playground each 0 violations.
