@@ -667,7 +667,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <LeavePanel />
       )}
       {(section === "payroll") && (
-      <SuperPanel currency={currency} locale={locale}
+      <SuperPanel currency={currency} locale={locale} country={pack.country}
         onPost={(employee: string, earnings: string, rate: string) => {
           const parsed = parseMoney(earnings, currency);
           try {
