@@ -11,12 +11,12 @@ import { initialJournal, journalReducer, validateLines, type JournalLine } from 
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
-  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment,
+  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, verifyChain, type Attachment,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
-import { deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
+import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
@@ -310,6 +310,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       lines: state.lines, entries, accounts, recent, country, currency,
       date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
     });
+    const dryRun = deserializeState(json);
+    if (!dryRun || dryRun.entries.length !== entries.length) {
+      setAnnounce("Backup dry-run failed. Nothing was exported.");
+      return;
+    }
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -321,15 +326,25 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       localStorage.setItem("ledgink.lastExport", now);
       setLastExportAt(now);
     } catch { /* ignore */ }
-    setAnnounce("Backup exported");
+    setAnnounce(`Backup exported and dry-run verified: ${backupSummaryText(backupSummary(dryRun))}`);
   };
 
   const importBackup = (file: File) => {
     if (!canManage(role)) { setAnnounce("Only the owner can import a backup."); return; }
-    void file.text().then((text) => {
+    void file.text().then(async (text) => {
       const restored = deserializeState(text);
       if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
-      applyRestored(restored, `Backup imported: ${restored.entries.length} posted entries`);
+      const chain = await verifyChain(restored.entries);
+      if (!chain.ok) {
+        setAnnounce(`Backup refused: hash chain broken at entry ${chain.brokenAtSeq}`);
+        return;
+      }
+      const summary = backupSummaryText(backupSummary(restored));
+      if (!window.confirm(`Replace current books with this backup?\n${summary}\nHash chain verified.`)) {
+        setAnnounce("Backup import cancelled");
+        return;
+      }
+      applyRestored(restored, `Backup imported: ${summary}`);
     });
   };
   const exportEncryptedBooks = async (passphrase: string) => {
@@ -351,7 +366,13 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     const envelope = JSON.parse(await file.text()) as SyncEnvelope;
     const restored = deserializeState(await decryptSyncText(envelope, passphrase));
     if (!restored) throw new Error("That file is not a Ledgink sync file");
-    applyRestored(restored, `Encrypted books imported: ${restored.entries.length} posted entries`);
+    const chain = await verifyChain(restored.entries);
+    if (!chain.ok) throw new Error(`Sync file refused: hash chain broken at entry ${chain.brokenAtSeq}`);
+    const summary = backupSummaryText(backupSummary(restored));
+    if (!window.confirm(`Replace current books with these encrypted books?\n${summary}\nHash chain verified.`)) {
+      throw new Error("Encrypted import cancelled");
+    }
+    applyRestored(restored, `Encrypted books imported: ${summary}`);
   };
   const readOnly = status !== "draft";
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
