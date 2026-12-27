@@ -12,6 +12,7 @@ export interface InventoryItem {
   salePriceMinor?: bigint | undefined;
   unit?: string | undefined;
   category?: string | undefined;
+  location?: string | undefined;
 }
 
 /** Quantities carry at most three decimals (kg, litres, hours of stock). */
