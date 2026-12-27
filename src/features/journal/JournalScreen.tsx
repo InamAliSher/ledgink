@@ -411,7 +411,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
     await applyEncryptedEnvelope(await pullRelay(server, token), passphrase);
   };
-  const readOnly = status !== "draft";
+  const readOnly = status !== "draft" || !canPost(role);
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
 
@@ -621,7 +621,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   const startEdit = (initial?: string) => {
-    if (readOnly) { setAnnounce("Posted entries are read-only. Reverse to correct."); return; }
+    if (readOnly) { setAnnounce(!canPost(role) ? "Viewer role is read-only. Switch role in Settings to edit." : "Posted entries are read-only. Reverse to correct."); return; }
     const line = lines[focus.r];
     if (!line) return;
     editStartedAt.current = performance.now();
@@ -726,7 +726,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     const line = lines[focus.r];
     // Shortcuts bind on event.code, never event.key (Urdu/Arabic layouts).
     if (readOnly && !(e.code.startsWith("Arrow") || e.code === "Tab" || e.code === "F8" || (e.shiftKey && e.code === "Slash"))) {
-      if (e.key.length === 1 || e.code === "Enter" || e.code === "Delete") setAnnounce("Posted entries are read-only. Reverse to correct.");
+      if (e.key.length === 1 || e.code === "Enter" || e.code === "Delete") setAnnounce(!canPost(role) ? "Viewer role is read-only. Switch role in Settings to edit." : "Posted entries are read-only. Reverse to correct.");
       return;
     }
     if (e.altKey && e.code === "KeyT") { e.preventDefault(); addTaxLines(); return; }
