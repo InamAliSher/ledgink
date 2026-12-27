@@ -35,9 +35,9 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
             }}>Verify hash chain</button>
             {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
-            <input aria-label="Search posted entries" placeholder="Search account, description, date"
+            <label className="ms-auto text-sm">Search <input aria-label="Search posted entries" placeholder="Search account, description, date"
               value={query} onChange={(e) => setQuery(e.target.value)}
-              className="ms-auto rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+              className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
           </div>
           <ul className="mt-2 space-y-1 text-sm">
             {visible.map((entry) => (

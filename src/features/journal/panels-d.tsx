@@ -136,11 +136,12 @@ export function ImportJournalPanel({ onImport }: {
       <p className="mt-1 text-sm text-ink-muted">
         Paste a journal CSV export. It loads as a draft for review; nothing posts silently.
       </p>
-      <textarea aria-label="Journal CSV" value={text} onChange={(e) => setText(e.target.value)}
+      <label className="mt-2 block text-sm">Journal CSV <textarea aria-label="Journal CSV" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder="Date,Account,Description,Debit,Credit"
-        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
-      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
+      <button disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
         onClick={() => onImport(text)}>Load as draft</button>
+      {!text.trim() && <span className="ms-2 text-xs text-ink-muted">Paste a journal CSV first.</span>}
     </section>
   );
 }
