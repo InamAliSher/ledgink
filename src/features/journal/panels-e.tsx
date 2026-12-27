@@ -187,14 +187,14 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
       <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only. Add needs contact, amount and interval.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Recurring contact" placeholder="Contact" value={contact}
-          onChange={(e) => setContact(e.target.value)} className={inputCls} />
-        <input aria-label="Recurring description" placeholder="Description" value={description}
-          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Recurring amount" placeholder="Amount" value={amount}
-          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
-          onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} />
+        <label className="text-sm">Contact <input aria-label="Recurring contact" placeholder="Contact" value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Description <input aria-label="Recurring description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Recurring amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-sm">Every days <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
+          onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
