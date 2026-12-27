@@ -393,21 +393,6 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         </p>
       </section>
       )}
-      {(section === "tax") && (
-      <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
-        onPost={(rows: Revaluation[], rate: string) => {
-          if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
-          void postEntry(entries, {
-            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
-            date: journalDate.toString(), lockDate, currency,
-            lines: revaluationLines(rows, rate, uuidv7),
-          }).then(({ entry }) => {
-            setEntries((prev) => [...prev, entry]);
-            setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
-            record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
-          }).catch((err: Error) => setAnnounce(err.message));
-        }} />
-      )}
       {(section === "dashboard" || section === "reports") && (
       <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       )}
@@ -714,6 +699,21 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "tax") && (
       <SaftPanel accounts={accounts} entries={entries} currency={currency} />
+      )}
+      {(section === "tax") && (
+      <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
+        onPost={(rows: Revaluation[], rate: string) => {
+          if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: revaluationLines(rows, rate, uuidv7),
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
+            record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
+          }).catch((err: Error) => setAnnounce(err.message));
+        }} />
       )}
       {(section === "bills") && (
       <ReceiptPanel onDraft={(vendor: string, total: string, date: string) => {
