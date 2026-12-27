@@ -148,3 +148,6 @@ and CodeQL success.
 
 Expense claims now show visible field labels. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success.
+
+Mileage now shows visible field labels. Checks: 184 unit tests, screens
+and keyboard pass, CI and CodeQL success.
