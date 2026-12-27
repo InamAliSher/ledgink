@@ -173,3 +173,7 @@ asset matches dist.
 UBL export now shows visible field labels. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success, live asset matches
 dist.
+
+Peppol, receipt, and bank-description fields now show visible labels.
+Checks: 184 unit tests, screens and keyboard pass, CI and CodeQL
+success, live asset matches dist.
