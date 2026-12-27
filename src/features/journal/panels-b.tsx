@@ -269,10 +269,10 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
                 {" · "}owed{" "}<span className="money">{money(openFor(c, "bill"))}</span>
               </span>
               <span className="flex w-full flex-wrap gap-1">
-                <input aria-label={`Email for ${c}`} placeholder="Email" value={contactDetails[c]?.email ?? ""}
-                  onChange={(e) => onContactDetail?.(c, "email", e.target.value)} className={`${inputCls} text-xs`} />
-                <input aria-label={`Phone for ${c}`} placeholder="Phone" value={contactDetails[c]?.phone ?? ""}
-                  onChange={(e) => onContactDetail?.(c, "phone", e.target.value)} className={`${inputCls} text-xs`} />
+                <label className="text-xs">Email <input aria-label={`Email for ${c}`} placeholder="Email" value={contactDetails[c]?.email ?? ""}
+                  onChange={(e) => onContactDetail?.(c, "email", e.target.value)} className={`${inputCls} text-xs`} /></label>
+                <label className="text-xs">Phone <input aria-label={`Phone for ${c}`} placeholder="Phone" value={contactDetails[c]?.phone ?? ""}
+                  onChange={(e) => onContactDetail?.(c, "phone", e.target.value)} className={`${inputCls} text-xs`} /></label>
                 <AriaSelect label={`Type for ${c}`} value={contactDetails[c]?.kind ?? "customer"}
                   onChange={(value) => onContactDetail?.(c, "kind", value)}
                   options={[{ value: "customer", label: "Customer" }, { value: "supplier", label: "Supplier" }, { value: "both", label: "Both" }]} />
@@ -528,9 +528,9 @@ export function OpeningBalances({ chart, onPost }: {
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: "Choose account" },
                 ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-            <input aria-label={`Opening amount ${i + 1}`} placeholder="Signed amount" value={row.amount}
+            <label className="text-sm">Amount <input aria-label={`Opening amount ${i + 1}`} placeholder="Signed amount" value={row.amount}
               onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
-              className={`${inputCls} w-36`} />
+              className={`${inputCls} w-36`} /></label>
           </div>
         ))}
       </div>
@@ -605,18 +605,18 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
             <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} on hand · {money(item.unitCostMinor)} each</span>
             <span className="money">{money(inventoryValue([item]))}</span>
             <span className="ms-auto flex items-center gap-1">
-              <input aria-label={`Adjust quantity ${item.sku}`} placeholder="+5 or -3"
+              <label className="text-xs">Adjust <input aria-label={`Adjust quantity ${item.sku}`} placeholder="+5 or -3"
                 value={deltas[item.id] ?? ""}
                 onChange={(e) => setDeltas((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-              <button disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
+                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
+              <button aria-label={`Adjust stock ${item.sku}`} disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
                 Adjust stock
               </button>
-              <input aria-label={`Counted quantity ${item.sku}`} placeholder="Counted"
+              <label className="text-xs">Counted <input aria-label={`Counted quantity ${item.sku}`} placeholder="Counted"
                 value={counts[item.id] ?? ""}
                 onChange={(e) => setCounts((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-              <button disabled={!(counts[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onCount(item, counts[item.id] ?? "")}>
+                className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
+              <button aria-label={`Stock count ${item.sku}`} disabled={!(counts[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onCount(item, counts[item.id] ?? "")}>
                 Stock count
               </button>
             </span>
