@@ -88,3 +88,6 @@ Peppol dig, virtual window from performance dig.
 | impeccable + taste-skill + modern-web-guidance | Separate light/dark sidebar, brass, demo and card-shadow tokens; colour-scheme per theme | Light is warm paper, dark is deep ink, controls match the active theme |
 | security-audit + OWASP guidance | Server auth, owner scope, append-only entries, hashed session tokens, login rate limit | Earlier roast security gaps closed and covered by server checks |
 | humanizer | README, audit and UI wording | Plain labels, no filing or sync claims beyond what is built |
+| accounting workflow digs | Bank cash coding, reconciliation summary, period close checklist and lock | Unmatched bank lines code and post in place; reports lock the period |
+| exact-money practice | Bigint parsing in loans, super, UBL, SAF-T, document preview | No float money in those paths; beyond-float totals render exact |
+| accessibility practice | Palette arrow keys, viewer read-only grid, plain labels | Keyboard selection visible; viewer cannot edit journal |
