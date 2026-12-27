@@ -449,7 +449,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   return (
     <section aria-label="Work queue" className="mt-4">
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
-        {([["Cash at bank", money(cash)], ["Net profit", money(profit)],
+        {([[`Cash at bank (${currency})`, money(cash)], [`Net profit (${currency})`, money(profit)],
           ["Overdue invoices", overdue.length ? String(overdue.length) : "None"],
           ["Posted entries", String(entries.length)]] as [string, string][]).map(([label, value]) => (
           <div key={label} className="bg-paper-raised px-4 py-3">
