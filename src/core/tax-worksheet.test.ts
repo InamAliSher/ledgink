@@ -38,3 +38,15 @@ describe("fbr summary", () => {
     expect(taxBoxes([sale], ["GST18"]).netTaxMinor).toBe(18000n);
   });
 });
+
+describe("tax period", () => {
+  it("filters entries by inclusive dates", () => {
+    const make = (date: string) => ({ date, lines: [
+      { account: "4000 Sales", description: "", amountMinor: -10000n, taxCode: "GST" },
+      { account: "2100 Tax payable", description: "GST", amountMinor: -1800n, taxCode: "GST", isTaxLine: true },
+    ] }) as never;
+    const jan = make("2026-01-15"); const feb = make("2026-02-15");
+    expect(taxBoxes([jan, feb], ["GST"], "2026-02-01", "2026-02-28").outputTaxMinor).toBe(1800n);
+    expect(taxBoxes([jan, feb], ["GST"]).outputTaxMinor).toBe(3600n);
+  });
+});
