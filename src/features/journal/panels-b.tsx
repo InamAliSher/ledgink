@@ -20,9 +20,9 @@ import { inventoryValue, lowStockItems, type InventoryItem, stockHistory } from 
 import { documentMailto } from "../../core/email-draft";
 
 
-export function Documents({ documents, pack, currency, locale, contacts, initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
+export function Documents({ documents, pack, currency, locale, contacts, company = "", initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
-  contacts: string[]; initialKind?: DocKind;
+  contacts: string[]; company?: string; initialKind?: DocKind;
   onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
   onPost: (doc: Document) => void;
   onCreditNote: (doc: Document) => void;
@@ -119,7 +119,7 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
               <span className="money float-end">{money(totals.totalMinor)}</span></p>
             {totals.invalid && <p className="text-warning">Check amounts: one line is not a valid amount.</p>}
             <p className="text-xs text-ink-muted">
-              Number assigned on save · issued today · due in 30 days
+              {company ? `From ${company} · ` : ""}Number assigned on save · issued today · due in 30 days
             </p>
           </div> ); })()}
       </div>
