@@ -1,51 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t, type Locale } from "../../i18n/catalog";
+
 import { panelTitle } from "../../i18n/catalog";
-import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
-import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
-import type { PastePreview } from "../../core/paste";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+import { type PostedEntry } from "../../core/ledger";
+
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
-import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
+
 import type { Account } from "../../core/accounts";
-import {
-  docBalance, docStatus, docTotal, type DocKind, type Document,
-} from "../../core/documents";
+import { docBalance, docStatus, docTotal, type DocKind, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 import type { BankLine } from "../../core/bank";
 import { accountBalances as balancesOf } from "../../core/ledger";
 import { profitLoss as plOf } from "../../core/reports";
-import { inventoryValue, marginPercent, type InventoryItem, stockHistory } from "../../core/inventory";
-import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
-import { budgetRows, type Budget } from "../../core/budgets";
-import { projectTotals } from "../../core/projects";
-import { roleLabel, type Role } from "../../core/roles";
-import { activityCsv, auditCsv } from "../../core/audit-export";
-import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
-import { revaluations, type Revaluation } from "../../core/fx-revaluation";
-import { cashflowForecast } from "../../core/cashflow";
-import { documentMailto } from "../../core/email-draft";
-import { overdueInvoices, reminderMailto } from "../../core/reminders";
-import { amortisation, type LoanRow } from "../../core/loan";
-import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
-import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
-import { statement } from "../../core/statements";
-import { searchSku } from "../../core/sku-search";
-import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
-import { superGuarantee } from "../../core/super";
-import { taxBoxes } from "../../core/tax-worksheet";
-import { ublInvoice } from "../../core/ubl";
-import { peppolReadiness, peppolScore } from "../../core/peppol";
-import { saftXml } from "../../core/saft";
-import { parseReceiptText } from "../../core/receipt";
-import { suggestCategory } from "../../core/categorise";
+import { inventoryValue, type InventoryItem, stockHistory } from "../../core/inventory";
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
+import { documentMailto } from "../../core/email-draft";
+
 
 export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
@@ -237,7 +208,6 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   );
 }
 
-
 export function ContactsChart({ contacts, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
   contacts: string[]; documents: Document[]; pack: CountryPack;
   currency: CurrencyCode; locale: string; chart: Account[];
@@ -307,8 +277,6 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
   );
 }
 
-
-
 export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: {
   lines: BankLine[]; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
@@ -365,8 +333,6 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
     </section>
   );
 }
-
-
 
 export function WorkQueue({ entries, documents, bankLines, pack, currency, locale, chart, today }: {
   entries: PostedEntry[]; documents: Document[]; bankLines: BankLine[];
@@ -462,7 +428,6 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   );
 }
 
-
 export function OpeningBalances({ chart, onPost }: {
   chart: Account[];
   onPost: (rows: { account: string; amount: string }[]) => void;
@@ -497,8 +462,6 @@ export function OpeningBalances({ chart, onPost }: {
     </section>
   );
 }
-
-
 
 export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdjust, onCount }: {
   items: InventoryItem[]; activity: { at: string; text: string }[]; currency: CurrencyCode; locale: string;

@@ -1,44 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-import { t, type Locale } from "../../i18n/catalog";
+
 import { panelTitle } from "../../i18n/catalog";
-import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
-import { accountBalances, verifyChain, type PostedEntry } from "../../core/ledger";
-import type { PastePreview } from "../../core/paste";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+import { accountBalances, type PostedEntry } from "../../core/ledger";
+
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
-import { accountLedger, agedPayables, agedReceivables, balanceSheet, profitLoss, reportCsv, taxSummary, type ReportLine } from "../../core/reports";
+import { agedPayables, agedReceivables, balanceSheet, profitLoss, taxSummary } from "../../core/reports";
 import type { Account } from "../../core/accounts";
-import {
-  docBalance, docStatus, docTotal, type DocKind, type Document,
-} from "../../core/documents";
+import { docBalance, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
-import type { BankLine } from "../../core/bank";
-import { accountBalances as balancesOf } from "../../core/ledger";
-import { profitLoss as plOf } from "../../core/reports";
-import { inventoryValue, marginPercent, type InventoryItem, stockHistory } from "../../core/inventory";
-import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
-import { budgetRows, type Budget } from "../../core/budgets";
-import { projectTotals } from "../../core/projects";
-import { roleLabel, type Role } from "../../core/roles";
-import { activityCsv, auditCsv } from "../../core/audit-export";
-import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
-import { revaluations, type Revaluation } from "../../core/fx-revaluation";
-import { cashflowForecast } from "../../core/cashflow";
-import { documentMailto } from "../../core/email-draft";
-import { overdueInvoices, reminderMailto } from "../../core/reminders";
+
 import { amortisation, type LoanRow } from "../../core/loan";
 import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
 import { statement } from "../../core/statements";
-import { searchSku } from "../../core/sku-search";
-import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
-import { superGuarantee } from "../../core/super";
-import { taxBoxes } from "../../core/tax-worksheet";
-import { ublInvoice } from "../../core/ubl";
-import { peppolReadiness, peppolScore } from "../../core/peppol";
-import { saftXml } from "../../core/saft";
-import { parseReceiptText } from "../../core/receipt";
-import { suggestCategory } from "../../core/categorise";
 
 const companyKey = (name: string) => {
   try {
@@ -69,7 +45,6 @@ export function TimesheetPanel({ onCreate }: {
     </section>
   );
 }
-
 
 export function LoanPanel({ currency, locale, onPostPayment }: {
   currency: CurrencyCode; locale: string;
@@ -111,7 +86,6 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     </section>
   );
 }
-
 
 export function ReportPackPanel({ entries, chart, documents, pack, currency, locale }: {
   entries: PostedEntry[]; chart: Account[]; documents: Document[]; pack: CountryPack;
@@ -181,7 +155,6 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   );
 }
 
-
 export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRemove }: {
   list: RecurringInvoice[]; currency: CurrencyCode; locale: string;
   onAdd: (contact: string, description: string, amount: string, intervalDays: string) => void;
@@ -228,7 +201,6 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   );
 }
 
-
 export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
 }) {
@@ -269,7 +241,6 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   );
 }
 
-
 export function StatementPanel({ documents, pack, currency, locale, kind, title }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   kind: "invoice" | "bill"; title: string;
@@ -279,7 +250,6 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
   const [open, setOpen] = useState(false);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const s = contact ? statement(documents, pack, contact, kind) : null;
-  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{title}</h2>

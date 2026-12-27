@@ -2,18 +2,12 @@
 import { ScreenPanels } from "./ScreenPanels";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import {
-  Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker,
-  DateSegment, Dialog, Heading, Label, Popover,
-} from "react-aria-components";
+import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import {
-  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, verifyChain, type Attachment,
-  type EntryStatus, type PostedEntry,
-} from "../../core/ledger";
+import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, verifyChain, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
@@ -21,34 +15,24 @@ import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 type PanelsModule = typeof import("./panels");
-import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
-import { parseBankStatement } from "../../core/bank-formats";
+import { matchBankLines, type BankLine } from "../../core/bank";
+
 import { closingLines } from "../../core/reports";
-import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
-import { parsePayrollCsv, payrollLines } from "../../core/payroll";
-import { depreciationLines, type FixedAsset } from "../../core/assets";
+import { type InventoryItem } from "../../core/inventory";
+
+import { type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
 import { canManage, canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
-import { revaluationLines } from "../../core/fx-revaluation";
-import { parseJournalCsv } from "../../core/import-journal";
-import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
-import { loanPaymentLines } from "../../core/loan";
-import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
-import { parseChartCsv } from "../../core/chart-import";
+
+import { type RecurringInvoice } from "../../core/recurring";
+
 import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
-import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
-import { mileageAmountMinor, mileageLines } from "../../core/mileage";
-import { receivingLines } from "../../core/receiving";
-import { makePayslip } from "../../core/payslip";
-import { superGuarantee, superLines } from "../../core/super";
+
 import { fxPaymentLines } from "../../core/fx";
-import { acquisitionLines } from "../../core/assets";
+
 import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
-import {
-  convertDocument, docBalance, docPostingLines, nextDocNumber, paymentLines,
-  type DocKind, type Document,
-} from "../../core/documents";
+import { docBalance, docPostingLines, nextDocNumber, paymentLines, type DocKind, type Document } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 
@@ -1089,7 +1073,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );

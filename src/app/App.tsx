@@ -79,12 +79,6 @@ export function App() {
     root.classList.toggle("privacy-blur", privacy);
   }, [theme, density, dir, locale, privacy]);
 
-  const go = (next: Route) => {
-    const apply = () => { setRoute(next); location.hash = `/${next}`; };
-    // View Transitions for route swaps, with a plain fallback.
-    if (document.startViewTransition) document.startViewTransition(apply);
-    else apply();
-  };
 
   return (
     <>
