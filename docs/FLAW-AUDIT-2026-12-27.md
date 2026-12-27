@@ -29,3 +29,17 @@ pass over every option, docs/Wiki/Projects refresh.
 
 Human gates only: real-phone run, native Urdu review, trademark
 clearance/spend, bookkeeper keyboard timing.
+
+## Rerun audit, 27 Dec 2026 evening
+
+173 tests, keyboard, 13 seeded screens, 13 mobile screens, a11y
+clean, 8 light/dark design shots distinct, import guard clean, lint
+0 warnings, links 0 problems, notices current (166), bundle
+236.8KB gz of 350KB, CodeQL open alerts 0, CI/CodeQL green on
+recent mains. Manual demo QA flaws fixed: empty saved books seed,
+Create menu, document kind per screen, bank file picker, stale
+announcements cleared, dev-jargon settings text removed.
+
+Remaining: tax/payroll filing depth, authority validation for
+UBL/Peppol/SAF-T, OCR model, BYO-AI model, Projects board refresh.
+Human gates unchanged.
