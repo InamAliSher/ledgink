@@ -184,9 +184,11 @@ export function LeavePanel() {
           options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: t }))} />
         <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!employee.trim() || !hours.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => apply((b) => accrue(b, Number(hours)))}>Accrue</button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+        <button disabled={!employee.trim() || !hours.trim()}
+          className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => apply((b) => takeLeave(b, Number(hours)))}>Take leave</button>
       </div>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
