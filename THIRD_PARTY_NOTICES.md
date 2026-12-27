@@ -1,13 +1,15 @@
 # Third-party notices
 
-Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 110, Apache-2.0 33, MPL-2.0 13, OFL-1.1 3, 0BSD 1, BlueOak-1.0.0 1, ISC 1, BSD-3-Clause 1.
+Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 112, Apache-2.0 33, MPL-2.0 13, OFL-1.1 4, 0BSD 1, BlueOak-1.0.0 1, BSD-3-Clause 1, ISC 1.
 
 - @emnapi/core 1.11.3 — MIT
 - @emnapi/runtime 1.11.3 — MIT
 - @emnapi/wasi-threads 1.2.3 — MIT
 - @fontsource/ibm-plex-mono 5.3.2 — OFL-1.1
 - @fontsource/ibm-plex-sans 5.3.1 — OFL-1.1
+- @fontsource/noto-nastaliq-urdu 5.3.1 — OFL-1.1
 - @fontsource/noto-sans-arabic 5.3.1 — OFL-1.1
+- @hono/node-server 2.1.13 — MIT
 - @internationalized/date 3.12.4 — Apache-2.0
 - @internationalized/number 3.6.10 — Apache-2.0
 - @internationalized/string 3.2.10 — Apache-2.0
@@ -118,6 +120,7 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - framer-motion 15.0.3 — MIT
 - fsevents 2.3.3 — MIT
 - graceful-fs 4.2.12 — BlueOak-1.0.0
+- hono 5.0.5 — MIT
 - jiti 2.7.0 — MIT
 - lightningcss 1.33.0 — MPL-2.0
 - lightningcss-android-arm64 1.33.0 — MPL-2.0
@@ -158,7 +161,7 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - tinybench 6.2.6 — MIT
 - tinyexec 1.6.0 — MIT
 - tinyglobby 0.2.17 — MIT
-- tslib 2.8.1 — 0BSD
+- tslib 2.9.1 — 0BSD
 - tw-animate-css 1.5.0 — MIT
 - typescript 7.1.2 — Apache-2.0
 - use-sync-external-store 1.7.0 — MIT
