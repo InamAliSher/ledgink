@@ -38,9 +38,9 @@ export function TimesheetPanel({ onCreate }: {
           onChange={(e) => setContact(e.target.value)} className={inputCls} />
       </div>
       <textarea aria-label="Timesheet rows" value={text} onChange={(e) => setText(e.target.value)}
-        rows={4} placeholder={"Bookkeeping,7.5,2000"}
+        rows={4} placeholder={"Example: Bookkeeping,7.5,2000"}
         className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
-      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+      <button disabled={!contact.trim() || !text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
         onClick={() => onCreate(contact, text)}>Create invoice draft</button>
     </section>
   );
