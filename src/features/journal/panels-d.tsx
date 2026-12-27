@@ -81,9 +81,9 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
     <section aria-label="FX revaluation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("FX revaluation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Revaluation currency" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="New exchange rate" placeholder="New rate" value={rate}
-          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-32`} />
+        <label className="text-sm">Currency <input aria-label="Revaluation currency" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} /></label>
+        <label className="text-sm">New rate <input inputMode="decimal" autoComplete="off" aria-label="New exchange rate" placeholder="New rate" value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!rate.trim() || rows.length === 0}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onPost(rows, rate)}>Post revaluation</button>
@@ -93,7 +93,7 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
           <li key={r.doc.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>{r.doc.number} {r.doc.contact}</span>
             <span className={r.diffMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
-              {r.diffMinor < 0n ? "loss" : "gain"} <span className="money">{money(r.diffMinor)}</span></span>
+              {r.diffMinor < 0n ? "loss" : "gain"}{" "}<span className="money">{money(r.diffMinor)}</span></span>
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">Enter a new rate to preview open foreign documents.</li>}
