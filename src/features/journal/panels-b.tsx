@@ -20,9 +20,9 @@ import { inventoryValue, type InventoryItem, stockHistory } from "../../core/inv
 import { documentMailto } from "../../core/email-draft";
 
 
-export function Documents({ documents, pack, currency, locale, contacts, onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
+export function Documents({ documents, pack, currency, locale, contacts, initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
-  contacts: string[];
+  contacts: string[]; initialKind?: DocKind;
   onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
   onPost: (doc: Document) => void;
   onCreditNote: (doc: Document) => void;
@@ -30,7 +30,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   onVoidDraft: (doc: Document) => void;
   onPay: (doc: Document, amount: string, payRate?: string) => void;
 }) {
-  const [kind, setKind] = useState<DocKind>("invoice");
+  const [kind, setKind] = useState<DocKind>(initialKind);
   const [contact, setContact] = useState("");
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
@@ -39,15 +39,18 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
   const [docCurrency, setDocCurrency] = useState("");
   const [statusTab, setStatusTab] = useState("all");
   const [docSearch, setDocSearch] = useState("");
+  const sectionKinds: DocKind[] = initialKind === "bill" ? ["bill"]
+    : initialKind === "quote" ? ["quote", "so", "po"] : ["invoice"];
   const visibleDocs = documents.filter((doc) =>
-    (statusTab === "all" || docStatus(doc, pack) === statusTab)
+    sectionKinds.includes(doc.kind)
+    && (statusTab === "all" || docStatus(doc, pack) === statusTab)
     && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())));
   const [rate, setRate] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
-    <section aria-label="Invoices and bills" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{panelTitle("Invoices and bills")}</h2>
+    <section aria-label={initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : panelTitle("Invoices and bills")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <AriaSelect label="Document kind" value={kind}
           onChange={(value) => setKind(value as DocKind)}
@@ -73,6 +76,11 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
               value={line.taxCode || "none"}
               onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
               options={[{ value: "none", label: "No tax" }, ...pack.codes.map((c) => ({ value: c.code, label: c.code }))]} />
+            {docLines.length > 1 && (
+              <button className="rounded-md border border-hairline px-2 py-1 text-sm"
+                aria-label={`Remove line ${i + 1}`}
+                onClick={() => setDocLines((prev) => prev.filter((_, j) => j !== i))}>Remove line</button>
+            )}
           </span>
         ))}
         <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
@@ -101,7 +109,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
         </ul>
         <p className="mt-2 border-t border-hairline pt-2 text-sm">
           Total <span className="money float-end font-semibold">
-            {docLines.reduce((n, l) => n + (Number(l.amount) || 0), 0).toFixed(2)}
+            {docCurrency || currency} {docLines.reduce((n, l) => n + (Number(l.amount) || 0), 0).toFixed(2)}
           </span>
         </p>
       </div>
@@ -211,7 +219,7 @@ export function Documents({ documents, pack, currency, locale, contacts, onCreat
 }
 
 export function ContactsChart({ contacts, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
-  contacts: string[]; documents: Document[]; pack: CountryPack;
+  contacts: string[]; initialKind?: DocKind; documents: Document[]; pack: CountryPack;
   currency: CurrencyCode; locale: string; chart: Account[];
   onAddContact: (name: string) => void;
   onAddAccount: (code: string, name: string, role: string) => void;

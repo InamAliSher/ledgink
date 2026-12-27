@@ -144,7 +144,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         documents={documents} pack={pack} today={journalDate.toString()} />
       )}
       {(section === "invoices" || section === "bills" || section === "orders") && (
-      <Documents documents={documents} pack={pack} currency={currency} locale={locale}
+      <Documents key={section} initialKind={section === "bills" ? "bill" : section === "orders" ? "quote" : "invoice"} documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
         onConvert={(doc: Document) => {
           const converted = convertDocument(doc, documents, uuidv7(),
