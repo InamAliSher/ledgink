@@ -9,7 +9,7 @@ import { type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 
-import type { Account } from "../../core/accounts";
+import { accountRoleLabel, type Account } from "../../core/accounts";
 import { docBalance, docStatus, docTotal, type DocKind, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 import type { BankLine } from "../../core/bank";
@@ -32,6 +32,7 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
 }) {
   const [kind, setKind] = useState<DocKind>(initialKind);
   const [contact, setContact] = useState("");
+  const [search, setSearch] = useState("");
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const [payRates, setPayRates] = useState<Record<string, string>>({});
@@ -226,6 +227,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
   onToggleArchive: (code: string) => void;
 }) {
   const [contact, setContact] = useState("");
+  const [search, setSearch] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState("expense");
@@ -244,8 +246,10 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
           <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
             onClick={() => { onAddContact(contact); setContact(""); }}>Add contact</button>
         </div>
+        <input aria-label="Search contacts" placeholder="Search contacts" value={search}
+          onChange={(e) => setSearch(e.target.value)} className={`${inputCls} mt-2 w-full`} />
         <ul className="mt-2 space-y-1 text-sm">
-          {contacts.map((c) => (
+          {contacts.filter((c) => c.toLowerCase().includes(search.trim().toLowerCase())).map((c) => (
             <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span>{c}</span>
               <span className="ms-auto text-xs text-ink-muted">
@@ -255,6 +259,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
             </li>
           ))}
           {contacts.length === 0 && <li className="text-ink-muted">No contacts yet.</li>}
+          {contacts.length > 0 && !contacts.some((c) => c.toLowerCase().includes(search.trim().toLowerCase())) && <li className="text-ink-muted">No contacts match that search.</li>}
         </ul>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -266,7 +271,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
             onChange={(e) => setName(e.target.value)} className={inputCls} />
           <AriaSelect label="Account role" value={role} onChange={setRole}
             options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
-              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: r }))} />
+              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: accountRoleLabel(r) }))} />
           <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>Add account</button>
         </div>
@@ -275,7 +280,7 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
             <li key={a.code} className="flex items-center gap-3 border-t border-hairline py-1">
               <span className="font-mono text-xs">{a.code}</span>
               <span className={a.archived ? "text-ink-muted line-through" : ""}>{a.name}</span>
-              <span className="text-xs text-ink-muted">{a.role}</span>
+              <span className="text-xs text-ink-muted">{accountRoleLabel(a.role)}</span>
               <button className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
                 {a.archived ? "Restore" : "Archive"}
               </button>
