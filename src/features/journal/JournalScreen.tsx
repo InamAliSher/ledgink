@@ -11,6 +11,7 @@ import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reve
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { parseSnapshot, shouldSnapshot } from "../../core/snapshot";
+import { pullRelay, pushRelay } from "../../core/relay";
 import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
@@ -365,12 +366,15 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     }
     applyRestored(restored, `Hourly snapshot restored: ${summary}`);
   };
-  const exportEncryptedBooks = async (passphrase: string) => {
+  const encryptedEnvelope = async (passphrase: string) => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
       date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
     });
-    const envelope = await encryptSyncText(json, passphrase);
+    return encryptSyncText(json, passphrase);
+  };
+  const exportEncryptedBooks = async (passphrase: string) => {
+    const envelope = await encryptedEnvelope(passphrase);
     const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
@@ -380,8 +384,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce("Encrypted sync file downloaded");
   };
   const importEncryptedBooks = async (file: File, passphrase: string) => {
-    if (!canManage(role)) throw new Error("Only the owner can import encrypted books.");
     const envelope = JSON.parse(await file.text()) as SyncEnvelope;
+    await applyEncryptedEnvelope(envelope, passphrase);
+  };
+  const applyEncryptedEnvelope = async (envelope: SyncEnvelope, passphrase: string) => {
+    if (!canManage(role)) throw new Error("Only the owner can import encrypted books.");
     const restored = deserializeState(await decryptSyncText(envelope, passphrase));
     if (!restored) throw new Error("That file is not a Ledgink sync file");
     const chain = await verifyChain(restored.entries);
@@ -391,6 +398,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       throw new Error("Encrypted import cancelled");
     }
     applyRestored(restored, `Encrypted books imported: ${summary}`);
+  };
+
+  const pushEncryptedRelay = async (server: string, token: string, passphrase: string) => {
+    await pushRelay(server, token, await encryptedEnvelope(passphrase));
+    setAnnounce("Encrypted books pushed to relay");
+  };
+  const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
+    await applyEncryptedEnvelope(await pullRelay(server, token), passphrase);
   };
   const readOnly = status !== "draft";
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
@@ -1108,7 +1123,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );

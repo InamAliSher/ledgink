@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useState } from "react";
 
-export function SyncPanel({ onExport, onImport }: {
+export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay }: {
   onExport: (passphrase: string) => Promise<void>;
   onImport: (file: File, passphrase: string) => Promise<void>;
+  onPushRelay: (server: string, token: string, passphrase: string) => Promise<void>;
+  onPullRelay: (server: string, token: string, passphrase: string) => Promise<void>;
 }) {
   const [passphrase, setPassphrase] = useState("");
   const [status, setStatus] = useState("");
+  const [server, setServer] = useState("");
+  const [token, setToken] = useState("");
   const ready = passphrase.length >= 8;
   return (
     <section aria-label="Encrypted sync file" className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
@@ -39,6 +43,22 @@ export function SyncPanel({ onExport, onImport }: {
               e.target.value = "";
             }} />
         </label>
+      </div>
+      <div className="mt-4 border-t border-hairline pt-3">
+        <p className="text-sm font-medium">Self-host relay</p>
+        <p className="mt-1 text-sm text-ink-muted">Ciphertext only. Session token is used once here and never stored.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input aria-label="Relay server" placeholder="https://books.example" value={server}
+            onChange={(e) => setServer(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
+          <input aria-label="Relay session token" type="password" autoComplete="off" placeholder="Session token" value={token}
+            onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
+          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+            onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus("Encrypted books pushed to relay")).catch((err: Error) => setStatus(err.message))}>
+            Push to relay</button>
+          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+            onClick={() => void onPullRelay(server, token, passphrase).then(() => setStatus("Encrypted books pulled from relay")).catch((err: Error) => setStatus(err.message))}>
+            Pull from relay</button>
+        </div>
       </div>
       {!ready && <p className="mt-2 text-xs text-ink-muted">Use at least 8 characters.</p>}
       {status && <p role="status" className="mt-2 text-sm">{status}</p>}

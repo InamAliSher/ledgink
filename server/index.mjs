@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT, ow
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT, owner TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT, expires_at INTEGER);
-CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT);`);
-for (const sql of ["ALTER TABLE entries ADD COLUMN owner TEXT","ALTER TABLE documents ADD COLUMN owner TEXT","ALTER TABLE sessions ADD COLUMN expires_at INTEGER"]) { try { db.exec(sql); } catch {} }
+CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT, owner TEXT);`);
+for (const sql of ["ALTER TABLE entries ADD COLUMN owner TEXT","ALTER TABLE documents ADD COLUMN owner TEXT","ALTER TABLE sessions ADD COLUMN expires_at INTEGER","ALTER TABLE sync_blobs ADD COLUMN owner TEXT"]) { try { db.exec(sql); } catch {} }
 const app = new Hono();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(hash(t)):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
@@ -77,17 +77,20 @@ app.post("/api/restore", async (c) => {
 // Self-hosted relay: encrypted blobs only, server never sees plaintext
 // or passphrase. Envelope shape validated, content opaque.
 app.post("/api/sync/:room", async (c) => {
-  if(!auth(c)) return c.json({error:"login required"},401);
+  const s=auth(c);
+  if(!s||s.role==="viewer") return c.json({error:"login required"},401);
+  if(!/^[a-z0-9-]{1,64}$/i.test(c.req.param("room"))) return c.json({error:"bad room"},400);
   const envelope = await c.req.json();
-  if (envelope?.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher)
+  if (envelope?.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher
+    || JSON.stringify(envelope).length > 10_000_000)
     return c.json({ error: "encrypted envelope required" }, 400);
-  db.prepare("INSERT INTO sync_blobs(room, envelope) VALUES (?,?)")
-    .run(c.req.param("room"), JSON.stringify(envelope));
+  db.prepare("INSERT INTO sync_blobs(room, envelope, owner) VALUES (?,?,?)")
+    .run(c.req.param("room"), JSON.stringify(envelope), s.name);
   return c.json({ ok: true }, 201);
 });
-app.get("/api/sync/:room", (c) => auth(c) ? c.json(
-  db.prepare("SELECT envelope FROM sync_blobs WHERE room=? ORDER BY seq")
-    .all(c.req.param("room")).map((row) => JSON.parse(row.envelope))) : c.json({error:"login required"},401));
+app.get("/api/sync/:room", (c) => { const s=auth(c); return s ? c.json(
+  db.prepare("SELECT envelope FROM sync_blobs WHERE room=? AND owner=? ORDER BY seq")
+    .all(c.req.param("room"), s.name).map((row) => JSON.parse(row.envelope))) : c.json({error:"login required"},401); });
 app.use("/*", serveStatic({ root: "./dist" }));
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 8080) });
 console.log("Ledgink Hono SQLite server listening");
