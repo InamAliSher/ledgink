@@ -579,14 +579,14 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
                 value={deltas[item.id] ?? ""}
                 onChange={(e) => setDeltas((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-              <button className="text-xs underline" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
+              <button disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
                 Adjust stock
               </button>
               <input aria-label={`Counted quantity ${item.sku}`} placeholder="Counted"
                 value={counts[item.id] ?? ""}
                 onChange={(e) => setCounts((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-              <button className="text-xs underline" onClick={() => onCount(item, counts[item.id] ?? "")}>
+              <button disabled={!(counts[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onCount(item, counts[item.id] ?? "")}>
                 Stock count
               </button>
             </span>
