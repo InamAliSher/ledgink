@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { DEMO_ENTRIES, demoBankLines } from "./demo-seed";
+import { DEMO_CONTACT_DETAILS, DEMO_ENTRIES, demoBankLines } from "./demo-seed";
 describe("demo seed", () => {
   it("every demo entry balances", () => {
     for (const e of DEMO_ENTRIES) {
@@ -16,5 +16,12 @@ describe("demo seed coverage", () => {
     const lines = demoBankLines("2026-12-27", () => `bank-${++n}`);
     expect(lines).toHaveLength(3);
     expect(lines.some((l) => l.amountMinor < 0n)).toBe(true);
+  });
+});
+
+describe("demo contact types", () => {
+  it("seeds supplier as supplier", () => {
+    expect(DEMO_CONTACT_DETAILS["City Supplies"]?.kind).toBe("supplier");
+    expect(DEMO_CONTACT_DETAILS["Acme Design Co"]?.kind).toBe("customer");
   });
 });
