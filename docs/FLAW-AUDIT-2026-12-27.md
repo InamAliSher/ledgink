@@ -254,3 +254,4 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - CI and CodeQL success verified for 9a262e4 on 28 Dec 2026. Erase-all-books wording not present in current code.
 - Accessibility recheck after visible dropdown labels, 28 Dec 2026: journal light, journal dark RTL, playground each 0 violations.
 - app.ledgink.com rechecked 28 Dec 2026: public fetch could not resolve it. Still unverified, not approved, do not use.
+- Open issues rechecked 28 Dec 2026: only human gates #2 timing, #3 phone/Urdu, #4 trademark. README, notices (166), resource use current.
