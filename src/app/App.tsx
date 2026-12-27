@@ -230,6 +230,13 @@ export function App() {
               </button>
             );
           })}
+          {!["dashboard", "journal", "invoices", "bank", "settings"].includes(section) && (
+            <button aria-current="page" onClick={() => setPaletteOpen(true)}
+              className="flex min-w-14 flex-col items-center gap-0.5 text-[11px] font-semibold text-[var(--sidebar-text)]">
+              <Search aria-hidden size={19} strokeWidth={1.8} className="text-[var(--brass)]" />
+              {section.charAt(0).toUpperCase() + section.slice(1)}
+            </button>
+          )}
         </nav>
       </div>
     </I18nProvider>
