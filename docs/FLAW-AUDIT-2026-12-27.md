@@ -6,3 +6,5 @@ Plan: flaws first, design audit dark/light, redesign, rerun audit, fix all, manu
 Board: internal Muse board decides, developer implements best, reports each step.
 
 27 Dec checks: 13 screens pass, a11y clean dark RTL + playground.
+
+Design audit dark: Archival ink, brass accent, contrast clean a11y.
