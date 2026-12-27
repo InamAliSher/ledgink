@@ -7,3 +7,10 @@ describe("receipt", () => {
     expect(draft).toEqual({ vendor: "City Supplies", date: "2026-12-24", total: "1180.00" });
   });
 });
+
+describe("receipt guards", () => {
+  it("skips headings, subtotal and impossible dates", () => {
+    expect(parseReceiptText("Tax Invoice\nCity Supplies\n31/02/2026\nSubtotal 1,000.00\nTax 180.00\nGrand total 1,180.00"))
+      .toEqual({ vendor: "City Supplies", date: "", total: "1180.00" });
+  });
+});

@@ -1,17 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 export interface ReceiptDraft { vendor: string; date: string; total: string }
+const validDate = (y: number, m: number, d: number) => {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+};
 export function parseReceiptText(text: string): ReceiptDraft {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const vendor = lines[0] ?? "";
-  const dateMatch = text.match(/(\d{4}-\d{2}-\d{2})|(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  const vendor = lines.find((l) => !/^(tax invoice|invoice|receipt|cash memo)$/i.test(l)) ?? "";
+  const dateMatch = text.match(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
   let date = "";
-  if (dateMatch?.[1]) date = dateMatch[1];
-  else if (dateMatch) {
-    date = `${dateMatch[4]}-${(dateMatch[3] ?? "1").padStart(2, "0")}-${(dateMatch[2] ?? "1").padStart(2, "0")}`;
+  if (dateMatch?.[1]) {
+    const [y, m, d] = [Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3])];
+    if (validDate(y, m, d)) date = dateMatch[0];
+  } else if (dateMatch) {
+    const [d, m, y] = [Number(dateMatch[4]), Number(dateMatch[5]), Number(dateMatch[6])];
+    if (validDate(y, m, d)) {
+      date = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
   }
   let total = "";
   for (const line of lines) {
-    if (/total|amount due|balance/i.test(line)) {
+    if (/subtotal|sub-total/i.test(line)) continue;
+    if (/grand total|amount due|balance due|total/i.test(line)) {
       const m = line.match(/([\d,]+\.\d{2})/);
       if (m) total = m[1]!.replace(/,/g, "");
     }

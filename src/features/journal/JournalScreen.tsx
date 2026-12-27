@@ -409,7 +409,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string }[],
-    docCurrency: string, rate: string) => {
+    docCurrency: string, rate: string, docDate?: string) => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
     const parsedLines = rawLines
@@ -419,10 +419,12 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setAnnounce("Enter a positive net amount on every line");
       return;
     }
-    const due = journalDate.add({ days: 30 }).toString();
+    let start = journalDate;
+    try { if (docDate) start = parseDate(docDate); } catch { /* keep journal date */ }
+    const due = start.add({ days: 30 }).toString();
     const doc: Document = {
       id: uuidv7(), number: nextDocNumber(documents, kind), kind,
-      contact: contact.trim(), date: journalDate.toString(), dueDate: due,
+      contact: contact.trim(), date: start.toString(), dueDate: due,
       lines: parsedLines.map((l) => ({
         description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
         account: kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent",
