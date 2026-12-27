@@ -152,8 +152,8 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
                 value={prices[item.id] ?? ""}
                 onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
-              <button className="text-xs underline" onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
-              <button className="text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
+              <button aria-label={`Set price ${item.sku}`} className="text-xs underline" disabled={!prices[item.id]?.trim()} onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
+              <button aria-label={`Invoice one ${item.sku} ${item.name}`} className="text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
                 onClick={() => onInvoice(item)}>Invoice one</button>
             </span>
           </li>
