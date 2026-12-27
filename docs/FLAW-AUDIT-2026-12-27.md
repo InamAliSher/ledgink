@@ -181,3 +181,7 @@ success, live asset matches dist.
 Workflow and relay fields now show visible labels. Checks: 184 unit
 tests, screens and keyboard pass, CI and CodeQL success, live asset
 matches dist.
+
+Document payment fields show visible labels and row actions carry the
+document number. Checks: 184 unit tests, screens and keyboard pass,
+CI and CodeQL success, live asset matches dist.
