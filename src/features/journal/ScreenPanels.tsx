@@ -25,7 +25,7 @@ import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
-import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
+import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
@@ -523,7 +523,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
               current = [...current, entry];
             }
             setEntries(current);
-            setContacts((prev) => [...new Set([...prev, ...DEMO_CONTACTS])]);
+            setContacts((prev) => [...new Set([...prev, ...DEMO_CONTACTS])]); setContactDetails((prev) => ({ ...DEMO_CONTACT_DETAILS, ...prev }));
             setItems((prev) => [...prev, ...DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i }))]);
             setBankLines((prev) => [...prev, ...demoBankLines(journalDate.toString(), uuidv7)]);
             setDocuments((prev) => [...prev,

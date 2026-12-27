@@ -29,7 +29,7 @@ import type { BankRule } from "../../core/bank-rules";
 
 import { type RecurringInvoice } from "../../core/recurring";
 
-import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
+import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
 import { fxPaymentLines } from "../../core/fx";
 
@@ -218,7 +218,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         current = [...current, entry];
       }
       setEntries(current);
-      setContacts(DEMO_CONTACTS);
+      setContacts(DEMO_CONTACTS); setContactDetails(DEMO_CONTACT_DETAILS);
       setItems(DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i })));
       setBankLines(demoBankLines(journalDate.toString(), uuidv7));
       setDocuments([

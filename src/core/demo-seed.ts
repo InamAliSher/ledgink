@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 export const DEMO_CONTACTS = ["Acme Design Co", "City Supplies", "Northwind Traders"];
+export const DEMO_CONTACT_DETAILS: Record<string, { kind: string }> = {
+  "Acme Design Co": { kind: "customer" },
+  "City Supplies": { kind: "supplier" },
+  "Northwind Traders": { kind: "both" },
+};
 export const DEMO_ENTRIES: { description: string; lines: [string, bigint, string?, boolean?][] }[] = [
   { description: "Owner capital introduced", lines: [["1010 Bank — Main", 50000000n], ["3000 Owner equity", -50000000n]] },
   { description: "Office rent", lines: [["5000 Rent", 8500000n], ["1010 Bank — Main", -8500000n]] },
