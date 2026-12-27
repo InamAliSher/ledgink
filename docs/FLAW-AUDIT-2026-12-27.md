@@ -145,3 +145,6 @@ Statement preview and print buttons now carry contact context. Checks:
 Chart import now shows a visible label, labelled example and empty
 disabled state. Checks: 184 unit tests, screens and keyboard pass, CI
 and CodeQL success.
+
+Expense claims now show visible field labels. Checks: 184 unit tests,
+screens and keyboard pass, CI and CodeQL success.
