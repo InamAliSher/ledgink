@@ -526,7 +526,7 @@ export function OpeningBalances({ chart, onPost }: {
 
 export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdjust, onCount }: {
   items: InventoryItem[]; activity: { at: string; text: string }[]; currency: CurrencyCode; locale: string;
-  onAdd: (sku: string, name: string, quantity: string, unitCost: string) => void;
+  onAdd: (sku: string, name: string, quantity: string, unitCost: string, unit: string) => void;
   onAdjust: (item: InventoryItem, delta: string) => void;
   onCount: (item: InventoryItem, counted: string) => void;
 }) {
@@ -534,6 +534,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unitCost, setUnitCost] = useState("");
+  const [unit, setUnit] = useState("");
   const [deltas, setDeltas] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
@@ -557,9 +558,11 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} /></label>
         <label className="text-xs">Unit cost <input inputMode="decimal" autoComplete="off" aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
           onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-xs">Unit <input aria-label="Item unit" placeholder="each, kg, litre" value={unit}
+          onChange={(e) => setUnit(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!sku.trim() || !name.trim() || !quantity.trim() || !unitCost.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
-          onClick={() => { onAdd(sku, name, quantity, unitCost); setSku(""); setName(""); setQuantity(""); setUnitCost(""); }}>
+          onClick={() => { onAdd(sku, name, quantity, unitCost, unit); setSku(""); setName(""); setQuantity(""); setUnitCost(""); setUnit(""); }}>
           Add item
         </button>
       </div>
@@ -572,7 +575,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span>
             <span>{item.name}</span>
-            <span className="text-ink-muted">{item.quantity} on hand · {money(item.unitCostMinor)} each</span>
+            <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} on hand · {money(item.unitCostMinor)} each</span>
             <span className="money">{money(inventoryValue([item]))}</span>
             <span className="ms-auto flex items-center gap-1">
               <input aria-label={`Adjust quantity ${item.sku}`} placeholder="+5 or -3"

@@ -239,7 +239,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "inventory") && (
       <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
-        onAdd={(sku: string, name: string, quantity: string, unitCost: string) => {
+        onAdd={(sku: string, name: string, quantity: string, unitCost: string, unit: string) => {
           const cost = parseMoney(unitCost, currency);
           const qty = Number(quantity);
           if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
@@ -248,7 +248,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           }
           setItems((prev) => [...prev, {
             id: uuidv7(), sku: sku.trim(), name: name.trim(),
-            quantity: qty, unitCostMinor: cost.amountMinor,
+            quantity: qty, unitCostMinor: cost.amountMinor, unit: unit.trim() || undefined,
           }]);
           setAnnounce(`Item ${sku.trim()} added`);
         }}
