@@ -226,12 +226,12 @@ export function SuperPanel({ currency, locale, country, onPost }: {
         Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label={`${term} employee`} placeholder="Employee" value={employee}
-          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Qualifying earnings" placeholder="Qualifying earnings" value={earnings}
-          onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} />
-        <input inputMode="decimal" autoComplete="off" aria-label={`${term} rate percent`} placeholder="Rate %" value={rate}
-          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} />
+        <label className="text-sm">Employee <input aria-label={`${term} employee`} placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Earnings <input inputMode="decimal" autoComplete="off" aria-label="Qualifying earnings" placeholder="Qualifying earnings" value={earnings}
+          onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} /></label>
+        <label className="text-sm">Rate % <input inputMode="decimal" autoComplete="off" aria-label={`${term} rate percent`} placeholder="Rate %" value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} /></label>
         <span className="self-center text-sm">{term}{" "}<span className="money font-medium">{money(amount)}</span></span>
         <button disabled={!employee.trim() || !earnings.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onPost(employee, earnings, rate)}>Post {term} payable</button>
