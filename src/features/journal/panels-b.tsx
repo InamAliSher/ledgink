@@ -302,7 +302,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
               <span className="font-mono text-xs">{a.code}</span>
               <span className={a.archived ? "text-ink-muted line-through" : ""}>{a.name}</span>
               <span className="text-xs text-ink-muted">{accountRoleLabel(a.role)}</span>
-              <button className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
+              <button aria-label={`${a.archived ? "Restore" : "Archive"} account ${a.code} ${a.name}`} className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
                 {a.archived ? "Restore" : "Archive"}
               </button>
             </li>

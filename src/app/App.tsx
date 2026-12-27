@@ -156,7 +156,7 @@ export function App() {
                 <Plus aria-hidden size={15} /> Create
               </summary>
               <div className="absolute end-0 z-40 mt-1 flex w-44 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
-                {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["bank", "Bank import"]] as const).map(([id, label]) => (
+                {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["orders", "Quote or order"], ["contacts", "Contact"], ["bank", "Bank import"], ["inventory", "Inventory item"], ["payroll", "Payroll"], ["assets", "Asset or loan"]] as const).map(([id, label]) => (
                   <button key={id} className="rounded px-2 py-1.5 text-start text-sm hover:bg-accent-soft"
                     onClick={(event) => {
                       setRoute("journal"); setSection(id);
