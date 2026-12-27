@@ -124,7 +124,7 @@ export function ReceivingPanel({ documents, pack, currency, locale, onReceive }:
             <button className="ms-auto text-xs underline" onClick={() => onReceive(d)}>Receive goods</button>
           </li>
         ))}
-        {pos.length === 0 && <li className="text-ink-muted">No purchase orders. Create one in Documents.</li>}
+        {pos.length === 0 && <li className="text-ink-muted">No purchase orders yet. Add one above with a contact and amount.</li>}
       </ul>
     </section>
   );
