@@ -255,3 +255,4 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - Accessibility recheck after visible dropdown labels, 28 Dec 2026: journal light, journal dark RTL, playground each 0 violations.
 - app.ledgink.com rechecked 28 Dec 2026: public fetch could not resolve it. Still unverified, not approved, do not use.
 - Open issues rechecked 28 Dec 2026: only human gates #2 timing, #3 phone/Urdu, #4 trademark. README, notices (166), resource use current.
+- Live asset verified 28 Dec 2026: production index-F1RP3L-7.js matches dist.
