@@ -253,20 +253,20 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
         <h2 className="text-sm font-semibold">{panelTitle("Contacts")}</h2>
         <p className="mt-1 text-sm text-ink-muted">Balances count posted invoices and bills. Drafts do not move them yet.</p>
         <div className="mt-2 flex gap-2">
-          <input aria-label="New contact" placeholder="New contact" value={contact}
-            onChange={(e) => setContact(e.target.value)} className={inputCls} />
+          <label className="text-sm">Contact <input aria-label="New contact" placeholder="New contact" value={contact}
+            onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
           <button disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => { onAddContact(contact); setContact(""); }}>Add contact</button>
         </div>
-        <input aria-label="Search contacts" placeholder="Search contacts" value={search}
-          onChange={(e) => setSearch(e.target.value)} className={`${inputCls} mt-2 w-full`} />
+        <label className="mt-2 block text-sm">Search <input aria-label="Search contacts" placeholder="Search contacts" value={search}
+          onChange={(e) => setSearch(e.target.value)} className={`${inputCls} w-full`} /></label>
         <ul className="mt-2 space-y-1 text-sm">
           {contacts.filter((c) => c.toLowerCase().includes(search.trim().toLowerCase())).map((c) => (
             <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span>{c}</span>
               <span className="ms-auto text-xs text-ink-muted">
-                owes <span className="money">{money(openFor(c, "invoice"))}</span>
-                {" · "}owed <span className="money">{money(openFor(c, "bill"))}</span>
+                owes{" "}<span className="money">{money(openFor(c, "invoice"))}</span>
+                {" · "}owed{" "}<span className="money">{money(openFor(c, "bill"))}</span>
               </span>
               <span className="flex w-full flex-wrap gap-1">
                 <input aria-label={`Email for ${c}`} placeholder="Email" value={contactDetails[c]?.email ?? ""}
@@ -286,10 +286,10 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Chart of accounts")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input aria-label="Account code" placeholder="Code" value={code}
-            onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} />
-          <input aria-label="Account name" placeholder="Name" value={name}
-            onChange={(e) => setName(e.target.value)} className={inputCls} />
+          <label className="text-sm">Code <input aria-label="Account code" placeholder="Code" value={code}
+            onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} /></label>
+          <label className="text-sm">Name <input aria-label="Account name" placeholder="Name" value={name}
+            onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
           <AriaSelect label="Account role" value={role} onChange={setRole}
             options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
               "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: accountRoleLabel(r) }))} />
