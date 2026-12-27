@@ -16,6 +16,8 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run check:links
+      - run: npm run check:readme
+      - run: npm run check:notices
       - run: npm run lint
       - run: npm run build
       - run: npm run check:bundle
