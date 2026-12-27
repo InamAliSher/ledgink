@@ -99,3 +99,17 @@ describe("newer saved state", () => {
     expect(newerSavedState(null, older)).toBe(older);
   });
 });
+
+describe("inventory unit in backup", () => {
+  it("unit round-trips", () => {
+    const json = serializeState({
+      lines: [], entries: [], accounts: [], recent: [], country: "PK", currency: "PKR",
+      date: "2026-12-27", lockDate: null, attachments: [], documents: [], contacts: [],
+      bankLines: [], templates: [], activity: [],
+      items: [{ id: "i1", sku: "RICE", name: "Rice", quantity: 2.5, unitCostMinor: 333n, unit: "kg" }],
+      assets: [], budgets: [], projects: [], role: "owner", bankRules: [], recurringInvoices: [],
+      status: "draft", draftId: "d", reversesSeq: null,
+    });
+    expect(deserializeState(json)!.items[0]?.unit).toBe("kg");
+  });
+});
