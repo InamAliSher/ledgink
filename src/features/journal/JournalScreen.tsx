@@ -157,6 +157,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
+  useEffect(() => { setAnnounce(""); }, [section]);
 
   const workflowKey = (name: string) =>
     companyState.active && companyState.active !== "default" ? `${name}.${companyState.active}` : name;
@@ -198,7 +199,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const isDemo = location.hostname.endsWith(".pages.dev") || params.get("demo") === "1";
-    if (!isDemo || saved || demoSeedStarted.current) return;
+    if (!isDemo || demoSeedStarted.current) return;
+    if (saved && (saved.entries.length || saved.documents.length)) return;
     demoSeedStarted.current = true;
     void (async () => {
       let current: PostedEntry[] = [];
