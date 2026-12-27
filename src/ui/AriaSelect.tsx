@@ -13,7 +13,7 @@ export function AriaSelect({ label, value, onChange, options, dark = false }: {
         <SelectValue />
         <span aria-hidden="true"> ▾</span>
       </Button>
-      <Popover className="rounded-lg border border-hairline bg-paper-raised p-1 shadow-xl">
+      <Popover className="z-50 max-w-[calc(100vw-2rem)] rounded-lg border border-hairline bg-paper-raised p-1 shadow-xl">
         <ListBox>
           {options.map((option) => (
             <ListBoxItem key={option.value} id={option.value} textValue={option.label}
