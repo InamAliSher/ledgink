@@ -31,6 +31,7 @@ export function App() {
       tax: "Tax & e-invoice", settings: "Settings & tools",
     };
     document.title = `Ledgink · ${titles[section] ?? section}`;
+    document.querySelector("details[data-create-menu]")?.removeAttribute("open");
     window.scrollTo({ top: 0 });
   }, [section]);
   useEffect(() => {
@@ -122,7 +123,7 @@ export function App() {
                 <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)] md:block">{group}</p>
                 {items.map(([id, label]) => (
                   <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
-                    onClick={() => { setRoute("journal"); setSection(id); }}
+                    onClick={(event) => { setRoute("journal"); setSection(id); event.currentTarget.blur(); }}
                     className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-[var(--sidebar-active)] font-semibold text-[var(--sidebar-text)]" : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"}`}>
                     {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
                       return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[var(--brass)]" />; })()}
@@ -158,7 +159,7 @@ export function App() {
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
             </button>
-            <details className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
+            <details data-create-menu className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
                 <Plus aria-hidden size={15} /> Create
               </summary>
