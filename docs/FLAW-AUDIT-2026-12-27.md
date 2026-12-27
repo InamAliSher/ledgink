@@ -210,3 +210,7 @@ CodeQL success, live asset matches dist.
 SAF-T escaping and inclusive period boundaries are covered by a new
 unit test. Checks: 185 unit tests, screens and keyboard pass, CI and
 CodeQL success, live asset matches dist.
+
+UBL download buttons now carry the invoice number. Checks: 185 unit
+tests, screens and keyboard pass, CI and CodeQL success, live asset
+matches dist.
