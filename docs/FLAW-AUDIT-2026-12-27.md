@@ -43,3 +43,15 @@ announcements cleared, dev-jargon settings text removed.
 Remaining: tax/payroll filing depth, authority validation for
 UBL/Peppol/SAF-T, OCR model, BYO-AI model, Projects board refresh.
 Human gates unchanged.
+
+## Evening rerun 2
+
+182 tests, lint back to 0 warnings after removing dead document search state.
+Links 42 files / 32 links / 0 problems. Notices current (166). README check
+current. CodeQL open alerts 0. CI and CodeQL success through payroll terms;
+tax overview runs in progress at audit time.
+Closed since rerun 1: contacts search, low-stock list, asset salvage,
+report periods, bank reconciliation summary, period close checklist,
+exact document preview, dashboard empty-state actions, journal plain
+labels, demo reset confirmation, palette arrow keys, payroll country
+terms, tax country overview.
