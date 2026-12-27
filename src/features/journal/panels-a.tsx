@@ -257,8 +257,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Aged receivables")}</h2>
-        <p className="mt-1 text-sm text-ink-muted">Posted documents only. Drafts sit in the work queue until posted.</p>
-        {(() => { const a = agedReceivables(documents, pack, today); return (
+        <p className="mt-1 text-sm text-ink-muted">Posted documents only, aged as at {to || today}. Drafts sit in the work queue until posted.</p>
+        {(() => { const a = agedReceivables(documents, pack, to || today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
               ["31-60 days overdue", a.d60], ["Over 60 days", a.d90plus]].map(([label, value]) => (
@@ -268,7 +268,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             ))}
           </ul> ); })()}
         <h2 className="mt-4 text-sm font-semibold">Aged payables</h2>
-        {(() => { const a = agedPayables(documents, pack, today); return (
+        {(() => { const a = agedPayables(documents, pack, to || today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
               ["31-60 days overdue", a.d60], ["Over 60 days", a.d90plus]].map(([label, value]) => (
