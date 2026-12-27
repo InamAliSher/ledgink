@@ -169,3 +169,7 @@ dist after a fresh deployment.
 Contribution calculator now shows visible field labels. Checks: 184
 unit tests, screens and keyboard pass, CI and CodeQL success, live
 asset matches dist.
+
+UBL export now shows visible field labels. Checks: 184 unit tests,
+screens and keyboard pass, CI and CodeQL success, live asset matches
+dist.
