@@ -359,9 +359,6 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const overdue = documents.filter((d) => d.kind === "invoice" && d.status !== "draft"
     && docBalance(d, pack) > 0n && d.dueDate < today);
-  const billsDue = documents.filter((d) => d.kind === "bill" && d.status !== "draft"
-    && docBalance(d, pack) > 0n);
-  const unmatched = bankLines.filter((l) => l.matchedEntrySeq === null);
   const cash = balancesOf(entries).get("1010 Bank — Main") ?? 0n;
   const profit = plOf(entries, chart).netProfit;
   const empty = entries.length === 0 && documents.length === 0;
