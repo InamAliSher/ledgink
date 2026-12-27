@@ -9,6 +9,7 @@ export interface FixedAsset {
   lifeYears: number;
   monthsDepreciated: number;
   salvageMinor?: bigint | undefined;
+  acquiredOn?: string | undefined;
 }
 
 const totalMonths = (asset: FixedAsset) => Math.max(1, Math.round(asset.lifeYears * 12));

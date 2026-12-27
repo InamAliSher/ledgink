@@ -294,7 +294,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "assets") && (
       <AssetsPanel assets={assets} currency={currency} locale={locale}
-        onAdd={(name: string, costText: string, lifeText: string, salvageText: string) => {
+        onAdd={(name: string, costText: string, lifeText: string, salvageText: string, acquiredOn: string) => {
           const cost = parseMoney(costText, currency);
           const life = Number(lifeText);
           const salvage = salvageText.trim() ? parseMoney(salvageText, currency) : null;
@@ -312,7 +312,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             setEntries((prev) => [...prev, entry]);
             setAssets((prev) => [...prev, {
               id: assetId, name: name.trim(), costMinor: cost.amountMinor,
-              lifeYears: life, monthsDepreciated: 0, salvageMinor: salvage?.ok ? salvage.amountMinor : undefined,
+              lifeYears: life, monthsDepreciated: 0, salvageMinor: salvage?.ok ? salvage.amountMinor : undefined, acquiredOn: acquiredOn || journalDate.toString(),
             }]);
             setAnnounce(`Asset ${name.trim()} acquired from bank, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
