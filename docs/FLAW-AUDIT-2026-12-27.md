@@ -218,3 +218,7 @@ matches dist.
 Audit export now shows the activity count and empty-state reasons.
 Checks: 185 unit tests, screens and keyboard pass, CI and CodeQL
 success, live asset matches dist.
+
+Trial balance CSV now respects the as-at end date. Checks: 185 unit
+tests, screens and keyboard pass, CI and CodeQL success, live asset
+matches dist.
