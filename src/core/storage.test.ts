@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { deserializeState, serializeState } from "./storage";
+import { deserializeState, serializeState, stateFingerprint } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
@@ -35,5 +35,15 @@ describe("local persistence bundle", () => {
     expect(deserializeState("{nope")).toBeNull();
     expect(deserializeState('{"v":99,"lines":[],"entries":[]}')).toBeNull();
     expect(deserializeState('{"v":1}')).toBeNull();
+  });
+});
+
+describe("state fingerprint", () => {
+  it("ignores savedAt but sees content changes", () => {
+    const a = JSON.stringify({ v: 1, savedAt: "2026-01-01", lines: [] });
+    const b = JSON.stringify({ v: 1, savedAt: "2026-01-02", lines: [] });
+    const c = JSON.stringify({ v: 1, savedAt: "2026-01-02", lines: [{ id: "x" }] });
+    expect(stateFingerprint(a)).toBe(stateFingerprint(b));
+    expect(stateFingerprint(a)).not.toBe(stateFingerprint(c));
   });
 });

@@ -16,7 +16,7 @@ import {
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
-import { deserializeState, serializeState, type SavedState } from "../../core/storage";
+import { deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 type PanelsModule = typeof import("./panels");
@@ -187,6 +187,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setDraftId(restored.draftId || uuidv7());
     setReversesSeq(restored.reversesSeq);
     dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
+    setSavedAt(restored.savedAt);
     setAnnounce(message);
   };
 
@@ -248,6 +249,35 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const tabIdRef = useRef(uuidv7());
+  const externalFingerprintRef = useRef("");
+  const lastSavedAtRef = useRef(saved?.savedAt ?? "");
+  useEffect(() => { lastSavedAtRef.current = savedAt; }, [savedAt]);
+  useEffect(() => {
+    const applyExternal = (json: string | null) => {
+      if (!json) return;
+      const restored = deserializeState(json);
+      if (!restored || restored.savedAt <= lastSavedAtRef.current) return;
+      externalFingerprintRef.current = stateFingerprint(json);
+      applyRestored(restored, "Updated from another tab");
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === storageKey) applyExternal(event.newValue);
+    };
+    window.addEventListener("storage", onStorage);
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel("ledgink-state");
+      channel.onmessage = (event: MessageEvent) => {
+        const data = event.data as { company?: string; tabId?: string };
+        if (data.company !== companyState.active || data.tabId === tabIdRef.current) return;
+        try { applyExternal(localStorage.getItem(storageKey)); } catch { /* ignore */ }
+      };
+    } catch { channel = null; }
+    return () => { window.removeEventListener("storage", onStorage); channel?.close(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Autosave: every change lands in local storage, debounced. Queued
   // restores as draft, never as posted.
   useEffect(() => {
@@ -257,11 +287,17 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           lines: state.lines, entries, accounts, recent, country, currency,
           date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
         });
+        if (stateFingerprint(json) === externalFingerprintRef.current) return;
         localStorage.setItem(storageKey, json);
+        try {
+          const channel = new BroadcastChannel("ledgink-state");
+          channel.postMessage({ company: companyState.active, tabId: tabIdRef.current });
+          channel.close();
+        } catch { /* storage event fallback stands */ }
         try { const snapKey = storageKey + ".snapshot"; const prev = localStorage.getItem(snapKey); if (!prev || Date.now() - (JSON.parse(prev).at ?? 0) > 3600000) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
         void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
         setStorageKb(Math.round(json.length / 1024));
-        setSavedAt(new Date().toISOString());
+        setSavedAt(JSON.parse(json).savedAt as string);
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
