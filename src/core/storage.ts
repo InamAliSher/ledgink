@@ -197,6 +197,7 @@ export function deserializeState(json: string): SavedState | null {
             lifeYears: Number(a.lifeYears ?? 1),
             monthsDepreciated: Number(a.monthsDepreciated ?? 0),
             salvageMinor: a.salvageMinor ? BigInt(String(a.salvageMinor)) : undefined,
+            acquiredOn: typeof a.acquiredOn === "string" && a.acquiredOn ? a.acquiredOn : undefined,
           }))
         : [],
       budgets: Array.isArray(raw.budgets)

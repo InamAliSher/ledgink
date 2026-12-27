@@ -54,13 +54,14 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
-  onAdd: (name: string, cost: string, lifeYears: string, salvage: string) => void;
+  onAdd: (name: string, cost: string, lifeYears: string, salvage: string, acquiredOn: string) => void;
   onDepreciate: (asset: FixedAsset) => void;
 }) {
   const [name, setName] = useState("");
   const [cost, setCost] = useState("");
   const [life, setLife] = useState("");
   const [salvage, setSalvage] = useState("");
+  const [acquiredOn, setAcquiredOn] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -75,9 +76,11 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Asset salvage value" placeholder="Salvage (optional)" value={salvage}
           onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} />
+        <input type="date" aria-label="Asset acquired date" value={acquiredOn}
+          onChange={(e) => setAcquiredOn(e.target.value)} className={inputCls} />
         <button disabled={!name.trim() || !cost.trim() || !life.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
-          onClick={() => { onAdd(name, cost, life, salvage); setName(""); setCost(""); setLife(""); setSalvage(""); }}>
+          onClick={() => { onAdd(name, cost, life, salvage, acquiredOn); setName(""); setCost(""); setLife(""); setSalvage(""); setAcquiredOn(""); }}>
           Add asset
         </button>
       </div>
@@ -86,7 +89,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span>{asset.name}</span>
             <span className="text-ink-muted">
-              cost {money(asset.costMinor)} · {asset.lifeYears}y straight-line · {asset.monthsDepreciated} months{asset.salvageMinor ? ` · salvage ${money(asset.salvageMinor)}` : ""}
+              cost {money(asset.costMinor)} · {asset.lifeYears}y straight-line · {asset.monthsDepreciated} months{asset.salvageMinor ? ` · salvage ${money(asset.salvageMinor)}` : ""}{asset.acquiredOn ? ` · acquired ${asset.acquiredOn}` : ""}
             </span>
             <span>book value <span className="money">{money(bookValue(asset))}</span></span>
             <span className="text-ink-muted">{money(monthlyDepreciation(asset))}/month</span>
