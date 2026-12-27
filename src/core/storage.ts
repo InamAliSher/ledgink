@@ -221,3 +221,12 @@ export function deserializeState(json: string): SavedState | null {
 }
 
 export const STORAGE_KEY = "ledgink.v1";
+
+/** Content identity ignoring savedAt, for cross-tab echo suppression. */
+export function stateFingerprint(json: string): string {
+  try {
+    const raw = JSON.parse(json) as Record<string, unknown>;
+    delete raw.savedAt;
+    return JSON.stringify(raw);
+  } catch { return json; }
+}
