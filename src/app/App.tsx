@@ -214,6 +214,9 @@ export function App() {
                 <li className="px-3 py-2 text-sm text-ink-muted">No command matches.</li>
               )}
             </ul>
+            <p className="mt-1 px-3 text-xs text-ink-muted">
+              {filterCommands(paletteQuery).length} commands · arrow keys and Enter, scroll for more
+            </p>
           </div>
         </div>
       )}
