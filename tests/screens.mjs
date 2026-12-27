@@ -9,11 +9,20 @@ try{
  const page=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[]; page.on("pageerror",e=>errors.push(e.message));
  const screens=["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings"];
+ const seeded={dashboard:"535,000.00",invoices:"INV-0001",contacts:"Acme Design Co",bills:"BILL-0001",bank:"Unmatched bank fee",inventory:"87,500.00",reports:"Balance sheet balances",tax:"18,000.00"};
  for(const s of screens){
   await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(500);
   const text=await page.locator("body").innerText();
   if(text.includes("Something broke")) throw new Error(`screen ${s} crashed`);
+  if(seeded[s] && !text.includes(seeded[s])) throw new Error(`screen ${s} missing seeded ${seeded[s]}`);
   console.log("OK",s);
+ }
+ await page.setViewportSize({width:360,height:800});
+ for(const s of screens){
+  await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(350);
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  if(overflow>1) throw new Error(`screen ${s} mobile overflow ${overflow}px`);
+  console.log("OK mobile",s);
  }
  if(errors.length) throw new Error(errors.join("; "));
  console.log("ALL SCREENS PASS",screens.length);
