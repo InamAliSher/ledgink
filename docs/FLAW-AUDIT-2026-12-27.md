@@ -55,3 +55,16 @@ report periods, bank reconciliation summary, period close checklist,
 exact document preview, dashboard empty-state actions, journal plain
 labels, demo reset confirmation, palette arrow keys, payroll country
 terms, tax country overview.
+
+## Manual QA rerun, 27 December evening
+
+Live demo, every screen, seeded values tie out (bank 535,000.00,
+profit 135,000.00, trial balance 1,063,000). Fixed from that pass:
+blank journal (no duplicate rent prefill), screen title/landmark/scroll,
+palette covers every screen, mobile nav contrast and Settings label,
+Create menu Escape, invoice 30-day terms, bank grammar, cashflow
+includes drafts, lock only when checklist ready, aged basis note,
+retirement calculator country term, document add disabled until
+contact and amount, inventory price reason, generic Peppol ID.
+Checks after: lint 0 warnings, links 42/32/0, bundle 239.8KB gz of
+350KB, 182 unit tests, screens and keyboard pass.
