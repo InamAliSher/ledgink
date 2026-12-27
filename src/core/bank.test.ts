@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { matchBankLines, parseBankCsv } from "./bank";
+import { bankSummary, matchBankLines, parseBankCsv } from "./bank";
 import { postEntry } from "./ledger";
 
 let n = 0;
@@ -34,5 +34,18 @@ describe("bank import", () => {
     expect(matched[0]?.matchedEntrySeq).toBe(1);
     expect(matched[1]?.matchedEntrySeq).toBeNull();
     expect(matched[2]?.matchedEntrySeq).toBeNull();
+  });
+});
+
+describe("bank reconciliation summary", () => {
+  it("matched, unmatched and difference", () => {
+    const lines = [
+      { id: "1", date: "2026-12-01", description: "In", amountMinor: 10000n, matchedEntrySeq: 1 },
+      { id: "2", date: "2026-12-02", description: "Fee", amountMinor: -500n, matchedEntrySeq: null },
+    ];
+    expect(bankSummary(lines, 12000n)).toEqual({
+      matchedCount: 1, unmatchedCount: 1, matchedMinor: 10000n, unmatchedMinor: -500n,
+      statementMinor: 9500n, ledgerMinor: 12000n, differenceMinor: 2500n,
+    });
   });
 });

@@ -71,3 +71,20 @@ export function matchBankLines(
     return { ...line, matchedEntrySeq: hit.seq };
   });
 }
+
+export interface BankSummary {
+  matchedCount: number; unmatchedCount: number;
+  matchedMinor: bigint; unmatchedMinor: bigint;
+  statementMinor: bigint; ledgerMinor: bigint; differenceMinor: bigint;
+}
+export function bankSummary(lines: readonly BankLine[], ledgerMinor: bigint): BankSummary {
+  const matched = lines.filter((l) => l.matchedEntrySeq !== null);
+  const unmatched = lines.filter((l) => l.matchedEntrySeq === null);
+  const sum = (rows: readonly BankLine[]) => rows.reduce((n, l) => n + l.amountMinor, 0n);
+  const statementMinor = sum(lines);
+  return {
+    matchedCount: matched.length, unmatchedCount: unmatched.length,
+    matchedMinor: sum(matched), unmatchedMinor: sum(unmatched),
+    statementMinor, ledgerMinor, differenceMinor: ledgerMinor - statementMinor,
+  };
+}
