@@ -400,9 +400,12 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           Everything stays in this browser.
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
-          <span className="rounded-md bg-accent px-3 py-1.5 font-medium text-on-accent">1 · Load demo data</span>
-          <span className="rounded-md border border-hairline px-3 py-1.5">2 · Review the work queue</span>
-          <span className="rounded-md border border-hairline px-3 py-1.5">3 · Post with proof</span>
+          <button className="rounded-md bg-accent px-3 py-1.5 font-medium text-on-accent"
+            onClick={() => { window.location.hash = "settings"; }}>1 · Load demo data</button>
+          <button className="rounded-md border border-hairline px-3 py-1.5"
+            onClick={() => { window.location.hash = "invoices"; }}>2 · Create an invoice</button>
+          <button className="rounded-md border border-hairline px-3 py-1.5"
+            onClick={() => { window.location.hash = "journal"; }}>3 · Post with proof</button>
         </div>
       </section>
     );
