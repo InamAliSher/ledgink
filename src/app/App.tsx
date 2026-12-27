@@ -164,6 +164,7 @@ export function App() {
               <span>Demo only. Synthetic data, never real books. Books stay in this browser; host sees IP/browser. No analytics.</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
+                  if (!window.confirm("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
                   Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
                   indexedDB.deleteDatabase("ledgink");
                   const keys = await caches?.keys() ?? [];
