@@ -191,8 +191,8 @@ export function Documents({ documents, pack, currency, locale, contacts, company
       </ul>
       {printing && (
         <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl" aria-label={`Print ${printing.number}`}>
-          <button className="float-end text-sm underline" onClick={() => setPrinting(null)}>Close</button>
-          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink</p>
+          <button aria-label={`Close print ${printing.number}`} className="no-print float-end text-sm underline" onClick={() => setPrinting(null)}>Close</button>
+          <p className="text-xs uppercase tracking-wide text-ink-muted">{company || "Ledgink"}</p>
           <h3 className="mt-1 text-2xl font-semibold">
             {{ invoice: "Tax invoice", bill: "Bill", quote: "Quote", po: "Purchase order", so: "Sales order" }[printing.kind]} {printing.number}
           </h3>
@@ -219,7 +219,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           <div className="no-print mt-4 flex gap-2">
             <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
               onClick={() => window.print()}>Print / save PDF</button>
-            <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+            <button aria-label={`Close print ${printing.number}`} className="rounded-md border border-hairline px-3 py-1 text-sm"
               onClick={() => setPrinting(null)}>Close</button>
           </div>
         </div>
