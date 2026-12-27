@@ -219,7 +219,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               : "Clear the open items, then lock the period."}
         </p>
         {!lockDate && (
-          <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+          <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today))}
+            className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => { if (window.confirm(`Lock period to ${today}? Postings on or before that date will be refused.`)) onLockPeriod(); }}>
             Lock period to {today}
           </button>
@@ -253,6 +254,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Aged receivables")}</h2>
+        <p className="mt-1 text-sm text-ink-muted">Posted documents only. Drafts sit in the work queue until posted.</p>
         {(() => { const a = agedReceivables(documents, pack, today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
