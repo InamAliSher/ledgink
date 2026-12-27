@@ -113,3 +113,6 @@ screens and keyboard pass, CI and CodeQL success.
 Budgets and projects now show visible field labels and spaced totals.
 Checks: 184 unit tests, lint 0, screens and keyboard pass, CI and
 CodeQL success.
+
+Audit and activity downloads disable when empty. Checks: 184 unit
+tests, screens and keyboard pass, CI and CodeQL success.
