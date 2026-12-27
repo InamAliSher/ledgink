@@ -24,6 +24,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay }: {
           onChange={(e) => setPassphrase(e.target.value)}
           className="ms-2 rounded-md border border-hairline bg-paper px-2 py-1" />
       </label>
+      {!ready && <p className="mt-1 text-xs text-ink-muted">Use at least 8 characters to enable export, import and relay.</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button disabled={!ready} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => void onExport(passphrase)
@@ -60,7 +61,9 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay }: {
             Pull from relay</button>
         </div>
       </div>
-      {!ready && <p className="mt-2 text-xs text-ink-muted">Use at least 8 characters.</p>}
+      {ready && (!server.trim() || !token.trim()) && (
+        <p className="mt-2 text-xs text-ink-muted">Relay needs a server and a session token.</p>
+      )}
       {status && <p role="status" className="mt-2 text-sm">{status}</p>}
     </section>
   );
