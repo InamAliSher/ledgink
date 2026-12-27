@@ -7,11 +7,7 @@ import type { JournalLine } from "../../core/journal";
 export const COLS = ["Account", "Description", "Tax", "Debit", "Credit"] as const;
 export type Col = 0 | 1 | 2 | 3 | 4;
 export const blank = (): JournalLine => ({ id: uuidv7(), account: "", description: "", amountMinor: 0n });
-export const seed: JournalLine[] = [
-  { id: uuidv7(), account: "5000 Rent", description: "Office rent — December", amountMinor: 8500000n },
-  { id: uuidv7(), account: "1010 Bank — Main", description: "", amountMinor: -8500000n },
-  blank(),
-];
+export const seed: JournalLine[] = [blank(), blank(), blank()];
 
 export function twentyLines(): JournalLine[] {
   const lines: JournalLine[] = [];

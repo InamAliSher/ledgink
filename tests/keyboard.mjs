@@ -146,10 +146,19 @@ try {
   check("Alt+T again replaces, never stacks", taxLineCount === 1);
   await page.keyboard.press("Escape");
 
-  // Posting: seed journal is balanced; post it, queued then posted.
+  // Posting: blank journal, paste a balanced entry, post it.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "5000 Rent\tDecember\t\t85,000.00\t\n1010 Bank — Main\t\t\t\t85,000.00");
+    document.querySelector('[role="grid"]').dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await wait(300);
+  await page.getByText("Apply paste").click();
   await wait(300);
   await page.getByText("Post entry").click();
   await wait(150);
@@ -239,6 +248,15 @@ try {
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
+  await wait(300);
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", "5000 Rent\tDecember\t\t85,000.00\t\n1010 Bank — Main\t\t\t\t85,000.00");
+    document.querySelector('[role="grid"]').dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await wait(300);
+  await page.getByText("Apply paste").click();
   await wait(300);
   await page.getByText("Post entry").click();
   await wait(1100);
