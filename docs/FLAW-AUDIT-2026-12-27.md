@@ -158,3 +158,6 @@ success, live asset matches dist.
 
 Barcode search now shows a visible field label. Checks: 184 unit
 tests, screens and keyboard pass, CI and CodeQL success.
+
+Payslips now show visible field labels. Checks: 184 unit tests, screens
+and keyboard pass, CI and CodeQL success.
