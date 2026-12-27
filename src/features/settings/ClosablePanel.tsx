@@ -38,12 +38,13 @@ export function ClosablePanel() {
             onClick={() => setSource(name)}>{{ xero: "Xero", qbo: "QuickBooks Online", zoho: "Zoho", wave: "Wave" }[name]}</button>
         ))}
       </div>
+      <label className="mt-2 block text-sm">Migration CSV (example shown, replace with yours)
       <textarea aria-label="Migration CSV" value={csv} onChange={(e) => setCsv(e.target.value)}
-        className="mt-2 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} />
+        className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
       <p className="text-sm">Preview: {preview.rows} rows, mapped {preview.mapped.join(", ") || "none"},
         ready {preview.ready ? "yes" : "no"}. Nothing imports without confirmation.</p>
       
-      <p className="text-sm">13-week cashflow: {scenarios.map((s) => `${s.name} ${s.endingMinor}`).join(" · ")}</p>
+      <p className="text-sm">13-week cashflow example: {scenarios.map((s) => `${s.name} ${(Number(s.endingMinor) / 100).toLocaleString()}`).join(" · ")}</p>
       <p className="text-sm">BYO-AI propose only: {proposal.account} ({proposal.reason}).
         Local key stays in this browser, never stored on a server, nothing posts.</p>
       <p className="text-sm">Sync merge order is deterministic and conflicts stay visible; money never uses last-write-wins.</p>
