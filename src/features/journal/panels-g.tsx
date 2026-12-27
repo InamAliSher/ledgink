@@ -269,9 +269,11 @@ export function UblPanel({ documents, pack, currency }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode;
 }) {
   const [supplier, setSupplier] = useState("");
+  const [supplierId, setSupplierId] = useState("");
+  const [buyerId, setBuyerId] = useState("");
   const invoices = documents.filter((d) => d.kind === "invoice");
   const download = (doc: Document) => {
-    const blob = new Blob([ublInvoice(doc, pack, supplier || "My books", currency)], { type: "application/xml" });
+    const blob = new Blob([ublInvoice(doc, pack, supplier || "My books", currency, { supplierId: supplierId || undefined, buyerId: buyerId || undefined })], { type: "application/xml" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = `${doc.number}.xml`; a.click();
@@ -281,9 +283,17 @@ export function UblPanel({ documents, pack, currency }: {
     <section aria-label="E-invoice UBL export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("E-invoice UBL export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.</p>
-      <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
-        onChange={(e) => setSupplier(e.target.value)}
-        className="mt-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
+          onChange={(e) => setSupplier(e.target.value)}
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+        <input aria-label="Supplier party ID" placeholder="Supplier ID scheme:value" value={supplierId}
+          onChange={(e) => setSupplierId(e.target.value)}
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+        <input aria-label="Buyer party ID" placeholder="Buyer ID scheme:value" value={buyerId}
+          onChange={(e) => setBuyerId(e.target.value)}
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+      </div>
       <ul className="mt-2 space-y-1 text-sm">
         {invoices.map((d) => (
           <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
