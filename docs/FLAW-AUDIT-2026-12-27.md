@@ -222,3 +222,7 @@ success, live asset matches dist.
 Trial balance CSV now respects the as-at end date. Checks: 185 unit
 tests, screens and keyboard pass, CI and CodeQL success, live asset
 matches dist.
+
+Reports tax summary now uses the selected period. Checks: 185 unit
+tests, screens and keyboard pass, CI and CodeQL success, live asset
+matches dist.
