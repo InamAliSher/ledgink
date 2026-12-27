@@ -228,8 +228,10 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
   );
 }
 
-export function ContactsChart({ contacts, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
-  contacts: string[]; initialKind?: DocKind; documents: Document[]; pack: CountryPack;
+export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
+  contacts: string[]; contactDetails?: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
+  onContactDetail?: (name: string, field: string, value: string) => void;
+  initialKind?: DocKind; documents: Document[]; pack: CountryPack;
   currency: CurrencyCode; locale: string; chart: Account[];
   onAddContact: (name: string) => void;
   onAddAccount: (code: string, name: string, role: string) => void;
@@ -265,6 +267,15 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
               <span className="ms-auto text-xs text-ink-muted">
                 owes <span className="money">{money(openFor(c, "invoice"))}</span>
                 {" · "}owed <span className="money">{money(openFor(c, "bill"))}</span>
+              </span>
+              <span className="flex w-full flex-wrap gap-1">
+                <input aria-label={`Email for ${c}`} placeholder="Email" value={contactDetails[c]?.email ?? ""}
+                  onChange={(e) => onContactDetail?.(c, "email", e.target.value)} className={`${inputCls} text-xs`} />
+                <input aria-label={`Phone for ${c}`} placeholder="Phone" value={contactDetails[c]?.phone ?? ""}
+                  onChange={(e) => onContactDetail?.(c, "phone", e.target.value)} className={`${inputCls} text-xs`} />
+                <AriaSelect label={`Type for ${c}`} value={contactDetails[c]?.kind ?? "customer"}
+                  onChange={(value) => onContactDetail?.(c, "kind", value)}
+                  options={[{ value: "customer", label: "Customer" }, { value: "supplier", label: "Supplier" }, { value: "both", label: "Both" }]} />
               </span>
             </li>
           ))}

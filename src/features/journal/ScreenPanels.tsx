@@ -47,6 +47,8 @@ export interface ScreenPanelsContext {
   bankRules: BankRule[]; items: InventoryItem[]; activity: { at: string; text: string }[];
   assets: FixedAsset[]; budgets: Budget[]; projects: string[]; role: Role;
   companyState: { companies: string[]; active: string }; contacts: string[];
+  contactDetails: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
+  setContactDetails: Dispatch<SetStateAction<Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>>>;
   recurringInvoices: RecurringInvoice[];
   dispatch: Dispatch<JournalCommand>;
   focusCell: (r: number, c: Col, allowNewRow?: boolean) => void;
@@ -123,7 +125,7 @@ export interface ScreenPanelsContext {
   TrialBalance: PanelComponent;
 }
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
-  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance } = ctx;
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance } = ctx;
   const postEntry: typeof postEntryCore = async (...args) => {
     if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
     return postEntryCore(...args);
@@ -770,7 +772,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       }} />
       )}
       {(section === "contacts") && (
-      <ContactsChart contacts={contacts} documents={documents} pack={pack}
+      <ContactsChart contacts={contacts} contactDetails={contactDetails} onContactDetail={(name: string, field: string, value: string) => setContactDetails((prev) => ({ ...prev, [name]: { ...prev[name], [field]: value } }))} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
         onAddContact={(name: string) => {
           const trimmed = name.trim();
