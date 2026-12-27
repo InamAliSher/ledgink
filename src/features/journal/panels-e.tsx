@@ -229,9 +229,9 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
       <p className="mt-1 text-sm text-ink-muted">
         Paste your own https payment link from your provider. Ledgink never takes payments or a cut.
       </p>
-      <input aria-label="Your payment link" placeholder="https://…" value={link}
+      <label className="mt-2 block text-sm">Your payment link <input aria-label="Your payment link" placeholder="https://…" value={link}
         onChange={(e) => { setLink(e.target.value); localStorage.setItem(companyKey("paymentLink"), e.target.value); }}
-        className={`${inputCls} mt-2 w-full`} />
+        className={`${inputCls} w-full`} /></label>
       {link && !isSafePaymentLink(link) && (
         <p className="mt-1 text-sm text-proof-bad">Link must start with https://</p>
       )}
