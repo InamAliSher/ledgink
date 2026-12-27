@@ -129,3 +129,6 @@ Bank rules and FX revaluation now show visible field labels. Checks:
 Companies now show a visible field label; reminder drafts carry invoice
 context. Checks: 184 unit tests, screens and keyboard pass, CI and
 CodeQL success.
+
+Timesheet now shows visible field labels. Checks: 184 unit tests,
+screens and keyboard pass, CI and CodeQL success.
