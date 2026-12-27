@@ -473,7 +473,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
                     className="mx-auto w-full max-w-16 rounded-t"
                     style={{ height: `${move.heightPercent * 0.82}%`, minHeight: "8px",
                       background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
-                  <span className="text-[10px] text-ink-muted">#{move.seq}</span>
+                  <span className="text-[10px] text-ink-muted">#{move.seq} · {move.date.slice(5)}</span>
                 </div>
               ))}
             </div>}
