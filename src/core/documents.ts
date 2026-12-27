@@ -5,6 +5,7 @@
 import type { JournalLine } from "./journal";
 import { computeTaxLines, type CountryPack } from "./tax";
 import { convertMinor } from "./fx";
+import { parseMoney, type CurrencyCode } from "./money";
 
 export type DocKind = "invoice" | "bill" | "quote" | "po" | "so";
 export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
@@ -192,4 +193,26 @@ export function allocatePayment(
     remaining -= take;
   }
   return allocations;
+}
+
+export function previewTotals(
+  lines: readonly { description: string; amount: string; taxCode: string }[],
+  pack: CountryPack, currency: CurrencyCode,
+): { netMinor: bigint; taxMinor: bigint; totalMinor: bigint; invalid: boolean } {
+  let invalid = false;
+  const docLines: DocLine[] = lines.map((line) => {
+    const parsed = line.amount.trim() ? parseMoney(line.amount, currency) : null;
+    if (parsed && !parsed.ok) invalid = true;
+    return {
+      description: line.description, account: "4000 Sales",
+      amountMinor: parsed?.ok ? parsed.amountMinor : 0n,
+      taxCode: line.taxCode || undefined,
+    };
+  });
+  const doc: Document = {
+    id: "preview", number: "preview", kind: "invoice", contact: "",
+    date: "", dueDate: "", lines: docLines, status: "draft", paidMinor: 0n, entrySeq: null,
+  };
+  return { netMinor: docNet(doc), taxMinor: docTax(doc, pack),
+    totalMinor: docTotal(doc, pack), invalid };
 }

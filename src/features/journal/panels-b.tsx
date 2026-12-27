@@ -10,7 +10,7 @@ import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 
 import { accountRoleLabel, type Account } from "../../core/accounts";
-import { docBalance, docStatus, docTotal, type DocKind, type Document } from "../../core/documents";
+import { docBalance, docStatus, docTotal, previewTotals, type DocKind, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 import { bankSummary, type BankLine } from "../../core/bank";
 import { accountBalances as balancesOf } from "../../core/ledger";
@@ -108,11 +108,17 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
             </li>
           ))}
         </ul>
-        <p className="mt-2 border-t border-hairline pt-2 text-sm">
-          Total <span className="money float-end font-semibold">
-            {docCurrency || currency} {docLines.reduce((n, l) => n + (Number(l.amount) || 0), 0).toFixed(2)}
-          </span>
-        </p>
+        {(() => { const totals = previewTotals(docLines, pack, currency); return (
+          <div className="mt-2 space-y-1 border-t border-hairline pt-2 text-sm">
+            <p>Subtotal <span className="money float-end">{money(totals.netMinor)}</span></p>
+            <p>Tax <span className="money float-end">{money(totals.taxMinor)}</span></p>
+            <p className="font-semibold">Total ({docCurrency || currency})
+              <span className="money float-end">{money(totals.totalMinor)}</span></p>
+            {totals.invalid && <p className="text-warning">Check amounts: one line is not a valid amount.</p>}
+            <p className="text-xs text-ink-muted">
+              Number assigned on save · issued today · due in 30 days
+            </p>
+          </div> ); })()}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
         {(["all", "draft", "open", "part-paid", "paid", "overdue"] as const).map((tab) => (
