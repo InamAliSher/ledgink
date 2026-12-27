@@ -1,20 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// @ts-nocheck
 import { AriaSelect } from "../../ui/AriaSelect";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState, type ComponentType, type Dispatch, type SetStateAction } from "react";
 import {
   Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker,
   DateSegment, Dialog, Heading, Label, Popover,
 } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
-import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
+import { initialJournal, journalReducer, validateLines, type JournalCommand, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
   backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
-import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
+import { COUNTRY_PACKS, computeTaxLines, packFor, type CountryPack } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
@@ -29,10 +28,10 @@ import { depreciationLines, type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
 import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
-import { revaluationLines } from "../../core/fx-revaluation";
+import { revaluationLines, type Revaluation } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
-import { loanPaymentLines } from "../../core/loan";
+import { loanPaymentLines, type LoanRow } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
 import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
@@ -53,8 +52,90 @@ import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function ScreenPanels({ ctx }: { ctx: any }) {
-  const { section, entries, accounts, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = ctx;
+type PanelComponent = ComponentType<any>;
+export interface ScreenPanelsContext {
+  section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
+  currency: CurrencyCode; locale: Locale; documents: Document[];
+  pack: CountryPack; journalDate: CalendarDate; bankLines: BankLine[];
+  bankRules: BankRule[]; items: InventoryItem[]; activity: { at: string; text: string }[];
+  assets: FixedAsset[]; budgets: Budget[]; projects: string[]; role: Role;
+  companyState: { companies: string[]; active: string }; contacts: string[];
+  recurringInvoices: RecurringInvoice[];
+  dispatch: Dispatch<JournalCommand>;
+  focusCell: (r: number, c: Col, allowNewRow?: boolean) => void;
+  setAnnounce: Dispatch<SetStateAction<string>>;
+  record: (text: string) => void;
+  setEntries: Dispatch<SetStateAction<PostedEntry[]>>;
+  setDocuments: Dispatch<SetStateAction<Document[]>>;
+  setContacts: Dispatch<SetStateAction<string[]>>;
+  setAccounts: Dispatch<SetStateAction<Account[]>>;
+  setBankLines: Dispatch<SetStateAction<BankLine[]>>;
+  setBankRules: Dispatch<SetStateAction<BankRule[]>>;
+  setItems: Dispatch<SetStateAction<InventoryItem[]>>;
+  setAssets: Dispatch<SetStateAction<FixedAsset[]>>;
+  setBudgets: Dispatch<SetStateAction<Budget[]>>;
+  setProjects: Dispatch<SetStateAction<string[]>>;
+  setRecurringInvoices: Dispatch<SetStateAction<RecurringInvoice[]>>;
+  setRole: Dispatch<SetStateAction<Role>>;
+  setStatus: Dispatch<SetStateAction<EntryStatus>>;
+  setDraftId: Dispatch<SetStateAction<string>>;
+  setReversesSeq: Dispatch<SetStateAction<number | null>>;
+  setJournalDate: Dispatch<SetStateAction<CalendarDate>>;
+  lockDate: string | null;
+  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
+  postDocument: (doc: Document) => void;
+  payDocument: (doc: Document, amountText: string, payRate?: string) => void;
+  AssetsPanel: PanelComponent;
+  BankPanel: PanelComponent;
+  BudgetsPanel: PanelComponent;
+  ProjectsPanel: PanelComponent;
+  RolesPanel: PanelComponent;
+  WorkflowPanel: PanelComponent;
+  ClosablePanel: PanelComponent;
+  AuditExportPanel: PanelComponent;
+  BankRulesPanel: PanelComponent;
+  FxRevaluationPanel: PanelComponent;
+  CashflowPanel: PanelComponent;
+  ImportJournalPanel: PanelComponent;
+  CompaniesPanel: PanelComponent;
+  RemindersPanel: PanelComponent;
+  TimesheetPanel: PanelComponent;
+  LoanPanel: PanelComponent;
+  ReportPackPanel: PanelComponent;
+  RecurringPanel: PanelComponent;
+  PaymentLinkPanel: PanelComponent;
+  StatementPanel: PanelComponent;
+  ChartImportPanel: PanelComponent;
+  DemoSeedPanel: PanelComponent;
+  ExpenseClaimsPanel: PanelComponent;
+  MileagePanel: PanelComponent;
+  ReceivingPanel: PanelComponent;
+  PriceListPanel: PanelComponent;
+  BarcodeSearchPanel: PanelComponent;
+  PayslipPanel: PanelComponent;
+  LeavePanel: PanelComponent;
+  SuperPanel: PanelComponent;
+  TaxWorksheetPanel: PanelComponent;
+  UblPanel: PanelComponent;
+  PeppolPanel: PanelComponent;
+  SaftPanel: PanelComponent;
+  ReceiptPanel: PanelComponent;
+  CategorisePanel: PanelComponent;
+  ContactsChart: PanelComponent;
+  Documents: PanelComponent;
+  InventoryPanel: PanelComponent;
+  OpeningBalances: PanelComponent;
+  PayrollPanel: PanelComponent;
+  WorkQueue: PanelComponent;
+  HelpDialog: PanelComponent;
+  PasteDialog: PanelComponent;
+  PostedEntries: PanelComponent;
+  ProofBar: PanelComponent;
+  Reports: PanelComponent;
+  TrialBalance: PanelComponent;
+}
+export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = ctx;
   return (<>
       {(section === "reports") && (
       <TrialBalance entries={entries} currency={currency} locale={locale} />
@@ -66,18 +147,18 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents documents={documents} pack={pack} currency={currency} locale={locale}
         contacts={contacts} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
-        onConvert={(doc) => {
+        onConvert={(doc: Document) => {
           const converted = convertDocument(doc, documents, uuidv7(),
             journalDate.toString(), journalDate.add({ days: 30 }).toString());
           setDocuments((prev) => [...prev, converted]);
           setAnnounce(`${doc.number} converted to ${converted.number}`);
           record(`${doc.number} converted to ${converted.number}`);
         }}
-        onVoidDraft={(doc) => {
+        onVoidDraft={(doc: Document) => {
           setDocuments((prev) => prev.filter((d) => d.id !== doc.id));
           setAnnounce(`${doc.number} draft voided`);
         }}
-        onCreditNote={(doc) => {
+        onCreditNote={(doc: Document) => {
           const cn: Document = {
             ...doc, id: uuidv7(),
             number: `CN-${String(documents.filter((d) => d.number.startsWith("CN-")).length + 1).padStart(4, "0")}`,
@@ -91,14 +172,14 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "bank") && (
       <BankPanel lines={bankLines} currency={currency} locale={locale}
-        onImport={(text) => {
+        onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
           setAnnounce(errors.length
             ? `Imported ${lines.length} bank lines (${format}). ${errors.join("; ")}`
             : `Imported ${lines.length} bank lines (${format})`);
         }}
-        onCreateDraft={(line) => {
+        onCreateDraft={(line: BankLine) => {
           setStatus("draft");
           setReversesSeq(null);
           setDraftId(uuidv7());
@@ -127,7 +208,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "inventory") && (
       <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
-        onAdd={(sku, name, quantity, unitCost) => {
+        onAdd={(sku: string, name: string, quantity: string, unitCost: string) => {
           const cost = parseMoney(unitCost, currency);
           const qty = Number(quantity);
           if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
@@ -140,7 +221,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
           }]);
           setAnnounce(`Item ${sku.trim()} added`);
         }}
-        onAdjust={(item, deltaText) => {
+        onAdjust={(item: InventoryItem, deltaText: string) => {
           const delta = Number(deltaText);
           try {
             const lines = stockAdjustmentLines(item, delta, uuidv7);
@@ -158,7 +239,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
             setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
           }
         }}
-        onCount={(item, countedText) => {
+        onCount={(item: InventoryItem, countedText: string) => {
           try {
             const delta = stockCountDelta(item, Number(countedText));
             if (delta === 0) { setAnnounce(`Stock count matches for ${item.sku}`); return; }
@@ -180,7 +261,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "assets") && (
       <AssetsPanel assets={assets} currency={currency} locale={locale}
-        onAdd={(name, costText, lifeText) => {
+        onAdd={(name: string, costText: string, lifeText: string) => {
           const cost = parseMoney(costText, currency);
           const life = Number(lifeText);
           if (!name.trim() || !cost.ok || cost.amountMinor <= 0n || !Number.isFinite(life) || life <= 0) {
@@ -201,7 +282,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
             setAnnounce(`Asset ${name.trim()} acquired from bank, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
         }}
-        onDepreciate={(asset) => {
+        onDepreciate={(asset: FixedAsset) => {
           try {
             const lines = depreciationLines(asset, uuidv7);
             void postEntry(entries, {
@@ -220,7 +301,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "reports") && (
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}
-        onAdd={(account, month, amountText) => {
+        onAdd={(account: string, month: string, amountText: string) => {
           const amount = parseMoney(amountText, currency);
           if (!account || !/^\d{4}-\d{2}$/.test(month) || !amount.ok) {
             setAnnounce("Budget needs account, month YYYY-MM and a valid amount");
@@ -230,17 +311,17 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
             { id: uuidv7(), account, month, amountMinor: amount.amountMinor }]);
           setAnnounce(`Budget set for ${account} ${month}`);
         }}
-        onRemove={(id) => setBudgets((prev) => prev.filter((b) => b.id !== id))} />
+        onRemove={(id: string) => setBudgets((prev) => prev.filter((b) => b.id !== id))} />
       )}
       {(section === "reports") && (
       <ProjectsPanel projects={projects} entries={entries} currency={currency} locale={locale}
-        onAdd={(name) => {
+        onAdd={(name: string) => {
           if (!name.trim()) { setAnnounce("Project needs a name"); return; }
           setProjects((prev) => prev.includes(name.trim()) ? prev : [...prev, name.trim()]);
           setAnnounce(`Project ${name.trim()} added`);
         }}
-        onTagDraft={(name) => {
-          dispatch({ type: "replaceAll", lines: state.lines.map((l) => ({ ...l, project: name })) });
+        onTagDraft={(name: string) => {
+          dispatch({ type: "replaceAll", lines: draftLines.map((l) => ({ ...l, project: name })) });
           setAnnounce(`Draft tagged ${name}`);
         }} />
       )}
@@ -249,20 +330,20 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <ClosablePanel /></>
       )}
       {(section === "settings") && (
-      <RolesPanel role={role} onChange={(r) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
+      <RolesPanel role={role} onChange={(r: Role) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} />
       )}
       {(section === "bank") && (
       <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts}
-        onAdd={(contains, account) => {
+        onAdd={(contains: string, account: string) => {
           if (!contains.trim() || !account) { setAnnounce("Rule needs text and an account"); return; }
           setBankRules((prev) => [...prev, { id: uuidv7(), contains: contains.trim(), account }]);
           setAnnounce(`Bank rule added: ${contains.trim()}`);
         }}
-        onRemove={(id) => setBankRules((prev) => prev.filter((r) => r.id !== id))}
-        onCreateDraft={(line, account) => {
+        onRemove={(id: string) => setBankRules((prev) => prev.filter((r) => r.id !== id))}
+        onCreateDraft={(line: BankLine, account: string) => {
           dispatch({ type: "replaceAll", lines: [
             { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
             { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
@@ -272,7 +353,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "tax") && (
       <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
-        onPost={(rows, rate) => {
+        onPost={(rows: Revaluation[], rate: string) => {
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
@@ -289,7 +370,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       )}
       {(section === "bank") && (
-      <ImportJournalPanel onImport={(text) => {
+      <ImportJournalPanel onImport={(text: string) => {
           const result = parseJournalCsv(text, currency, uuidv7);
           if (!result.lines.length) {
             setAnnounce(result.errors.join("; ") || "No journal lines found");
@@ -301,11 +382,11 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "settings") && (
       <CompaniesPanel companies={companyState.companies} active={companyState.active}
-        onSwitch={(name) => {
+        onSwitch={(name: string) => {
           localStorage.setItem("ledgink.activeCompany", name);
           window.location.reload();
         }}
-        onAdd={(name) => {
+        onAdd={(name: string) => {
           if (!name.trim() || companyState.companies.includes(name.trim())) {
             setAnnounce("Company needs a new name");
             return;
@@ -320,7 +401,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <RemindersPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       )}
       {(section === "invoices") && (
-      <TimesheetPanel onCreate={(contact, text) => {
+      <TimesheetPanel onCreate={(contact: string, text: string) => {
           const { rows, errors } = parseTimesheet(text);
           if (!contact.trim() || !rows.length) {
             setAnnounce(errors.join("; ") || "Timesheet needs contact and rows");
@@ -338,7 +419,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "assets") && (
       <LoanPanel currency={currency} locale={locale}
-        onPostPayment={(row) => {
+        onPostPayment={(row: LoanRow) => {
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
@@ -354,7 +435,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "invoices") && (
       <RecurringPanel list={recurringInvoices} currency={currency} locale={locale}
-        onAdd={(contact, description, amount, intervalDays) => {
+        onAdd={(contact: string, description: string, amount: string, intervalDays: string) => {
           const parsed = parseMoney(amount, currency);
           const days = Number(intervalDays);
           if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !(days > 0)) {
@@ -389,7 +470,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
           setRecurringInvoices((prev) => prev.map((r) => due.some((d) => d.id === r.id) ? advance(r) : r));
           setAnnounce(`${due.length} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
         }}
-        onRemove={(id) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
+        onRemove={(id: string) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       )}
       {(section === "invoices") && (
       <PaymentLinkPanel documents={documents} pack={pack} currency={currency} locale={locale} />
@@ -401,7 +482,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title="Supplier statements" />
       )}
       {(section === "contacts") && (
-      <ChartImportPanel onImport={(text) => {
+      <ChartImportPanel onImport={(text: string) => {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
@@ -444,7 +525,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "payroll") && (
       <ExpenseClaimsPanel chart={accounts}
-        onClaim={(employee, description, amount, account) => {
+        onClaim={(employee: string, description: string, amount: string, account: string) => {
           const parsed = parseMoney(amount, currency);
           try {
             if (!parsed.ok) throw new Error("Claim amount invalid");
@@ -456,7 +537,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
               .catch((err: Error) => setAnnounce(err.message));
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Claim refused"); }
         }}
-        onReimburse={(employee, amount) => {
+        onReimburse={(employee: string, amount: string) => {
           const parsed = parseMoney(amount, currency);
           if (!parsed.ok || parsed.amountMinor <= 0n || !employee.trim()) {
             setAnnounce("Reimbursement needs employee and positive amount"); return;
@@ -470,7 +551,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
         }} />
       )}
       {(section === "payroll") && (
-      <MileagePanel onPost={(employee, trip, km, rate) => {
+      <MileagePanel onPost={(employee: string, trip: string, km: string, rate: string) => {
           const parsedRate = parseMoney(rate, currency);
           try {
             if (!parsedRate.ok || !employee.trim()) throw new Error("Mileage needs employee, km and rate");
@@ -486,7 +567,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "orders") && (
       <ReceivingPanel documents={documents} pack={pack} currency={currency} locale={locale}
-        onReceive={(doc) => {
+        onReceive={(doc: Document) => {
           void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
             date: journalDate.toString(), lockDate, currency,
             lines: receivingLines(doc, pack, uuidv7) })
@@ -503,13 +584,13 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "inventory") && (
       <PriceListPanel items={items} currency={currency} locale={locale}
-        onSetPrice={(item, price) => {
+        onSetPrice={(item: InventoryItem, price: string) => {
           const parsed = parseMoney(price, currency);
           if (!parsed.ok || parsed.amountMinor <= 0n) { setAnnounce("Sale price must be positive"); return; }
           setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, salePriceMinor: parsed.amountMinor } : i));
           setAnnounce(`Price set for ${item.sku}`);
         }}
-        onInvoice={(item) => {
+        onInvoice={(item: InventoryItem) => {
           if (!item.salePriceMinor) return;
           createDocument("invoice", "Walk-in customer",
             [{ description: `${item.sku} ${item.name}`,
@@ -518,7 +599,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "inventory") && (
       <BarcodeSearchPanel items={items} currency={currency} locale={locale}
-        onInvoice={(item) => {
+        onInvoice={(item: InventoryItem) => {
           if (!item.salePriceMinor) return;
           createDocument("invoice", "Walk-in customer",
             [{ description: `${item.sku} ${item.name}`,
@@ -527,7 +608,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "payroll") && (
       <PayslipPanel currency={currency} locale={locale}
-        onPost={(employee, gross, tax, superAmt) => {
+        onPost={(employee: string, gross: string, tax: string, superAmt: string) => {
           const g = parseMoney(gross, currency); const t = parseMoney(tax || "0", currency);
           const sup = parseMoney(superAmt || "0", currency);
           try {
@@ -548,7 +629,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       )}
       {(section === "payroll") && (
       <SuperPanel currency={currency} locale={locale}
-        onPost={(employee, earnings, rate) => {
+        onPost={(employee: string, earnings: string, rate: string) => {
           const parsed = parseMoney(earnings, currency);
           try {
             if (!parsed.ok || !employee.trim()) throw new Error("Super needs employee and earnings");
@@ -600,7 +681,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <SaftPanel accounts={accounts} entries={entries} currency={currency} />
       )}
       {(section === "bills") && (
-      <ReceiptPanel onDraft={(vendor, total) => {
+      <ReceiptPanel onDraft={(vendor: string, total: string) => {
           createDocument("bill", vendor,
             [{ description: "Receipt", amount: total, taxCode: "" }], "", "");
         }} />
@@ -609,7 +690,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       <CategorisePanel entries={entries} />
       )}
       {(section === "payroll") && (
-      <PayrollPanel onImport={(text) => {
+      <PayrollPanel onImport={(text: string) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
         void postEntry(entries, {
@@ -624,7 +705,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       }} />
       )}
       {(section === "settings") && (
-      <OpeningBalances chart={accounts} onPost={(rows) => {
+      <OpeningBalances chart={accounts} onPost={(rows: { account: string; amount: string }[]) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
         if (!parsed.length || parsed.some((r) => !r.parsed.ok)) {
@@ -652,18 +733,18 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
       {(section === "contacts") && (
       <ContactsChart contacts={contacts} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
-        onAddContact={(name) => {
+        onAddContact={(name: string) => {
           const trimmed = name.trim();
           if (!trimmed) { setAnnounce("Contact name required"); return; }
           setContacts((prev) => prev.includes(trimmed) ? prev : [...prev, trimmed]);
         }}
-        onAddAccount={(code, name, role) => {
+        onAddAccount={(code: string, name: string, role: string) => {
           if (!/^\d+$/.test(code.trim()) || !name.trim()) { setAnnounce("Account needs a numeric code and a name"); return; }
           if (accounts.some((a) => a.code === code.trim())) { setAnnounce(`Account ${code.trim()} already exists`); return; }
           setAccounts((prev) => [...prev, { code: code.trim(), name: name.trim(), role }]);
           setAnnounce(`Account ${code.trim()} ${name.trim()} added`);
         }}
-        onToggleArchive={(code) => setAccounts((prev) => prev.map((a) =>
+        onToggleArchive={(code: string) => setAccounts((prev) => prev.map((a) =>
           a.code === code ? { ...a, archived: !a.archived } : a))} />
 
       )}
