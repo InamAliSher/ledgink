@@ -163,8 +163,8 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd }: {
             className="rounded-md border border-hairline px-3 py-1 text-sm disabled:font-semibold"
             onClick={() => onSwitch(c)}>{c}</button>
         ))}
-        <input aria-label="New company name" placeholder="New company" value={name}
-          onChange={(e) => setName(e.target.value)} className={inputCls} />
+        <label className="text-sm">Company <input aria-label="New company name" placeholder="New company" value={name}
+          onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
         <button disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onAdd(name)}>Add company</button>
@@ -187,7 +187,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
             <span>{r.doc.number} · {r.doc.contact}</span>
             <span className="text-proof-bad">{r.daysOverdue} days overdue</span>
             <span className="money">{money(r.balanceMinor)}</span>
-            <a className="ms-auto text-xs underline" href={reminderMailto(r, currency, locale)}>
+            <a aria-label={`Send reminder draft ${r.doc.number}`} className="ms-auto text-xs underline" href={reminderMailto(r, currency, locale)}>
               Send reminder draft
             </a>
           </li>
