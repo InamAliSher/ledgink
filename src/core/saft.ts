@@ -2,9 +2,20 @@
 // SAF-T style audit file export: master accounts + GL entries.
 import type { Account } from "./accounts";
 import type { PostedEntry } from "./ledger";
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const amt = (minor: bigint) => (Number(minor < 0n ? -minor : minor) / 100).toFixed(2);
-export function saftXml(accounts: readonly Account[], entries: readonly PostedEntry[], company: string, currency: string): string {
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const amt = (minor: bigint) => {
+  const abs = minor < 0n ? -minor : minor;
+  return `${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
+};
+export function saftXml(
+  accounts: readonly Account[], allEntries: readonly PostedEntry[],
+  company: string, currency: string, from = "", to = "",
+): string {
+  const entries = allEntries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
+  const totalDebit = entries.flatMap((e) => e.lines).filter((l) => l.amountMinor > 0n)
+    .reduce((n, l) => n + l.amountMinor, 0n);
+  const totalCredit = entries.flatMap((e) => e.lines).filter((l) => l.amountMinor < 0n)
+    .reduce((n, l) => n - l.amountMinor, 0n);
   const master = accounts.map((a) => `      <Account>
         <AccountID>${esc(a.code)}</AccountID>
         <AccountDescription>${esc(a.name)}</AccountDescription>
@@ -13,11 +24,13 @@ export function saftXml(accounts: readonly Account[], entries: readonly PostedEn
         <TransactionID>${e.seq}</TransactionID>
         <TransactionDate>${e.date}</TransactionDate>
         <SystemEntryDate>${e.date}</SystemEntryDate>
-${e.lines.map((l) => `        <Line>
+${e.lines.map((l, i) => `        <Line>
+          <RecordID>${e.seq}-${i + 1}</RecordID>
           <AccountID>${esc(l.account.split(" ")[0] ?? "")}</AccountID>
           <Description>${esc(l.description)}</Description>
           ${l.amountMinor >= 0n ? `<DebitAmount><Amount>${amt(l.amountMinor)}</Amount></DebitAmount>`
             : `<CreditAmount><Amount>${amt(l.amountMinor)}</Amount></CreditAmount>`}
+          ${l.taxCode ? `<TaxCode>${esc(l.taxCode)}</TaxCode>` : ""}
         </Line>`).join("\n")}
       </Transaction>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -25,9 +38,10 @@ ${e.lines.map((l) => `        <Line>
   <Header>
     <AuditFileVersion>1.30</AuditFileVersion>
     <Company><Name>${esc(company)}</Name></Company>
-    <DefaultCurrencyCode>${currency}</DefaultCurrencyCode>
+    <DefaultCurrencyCode>${esc(currency)}</DefaultCurrencyCode>
     <SoftwareCompanyName>Ledgink</SoftwareCompanyName>
     <SoftwareID>Ledgink</SoftwareID>
+    <SelectionCriteria>${from ? `<SelectionStartDate>${esc(from)}</SelectionStartDate>` : ""}${to ? `<SelectionEndDate>${esc(to)}</SelectionEndDate>` : ""}</SelectionCriteria>
   </Header>
   <MasterFiles>
     <GeneralLedgerAccounts>
@@ -36,6 +50,8 @@ ${master}
   </MasterFiles>
   <GeneralLedgerEntries>
     <NumberOfEntries>${entries.length}</NumberOfEntries>
+    <TotalDebit>${amt(totalDebit)}</TotalDebit>
+    <TotalCredit>${amt(totalCredit)}</TotalCredit>
     <Journal><JournalID>GL</JournalID><Description>General ledger</Description>
 ${txns}
     </Journal>
