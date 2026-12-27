@@ -90,7 +90,7 @@ export function App() {
     <>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
-        <aside className="flex shrink-0 flex-col bg-[#171512] p-4 text-[#f7f3ea] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
+        <aside className="flex shrink-0 flex-col bg-[var(--sidebar)] p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
             <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
@@ -100,7 +100,7 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="text-xs text-[#a89f8d]">{t(locale, "tagline")}</p>
+          <p className="text-xs text-[var(--sidebar-muted)]">{t(locale, "tagline")}</p>
           <nav className="mt-5 hidden text-sm md:block" aria-label="Primary">
             {([
               ["Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
@@ -110,20 +110,20 @@ export function App() {
               ["Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
-                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[#8f8674] md:block">{group}</p>
+                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)] md:block">{group}</p>
                 {items.map(([id, label]) => (
                   <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
                     onClick={() => { setRoute("journal"); setSection(id); }}
-                    className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-white/12 font-semibold text-white" : "text-[#d8d2c4] hover:bg-white/8 hover:text-white"}`}>
+                    className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-[var(--sidebar-active)] font-semibold text-[var(--sidebar-text)]" : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"}`}>
                     {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
-                      return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[#e0a947]" />; })()}
+                      return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[var(--brass)]" />; })()}
                     {label}
                   </button>
                 ))}
               </div>
             ))}
             <button onClick={() => setPaletteOpen(true)}
-              className="nav-item mt-2 hidden w-full rounded-lg border border-white/15 px-3 py-2 text-start text-[#c9c2b2] hover:bg-white/8 md:block">
+              className="nav-item mt-2 hidden w-full rounded-lg border border-[var(--hairline)] px-3 py-2 text-start text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">
               Jump to… <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
@@ -156,7 +156,7 @@ export function App() {
             </button>
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
-            <div role="note" className="flex flex-wrap items-center gap-3 bg-[#8a5a10] px-4 py-2 text-sm font-medium text-white">
+            <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
               <span>Demo only. Synthetic data, never real books. Books stay in this browser; host sees IP/browser. No analytics.</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
@@ -203,14 +203,14 @@ export function App() {
         </div>
       )}
 </main>
-        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/10 bg-[#171512] py-2 text-[#d8d2c4] md:hidden">
+        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] py-2 text-[var(--sidebar-muted)] md:hidden">
           {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Tools"]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (
               <button key={id} aria-current={section === id ? "page" : undefined}
                 onClick={() => { setRoute("journal"); setSection(id); }}
                 className={`flex min-w-14 flex-col items-center gap-0.5 text-[11px] ${section === id ? "font-semibold text-white" : ""}`}>
-                <Icon aria-hidden size={19} strokeWidth={1.8} className={section === id ? "text-[#e0a947]" : ""} />
+                <Icon aria-hidden size={19} strokeWidth={1.8} className={section === id ? "text-[var(--brass)]" : ""} />
                 {label}
               </button>
             );
