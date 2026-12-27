@@ -12,25 +12,26 @@ import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
 import { roleLabel, type Role } from "../../core/roles";
 import { activityCsv, auditCsv } from "../../core/audit-export";
-import { parsePayrollCsv, payrollSummary } from "../../core/payroll";
+import { parsePayrollCsv, payrollSummary, payrollTerms } from "../../core/payroll";
 
 
-export function PayrollPanel({ currency, locale, onImport }: { currency: CurrencyCode; locale: string; onImport: (text: string, period: string) => void }) {
+export function PayrollPanel({ currency, locale, country, onImport }: { currency: CurrencyCode; locale: string; country: string; onImport: (text: string, period: string) => void }) {
   const [text, setText] = useState("");
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const preview = parsePayrollCsv(text, currency);
   const summary = payrollSummary(preview.rows);
+  const terms = payrollTerms(country);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   return (
     <section aria-label="Payroll import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Payroll journal import")}</h2>
       <p className="mt-1 text-xs text-ink-muted">
-        CSV: employee, gross, tax withheld, super, net. Gross must equal tax + net.
+        CSV: employee, gross, {terms.tax}, {terms.contribution}, net. Gross must equal tax + net.
       </p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
         <textarea aria-label="Payroll CSV" rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={"Employee,Gross,Tax,Super,Net\nAyesha,200000,30000,22000,170000"}
+          placeholder={`Employee,Gross,Tax,${terms.contribution},Net\nAyesha,200000,30000,22000,170000`}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
         <label className="text-sm">Pay period
           <input type="month" aria-label="Pay period" value={period} onChange={(e) => setPeriod(e.target.value)}
@@ -43,7 +44,7 @@ export function PayrollPanel({ currency, locale, onImport }: { currency: Currenc
       {text.trim() && (
         <p className="mt-2 text-sm" role="status">
           Preview {period}: {summary.employees} employees · gross {money(summary.grossMinor)} ·
-          tax {money(summary.taxMinor)} · super {money(summary.superMinor)} · net {money(summary.netMinor)}
+          {terms.tax} {money(summary.taxMinor)} · {terms.contribution} {money(summary.superMinor)} · net {money(summary.netMinor)}
           {preview.errors.length ? ` · ${preview.errors.join("; ")}` : ""}
         </p>
       )}

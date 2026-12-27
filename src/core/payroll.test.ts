@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { parsePayrollCsv, payrollLines, payrollSummary } from "./payroll";
+import { parsePayrollCsv, payrollLines, payrollSummary, payrollTerms } from "./payroll";
 import { proofTotals } from "./money";
 
 describe("payroll import", () => {
@@ -23,5 +23,16 @@ describe("payroll preview summary", () => {
     const { rows } = parsePayrollCsv("Ayesha,200000,30000,22000,170000\nBilal,100000,10000,11000,90000", "PKR");
     expect(payrollSummary(rows)).toEqual({ employees: 2, grossMinor: 30000000n,
       taxMinor: 4000000n, superMinor: 3300000n, netMinor: 26000000n });
+  });
+});
+
+describe("payroll terms by country", () => {
+  it("PK uses provident fund, AU uses PAYG", () => {
+    expect(payrollTerms("PK").contribution).toBe("provident fund");
+    expect(payrollTerms("AU").tax).toBe("PAYG withholding");
+    const rows = [{ employee: "A", grossMinor: 10000n, taxMinor: 1000n, superMinor: 500n, netMinor: 9000n }];
+    const lines = payrollLines(rows, () => "x", "PK");
+    expect(lines.some((l) => l.description.includes("provident fund"))).toBe(true);
+    expect(lines.some((l) => l.description.includes("PAYG"))).toBe(false);
   });
 });

@@ -37,7 +37,14 @@ export function parsePayrollCsv(text: string, currency: CurrencyCode): {
   return { rows, errors };
 }
 
-export function payrollLines(rows: readonly PayrollRow[], newId: () => string): JournalLine[] {
+export function payrollTerms(country: string): { contribution: string; tax: string } {
+  if (country === "AU") return { contribution: "super", tax: "PAYG withholding" };
+  if (country === "PK") return { contribution: "provident fund", tax: "salary tax withheld" };
+  if (country === "GB") return { contribution: "pension", tax: "PAYE tax withheld" };
+  return { contribution: "retirement contribution", tax: "tax withheld" };
+}
+export function payrollLines(rows: readonly PayrollRow[], newId: () => string, country = ""): JournalLine[] {
+  const terms = payrollTerms(country);
   const total = (pick: (r: PayrollRow) => bigint) => rows.reduce((n, r) => n + pick(r), 0n);
   const gross = total((r) => r.grossMinor);
   const tax = total((r) => r.taxMinor);
@@ -47,11 +54,11 @@ export function payrollLines(rows: readonly PayrollRow[], newId: () => string): 
     { id: newId(), account: "5100 Salaries", description: `Payroll gross ${rows.length} employees`, amountMinor: gross },
   ];
   if (superAmt > 0n) {
-    lines.push({ id: newId(), account: "5100 Salaries", description: "Superannuation expense", amountMinor: superAmt });
-    lines.push({ id: newId(), account: "2250 Super payable", description: "Super payable", amountMinor: -superAmt });
+    lines.push({ id: newId(), account: "5100 Salaries", description: `${terms.contribution} expense`, amountMinor: superAmt });
+    lines.push({ id: newId(), account: "2250 Super payable", description: `${terms.contribution} payable`, amountMinor: -superAmt });
   }
   if (tax > 0n) {
-    lines.push({ id: newId(), account: "2100 Tax payable", description: "PAYG withholding payable", amountMinor: -tax });
+    lines.push({ id: newId(), account: "2100 Tax payable", description: `${terms.tax} payable`, amountMinor: -tax });
   }
   lines.push({ id: newId(), account: "1010 Bank — Main", description: "Net pay", amountMinor: -net });
   return lines;
