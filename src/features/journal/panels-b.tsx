@@ -297,12 +297,14 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
   );
 }
 
-export function BankPanel({ lines, ledgerBalance, currency, locale, onImport, onCreateDraft }: {
-  lines: BankLine[]; ledgerBalance: bigint; currency: CurrencyCode; locale: string;
+export function BankPanel({ lines, accounts, ledgerBalance, currency, locale, onImport, onCreateDraft, onCode }: {
+  lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
   onCreateDraft: (line: BankLine) => void;
+  onCode: (line: BankLine, account: string) => void;
 }) {
   const [text, setText] = useState("");
+  const [codeAccounts, setCodeAccounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const summary = bankSummary(lines, ledgerBalance);
   const matched = summary.matchedCount;
@@ -366,9 +368,19 @@ export function BankPanel({ lines, ledgerBalance, currency, locale, onImport, on
               ? <span className="text-xs text-proof-ok">Matched entry #{line.matchedEntrySeq}</span>
               : <span className="text-xs text-warning">Unmatched</span>}
             {line.matchedEntrySeq === null && (
-              <button className="ms-auto text-xs underline" onClick={() => onCreateDraft(line)}>
-                Create journal draft
-              </button>
+              <span className="ms-auto flex flex-wrap items-center gap-2">
+                <AriaSelect label={`Code account ${line.description}`}
+                  value={codeAccounts[line.id] ?? accounts[0] ?? ""}
+                  onChange={(value) => setCodeAccounts((prev) => ({ ...prev, [line.id]: value }))}
+                  options={accounts.map((a) => ({ value: a, label: a }))} />
+                <button className="text-xs font-medium underline"
+                  onClick={() => onCode(line, codeAccounts[line.id] ?? accounts[0] ?? "")}>
+                  Code and post
+                </button>
+                <button className="text-xs underline" onClick={() => onCreateDraft(line)}>
+                  Create journal draft
+                </button>
+              </span>
             )}
           </li>
         ))}
