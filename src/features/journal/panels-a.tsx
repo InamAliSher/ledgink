@@ -181,9 +181,10 @@ function ReportRows({ lines, currency, locale }: {
   );
 }
 
-export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today }: {
+export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today, lockDate, onLockPeriod }: {
   entries: PostedEntry[]; chart: Account[]; currency: CurrencyCode; locale: string;
   documents: Document[]; bankLines: BankLine[]; pack: CountryPack; today: string;
+  lockDate: string | null; onLockPeriod: () => void;
 }) {
   const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
   const [from, setFrom] = useState("");
@@ -212,10 +213,17 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           ))}
         </ul>
         <p className="mt-2 text-sm text-ink-muted">
-          {closeReady(closeChecklist(entries, documents, bankLines, pack, today))
-            ? "Ready to lock the period in Journal."
-            : "Clear the open items, then lock the period in Journal."}
+          {lockDate ? `Period locked to ${lockDate}.`
+            : closeReady(closeChecklist(entries, documents, bankLines, pack, today))
+              ? "Ready to lock the period."
+              : "Clear the open items, then lock the period."}
         </p>
+        {!lockDate && (
+          <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+            onClick={() => { if (window.confirm(`Lock period to ${today}? Postings on or before that date will be refused.`)) onLockPeriod(); }}>
+            Lock period to {today}
+          </button>
+        )}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
