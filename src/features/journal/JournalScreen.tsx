@@ -18,6 +18,7 @@ import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
+import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 type PanelsModule = typeof import("./panels");
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
@@ -66,6 +67,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const RolesPanel = panelsModule?.RolesPanel ?? EmptyPanel;
   const WorkflowPanel = panelsModule?.WorkflowPanel ?? EmptyPanel;
   const ClosablePanel = panelsModule?.ClosablePanel ?? EmptyPanel;
+  const SyncPanel = panelsModule?.SyncPanel ?? EmptyPanel;
   const AuditExportPanel = panelsModule?.AuditExportPanel ?? EmptyPanel;
   const BankRulesPanel = panelsModule?.BankRulesPanel ?? EmptyPanel;
   const FxRevaluationPanel = panelsModule?.FxRevaluationPanel ?? EmptyPanel;
@@ -328,6 +330,26 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
       applyRestored(restored, `Backup imported: ${restored.entries.length} posted entries`);
     });
+  };
+  const exportEncryptedBooks = async (passphrase: string) => {
+    const json = serializeState({
+      lines: state.lines, entries, accounts, recent, country, currency,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
+    });
+    const envelope = await encryptSyncText(json, passphrase);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ledgink-sync-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setAnnounce("Encrypted sync file downloaded");
+  };
+  const importEncryptedBooks = async (file: File, passphrase: string) => {
+    const envelope = JSON.parse(await file.text()) as SyncEnvelope;
+    const restored = deserializeState(await decryptSyncText(envelope, passphrase));
+    if (!restored) throw new Error("That file is not a Ledgink sync file");
+    applyRestored(restored, `Encrypted books imported: ${restored.entries.length} posted entries`);
   };
   const readOnly = status !== "draft";
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
@@ -1039,7 +1061,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );

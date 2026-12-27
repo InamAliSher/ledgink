@@ -9,3 +9,4 @@ export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetP
 export { PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel } from "./panels-h";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
 export { ClosablePanel } from "../settings/ClosablePanel";
+export { SyncPanel } from "../settings/SyncPanel";
