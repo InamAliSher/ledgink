@@ -12,3 +12,16 @@ describe("categorise", () => {
     expect(suggestCategory(entries, "unknown thing")).toBeNull();
   });
 });
+
+describe("categorise confidence", () => {
+  it("shows matched words and ignores months", () => {
+    const entries = [
+      { lines: [{ account: "5000 Rent", description: "Office rent December", amountMinor: 1n }] },
+      { lines: [{ account: "5200 Utilities", description: "Office electricity", amountMinor: 1n }] },
+    ] as never;
+    const suggestion = suggestCategory(entries, "Office rent February");
+    expect(suggestion?.account).toBe("5000 Rent");
+    expect(suggestion?.matchedWords).toEqual(["office", "rent"]);
+    expect(suggestion?.confidence).toBeGreaterThan(50);
+  });
+});
