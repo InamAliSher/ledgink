@@ -125,7 +125,17 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
     if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
     return postEntryCore(...args);
   };
+  const viewer = !canPost(role);
   return (<>
+      {viewer && (
+        <p className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3 text-sm" role="status">
+          Viewer role is read-only. Panels are disabled; switch role in Settings to make changes.
+        </p>
+      )}
+      {(section === "settings") && (
+      <RolesPanel role={role} onChange={(r: Role) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
+      )}
+      <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? "Read-only panels" : undefined}>
       {(section === "reports") && (
       <TrialBalance entries={entries} currency={currency} locale={locale} />
       )}
@@ -317,9 +327,6 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       {(section === "settings") && (
       <><WorkflowPanel currency={currency} />
       <ClosablePanel /><SyncPanel onExport={exportEncryptedBooks} onImport={importEncryptedBooks} /></>
-      )}
-      {(section === "settings") && (
-      <RolesPanel role={role} onChange={(r: Role) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} />
@@ -737,5 +744,5 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           a.code === code ? { ...a, archived: !a.archived } : a))} />
 
       )}
-  </>);
+  </fieldset></>);
 }
