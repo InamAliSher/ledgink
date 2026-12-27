@@ -114,7 +114,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
         <input aria-label="Employee name" placeholder="Employee" value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
         <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={addEmployee}>Save employee</button>
+        <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50" onClick={addEmployee}>Save employee</button>
         <input inputMode="decimal" autoComplete="off" aria-label="Payslip gross" placeholder="Gross" value={gross}
           onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Payslip tax withheld" placeholder="Tax withheld" value={tax}
@@ -123,7 +123,8 @@ export function PayslipPanel({ currency, locale, onPost }: {
           onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => setOpen((v) => !v)}>{open ? "Hide payslip" : "Preview payslip"}</button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+        <button disabled={!employee.trim() || !gross.trim()}
+          className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onPost(employee, gross, tax, superAmt)}>Post payroll</button>
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => window.print()}>Print / save PDF</button>}
