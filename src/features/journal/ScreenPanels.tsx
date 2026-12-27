@@ -688,16 +688,16 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <CategorisePanel entries={entries} />
       )}
       {(section === "payroll") && (
-      <PayrollPanel onImport={(text: string) => {
+      <PayrollPanel currency={currency} locale={locale} onImport={(text: string, period: string) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
         void postEntry(entries, {
-          id: uuidv7(), idempotencyKey: `payroll-${Date.now()}`,
+          id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
           date: journalDate.toString(), lockDate, currency,
           lines: payrollLines(rows, uuidv7),
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
-          setAnnounce(`Payroll posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
+          setAnnounce(`Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
