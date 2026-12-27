@@ -56,3 +56,14 @@ export function payrollLines(rows: readonly PayrollRow[], newId: () => string): 
   lines.push({ id: newId(), account: "1010 Bank — Main", description: "Net pay", amountMinor: -net });
   return lines;
 }
+
+export function payrollSummary(rows: readonly PayrollRow[]) {
+  const total = (pick: (r: PayrollRow) => bigint) => rows.reduce((n, r) => n + pick(r), 0n);
+  return {
+    employees: rows.length,
+    grossMinor: total((r) => r.grossMinor),
+    taxMinor: total((r) => r.taxMinor),
+    superMinor: total((r) => r.superMinor),
+    netMinor: total((r) => r.netMinor),
+  };
+}

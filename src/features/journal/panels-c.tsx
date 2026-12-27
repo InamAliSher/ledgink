@@ -12,10 +12,15 @@ import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
 import { roleLabel, type Role } from "../../core/roles";
 import { activityCsv, auditCsv } from "../../core/audit-export";
+import { parsePayrollCsv, payrollSummary } from "../../core/payroll";
 
 
-export function PayrollPanel({ onImport }: { onImport: (text: string) => void }) {
+export function PayrollPanel({ currency, locale, onImport }: { currency: CurrencyCode; locale: string; onImport: (text: string, period: string) => void }) {
   const [text, setText] = useState("");
+  const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
+  const preview = parsePayrollCsv(text, currency);
+  const summary = payrollSummary(preview.rows);
+  const money = (n: bigint) => formatMoney(n, currency, locale);
   return (
     <section aria-label="Payroll import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Payroll journal import")}</h2>
@@ -27,9 +32,21 @@ export function PayrollPanel({ onImport }: { onImport: (text: string) => void })
           onChange={(e) => setText(e.target.value)}
           placeholder={"Employee,Gross,Tax,Super,Net\nAyesha,200000,30000,22000,170000"}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => { onImport(text); setText(""); }}>Post payroll journal</button>
+        <label className="text-sm">Pay period
+          <input type="month" aria-label="Pay period" value={period} onChange={(e) => setPeriod(e.target.value)}
+            className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
+        </label>
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+          disabled={!preview.rows.length || !period}
+          onClick={() => { onImport(text, period); setText(""); }}>Post payroll journal</button>
       </div>
+      {text.trim() && (
+        <p className="mt-2 text-sm" role="status">
+          Preview {period}: {summary.employees} employees · gross {money(summary.grossMinor)} ·
+          tax {money(summary.taxMinor)} · super {money(summary.superMinor)} · net {money(summary.netMinor)}
+          {preview.errors.length ? ` · ${preview.errors.join("; ")}` : ""}
+        </p>
+      )}
     </section>
   );
 }
