@@ -144,10 +144,20 @@ export function App() {
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
             </button>
-            <button onClick={() => { setRoute("journal"); setSection("invoices"); }}
-              className="flex items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
-              <Plus aria-hidden size={15} /> Create
-            </button>
+            <details className="relative">
+              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
+                <Plus aria-hidden size={15} /> Create
+              </summary>
+              <div className="absolute end-0 z-40 mt-1 flex w-44 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
+                {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["bank", "Bank import"]] as const).map(([id, label]) => (
+                  <button key={id} className="rounded px-2 py-1.5 text-start text-sm hover:bg-accent-soft"
+                    onClick={(event) => {
+                      setRoute("journal"); setSection(id);
+                      event.currentTarget.closest("details")?.removeAttribute("open");
+                    }}>{label}</button>
+                ))}
+              </div>
+            </details>
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
