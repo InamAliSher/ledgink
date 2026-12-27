@@ -556,7 +556,8 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} /></label>
         <label className="text-xs">Unit cost <input inputMode="decimal" autoComplete="off" aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
           onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!sku.trim() || !name.trim() || !quantity.trim() || !unitCost.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(sku, name, quantity, unitCost); setSku(""); setName(""); setQuantity(""); setUnitCost(""); }}>
           Add item
         </button>
