@@ -150,37 +150,37 @@ export function Documents({ documents, pack, currency, locale, contacts, company
             </span>
             <span className="ms-auto flex gap-2">
               {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
-                <button className="text-xs underline" onClick={() => onConvert(doc)}>
+                <button aria-label={`Convert ${doc.number} to ${doc.kind === "po" ? "bill" : "invoice"}`} className="text-xs underline" onClick={() => onConvert(doc)}>
                   Convert to {doc.kind === "po" ? "bill" : "invoice"}
                 </button>
               )}
               {doc.status === "draft" && doc.kind !== "quote" && doc.kind !== "po" && doc.kind !== "so" && (
                 <>
-                  <button className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
-                  <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void draft</button>
+                  <button aria-label={`Post ${doc.number}`} className="text-xs underline" onClick={() => onPost(doc)}>Post</button>
+                  <button aria-label={`Void draft ${doc.number}`} className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void draft</button>
                 </>
               )}
               {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
-                <button className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void</button>
+                <button aria-label={`Void ${doc.number}`} className="text-xs underline" onClick={() => onVoidDraft(doc)}>Void</button>
               )}
-              <button className="text-xs underline" onClick={() => setPrinting(doc)}>Print</button>
-              <a className="text-xs underline" href={documentMailto(doc, pack, currency, locale)}>Email draft</a>
+              <button aria-label={`Print ${doc.number}`} className="text-xs underline" onClick={() => setPrinting(doc)}>Print</button>
+              <a aria-label={`Email draft ${doc.number}`} className="text-xs underline" href={documentMailto(doc, pack, currency, locale)}>Email draft</a>
               {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
-                <button className="text-xs underline" onClick={() => onCreditNote(doc)}>Credit note</button>
+                <button aria-label={`Credit note for ${doc.number}`} className="text-xs underline" onClick={() => onCreditNote(doc)}>Credit note</button>
               )}
               {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
                 <span className="flex items-center gap-1">
-                  <input aria-label={`Payment amount ${doc.number}`} placeholder="Full balance"
+                  <label className="text-xs">Amount <input aria-label={`Payment amount ${doc.number}`} placeholder="Full balance"
                     value={payAmounts[doc.id] ?? ""}
                     onChange={(e) => setPayAmounts((prev) => ({ ...prev, [doc.id]: e.target.value }))}
-                    className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+                    className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
                   {doc.currency && (
-                    <input aria-label={`Payment rate ${doc.number}`} placeholder="Pay rate"
+                    <label className="text-xs">Rate <input aria-label={`Payment rate ${doc.number}`} placeholder="Pay rate"
                       value={payRates[doc.id] ?? ""}
                       onChange={(e) => setPayRates((prev) => ({ ...prev, [doc.id]: e.target.value }))}
-                      className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
+                      className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
                   )}
-                  <button className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "", payRates[doc.id] ?? "")}>
+                  <button aria-label={`${doc.kind === "invoice" ? "Record receipt" : "Record payment"} ${doc.number}`} className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "", payRates[doc.id] ?? "")}>
                     {doc.kind === "invoice" ? "Record receipt" : "Record payment"}
                   </button>
                 </span>
