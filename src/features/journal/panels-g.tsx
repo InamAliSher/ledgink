@@ -314,7 +314,7 @@ export function UblPanel({ documents, pack, currency }: {
         {invoices.map((d) => (
           <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
-            <button className="ms-auto text-xs underline" onClick={() => download(d)}>Download UBL XML</button>
+            <button aria-label={`Download UBL XML ${d.number}`} className="ms-auto text-xs underline" onClick={() => download(d)}>Download UBL XML</button>
           </li>
         ))}
         {invoices.length === 0 && <li className="text-ink-muted">No invoices yet.</li>}
