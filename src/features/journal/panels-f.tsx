@@ -153,7 +153,7 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
                 onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" />
               <button className="text-xs underline" onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
-              <button className="text-xs underline" disabled={!item.salePriceMinor}
+              <button className="text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
                 onClick={() => onInvoice(item)}>Invoice one</button>
             </span>
           </li>
