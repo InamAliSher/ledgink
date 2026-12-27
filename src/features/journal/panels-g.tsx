@@ -248,6 +248,8 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const invalidRange = Boolean(from && to && from > to);
+  const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
   const b = taxBoxes(entries, codes, from, to);
   const rows: [string, bigint][] = [
     [labels.sales, b.salesNetMinor], [labels.purchases, b.purchasesNetMinor],
@@ -262,7 +264,9 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
         <label>From <input type="date" aria-label={`${title} from date`} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <label>To <input type="date" aria-label={`${title} to date`} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>All dates</button>}
+        <span className="self-center text-ink-muted">{inPeriod.length} posted entries in period</span>
       </div>
+      {invalidRange && <p className="mt-1 text-sm text-warning">From date is after To date, so no entries match.</p>}
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map(([label, value]) => (
           <li key={label} className="flex border-t border-hairline py-1">
