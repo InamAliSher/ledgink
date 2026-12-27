@@ -105,3 +105,7 @@ screens and keyboard pass, CI and CodeQL success.
 Receipt draft, contribution post, barcode search, receiving and loan
 payment controls now carry context or disabled reasons. Checks: 184
 unit tests, lint 0, bundle within budget, screens and keyboard pass.
+
+Accessible-name spacing fixed for document add and due date, cashflow
+in/out/net/running, and contribution amount. Checks: 184 unit tests,
+screens and keyboard pass, CI and CodeQL success.
