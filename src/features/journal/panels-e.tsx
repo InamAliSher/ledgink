@@ -139,7 +139,10 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
       </div>
       {open && (
         <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
-          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink report pack</p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink report pack</p>
+            <button className="no-print rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setOpen(false)}>Close pack</button>
+          </div>
           <h3 className="mt-1 text-2xl font-semibold">Reports at {today}</h3>
           {section("Trial balance", balances)}
           {section("Profit and loss", [
