@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { panelTitle } from "../../i18n/catalog";
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
@@ -209,7 +209,8 @@ export function SuperPanel({ currency, locale, onPost }: {
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let amount = 0n;
-  try { amount = superGuarantee(BigInt(Math.round(Number(earnings || 0) * 100)), Number(rate || 0)); } catch { amount = 0n; }
+  try { const parsed = parseMoney(earnings || "0", currency);
+    amount = parsed.ok ? superGuarantee(parsed.amountMinor, Number(rate || 0)) : 0n; } catch { amount = 0n; }
   return (
     <section aria-label="Super guarantee" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Super guarantee calculator")}</h2>
