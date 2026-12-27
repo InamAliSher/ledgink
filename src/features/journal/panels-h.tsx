@@ -25,12 +25,12 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
     <section aria-label="Peppol readiness" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Peppol readiness check")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
-          onChange={(e) => setSupplier(e.target.value)} className={inputCls} />
-        <input aria-label="Supplier Peppol ID" placeholder="Supplier ID scheme:value" value={supplierId}
-          onChange={(e) => setSupplierId(e.target.value)} className={inputCls} />
-        <input aria-label="Buyer Peppol ID" placeholder="Buyer ID scheme:value" value={buyerId}
-          onChange={(e) => setBuyerId(e.target.value)} className={inputCls} />
+        <label className="text-sm">Supplier <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
+          onChange={(e) => setSupplier(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Supplier ID <input aria-label="Supplier Peppol ID" placeholder="Supplier ID scheme:value" value={supplierId}
+          onChange={(e) => setSupplierId(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Buyer ID <input aria-label="Buyer Peppol ID" placeholder="Buyer ID scheme:value" value={buyerId}
+          onChange={(e) => setBuyerId(e.target.value)} className={inputCls} /></label>
       </div>
       {doc ? (
         <>
@@ -104,9 +104,9 @@ export function ReceiptPanel({ onDraft }: {
         <input type="file" accept="image/*" aria-label="Receipt image"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
       </div>
-      <textarea aria-label="Receipt OCR text" placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
+      <label className="mt-2 block text-sm">Receipt text <textarea aria-label="Receipt OCR text" placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
         onChange={(e) => setText(e.target.value)} rows={4}
-        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+        className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
       <p className="mt-1 text-sm">
         Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date || "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
@@ -126,9 +126,9 @@ export function CategorisePanel({ entries }: { entries: PostedEntry[] }) {
     <section aria-label="Categorise suggestions" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Categorise suggestion (no AI)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Word matching against your own posted history. Nothing leaves this device, no model involved.</p>
-      <input aria-label="Bank description" placeholder="Bank line description" value={description}
+      <label className="mt-2 block text-sm">Bank description <input aria-label="Bank description" placeholder="Bank line description" value={description}
         onChange={(e) => setDescription(e.target.value)}
-        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+        className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       <p className="mt-2 text-sm">
         {description.trim()
           ? suggestion
