@@ -35,7 +35,7 @@ import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
-import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS } from "../../core/demo-seed";
+import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
@@ -189,6 +189,43 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
     setAnnounce(message);
   };
+
+  const demoSeedStarted = useRef(false);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const isDemo = location.hostname.endsWith(".pages.dev") || params.get("demo") === "1";
+    if (!isDemo || saved || demoSeedStarted.current) return;
+    demoSeedStarted.current = true;
+    void (async () => {
+      let current: PostedEntry[] = [];
+      for (const demo of DEMO_ENTRIES) {
+        const { entry } = await postEntry(current, {
+          id: uuidv7(), idempotencyKey: `demo-${demo.description}`,
+          date: journalDate.toString(), lockDate: null, currency,
+          lines: demo.lines.map(([account, amountMinor, taxCode, isTaxLine]) => ({
+            id: uuidv7(), account, description: demo.description, amountMinor, taxCode, isTaxLine,
+          })),
+        });
+        current = [...current, entry];
+      }
+      setEntries(current);
+      setContacts(DEMO_CONTACTS);
+      setItems(DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i })));
+      setBankLines(demoBankLines(journalDate.toString(), uuidv7));
+      setDocuments([
+        { id: uuidv7(), number: "INV-0001", kind: "invoice", contact: "Acme Design Co",
+          date: journalDate.toString(), dueDate: journalDate.add({ days: 14 }).toString(),
+          lines: [{ description: "Bookkeeping services", account: "4000 Sales", amountMinor: 15000000n }],
+          status: "draft", paidMinor: 0n, entrySeq: null },
+        { id: uuidv7(), number: "BILL-0001", kind: "bill", contact: "City Supplies",
+          date: journalDate.toString(), dueDate: journalDate.add({ days: 30 }).toString(),
+          lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
+          status: "draft", paidMinor: 0n, entrySeq: null },
+      ]);
+      setAnnounce("Demo data loaded");
+    })().catch((err: Error) => setAnnounce(err.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setBankLines((prev) => {
