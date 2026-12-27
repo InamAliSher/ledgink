@@ -136,6 +136,16 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         </p>
       )}
       {(section === "settings") && (
+      <section aria-label="Settings overview" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Settings · {companyState.active} · {currency} · {pack.country}</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Role first, then companies, backup and encrypted sync, opening balances,
+          and demo data last. Books stay in this browser unless you export or push
+          an encrypted copy.
+        </p>
+      </section>
+      )}
+      {(section === "settings") && (
       <RolesPanel role={role} onChange={(r: Role) => { setRole(r); setAnnounce(`Role: ${r}`); }} />
       )}
       <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? "Read-only panels" : undefined}>
