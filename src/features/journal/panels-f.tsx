@@ -59,12 +59,12 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
       <h2 className="text-sm font-semibold">{panelTitle("Expense claims")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Claim posts expense against Employee reimbursements. Reimburse pays it from bank.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Claim employee" placeholder="Employee" value={employee}
-          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
-        <input aria-label="Claim description" placeholder="Description" value={description}
-          onChange={(e) => setDescription(e.target.value)} className={inputCls} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Claim amount" placeholder="Amount" value={amount}
-          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} />
+        <label className="text-sm">Employee <input aria-label="Claim employee" placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Description <input aria-label="Claim description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Claim amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
         <AriaSelect label="Claim account" value={account}
           onChange={setAccount}
           options={chart.filter((a) => a.code.startsWith("5")).map((a) =>
