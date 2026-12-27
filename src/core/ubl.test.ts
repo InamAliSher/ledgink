@@ -13,3 +13,17 @@ describe("ubl", () => {
     expect(xml).toContain(">1100.00</cbc:PayableAmount>");
   });
 });
+
+describe("ubl parties and exact amounts", () => {
+  it("endpoint IDs, tax subtotal and bigint amount", () => {
+    const doc = { id: "1", number: "INV-9", kind: "invoice", contact: "Buyer & Co",
+      date: "2026-12-27", dueDate: "2027-01-27", status: "posted", paidMinor: 0n, entrySeq: 1,
+      lines: [{ description: "Work", account: "4000 Sales", amountMinor: 900719925474099300n, taxCode: "GST" }] } as never;
+    const xml = ublInvoice(doc, packFor("AU"), "Seller", "AUD",
+      { supplierId: "0151:12345678901", buyerId: "0151:98765432109", supplierTaxId: "12345678901" });
+    expect(xml).toContain('<cbc:EndpointID schemeID="0151">12345678901</cbc:EndpointID>');
+    expect(xml).toContain("<cac:TaxSubtotal>");
+    expect(xml).toContain("9007199254740993.00");
+    expect(xml).toContain("Buyer &amp; Co");
+  });
+});

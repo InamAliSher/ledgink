@@ -1,19 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
-// UBL 2.1 Invoice export (Peppol BIS Billing 3.0 shape, starter fields).
+// UBL 2.1 Invoice export (Peppol BIS Billing 3.0 shape).
 import { docTotal, type Document } from "./documents";
 import type { CountryPack } from "./tax";
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const amt = (minor: bigint) => (Number(minor) / 100).toFixed(2);
-export function ublInvoice(doc: Document, pack: CountryPack, supplier: string, currency: string): string {
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+const amt = (minor: bigint) => {
+  const sign = minor < 0n ? "-" : "";
+  const abs = minor < 0n ? -minor : minor;
+  return `${sign}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
+};
+const endpoint = (id?: string) => {
+  const match = id?.trim().match(/^(\d{4}):(\S+)$/);
+  return match ? `<cbc:EndpointID schemeID="${match[1]}">${esc(match[2]!)}</cbc:EndpointID>` : "";
+};
+export interface UblParties { supplierId?: string; buyerId?: string; supplierTaxId?: string }
+export function ublInvoice(
+  doc: Document, pack: CountryPack, supplier: string, currency: string, parties: UblParties = {},
+): string {
   const total = docTotal(doc, pack);
   const net = doc.lines.reduce((n, l) => n + l.amountMinor, 0n);
   const tax = total - net;
   const lines = doc.lines.map((l, i) => `  <cac:InvoiceLine>
     <cbc:ID>${i + 1}</cbc:ID>
     <cbc:InvoicedQuantity unitCode="EA">1</cbc:InvoicedQuantity>
-    <cbc:LineExtensionAmount currencyID="${currency}">${amt(l.amountMinor)}</cbc:LineExtensionAmount>
-    <cac:Item><cbc:Name>${esc(l.description)}</cbc:Name></cac:Item>
-    <cac:Price><cbc:PriceAmount currencyID="${currency}">${amt(l.amountMinor)}</cbc:PriceAmount></cac:Price>
+    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>${esc(l.description)}</cbc:Name>${l.taxCode ? `
+      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>` : ""}</cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:PriceAmount></cac:Price>
   </cac:InvoiceLine>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -22,20 +35,25 @@ export function ublInvoice(doc: Document, pack: CountryPack, supplier: string, c
   <cbc:CustomizationID>urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0</cbc:CustomizationID>
   <cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</cbc:ProfileID>
   <cbc:ID>${esc(doc.number)}</cbc:ID>
-  <cbc:IssueDate>${doc.date}</cbc:IssueDate>
-  <cbc:DueDate>${doc.dueDate}</cbc:DueDate>
+  <cbc:IssueDate>${esc(doc.date)}</cbc:IssueDate>
+  <cbc:DueDate>${esc(doc.dueDate)}</cbc:DueDate>
   <cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>
-  <cbc:DocumentCurrencyCode>${currency}</cbc:DocumentCurrencyCode>
-  <cac:AccountingSupplierParty><cac:Party><cac:PartyName><cbc:Name>${esc(supplier)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingSupplierParty>
-  <cac:AccountingCustomerParty><cac:Party><cac:PartyName><cbc:Name>${esc(doc.contact)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>
+  <cbc:DocumentCurrencyCode>${esc(currency)}</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty><cac:Party>${endpoint(parties.supplierId)}<cac:PartyName><cbc:Name>${esc(supplier)}</cbc:Name></cac:PartyName>${parties.supplierTaxId ? `<cac:PartyTaxScheme><cbc:CompanyID>${esc(parties.supplierTaxId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}</cac:Party></cac:AccountingSupplierParty>
+  <cac:AccountingCustomerParty><cac:Party>${endpoint(parties.buyerId)}<cac:PartyName><cbc:Name>${esc(doc.contact)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>
   <cac:TaxTotal>
-    <cbc:TaxAmount currencyID="${currency}">${amt(tax)}</cbc:TaxAmount>
+    <cbc:TaxAmount currencyID="${esc(currency)}">${amt(tax)}</cbc:TaxAmount>
+    <cac:TaxSubtotal>
+      <cbc:TaxableAmount currencyID="${esc(currency)}">${amt(net)}</cbc:TaxableAmount>
+      <cbc:TaxAmount currencyID="${esc(currency)}">${amt(tax)}</cbc:TaxAmount>
+      <cac:TaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
+    </cac:TaxSubtotal>
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
-    <cbc:LineExtensionAmount currencyID="${currency}">${amt(net)}</cbc:LineExtensionAmount>
-    <cbc:TaxExclusiveAmount currencyID="${currency}">${amt(net)}</cbc:TaxExclusiveAmount>
-    <cbc:TaxInclusiveAmount currencyID="${currency}">${amt(total)}</cbc:TaxInclusiveAmount>
-    <cbc:PayableAmount currencyID="${currency}">${amt(total - doc.paidMinor)}</cbc:PayableAmount>
+    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(net)}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="${esc(currency)}">${amt(net)}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="${esc(currency)}">${amt(total)}</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="${esc(currency)}">${amt(total - doc.paidMinor)}</cbc:PayableAmount>
   </cac:LegalMonetaryTotal>
 ${lines}
 </Invoice>
