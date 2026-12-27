@@ -43,6 +43,7 @@ export interface SavedState {
   reversesSeq: number | null;
   approvals?: ApprovalItem[];
   inbox?: InboxItem[];
+  contactDetails?: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
 }
 
 const lineOut = (l: JournalLine) => ({
@@ -95,6 +96,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     reversesSeq: state.reversesSeq,
     approvals: (state.approvals ?? []).map((a) => ({ ...a, amountMinor: a.amountMinor.toString() })),
     inbox: state.inbox ?? [],
+    contactDetails: state.contactDetails ?? {},
   });
 }
 
@@ -236,6 +238,16 @@ export function deserializeState(json: string): SavedState | null {
             receivedAt: String(i.receivedAt ?? ""), done: i.done === true,
           }))
         : [],
+      contactDetails: raw.contactDetails && typeof raw.contactDetails === "object"
+        ? Object.fromEntries(Object.entries(raw.contactDetails as Record<string, unknown>).map(([name, v]) => {
+            const d = (v ?? {}) as Record<string, unknown>;
+            return [name, {
+              email: typeof d.email === "string" ? d.email : undefined,
+              phone: typeof d.phone === "string" ? d.phone : undefined,
+              kind: typeof d.kind === "string" ? d.kind : undefined,
+            }];
+          }))
+        : {},
     };
   } catch {
     return null;

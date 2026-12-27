@@ -113,3 +113,17 @@ describe("inventory unit in backup", () => {
     expect(deserializeState(json)!.items[0]?.unit).toBe("kg");
   });
 });
+
+describe("contact details in backup", () => {
+  it("email phone type round-trip", () => {
+    const json = serializeState({
+      lines: [], entries: [], accounts: [], recent: [], country: "PK", currency: "PKR",
+      date: "2026-12-27", lockDate: null, attachments: [], documents: [], contacts: ["Acme"],
+      contactDetails: { Acme: { email: "a@example.com", phone: "0300", kind: "supplier" } },
+      bankLines: [], templates: [], activity: [], items: [], assets: [], budgets: [],
+      projects: [], role: "owner", bankRules: [], recurringInvoices: [],
+      status: "draft", draftId: "d", reversesSeq: null,
+    });
+    expect(deserializeState(json)!.contactDetails?.Acme).toMatchObject({ email: "a@example.com", kind: "supplier" });
+  });
+});

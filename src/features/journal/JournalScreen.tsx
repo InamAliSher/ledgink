@@ -144,6 +144,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
   const [documents, setDocuments] = useState<Document[]>(saved?.documents ?? []);
   const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
+  const [contactDetails, setContactDetails] = useState(saved?.contactDetails ?? {});
   const [bankLines, setBankLines] = useState<BankLine[]>(saved?.bankLines ?? []);
   const [templates, setTemplates] = useState(saved?.templates ?? []);
   const [activity, setActivity] = useState(saved?.activity ?? []);
@@ -175,7 +176,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
     setRecent(restored.recent); setCountry(restored.country);
     setLockDate(restored.lockDate); setAttachments(restored.attachments);
-    setDocuments(restored.documents); setContacts(restored.contacts);
+    setDocuments(restored.documents); setContacts(restored.contacts); setContactDetails(restored.contactDetails ?? {});
     setBankLines(restored.bankLines); setTemplates(restored.templates);
     setActivity(restored.activity); setItems(restored.items);
     setAssets(restored.assets); setBudgets(restored.budgets);
@@ -292,7 +293,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
         });
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
         localStorage.setItem(storageKey, json);
@@ -311,12 +312,12 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       } catch { /* storage full or blocked: draft stays in memory */ }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq]);
+  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq]);
 
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
     });
     const dryRun = deserializeState(json);
     if (!dryRun || dryRun.entries.length !== entries.length) {
@@ -373,7 +374,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const encryptedEnvelope = async (passphrase: string) => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
     });
     return encryptSyncText(json, passphrase);
   };
@@ -1128,7 +1129,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );
