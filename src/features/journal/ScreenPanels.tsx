@@ -10,7 +10,7 @@ import { initialJournal, journalReducer, validateLines, type JournalCommand, typ
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import {
-  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment,
+  backdateWarning, MAX_ATTACHMENT_BYTES, postEntry as postEntryCore, postingProblems, reversalLines, type Attachment,
   type EntryStatus, type PostedEntry,
 } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor, type CountryPack } from "../../core/tax";
@@ -139,6 +139,10 @@ export interface ScreenPanelsContext {
 }
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
   const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = ctx;
+  const postEntry: typeof postEntryCore = async (...args) => {
+    if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
+    return postEntryCore(...args);
+  };
   return (<>
       {(section === "reports") && (
       <TrialBalance entries={entries} currency={currency} locale={locale} />

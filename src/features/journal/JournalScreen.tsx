@@ -28,7 +28,7 @@ import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../..
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
-import { canPost, type Role } from "../../core/roles";
+import { canManage, canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
@@ -325,6 +325,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   const importBackup = (file: File) => {
+    if (!canManage(role)) { setAnnounce("Only the owner can import a backup."); return; }
     void file.text().then((text) => {
       const restored = deserializeState(text);
       if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
@@ -346,6 +347,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce("Encrypted sync file downloaded");
   };
   const importEncryptedBooks = async (file: File, passphrase: string) => {
+    if (!canManage(role)) throw new Error("Only the owner can import encrypted books.");
     const envelope = JSON.parse(await file.text()) as SyncEnvelope;
     const restored = deserializeState(await decryptSyncText(envelope, passphrase));
     if (!restored) throw new Error("That file is not a Ledgink sync file");
@@ -387,6 +389,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string }[],
     docCurrency: string, rate: string) => {
+    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
@@ -415,6 +418,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   const postDocument = (doc: Document) => {
+    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate,
       currency, lines: docPostingLines(doc, pack, uuidv7),
@@ -427,6 +431,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   const payDocument = (doc: Document, amountText: string, payRate = "") => {
+    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to pay."); return; }
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
