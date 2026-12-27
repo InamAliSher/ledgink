@@ -45,6 +45,9 @@ npm run build
 npm run check:bundle  # JS gzip budget 350KB
 npm run test:keyboard # browser keyboard contract (needs Chrome)
 npm run test:a11y     # axe-core, WCAG 2 A/AA
+npm run test:screens  # seeded values, 13 screens, mobile overflow
+npm run test:design   # light and dark screenshots
+npm run check:notices # third-party notices match the lockfile
 ```
 
 ## What is in
@@ -62,12 +65,19 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-103 unit tests, keyboard contract and axe checks in CI.
+164 unit tests, keyboard contract, seeded screens, light/dark design
+shots and axe checks. Dashboard work queue covers overdue invoices,
+bills, drafts, unmatched bank lines and tax payable; cash chart shows
+signed bank movement. Backup export dry-runs, import verifies the hash
+chain, hourly snapshot restore is in the journal More menu, and
+encrypted books export/import is in Settings.
 
 ## Honest limits
 
-Single device: books live in local storage and IndexedDB, export/import
-is the backup; there is no server sync yet. Tax worksheets are starter
+Browser books live in local storage and IndexedDB by default, sync
+across tabs on the same device, and export/import as backup or
+encrypted sync file. The self-host server relay stores ciphertext only;
+browser-to-server relay flow is not finished yet. Tax worksheets are starter
 summaries from coded lines, not filing advice or lodgement. Roles are
 local only. Urdu is in native review; panel headings are translated,
 deeper strings still English. Trademark and domain are not cleared. Demo is live on Cloudflare Pages with a synthetic-data banner.
@@ -75,7 +85,7 @@ deeper strings still English. Trademark and domain are not cleared. Demo is live
 Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
 [docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
 [docs/RESOURCE-USE.md](docs/RESOURCE-USE.md). Latest deep audit:
-[docs/AUDIT-2026-12-24.md](docs/AUDIT-2026-12-24.md). Commits are signed; see
+[docs/FLAW-AUDIT-2026-12-27.md](docs/FLAW-AUDIT-2026-12-27.md). Commits are signed; see
 [docs/SIGNING.md](docs/SIGNING.md). Name and trademark notes:
 [TRADEMARK.md](TRADEMARK.md) and [TRADEMARKS.md](TRADEMARKS.md).
 
