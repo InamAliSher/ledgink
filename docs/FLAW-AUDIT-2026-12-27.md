@@ -214,3 +214,7 @@ CodeQL success, live asset matches dist.
 UBL download buttons now carry the invoice number. Checks: 185 unit
 tests, screens and keyboard pass, CI and CodeQL success, live asset
 matches dist.
+
+Audit export now shows the activity count and empty-state reasons.
+Checks: 185 unit tests, screens and keyboard pass, CI and CodeQL
+success, live asset matches dist.
