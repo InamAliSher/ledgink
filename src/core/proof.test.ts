@@ -85,3 +85,5 @@ describe("duplicate idempotency proof",()=>{
   expect(b.entry.seq).toBe(a.entry.seq);
  });
 });
+
+describe("seq monotonic 1",()=>{it("seq increments",async()=>{let e:never[]=[];for(let i=0;i<3;i++){const r=await postEntry(e as never,{id:"m1-"+i,idempotencyKey:"m1-"+i,date:"2026-12-23",currency:"PKR",lines:lines(BigInt(i+1))});e=[...(e as never[]),r.entry] as never[];}expect((e as {seq:number}[]).map(x=>x.seq)).toEqual([1,2,3]);});});
