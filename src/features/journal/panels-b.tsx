@@ -334,10 +334,11 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
       </h2>
       <div className="mt-2 grid gap-4 md:grid-cols-[55%_45%]">
         <div className="flex flex-wrap items-start gap-2">
+        <label className="w-full max-w-xl text-xs text-ink-muted">Paste statement (example format shown)
         <textarea aria-label="Bank statement CSV" rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={"Date,Description,Amount\n23/12/2026,Client receipt,118000.00"}
-          className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+          placeholder={"Example only:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00"}
+          className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           disabled={!text.trim()}
           onClick={() => { onImport(text); setText(""); }}>Import statement</button>
