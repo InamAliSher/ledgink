@@ -9,7 +9,7 @@ export function cashflowForecast(docs: Document[], pack: CountryPack, today: str
     inMinor: 0n, outMinor: 0n, netMinor: 0n,
   }));
   for (const doc of docs) {
-    if (doc.status === "draft" || (doc.kind !== "invoice" && doc.kind !== "bill")) continue;
+    if (doc.kind !== "invoice" && doc.kind !== "bill") continue;
     const balance = docBalance(doc, pack);
     if (balance <= 0n) continue;
     const days = Math.floor((Date.parse(doc.dueDate) - todayMs) / 86400000);
