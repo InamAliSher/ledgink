@@ -62,3 +62,22 @@ describe("backup dry-run summary", () => {
     expect(backupSummaryText(backupSummary(restored))).toContain("1 contacts");
   });
 });
+
+describe("workflow in backup", () => {
+  it("approvals and inbox round-trip", () => {
+    const json = serializeState({
+      lines: [], entries: [], accounts: [], recent: [], country: "PK", currency: "PKR",
+      date: "2026-12-27", lockDate: null, attachments: [], documents: [], contacts: [],
+      bankLines: [], templates: [], activity: [], items: [], assets: [], budgets: [],
+      projects: [], role: "owner", bankRules: [], recurringInvoices: [],
+      status: "draft", draftId: "d", reversesSeq: null,
+      approvals: [{ id: "a1", kind: "bill", label: "Rent bill", amountMinor: 8500000n,
+        state: "approved", decidedBy: "Owner", decidedAt: "2026-12-27" }],
+      inbox: [{ id: "i1", name: "receipt.pdf", kind: "receipt", receivedAt: "2026-12-27", done: false }],
+    });
+    const restored = deserializeState(json)!;
+    expect(restored.approvals?.[0]?.amountMinor).toBe(8500000n);
+    expect(restored.inbox?.[0]?.name).toBe("receipt.pdf");
+    expect(backupSummary(restored)).toMatchObject({ approvals: 1, inbox: 1 });
+  });
+});

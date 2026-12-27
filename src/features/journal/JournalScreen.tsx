@@ -157,6 +157,17 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
+
+  const workflowKey = (name: string) =>
+    companyState.active && companyState.active !== "default" ? `${name}.${companyState.active}` : name;
+  const readWorkflow = () => {
+    try {
+      const approvals = JSON.parse(localStorage.getItem(workflowKey("ledgink.approvals")) ?? "[]")
+        .map((a: { amountMinor: string }) => ({ ...a, amountMinor: BigInt(a.amountMinor) }));
+      const inbox = JSON.parse(localStorage.getItem(workflowKey("ledgink.inbox")) ?? "[]");
+      return { approvals, inbox };
+    } catch { return { approvals: [], inbox: [] }; }
+  };
   const applyRestored = (restored: SavedState, message: string) => {
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
     setRecent(restored.recent); setCountry(restored.country);
@@ -174,6 +185,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setDraftId(restored.draftId || uuidv7());
     setReversesSeq(restored.reversesSeq);
     dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
+    try {
+      localStorage.setItem(workflowKey("ledgink.approvals"),
+        JSON.stringify((restored.approvals ?? []).map((a) => ({ ...a, amountMinor: a.amountMinor.toString() }))));
+      localStorage.setItem(workflowKey("ledgink.inbox"), JSON.stringify(restored.inbox ?? []));
+    } catch { /* workflow keys unavailable */ }
     setSavedAt(restored.savedAt);
     setAnnounce(message);
   };
@@ -272,7 +288,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
         });
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
         localStorage.setItem(storageKey, json);
@@ -293,7 +309,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
     });
     const dryRun = deserializeState(json);
     if (!dryRun || dryRun.entries.length !== entries.length) {
@@ -350,7 +366,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const exportEncryptedBooks = async (passphrase: string) => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq,
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
     });
     const envelope = await encryptSyncText(json, passphrase);
     const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));

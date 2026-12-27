@@ -12,6 +12,7 @@ import type { Role } from "./roles";
 import type { BankRule } from "./bank-rules";
 import type { RecurringInvoice } from "./recurring";
 import type { Account } from "./accounts";
+import type { ApprovalItem, InboxItem } from "./workflow";
 
 export interface SavedState {
   v: 1;
@@ -40,6 +41,8 @@ export interface SavedState {
   status: EntryStatus;
   draftId: string;
   reversesSeq: number | null;
+  approvals?: ApprovalItem[];
+  inbox?: InboxItem[];
 }
 
 const lineOut = (l: JournalLine) => ({
@@ -90,6 +93,8 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     status: state.status === "queued" ? "draft" : state.status,
     draftId: state.draftId,
     reversesSeq: state.reversesSeq,
+    approvals: (state.approvals ?? []).map((a) => ({ ...a, amountMinor: a.amountMinor.toString() })),
+    inbox: state.inbox ?? [],
   });
 }
 
@@ -214,6 +219,21 @@ export function deserializeState(json: string): SavedState | null {
       draftId: String(raw.draftId ?? ""),
       reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined
         ? null : Number(raw.reversesSeq),
+      approvals: Array.isArray(raw.approvals)
+        ? (raw.approvals as Record<string, unknown>[]).map((a) => ({
+            id: String(a.id), kind: a.kind === "invoice" ? "invoice" : "bill",
+            label: String(a.label ?? ""), amountMinor: BigInt(String(a.amountMinor ?? "0")),
+            state: (["pending", "approved", "rejected"].includes(String(a.state)) ? String(a.state) : "pending") as ApprovalItem["state"],
+            decidedBy: String(a.decidedBy ?? ""), decidedAt: String(a.decidedAt ?? ""),
+          }))
+        : [],
+      inbox: Array.isArray(raw.inbox)
+        ? (raw.inbox as Record<string, unknown>[]).map((i) => ({
+            id: String(i.id), name: String(i.name ?? ""),
+            kind: (["receipt", "invoice", "bill", "other"].includes(String(i.kind)) ? String(i.kind) : "other") as InboxItem["kind"],
+            receivedAt: String(i.receivedAt ?? ""), done: i.done === true,
+          }))
+        : [],
     };
   } catch {
     return null;
@@ -233,7 +253,7 @@ export function stateFingerprint(json: string): string {
 
 export interface BackupSummary {
   savedAt: string; entries: number; documents: number; bankLines: number;
-  contacts: number; items: number; accounts: number;
+  contacts: number; items: number; accounts: number; approvals: number; inbox: number;
 }
 export function backupSummary(state: SavedState): BackupSummary {
   return {
@@ -241,10 +261,12 @@ export function backupSummary(state: SavedState): BackupSummary {
     documents: state.documents.length, bankLines: state.bankLines.length,
     contacts: state.contacts.length, items: state.items.length,
     accounts: state.accounts.length,
+    approvals: state.approvals?.length ?? 0, inbox: state.inbox?.length ?? 0,
   };
 }
 export const backupSummaryText = (summary: BackupSummary) =>
   `${summary.entries} posted entries, ${summary.documents} documents, ` +
   `${summary.bankLines} bank lines, ${summary.contacts} contacts, ` +
-  `${summary.items} items, ${summary.accounts} accounts` +
+  `${summary.items} items, ${summary.accounts} accounts, ` +
+  `${summary.approvals} approvals, ${summary.inbox} inbox` +
   (summary.savedAt ? `, saved ${summary.savedAt.slice(0, 16).replace("T", " ")}` : "");
