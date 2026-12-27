@@ -12,7 +12,7 @@ import { AriaSelect } from "../../ui/AriaSelect";
 import { accountRoleLabel, type Account } from "../../core/accounts";
 import { docBalance, docStatus, docTotal, type DocKind, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
-import type { BankLine } from "../../core/bank";
+import { bankSummary, type BankLine } from "../../core/bank";
 import { accountBalances as balancesOf } from "../../core/ledger";
 import { profitLoss as plOf } from "../../core/reports";
 import { inventoryValue, lowStockItems, type InventoryItem, stockHistory } from "../../core/inventory";
@@ -292,14 +292,15 @@ export function ContactsChart({ contacts, documents, pack, currency, locale, cha
   );
 }
 
-export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: {
-  lines: BankLine[]; currency: CurrencyCode; locale: string;
+export function BankPanel({ lines, ledgerBalance, currency, locale, onImport, onCreateDraft }: {
+  lines: BankLine[]; ledgerBalance: bigint; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
   onCreateDraft: (line: BankLine) => void;
 }) {
   const [text, setText] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const matched = lines.filter((l) => l.matchedEntrySeq !== null).length;
+  const summary = bankSummary(lines, ledgerBalance);
+  const matched = summary.matchedCount;
   return (
     <section aria-label="Bank reconciliation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">
@@ -332,6 +333,20 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
           </p>
         </div>
       </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
+        {([["Statement total", summary.statementMinor], ["Ledger bank", summary.ledgerMinor],
+          ["Difference", summary.differenceMinor], ["Unmatched total", summary.unmatchedMinor]] as [string, bigint][]).map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-hairline px-3 py-2">
+            <p className="text-xs text-ink-muted">{label}</p>
+            <p className="money font-medium">{money(value)}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-ink-muted">
+        {summary.unmatchedCount === 0 && lines.length
+          ? "All statement lines matched. Difference is ledger entries not on this statement, or opening balance."
+          : `${summary.unmatchedCount} unmatched lines need review.`}
+      </p>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX
       </p>

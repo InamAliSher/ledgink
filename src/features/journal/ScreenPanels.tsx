@@ -6,7 +6,7 @@ import { parseMoney, type CurrencyCode } from "../../core/money";
 import { type JournalCommand, type JournalLine } from "../../core/journal";
 import { type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import { postEntry as postEntryCore, type EntryStatus, type PostedEntry } from "../../core/ledger";
+import { accountBalances as balancesOf, postEntry as postEntryCore, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { type CountryPack } from "../../core/tax";
 
 import { parseDate, type CalendarDate } from "@internationalized/date";
@@ -172,7 +172,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "bank") && (
-      <BankPanel lines={bankLines} currency={currency} locale={locale}
+      <BankPanel lines={bankLines} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
