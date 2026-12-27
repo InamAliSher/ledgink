@@ -690,13 +690,13 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <CategorisePanel entries={entries} />
       )}
       {(section === "payroll") && (
-      <PayrollPanel currency={currency} locale={locale} onImport={(text: string, period: string) => {
+      <PayrollPanel currency={currency} locale={locale} country={pack.country} onImport={(text: string, period: string) => {
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
         void postEntry(entries, {
           id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
           date: journalDate.toString(), lockDate, currency,
-          lines: payrollLines(rows, uuidv7),
+          lines: payrollLines(rows, uuidv7, pack.country),
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
           setAnnounce(`Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
