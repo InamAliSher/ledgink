@@ -99,8 +99,8 @@ export function PayslipPanel({ currency, locale, onPost }: {
   const [tax, setTax] = useState("");
   const [superAmt, setSuperAmt] = useState("");
   const [open, setOpen] = useState(false);
-  const money = (n: number) => formatMoney(BigInt(Math.round(n * 100)), currency, locale);
-  const net = Number(gross || 0) - Number(tax || 0);
+  const minor = (v: string) => { const r = parseMoney(v || "0", currency); return r.ok ? r.amountMinor : 0n; };
+  const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const addEmployee = () => {
     if (!employee.trim() || employees.includes(employee.trim())) return;
@@ -131,13 +131,16 @@ export function PayslipPanel({ currency, locale, onPost }: {
       {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees (this session only, names are not stored): {employees.join(", ")}</p>}
       {open && (
         <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
-          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
+            <button className="no-print rounded-md border border-hairline px-2 py-1 text-xs" onClick={() => setOpen(false)}>Close payslip</button>
+          </div>
           <h3 className="mt-1 text-2xl font-semibold">{employee || "Employee"}</h3>
           <ul className="mt-3 space-y-1 text-sm">
-            <li className="flex border-t border-hairline py-1">Gross pay <span className="money ms-auto">{money(Number(gross || 0))}</span></li>
-            <li className="flex border-t border-hairline py-1">Tax withheld <span className="money ms-auto">{money(Number(tax || 0))}</span></li>
-            <li className="flex border-t border-hairline py-1">Superannuation <span className="money ms-auto">{money(Number(superAmt || 0))}</span></li>
-            <li className="flex border-t border-hairline py-1 font-semibold">Net pay <span className="money ms-auto">{money(net)} {currency}</span></li>
+            <li className="flex border-t border-hairline py-1">Gross pay <span className="money ms-auto">{money(minor(gross))}</span></li>
+            <li className="flex border-t border-hairline py-1">Tax withheld <span className="money ms-auto">{money(minor(tax))}</span></li>
+            <li className="flex border-t border-hairline py-1">Superannuation <span className="money ms-auto">{money(minor(superAmt))}</span></li>
+            <li className="flex border-t border-hairline py-1 font-semibold">Net pay <span className="money ms-auto">{money(minor(gross) - minor(tax))} {currency}</span></li>
           </ul>
         </div>
       )}

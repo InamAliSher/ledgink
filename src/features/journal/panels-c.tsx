@@ -26,7 +26,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
     <section aria-label="Payroll import" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Payroll journal import")}</h2>
       <p className="mt-1 text-xs text-ink-muted">
-        CSV: employee, gross, {terms.tax}, {terms.contribution}, net. Gross must equal tax + net.
+        CSV: employee, gross, {terms.tax}, {terms.contribution}, net. Gross must equal tax + net; the contribution is on top.
       </p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
         <textarea aria-label="Payroll CSV" rows={3} value={text}
