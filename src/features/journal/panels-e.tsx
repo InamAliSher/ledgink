@@ -89,7 +89,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
             <span className="text-ink-muted">interest <span className="money">{money(r.interestMinor)}</span></span>
             <span className="text-ink-muted">principal <span className="money">{money(r.principalMinor)}</span></span>
             <span>balance <span className="money">{money(r.balanceMinor)}</span></span>
-            <button className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>Post payment</button>
+            <button aria-label={`Post loan payment month ${r.month}`} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>Post payment</button>
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">Enter principal, rate and months for the schedule.</li>}
