@@ -75,7 +75,8 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Asset salvage value" placeholder="Salvage (optional)" value={salvage}
           onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!name.trim() || !cost.trim() || !life.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(name, cost, life, salvage); setName(""); setCost(""); setLife(""); setSalvage(""); }}>
           Add asset
         </button>
