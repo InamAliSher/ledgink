@@ -82,7 +82,7 @@ export interface ScreenPanelsContext {
   setReversesSeq: Dispatch<SetStateAction<number | null>>;
   setJournalDate: Dispatch<SetStateAction<CalendarDate>>;
   lockDate: string | null;
-  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
+  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string, docDate?: string) => void;
   postDocument: (doc: Document) => void;
   payDocument: (doc: Document, amountText: string, payRate?: string) => void;
   exportEncryptedBooks: (passphrase: string) => Promise<void>;
@@ -688,9 +688,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <SaftPanel accounts={accounts} entries={entries} currency={currency} />
       )}
       {(section === "bills") && (
-      <ReceiptPanel onDraft={(vendor: string, total: string) => {
+      <ReceiptPanel onDraft={(vendor: string, total: string, date: string) => {
           createDocument("bill", vendor,
-            [{ description: "Receipt", amount: total, taxCode: "" }], "", "");
+            [{ description: "Receipt", amount: total, taxCode: "" }], "", "", date || undefined);
         }} />
       )}
       {(section === "bank") && (

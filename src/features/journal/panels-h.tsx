@@ -109,7 +109,7 @@ export function SaftPanel({ accounts, entries, currency }: {
 
 
 export function ReceiptPanel({ onDraft }: {
-  onDraft: (vendor: string, total: string) => void;
+  onDraft: (vendor: string, total: string, date: string) => void;
 }) {
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
@@ -148,7 +148,7 @@ export function ReceiptPanel({ onDraft }: {
       </p>
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         disabled={!draft.vendor || !draft.total}
-        onClick={() => onDraft(draft.vendor, draft.total)}>Create bill draft</button>
+        onClick={() => onDraft(draft.vendor, draft.total, draft.date)}>Create bill draft</button>
     </section>
   );
 }
