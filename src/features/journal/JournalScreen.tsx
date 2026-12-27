@@ -10,6 +10,7 @@ import { uuidv7 } from "../../core/id";
 import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, verifyChain, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
+import { parseSnapshot, shouldSnapshot } from "../../core/snapshot";
 import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
@@ -280,7 +281,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           channel.postMessage({ company: companyState.active, tabId: tabIdRef.current });
           channel.close();
         } catch { /* storage event fallback stands */ }
-        try { const snapKey = storageKey + ".snapshot"; const prev = localStorage.getItem(snapKey); if (!prev || Date.now() - (JSON.parse(prev).at ?? 0) > 3600000) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
+        try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
         void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(JSON.parse(json).savedAt as string);
@@ -330,6 +331,21 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       }
       applyRestored(restored, `Backup imported: ${summary}`);
     });
+  };
+  const restoreSnapshot = async () => {
+    if (!canManage(role)) { setAnnounce("Only the owner can restore a snapshot."); return; }
+    const snapshot = parseSnapshot(localStorage.getItem(storageKey + ".snapshot"));
+    if (!snapshot) { setAnnounce("No hourly snapshot on this device yet."); return; }
+    const restored = deserializeState(snapshot.json);
+    if (!restored) { setAnnounce("Hourly snapshot is damaged. Nothing was restored."); return; }
+    const chain = await verifyChain(restored.entries);
+    if (!chain.ok) { setAnnounce(`Snapshot refused: hash chain broken at entry ${chain.brokenAtSeq}`); return; }
+    const summary = backupSummaryText(backupSummary(restored));
+    const when = new Date(snapshot.at).toLocaleString();
+    if (!window.confirm(`Replace current books with the hourly snapshot from ${when}?\n${summary}\nHash chain verified.`)) {
+      setAnnounce("Snapshot restore cancelled"); return;
+    }
+    applyRestored(restored, `Hourly snapshot restored: ${summary}`);
   };
   const exportEncryptedBooks = async (passphrase: string) => {
     const json = serializeState({
@@ -840,6 +856,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">More</summary>
           <div className="absolute start-0 z-20 sm:end-0 sm:start-auto mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={() => void restoreSnapshot()}>Restore hourly snapshot</button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
               Import backup
               <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
