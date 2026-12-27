@@ -202,3 +202,7 @@ pass, CI and CodeQL success, live asset matches dist.
 Tax worksheet now shows the in-period entry count and warns on an
 invalid date range. Checks: 184 unit tests, screens and keyboard
 pass, CI and CodeQL success, live asset matches dist.
+
+Reports now show the in-period entry count and warn on an invalid
+date range. Checks: 184 unit tests, screens and keyboard pass, CI and
+CodeQL success, live asset matches dist.
