@@ -352,6 +352,15 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "tax") && (
+      <section aria-label="Tax overview" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">Tax · {pack.country} · {currency}</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Worksheet first for your country pack, then e-invoice and export tools.
+          Starter summaries from coded posted lines, not filing or lodgement advice.
+        </p>
+      </section>
+      )}
+      {(section === "tax") && (
       <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
         onPost={(rows: Revaluation[], rate: string) => {
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
