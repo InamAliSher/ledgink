@@ -190,6 +190,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   if (!entries.length) return null;
+  const invalidRange = Boolean(from && to && from > to);
+  const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
   const pl = profitLoss(entries, chart, from, to);
   const bs = balanceSheet(entries, chart, to);
   const money = (n: bigint) => formatMoney(n, currency, locale);
@@ -199,8 +201,9 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         <label>From <input type="date" aria-label="Reports from date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <label>To / as at <input type="date" aria-label="Reports to date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>All dates</button>}
-        <span className="text-ink-muted">Profit and loss uses the period. Balance sheet is as at the end date.</span>
+        <span className="text-ink-muted">Profit and loss uses the period. Balance sheet is as at the end date. {inPeriod.length} posted entries in period.</span>
       </div>
+      {invalidRange && <p className="mb-4 text-sm text-warning">From date is after To date, so profit and loss matches no entries.</p>}
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">Period close checklist</h2>
         <ul className="mt-2 space-y-1 text-sm">
