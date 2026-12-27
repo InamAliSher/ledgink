@@ -289,12 +289,13 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           {taxSummary(entries).length === 0 && <li className="text-ink-muted">No coded tax lines yet.</li>}
         </ul>
         <button className="mt-3 text-xs underline" onClick={() => {
-          const csv = reportCsv([...balancesOf(entries)].map(([account, amount]) => ({ account, amount })), 2);
+          const asAt = entries.filter((e) => !to || e.date <= to);
+          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account, amount })), 2);
           const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
           const a = document.createElement("a");
           a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();
           URL.revokeObjectURL(url);
-        }}>Download trial balance CSV</button>
+        }}>Download trial balance CSV{to ? ` as at ${to}` : ""}</button>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
