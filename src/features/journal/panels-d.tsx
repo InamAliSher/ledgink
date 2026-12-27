@@ -48,7 +48,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
         {rules.map((r) => (
           <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>“{r.contains}” → {r.account}</span>
-            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+            <button aria-label={`Remove rule ${r.contains}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
           </li>
         ))}
         {unmatched.map((l) => {
