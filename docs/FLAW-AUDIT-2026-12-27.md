@@ -92,3 +92,12 @@ More menu groups, sync disabled reasons, consistent section names,
 inventory item location. Checks: 184 unit tests, lint 0, links
 42 files / 32 links / 0 problems, bundle 241.5KB gz of 350KB,
 screens and keyboard pass, CI success.
+
+## Later QA fixes (27 Dec 2026)
+
+Recurring, payment link, statement and report-pack close controls,
+document print company, remove-button context, workflow and feedback
+empty actions, migration example label, payroll claims and mileage,
+timesheet and loan button context. Checks: 184 unit tests, lint 0,
+links 42 files / 32 links / 0 problems, bundle 241.9KB gz of 350KB,
+screens and keyboard pass, CI and CodeQL success.
