@@ -32,7 +32,6 @@ export function Documents({ documents, pack, currency, locale, contacts, initial
 }) {
   const [kind, setKind] = useState<DocKind>(initialKind);
   const [contact, setContact] = useState("");
-  const [search, setSearch] = useState("");
   const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const [payRates, setPayRates] = useState<Record<string, string>>({});
