@@ -223,9 +223,11 @@ export function AuditExportPanel({ entries, activity }: {
         </button>
         <button disabled={activity.length === 0} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
-          Download activity CSV
+          Download activity CSV ({activity.length} events)
         </button>
       </div>
+      {entries.length === 0 && <p className="mt-1 text-sm text-ink-muted">Post an entry before downloading the audit CSV.</p>}
+      {activity.length === 0 && <p className="mt-1 text-sm text-ink-muted">No activity yet to download.</p>}
     </section>
   );
 }
