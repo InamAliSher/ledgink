@@ -1,23 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JournalLine } from "./journal";
 export interface LoanRow { month: number; paymentMinor: bigint; interestMinor: bigint; principalMinor: bigint; balanceMinor: bigint }
+
+const gcd = (a: bigint, b: bigint): bigint => b === 0n ? a : gcd(b, a % b);
+const roundHalfUp = (numerator: bigint, denominator: bigint): bigint =>
+  (numerator * 2n + denominator) / (denominator * 2n);
+
+function monthlyRate(annualRatePercent: number): { a: bigint; b: bigint } {
+  if (!Number.isFinite(annualRatePercent) || annualRatePercent < 0) {
+    throw new Error("Loan needs principal, months and rate");
+  }
+  const text = String(annualRatePercent);
+  if (/e/i.test(text)) throw new Error("Loan rate is too precise");
+  const [whole, fraction = ""] = text.split(".");
+  let numerator = BigInt(`${whole}${fraction}`);
+  let denominator = 10n ** BigInt(fraction.length) * 1200n;
+  const divisor = gcd(numerator, denominator);
+  numerator /= divisor; denominator /= divisor;
+  return { a: numerator, b: denominator };
+}
+
+/** Exact rational amortisation; no floating-point money anywhere. */
 export function amortisation(principalMinor: bigint, annualRatePercent: number, months: number): LoanRow[] {
-  if (principalMinor <= 0n || months <= 0 || annualRatePercent < 0) throw new Error("Loan needs principal, months and rate");
-  const r = annualRatePercent / 1200;
-  const principal = Number(principalMinor);
-  const payment = r === 0 ? principal / months : principal * r / (1 - Math.pow(1 + r, -months));
+  if (principalMinor <= 0n || !Number.isInteger(months) || months <= 0 || months > 1200) {
+    throw new Error("Loan needs principal, months and rate");
+  }
+  const { a, b } = monthlyRate(annualRatePercent);
+  let payment: bigint;
+  if (a === 0n) {
+    payment = roundHalfUp(principalMinor, BigInt(months));
+  } else {
+    const grown = (a + b) ** BigInt(months);
+    const base = b ** BigInt(months);
+    payment = roundHalfUp(principalMinor * a * grown, b * (grown - base));
+  }
   const rows: LoanRow[] = [];
-  let balance = principal;
+  let balance = principalMinor;
   for (let month = 1; month <= months; month++) {
-    const interest = balance * r;
-    let principalPaid = payment - interest;
-    if (month === months) principalPaid = balance;
+    const interestMinor = a === 0n ? 0n : roundHalfUp(balance * a, b);
+    let principalPaid = payment - interestMinor;
+    if (month === months || principalPaid >= balance) principalPaid = balance;
+    if (principalPaid <= 0n) throw new Error("Loan payment does not cover interest");
+    const paymentMinor = principalPaid + interestMinor;
     balance -= principalPaid;
-    rows.push({ month,
-      paymentMinor: BigInt(Math.round(principalPaid + interest)),
-      interestMinor: BigInt(Math.round(interest)),
-      principalMinor: BigInt(Math.round(principalPaid)),
-      balanceMinor: BigInt(Math.max(0, Math.round(balance))) });
+    rows.push({ month, paymentMinor, interestMinor, principalMinor: principalPaid, balanceMinor: balance });
+    if (balance === 0n) break;
   }
   return rows;
 }
