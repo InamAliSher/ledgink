@@ -182,14 +182,14 @@ try {
   await page.getByText("New entry").click();
   await wait(200);
 
-  // 20-line fixture, keyboard-only traversal to last row.
+  // 20-line example, keyboard-only traversal to last row.
   await page.getByText("More", { exact: true }).click();
-  await page.getByText("Load 20-line fixture").click();
+  await page.getByText("Load 20-line example journal").click();
   await wait(300);
   await page.click('[data-cell="0-0"]');
   for (let i = 0; i < 19; i++) await page.keyboard.press("ArrowDown");
-  check("20-line fixture reachable by keyboard", (await focusedCell()) === "19-0");
-  check("20-line fixture balanced", (await proofText()).includes("✓ Balanced"));
+  check("20-line example reachable by keyboard", (await focusedCell()) === "19-0");
+  check("20-line example balanced", (await proofText()).includes("✓ Balanced"));
   await page.screenshot({ path: "/tmp/ledgink-phase1.png" });
 
   // RTL: ArrowRight moves logically backwards (to previous column).
