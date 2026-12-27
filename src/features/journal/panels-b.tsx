@@ -539,7 +539,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
             <span className="font-mono">{item.sku}</span>
             <span>{item.name}</span>
             <span className="text-ink-muted">{item.quantity} on hand · {money(item.unitCostMinor)} each</span>
-            <span className="money">{money(BigInt(Math.round(item.quantity)) * item.unitCostMinor)}</span>
+            <span className="money">{money(inventoryValue([item]))}</span>
             <span className="ms-auto flex items-center gap-1">
               <input aria-label={`Adjust quantity ${item.sku}`} placeholder="+5 or -3"
                 value={deltas[item.id] ?? ""}

@@ -40,3 +40,12 @@ describe("price list", () => {
     expect(marginPercent({ id: "1", sku: "A", name: "A", quantity: 1, unitCostMinor: 6000n })).toBeNull();
   });
 });
+
+describe("fractional inventory", () => {
+  it("values and adjusts milliunit quantities exactly", () => {
+    const flour = { ...item, quantity: 2.5, unitCostMinor: 333n };
+    expect(inventoryValue([flour])).toBe(833n);
+    expect(stockAdjustmentLines(flour, -0.125, id)[0]?.amountMinor).toBe(42n);
+    expect(() => stockAdjustmentLines(flour, 0.0001, id)).toThrow(/three decimal/);
+  });
+});

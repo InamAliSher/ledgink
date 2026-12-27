@@ -12,10 +12,21 @@ export interface InventoryItem {
   salePriceMinor?: bigint | undefined;
 }
 
+/** Quantities carry at most three decimals (kg, litres, hours of stock). */
+export function quantityMilli(quantity: number): bigint {
+  if (!Number.isFinite(quantity)) throw new Error("Quantity must be a number");
+  const milli = Math.round(quantity * 1000);
+  if (Math.abs(quantity * 1000 - milli) > 1e-6) {
+    throw new Error("Quantity supports at most three decimal places");
+  }
+  return BigInt(milli);
+}
+const valueFor = (quantity: number, unitCostMinor: bigint): bigint => {
+  const milli = quantityMilli(Math.abs(quantity));
+  return (milli * unitCostMinor + 500n) / 1000n;
+};
 export function inventoryValue(items: readonly InventoryItem[]): bigint {
-  return items.reduce(
-    (n, item) => n + BigInt(Math.round(item.quantity)) * item.unitCostMinor, 0n,
-  );
+  return items.reduce((n, item) => n + valueFor(item.quantity, item.unitCostMinor), 0n);
 }
 
 /** Receive stock: Dr Inventory Cr Accounts payable.
@@ -29,7 +40,8 @@ export function stockAdjustmentLines(
   if (item.quantity + deltaQty < 0) {
     throw new Error("Stock cannot go below zero");
   }
-  const value = BigInt(Math.round(Math.abs(deltaQty))) * item.unitCostMinor;
+  const value = valueFor(deltaQty, item.unitCostMinor);
+  if (value === 0n) throw new Error("Quantity change is worth less than one minor unit");
   if (deltaQty > 0) {
     return [
       { id: newId(), account: "1200 Inventory", description: `Stock received ${item.sku} ${item.name}`, amountMinor: value },
