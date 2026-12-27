@@ -13,7 +13,7 @@ const endpoint = (id?: string) => {
   const match = id?.trim().match(/^(\d{4}):(\S+)$/);
   return match ? `<cbc:EndpointID schemeID="${match[1]}">${esc(match[2]!)}</cbc:EndpointID>` : "";
 };
-export interface UblParties { supplierId?: string; buyerId?: string; supplierTaxId?: string }
+export interface UblParties { supplierId?: string | undefined; buyerId?: string | undefined; supplierTaxId?: string | undefined }
 export function ublInvoice(
   doc: Document, pack: CountryPack, supplier: string, currency: string, parties: UblParties = {},
 ): string {
