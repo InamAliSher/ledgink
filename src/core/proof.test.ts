@@ -77,3 +77,11 @@ describe("single line refused",()=>{
   await expect(postEntry([],{id:"s1",idempotencyKey:"s1",date:"2026-12-23",currency:"PKR",lines:[lines(100n)[0]!]})).rejects.toThrow();
  });
 });
+
+describe("duplicate idempotency proof",()=>{
+ it("same key returns same entry",async()=>{
+  const a=await postEntry([],{id:"d1",idempotencyKey:"same",date:"2026-12-23",currency:"PKR",lines:lines(100n)});
+  const b=await postEntry([a.entry],{id:"d2",idempotencyKey:"same",date:"2026-12-23",currency:"PKR",lines:lines(100n)});
+  expect(b.entry.seq).toBe(a.entry.seq);
+ });
+});
