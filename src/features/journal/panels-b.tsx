@@ -142,7 +142,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
             <span>{doc.contact}</span>
-            <span className="text-ink-muted">{doc.date} · due {doc.dueDate}</span>
+            <span className="text-ink-muted">{doc.date} · due{" "}{doc.dueDate}</span>
             <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
               {docStatus(doc, pack)}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
