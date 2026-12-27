@@ -138,3 +138,6 @@ tests, screens and keyboard pass, CI and CodeQL success.
 
 Payment link now shows a visible field label. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success.
+
+Statement preview and print buttons now carry contact context. Checks:
+184 unit tests, screens and keyboard pass, CI and CodeQL success.
