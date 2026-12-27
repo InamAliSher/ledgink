@@ -34,8 +34,8 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
         Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Rule contains" placeholder="Description contains" value={contains}
-          onChange={(e) => setContains(e.target.value)} className={inputCls} />
+        <label className="text-sm">Contains <input aria-label="Rule contains" placeholder="Description contains" value={contains}
+          onChange={(e) => setContains(e.target.value)} className={inputCls} /></label>
         <AriaSelect label="Rule account" value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: "Account" },
@@ -57,7 +57,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span>{l.date} {l.description}</span>
               <span className="text-proof-ok">→ {suggested}</span>
-              <button className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
+              <button aria-label={`Create categorised draft ${l.description}`} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
                 Create categorised draft
               </button>
             </li>
