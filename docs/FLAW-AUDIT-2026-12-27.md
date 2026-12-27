@@ -81,3 +81,14 @@ entered, inventory unit/category, contact email/phone/type, asset acquisition
 date, bank cash balances, loan lender totals, document preview company.
 Checks: 184 unit tests, lint 0, bundle 241.0KB gz of 350KB, links 42 files /
 32 links / 0 problems, a11y clean, design shots 8 pass.
+
+## Late-night QA fixes (27 Dec 2026)
+
+After the night rerun: document visible labels and distinct titles,
+mobile nav shows current section, dashboard currency on money cards,
+palette command count, bank statement example label, contacts chart
+import after contacts, tax worksheet before FX revaluation, journal
+More menu groups, sync disabled reasons, consistent section names,
+inventory item location. Checks: 184 unit tests, lint 0, links
+42 files / 32 links / 0 problems, bundle 241.5KB gz of 350KB,
+screens and keyboard pass, CI success.
