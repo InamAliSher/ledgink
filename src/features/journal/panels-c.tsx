@@ -125,7 +125,8 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
           onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!account || !month.trim() || !amount.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
@@ -159,7 +160,8 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Project name" placeholder="Project name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!name.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(name); setName(""); }}>Add project</button>
         {projects.map((pr) => (
           <button key={pr} className="rounded-md border border-hairline px-3 py-1 text-sm"
