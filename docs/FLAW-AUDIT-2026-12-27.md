@@ -165,3 +165,7 @@ and keyboard pass, CI and CodeQL success.
 Leave balances now show visible field labels. Checks: 184 unit tests,
 screens and keyboard pass, CI and CodeQL success, live asset matches
 dist after a fresh deployment.
+
+Contribution calculator now shows visible field labels. Checks: 184
+unit tests, screens and keyboard pass, CI and CodeQL success, live
+asset matches dist.
