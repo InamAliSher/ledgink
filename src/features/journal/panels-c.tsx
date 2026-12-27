@@ -124,10 +124,10 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: "Account" },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-        <input aria-label="Budget month" placeholder="2026-12" value={month}
-          onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
-          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} />
+        <label className="text-sm">Month <input aria-label="Budget month" placeholder="2026-12" value={month}
+          onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!account || !month.trim() || !amount.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
@@ -136,10 +136,10 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.account} · {r.month}</span>
-            <span className="text-ink-muted">budget <span className="money">{money(r.amountMinor)}</span></span>
-            <span>actual <span className="money">{money(r.actualMinor)}</span></span>
+            <span className="text-ink-muted">budget{" "}<span className="money">{money(r.amountMinor)}</span></span>
+            <span>actual{" "}<span className="money">{money(r.actualMinor)}</span></span>
             <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
-              variance <span className="money">{money(r.varianceMinor)}</span></span>
+              variance{" "}<span className="money">{money(r.varianceMinor)}</span></span>
             <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
           </li>
         ))}
