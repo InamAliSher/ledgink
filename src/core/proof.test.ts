@@ -71,3 +71,9 @@ describe("zero journal refused",()=>{
   await expect(postEntry([],{id:"z1",idempotencyKey:"z1",date:"2026-12-23",currency:"PKR",lines:lines(0n)})).rejects.toThrow();
  });
 });
+
+describe("single line refused",()=>{
+ it("one line throws",async()=>{
+  await expect(postEntry([],{id:"s1",idempotencyKey:"s1",date:"2026-12-23",currency:"PKR",lines:[lines(100n)[0]!]})).rejects.toThrow();
+ });
+});
