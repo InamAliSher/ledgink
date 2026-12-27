@@ -35,7 +35,7 @@ import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines } from "../../core/loan";
 import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
-import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS } from "../../core/demo-seed";
+import { DEMO_CONTACTS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
 import { mileageAmountMinor, mileageLines } from "../../core/mileage";
 import { receivingLines } from "../../core/receiving";
@@ -415,8 +415,8 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
               const { entry } = await postEntry(current, {
                 id: uuidv7(), idempotencyKey: `demo-${demo.description}`,
                 date: journalDate.toString(), lockDate: null, currency,
-                lines: demo.lines.map(([account, amountMinor]) => ({
-                  id: uuidv7(), account, description: demo.description, amountMinor,
+                lines: demo.lines.map(([account, amountMinor, taxCode, isTaxLine]) => ({
+                  id: uuidv7(), account, description: demo.description, amountMinor, taxCode, isTaxLine,
                 })),
               });
               current = [...current, entry];
@@ -424,6 +424,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
             setEntries(current);
             setContacts((prev) => [...new Set([...prev, ...DEMO_CONTACTS])]);
             setItems((prev) => [...prev, ...DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i }))]);
+            setBankLines((prev) => [...prev, ...demoBankLines(journalDate.toString(), uuidv7)]);
             setDocuments((prev) => [...prev,
               { id: uuidv7(), number: nextDocNumber(prev, "invoice"), kind: "invoice" as const,
                 contact: "Acme Design Co", date: journalDate.toString(),
@@ -436,7 +437,7 @@ export function ScreenPanels({ ctx }: { ctx: any }) {
                 lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
                 status: "draft" as const, paidMinor: 0n, entrySeq: null },
             ]);
-            setAnnounce("Demo data loaded: 4 entries, invoice and bill drafts, contacts and items");
+            setAnnounce("Demo data loaded: 5 entries, invoice and bill drafts, contacts, items and bank lines");
             record("Demo data loaded");
           })().catch((err: Error) => setAnnounce(err.message));
         }} />
