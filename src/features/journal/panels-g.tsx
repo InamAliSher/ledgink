@@ -232,7 +232,7 @@ export function SuperPanel({ currency, locale, country, onPost }: {
           onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} />
         <input inputMode="decimal" autoComplete="off" aria-label={`${term} rate percent`} placeholder="Rate %" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} />
-        <span className="self-center text-sm">{term} <span className="money font-medium">{money(amount)}</span></span>
+        <span className="self-center text-sm">{term}{" "}<span className="money font-medium">{money(amount)}</span></span>
         <button disabled={!employee.trim() || !earnings.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onPost(employee, earnings, rate)}>Post {term} payable</button>
       </div>
