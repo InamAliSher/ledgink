@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { inventoryValue, stockAdjustmentLines, type InventoryItem } from "./inventory";
+import { inventoryValue, lowStockItems, stockAdjustmentLines, type InventoryItem } from "./inventory";
 import { proofTotals } from "./money";
 
 const item: InventoryItem = {
@@ -47,5 +47,16 @@ describe("fractional inventory", () => {
     expect(inventoryValue([flour])).toBe(833n);
     expect(stockAdjustmentLines(flour, -0.125, id)[0]?.amountMinor).toBe(42n);
     expect(() => stockAdjustmentLines(flour, 0.0001, id)).toThrow(/three decimal/);
+  });
+});
+
+describe("low stock", () => {
+  it("sorts low items by quantity", () => {
+    const items = [
+      { id: "1", sku: "B", name: "B", quantity: 3, unitCostMinor: 100n },
+      { id: "2", sku: "A", name: "A", quantity: 10, unitCostMinor: 100n },
+      { id: "3", sku: "C", name: "C", quantity: 1.5, unitCostMinor: 100n },
+    ];
+    expect(lowStockItems(items).map((i) => i.sku)).toEqual(["C", "B"]);
   });
 });

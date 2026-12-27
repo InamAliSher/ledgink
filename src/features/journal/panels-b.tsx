@@ -15,7 +15,7 @@ import type { CountryPack } from "../../core/tax";
 import type { BankLine } from "../../core/bank";
 import { accountBalances as balancesOf } from "../../core/ledger";
 import { profitLoss as plOf } from "../../core/reports";
-import { inventoryValue, type InventoryItem, stockHistory } from "../../core/inventory";
+import { inventoryValue, lowStockItems, type InventoryItem, stockHistory } from "../../core/inventory";
 
 import { documentMailto } from "../../core/email-draft";
 
@@ -502,15 +502,20 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
       <h2 className="text-sm font-semibold">
         Inventory <span className="font-normal text-ink-muted">value {money(inventoryValue(items))}</span>
       </h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Quantities support three decimals. {lowStockItems(items).length
+          ? `Low stock: ${lowStockItems(items).map((i) => `${i.sku} (${i.quantity})`).join(", ")}`
+          : "No low-stock items at 5 or fewer."}
+      </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Item SKU" placeholder="SKU" value={sku}
-          onChange={(e) => setSku(e.target.value)} className={`${inputCls} w-28`} />
-        <input aria-label="Item name" placeholder="Name" value={name}
-          onChange={(e) => setName(e.target.value)} className={inputCls} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Item quantity" placeholder="Qty" value={quantity}
-          onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
-          onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} />
+        <label className="text-xs">SKU <input aria-label="Item SKU" placeholder="SKU" value={sku}
+          onChange={(e) => setSku(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-xs">Name <input aria-label="Item name" placeholder="Name" value={name}
+          onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
+        <label className="text-xs">Quantity <input inputMode="decimal" autoComplete="off" aria-label="Item quantity" placeholder="Qty" value={quantity}
+          onChange={(e) => setQuantity(e.target.value)} className={`${inputCls} w-20`} /></label>
+        <label className="text-xs">Unit cost <input inputMode="decimal" autoComplete="off" aria-label="Item unit cost" placeholder="Unit cost" value={unitCost}
+          onChange={(e) => setUnitCost(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => { onAdd(sku, name, quantity, unitCost); setSku(""); setName(""); setQuantity(""); setUnitCost(""); }}>
           Add item
