@@ -36,7 +36,7 @@ try {
   await page.goto("http://localhost:4173/", { waitUntil: "networkidle" });
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByText("More", { exact: true }).click(); await page.getByText("Load 20-line fixture").click();
+  await page.getByText("More", { exact: true }).click(); await page.getByText("Load 20-line example journal").click();
   await page.click('[data-cell="0-0"]');
   const timings = [];
   for (let i = 0; i < 19; i++) {

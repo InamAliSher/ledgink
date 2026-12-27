@@ -942,7 +942,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             )}
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
-              Load 20-line fixture
+              Load 20-line example journal
             </button>
           </div>
         </details>
@@ -971,7 +971,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 focusCell(0, 0);
               }}>{t.name}</button>
               <button aria-label={`Delete template ${t.name}`} className="text-ink-muted hover:text-proof-bad"
-                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>×</button>
+                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>Remove</button>
             </span>
           ))}
         </div>
@@ -985,7 +985,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               <span className="text-xs text-ink-muted">{Math.max(1, Math.round(a.size / 1024))} KB</span>
               {!readOnly && (
                 <button aria-label={`Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
-                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>×</button>
+                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>Remove</button>
               )}
             </li>
           ))}
@@ -1102,7 +1102,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             <span role="gridcell"><button aria-label={`${t(locale, "deleteRow")} ${r + 1}`} tabIndex={-1}
               className="text-ink-muted hover:text-proof-bad"
               onClick={() => { dispatch({ type: "removeLine", id: line.id }); focusCell(Math.min(r, lines.length - 2), focus.c); }}>
-              ×
+              Remove
             </button></span>
           </div>
         ))}
