@@ -293,15 +293,15 @@ export function UblPanel({ documents, pack, currency }: {
       <h2 className="text-sm font-semibold">{panelTitle("E-invoice UBL export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
+        <label className="text-sm">Business <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
           onChange={(e) => setSupplier(e.target.value)}
-          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
-        <input aria-label="Supplier party ID" placeholder="Supplier ID scheme:value" value={supplierId}
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
+        <label className="text-sm">Supplier ID <input aria-label="Supplier party ID" placeholder="Supplier ID scheme:value" value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)}
-          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
-        <input aria-label="Buyer party ID" placeholder="Buyer ID scheme:value" value={buyerId}
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
+        <label className="text-sm">Buyer ID <input aria-label="Buyer party ID" placeholder="Buyer ID scheme:value" value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)}
-          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
+          className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>
       {(!supplierId.trim() || !buyerId.trim()) && (
         <p className="mt-2 text-sm text-ink-muted">Party IDs are blank. The XML will omit endpoint IDs until you add scheme:value IDs above.</p>
