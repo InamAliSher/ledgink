@@ -523,13 +523,6 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       {(section === "bills") && (
       <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title="Supplier statements" />
       )}
-      {(section === "contacts") && (
-      <ChartImportPanel onImport={(text: string) => {
-          const { accounts: added, errors } = parseChartCsv(text, accounts);
-          if (added.length) setAccounts((prev) => [...prev, ...added]);
-          setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
-        }} />
-      )}
       {(section === "settings") && (
       <DemoSeedPanel hasEntries={entries.length > 0} onSeed={() => {
           void (async () => {
@@ -788,7 +781,13 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }}
         onToggleArchive={(code: string) => setAccounts((prev) => prev.map((a) =>
           a.code === code ? { ...a, archived: !a.archived } : a))} />
-
+      )}
+      {(section === "contacts") && (
+      <ChartImportPanel onImport={(text: string) => {
+          const { accounts: added, errors } = parseChartCsv(text, accounts);
+          if (added.length) setAccounts((prev) => [...prev, ...added]);
+          setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
+        }} />
       )}
   </fieldset></>);
 }
