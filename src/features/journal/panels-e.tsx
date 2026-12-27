@@ -281,9 +281,13 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
           </>
         )}
       </div>
+      {!contact && <p className="mt-1 text-xs text-ink-muted">Choose a contact to preview their statement.</p>}
       {open && s && (
         <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
-          <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink statement</p>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink statement</p>
+            <button className="no-print rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setOpen(false)}>Close statement</button>
+          </div>
           <h3 className="mt-1 text-2xl font-semibold">{contact}</h3>
           <ul className="mt-3 space-y-1 text-sm">
             {s.rows.map((r) => (
