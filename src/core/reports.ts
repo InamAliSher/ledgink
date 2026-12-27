@@ -41,7 +41,10 @@ export interface BalanceSheet {
 
 const sorted = (lines: ReportLine[]) => lines.sort((a, b) => a.account.localeCompare(b.account));
 
-export function profitLoss(entries: readonly PostedEntry[], chart: readonly Account[]): ProfitLoss {
+export function profitLoss(
+  allEntries: readonly PostedEntry[], chart: readonly Account[], from = "", to = "",
+): ProfitLoss {
+  const entries = allEntries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
   const income: ReportLine[] = [];
   const expenses: ReportLine[] = [];
   for (const [account, balance] of accountBalances(entries)) {
@@ -57,7 +60,10 @@ export function profitLoss(entries: readonly PostedEntry[], chart: readonly Acco
   };
 }
 
-export function balanceSheet(entries: readonly PostedEntry[], chart: readonly Account[]): BalanceSheet {
+export function balanceSheet(
+  allEntries: readonly PostedEntry[], chart: readonly Account[], asAt = "",
+): BalanceSheet {
+  const entries = asAt ? allEntries.filter((e) => e.date <= asAt) : allEntries;
   const assets: ReportLine[] = [];
   const liabilities: ReportLine[] = [];
   const equity: ReportLine[] = [];

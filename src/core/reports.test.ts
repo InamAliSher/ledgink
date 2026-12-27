@@ -92,3 +92,20 @@ describe("year-end close", () => {
     expect(closingLines([], SEED_ACCOUNTS, () => "x")).toEqual([]);
   });
 });
+
+describe("report periods", () => {
+  it("profit period and balance sheet as at", async () => {
+    const jan = await postEntry([], { id: "jan", idempotencyKey: "jan", date: "2026-01-15",
+      lockDate: null, currency: "PKR", lines: [
+        { id: "1", account: "1010 Bank — Main", description: "", amountMinor: 10000n },
+        { id: "2", account: "4000 Sales", description: "", amountMinor: -10000n }] });
+    const feb = await postEntry([jan.entry], { id: "feb", idempotencyKey: "feb", date: "2026-02-15",
+      lockDate: null, currency: "PKR", lines: [
+        { id: "3", account: "5000 Rent", description: "", amountMinor: 3000n },
+        { id: "4", account: "1010 Bank — Main", description: "", amountMinor: -3000n }] });
+    const entries = [jan.entry, feb.entry];
+    expect(profitLoss(entries, SEED_ACCOUNTS, "2026-02-01", "2026-02-28").netProfit).toBe(-3000n);
+    expect(balanceSheet(entries, SEED_ACCOUNTS, "2026-01-31").totalAssets).toBe(10000n);
+    expect(balanceSheet(entries, SEED_ACCOUNTS, "2026-01-31").balances).toBe(true);
+  });
+});
