@@ -230,3 +230,21 @@ export function stateFingerprint(json: string): string {
     return JSON.stringify(raw);
   } catch { return json; }
 }
+
+export interface BackupSummary {
+  savedAt: string; entries: number; documents: number; bankLines: number;
+  contacts: number; items: number; accounts: number;
+}
+export function backupSummary(state: SavedState): BackupSummary {
+  return {
+    savedAt: state.savedAt, entries: state.entries.length,
+    documents: state.documents.length, bankLines: state.bankLines.length,
+    contacts: state.contacts.length, items: state.items.length,
+    accounts: state.accounts.length,
+  };
+}
+export const backupSummaryText = (summary: BackupSummary) =>
+  `${summary.entries} posted entries, ${summary.documents} documents, ` +
+  `${summary.bankLines} bank lines, ${summary.contacts} contacts, ` +
+  `${summary.items} items, ${summary.accounts} accounts` +
+  (summary.savedAt ? `, saved ${summary.savedAt.slice(0, 16).replace("T", " ")}` : "");

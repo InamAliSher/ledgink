@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { deserializeState, serializeState, stateFingerprint } from "./storage";
+import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
@@ -45,5 +45,20 @@ describe("state fingerprint", () => {
     const c = JSON.stringify({ v: 1, savedAt: "2026-01-02", lines: [{ id: "x" }] });
     expect(stateFingerprint(a)).toBe(stateFingerprint(b));
     expect(stateFingerprint(a)).not.toBe(stateFingerprint(c));
+  });
+});
+
+describe("backup dry-run summary", () => {
+  it("counts restored records before import", () => {
+    const json = serializeState({
+      lines: [], entries: [], accounts: [{ code: "1010", name: "Bank", role: "cash" }],
+      recent: [], country: "PK", currency: "PKR", date: "2026-12-27", lockDate: null,
+      attachments: [], documents: [], contacts: ["Acme"], bankLines: [], templates: [],
+      activity: [], items: [], assets: [], budgets: [], projects: [], role: "owner",
+      bankRules: [], recurringInvoices: [], status: "draft", draftId: "d", reversesSeq: null,
+    });
+    const restored = deserializeState(json)!;
+    expect(backupSummary(restored)).toMatchObject({ entries: 0, contacts: 1, accounts: 1 });
+    expect(backupSummaryText(backupSummary(restored))).toContain("1 contacts");
   });
 });
