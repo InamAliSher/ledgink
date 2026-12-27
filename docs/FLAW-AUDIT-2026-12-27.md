@@ -68,3 +68,16 @@ retirement calculator country term, document add disabled until
 contact and amount, inventory price reason, generic Peppol ID.
 Checks after: lint 0 warnings, links 42/32/0, bundle 239.8KB gz of
 350KB, 182 unit tests, screens and keyboard pass.
+
+
+## Night QA rerun (27 Dec 2026)
+
+Manual pass over all 13 demo sections: no blank pages or crashes. Several
+reported values came from stale saved state in that browser profile and do not
+match current seed code (blank journal draft, cashflow including drafts).
+Verified items fixed after the pass: fuller Create menu, context on repeated
+Reverse/Archive/Invoice-one buttons, Set price disabled until a price is
+entered, inventory unit/category, contact email/phone/type, asset acquisition
+date, bank cash balances, loan lender totals, document preview company.
+Checks: 184 unit tests, lint 0, bundle 241.0KB gz of 350KB, links 42 files /
+32 links / 0 problems, a11y clean, design shots 8 pass.

@@ -70,7 +70,7 @@ shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash
 chain, hourly snapshot restore is in the journal More menu, and
-encrypted books export/import and relay push and pull are in Settings. Bank reconciliation summary, period close checklist, report period/as-at dates, asset salvage value, low-stock list and contacts search are in the app.
+encrypted books export/import and relay push and pull are in Settings. Bank reconciliation summary with cash balances, period close checklist, report period/as-at dates, asset salvage value and acquisition date, inventory unit/category and low-stock list, contact email/phone/type and search, and loan lender totals are in the app.
 
 ## Honest limits
 
