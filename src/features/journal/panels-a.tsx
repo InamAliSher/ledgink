@@ -300,7 +300,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
-          {[...accountBalances(entries).keys()].sort().map((account) => (
+          {[...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort().map((account) => (
             <button key={account} onClick={() => setLedgerAccount(account)}
               aria-pressed={ledgerAccount === account}
               className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>
@@ -321,7 +321,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               <th className="text-end">Debit</th><th className="text-end">Credit</th><th className="text-end">Balance</th>
             </tr></thead>
             <tbody>
-              {accountLedger(entries, ledgerAccount).map((row, i) => (
+              {accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount).map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
                   <td className="font-mono">#{row.seq}</td><td>{row.date}</td><td>{row.description}</td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
