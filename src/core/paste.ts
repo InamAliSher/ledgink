@@ -46,14 +46,35 @@ const isHeader = (cells: string[]) =>
 export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
   const rawLines = text.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "");
   const rows: PasteRow[] = [];
+  let columns: Record<string, number> | null = null;
   for (const raw of rawLines) {
     const cells = (raw.includes("\t") ? raw.split("\t") : splitCsvLine(raw)).map((c) => c.trim());
-    if (rows.length === 0 && isHeader(cells)) continue;
+    if (!columns && rows.length === 0 && isHeader(cells)) {
+      columns = {};
+      cells.forEach((cell, index) => {
+        const name = cell.toLowerCase().replace(/[^a-z]/g, "");
+        if (name === "account" || name === "accountcode" || name === "code") columns!.account = index;
+        else if (name === "description" || name === "memo" || name === "details") columns!.description = index;
+        else if (name === "tax" || name === "taxcode" || name === "gst" || name === "vat") columns!.taxCode = index;
+        else if (name === "debit" || name === "dr") columns!.debit = index;
+        else if (name === "credit" || name === "cr") columns!.credit = index;
+        else if (name === "amount" || name === "signedamount") columns!.amount = index;
+      });
+      continue;
+    }
     const hasTax = cells.length >= 5;
-    const [account = "", description = ""] = cells;
-    const taxCode = hasTax ? (cells[2] ?? "") : "";
-    const debitText = hasTax ? (cells[3] ?? "") : (cells[2] ?? "");
-    const creditText = hasTax ? (cells[4] ?? "") : (cells[3] ?? "");
+    const pick = (name: string, fallback: number) =>
+      columns && columns[name] !== undefined ? (cells[columns[name]!] ?? "") : (cells[fallback] ?? "");
+    const account = pick("account", 0);
+    const description = pick("description", 1);
+    const taxCode = columns ? pick("taxCode", -1) : (hasTax ? (cells[2] ?? "") : "");
+    let debitText = columns ? pick("debit", -1) : (hasTax ? (cells[3] ?? "") : (cells[2] ?? ""));
+    let creditText = columns ? pick("credit", -1) : (hasTax ? (cells[4] ?? "") : (cells[3] ?? ""));
+    if (columns?.amount !== undefined && !debitText && !creditText) {
+      const amount = cells[columns.amount] ?? "";
+      if (amount.startsWith("-") || /^\(.*\)$/.test(amount)) creditText = amount.replace(/^-/, "");
+      else debitText = amount;
+    }
     const errors: string[] = [];
     const parseSide = (value: string, label: string): bigint => {
       if (!value) return 0n;

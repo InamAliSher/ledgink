@@ -64,3 +64,14 @@ describe("paste", () => {
     expect(applied[1]?.amountMinor).toBe(-10000n);
   });
 });
+
+describe("paste column mapping", () => {
+  it("maps reordered headers and signed amount", () => {
+    const preview = parsePaste(
+      "Credit,Account,Amount,Description,Tax code\n,5000 Rent,85000.00,December rent,GST18\n,1010 Bank,-85000.00,Paid,",
+      "PKR");
+    expect(preview.errorCount).toBe(0);
+    expect(preview.rows[0]).toMatchObject({ account: "5000 Rent", description: "December rent", taxCode: "GST18", debit: 8500000n, credit: 0n });
+    expect(preview.rows[1]).toMatchObject({ account: "1010 Bank", debit: 0n, credit: 8500000n });
+  });
+});
