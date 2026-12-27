@@ -155,3 +155,6 @@ and keyboard pass, CI and CodeQL success.
 Price list now shows a visible sale-price label and amount spacing.
 Checks: 184 unit tests, screens and keyboard pass, CI and CodeQL
 success, live asset matches dist.
+
+Barcode search now shows a visible field label. Checks: 184 unit
+tests, screens and keyboard pass, CI and CodeQL success.
