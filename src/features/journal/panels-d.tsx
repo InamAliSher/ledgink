@@ -116,10 +116,10 @@ export function CashflowPanel({ documents, pack, currency, locale }: {
         {rows.map((r) => { running += r.netMinor; return (
           <li key={r.label} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.label}</span>
-            <span className="text-proof-ok">in <span className="money">{money(r.inMinor)}</span></span>
-            <span className="text-proof-bad">out <span className="money">{money(r.outMinor)}</span></span>
-            <span className="ms-auto">net <span className="money">{money(r.netMinor)}</span>
-              {" "}· running <span className="money">{money(running)}</span></span>
+            <span className="text-proof-ok">in{" "}<span className="money">{money(r.inMinor)}</span></span>
+            <span className="text-proof-bad">out{" "}<span className="money">{money(r.outMinor)}</span></span>
+            <span className="ms-auto">net{" "}<span className="money">{money(r.netMinor)}</span>
+              {" "}· running{" "}<span className="money">{money(running)}</span></span>
           </li> ); })}
       </ul>
     </section>
