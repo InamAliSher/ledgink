@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { PostedEntry } from "./ledger";
+
+export interface CashMovement {
+  seq: number; date: string; amountMinor: bigint; heightPercent: number;
+}
+
+/** Signed bank movement per posted entry, normalised to the largest move. */
+export function cashMovement(
+  entries: readonly PostedEntry[], bankAccount = "1010 Bank — Main", limit = 14,
+): CashMovement[] {
+  const moves = entries.slice(-limit).map((entry) => ({
+    seq: entry.seq,
+    date: entry.date,
+    amountMinor: entry.lines
+      .filter((line) => line.account === bankAccount)
+      .reduce((sum, line) => sum + line.amountMinor, 0n),
+  })).filter((move) => move.amountMinor !== 0n);
+  const max = moves.reduce((n, move) => {
+    const abs = move.amountMinor < 0n ? -move.amountMinor : move.amountMinor;
+    return abs > n ? abs : n;
+  }, 0n);
+  return moves.map((move) => {
+    const abs = move.amountMinor < 0n ? -move.amountMinor : move.amountMinor;
+    const scaled = max === 0n ? 0 : Number((abs * 100n) / max);
+    return { ...move, heightPercent: Math.max(8, Math.min(100, scaled)) };
+  });
+}

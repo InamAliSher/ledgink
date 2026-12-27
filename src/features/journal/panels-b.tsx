@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { panelTitle } from "../../i18n/catalog";
+import { cashMovement } from "../../core/cash-chart";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -382,20 +383,23 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         ))}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Cash movement</h2>
-        <div className="mt-3 flex h-20 items-end gap-1" aria-label="Cash chart">
-          {entries.slice(-14).map((e) => {
-            const total = e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n);
-            const pct = Math.min(100, Number(total / 1000n) + 8);
-            return <div key={e.seq} title={`#${e.seq} ${money(total)}`}
-              className="min-w-2 flex-1 rounded-t bg-[#8a5a10]" style={{ height: `${pct}%` }} />;
-          })}
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-sm font-semibold">Cash movement</h2>
+          <p className="text-xs text-ink-muted">Bank account, signed, latest first in activity below</p>
         </div>
-        <svg viewBox="0 0 100 24" className="mt-2 h-6 w-full" aria-label="Entries sparkline">
-          <polyline fill="none" stroke="#8a5a10" strokeWidth="2"
-            points={entries.slice(-14).map((e, i) =>
-              `${i * 7},${22 - Math.min(20, e.lines.length * 3)}`).join(" ")} />
-        </svg>
+        {cashMovement(entries).length === 0
+          ? <p className="mt-2 text-sm text-ink-muted">No bank movement posted yet.</p>
+          : <div className="mt-3 flex h-24 items-end gap-2" role="img" aria-label="Cash movement chart">
+              {cashMovement(entries).map((move) => (
+                <div key={move.seq} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                  <div title={`#${move.seq} ${move.date} ${money(move.amountMinor)}`}
+                    className="w-full rounded-t"
+                    style={{ height: `${move.heightPercent}%`, minHeight: "8px",
+                      background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
+                  <span className="text-[10px] text-ink-muted">#{move.seq}</span>
+                </div>
+              ))}
+            </div>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">Ready for review · overdue first</h2>
@@ -404,7 +408,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           : <ul className="mt-1 divide-y divide-hairline text-sm">
               {queue.map((q, i) => (
                 <li key={i} className="flex items-center gap-3 py-2">
-                  <span className="size-1.5 shrink-0 rounded-full bg-[#8a5a10]" aria-hidden />
+                  <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
                   <span>{q.label}</span>
                   <span className="money ms-auto font-medium">{q.value}</span>
                 </li>
