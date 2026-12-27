@@ -313,8 +313,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
   );
 }
 
-export function BankPanel({ lines, accounts, ledgerBalance, currency, locale, onImport, onCreateDraft, onCode }: {
-  lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; currency: CurrencyCode; locale: string;
+export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
+  lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
   onCreateDraft: (line: BankLine) => void;
   onCode: (line: BankLine, account: string) => void;
@@ -356,6 +356,15 @@ export function BankPanel({ lines, accounts, ledgerBalance, currency, locale, on
           </p>
         </div>
       </div>
+      {cashBalances.length > 0 && (
+        <ul aria-label="Cash and bank balances" className="mt-2 flex flex-wrap gap-2 text-sm">
+          {cashBalances.map((c) => (
+            <li key={c.account} className="rounded-lg border border-hairline px-3 py-1">
+              {c.account} <span className="money font-medium">{money(c.balanceMinor)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
         {([["Statement total", summary.statementMinor], ["Ledger bank", summary.ledgerMinor],
           ["Difference", summary.differenceMinor], ["Unmatched total", summary.unmatchedMinor]] as [string, bigint][]).map(([label, value]) => (
