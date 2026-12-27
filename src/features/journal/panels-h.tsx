@@ -27,7 +27,7 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
           onChange={(e) => setSupplier(e.target.value)} className={inputCls} />
-        <input aria-label="Supplier Peppol ID" placeholder="Supplier ID 0151:ABN" value={supplierId}
+        <input aria-label="Supplier Peppol ID" placeholder="Supplier ID scheme:value" value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)} className={inputCls} />
         <input aria-label="Buyer Peppol ID" placeholder="Buyer ID scheme:value" value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)} className={inputCls} />

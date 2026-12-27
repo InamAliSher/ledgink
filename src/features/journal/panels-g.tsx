@@ -74,7 +74,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
             <span className="text-ink-muted">{item.quantity} on hand</span>
             {item.salePriceMinor && <span className="money">{money(item.salePriceMinor)}</span>}
-            <button className="ms-auto text-xs underline" disabled={!item.salePriceMinor}
+            <button className="ms-auto text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
               onClick={() => onInvoice(item)}>Invoice one</button>
           </li>
         ))}
