@@ -277,9 +277,9 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
             ...contacts.map((c) => ({ value: c, label: c }))]} />
         {s && (
           <>
-            <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+            <button aria-label={`${open ? "Hide" : "Preview"} ${title} ${contact}`} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
               onClick={() => setOpen((v) => !v)}>{open ? "Hide" : "Preview"}</button>
-            {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+            {open && <button aria-label={`Print ${title} ${contact}`} className="rounded-md border border-hairline px-3 py-1 text-sm"
               onClick={() => window.print()}>Print / save PDF</button>}
           </>
         )}
