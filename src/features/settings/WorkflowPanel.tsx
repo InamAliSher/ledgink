@@ -48,7 +48,7 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
       <div className="mt-2 flex flex-wrap gap-2">
         <input aria-label="Approval label" placeholder="Bill or invoice label" value={label}
           onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => {
             if (!label.trim()) return;
             save([...approvals, {
@@ -59,7 +59,7 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
           }}>Queue for approval</button>
         <input aria-label="Inbox document name" placeholder="Document name" value={docName}
           onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" />
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+        <button disabled={!docName.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => {
             if (!docName.trim()) return;
             saveInbox([...inbox, {
@@ -74,9 +74,9 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
           <li key={a.id} className="flex flex-wrap items-center gap-2 py-1">
             <span>{a.label} · {a.state}{a.decidedBy ? ` by ${a.decidedBy}` : ""}</span>
             {a.state === "pending" && (<>
-              <button className="underline" onClick={() =>
+              <button aria-label={`Approve ${a.label}`} className="underline" onClick={() =>
                 save(decideApproval(approvals, a.id, "approved", "Owner", new Date().toISOString().slice(0, 10)))}>Approve</button>
-              <button className="underline" onClick={() =>
+              <button aria-label={`Reject ${a.label}`} className="underline" onClick={() =>
                 save(decideApproval(approvals, a.id, "rejected", "Owner", new Date().toISOString().slice(0, 10)))}>Reject</button>
             </>)}
           </li>
@@ -84,7 +84,7 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
         {inboxQueue(inbox).map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-2 py-1">
             <span>Inbox: {i.name} · {i.receivedAt}</span>
-            <button className="underline" onClick={() =>
+            <button aria-label={`Mark entered ${i.name}`} className="underline" onClick={() =>
               saveInbox(inbox.map((x) => x.id === i.id ? { ...x, done: true } : x))}>Mark entered</button>
           </li>
         ))}
