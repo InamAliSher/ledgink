@@ -352,7 +352,7 @@ export function BankPanel({ lines, accounts, ledgerBalance, currency, locale, on
       <p className="mt-2 text-sm text-ink-muted">
         {summary.unmatchedCount === 0 && lines.length
           ? "All statement lines matched. Difference is ledger entries not on this statement, or opening balance."
-          : `${summary.unmatchedCount} unmatched lines need review.`}
+          : `${summary.unmatchedCount} unmatched ${summary.unmatchedCount === 1 ? "line needs" : "lines need"} review.`}
       </p>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX
