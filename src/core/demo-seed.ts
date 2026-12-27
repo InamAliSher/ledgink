@@ -19,5 +19,5 @@ export const demoBankLines = (date: string, newId: () => string) => [
 ];
 export const DEMO_ITEMS = [
   { sku: "DEMO-001", name: "Demo widget", quantity: 25, unitCostMinor: 150000n },
-  { sku: "DEMO-002", name: "Demo service pack", quantity: 10, unitCostMinor: 500000n },
+  { sku: "DEMO-002", name: "Demo spare part", quantity: 10, unitCostMinor: 500000n },
 ];
