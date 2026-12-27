@@ -184,12 +184,21 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
   documents: Document[]; pack: CountryPack; today: string;
 }) {
   const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   if (!entries.length) return null;
-  const pl = profitLoss(entries, chart);
-  const bs = balanceSheet(entries, chart);
+  const pl = profitLoss(entries, chart, from, to);
+  const bs = balanceSheet(entries, chart, to);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   return (
-    <section aria-label="Reports" className="mt-4 grid gap-4 md:grid-cols-2">
+    <section aria-label="Reports" className="mt-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <label>From <input type="date" aria-label="Reports from date" value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>To / as at <input type="date" aria-label="Reports to date" value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>All dates</button>}
+        <span className="text-ink-muted">Profit and loss uses the period. Balance sheet is as at the end date.</span>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Profit and loss")}</h2>
         <h3 className="mt-2 text-xs font-medium text-ink-muted">Income</h3>
@@ -291,6 +300,7 @@ export function Reports({ entries, chart, currency, locale, documents, pack, tod
           </table>
           </div>
         )}
+      </div>
       </div>
     </section>
   );
