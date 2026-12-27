@@ -300,6 +300,9 @@ export function UblPanel({ documents, pack, currency }: {
           onChange={(e) => setBuyerId(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
       </div>
+      {(!supplierId.trim() || !buyerId.trim()) && (
+        <p className="mt-2 text-sm text-ink-muted">Party IDs are blank. The XML will omit endpoint IDs until you add scheme:value IDs above.</p>
+      )}
       <ul className="mt-2 space-y-1 text-sm">
         {invoices.map((d) => (
           <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
