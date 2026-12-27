@@ -177,3 +177,7 @@ dist.
 Peppol, receipt, and bank-description fields now show visible labels.
 Checks: 184 unit tests, screens and keyboard pass, CI and CodeQL
 success, live asset matches dist.
+
+Workflow and relay fields now show visible labels. Checks: 184 unit
+tests, screens and keyboard pass, CI and CodeQL success, live asset
+matches dist.
