@@ -230,3 +230,7 @@ matches dist.
 Aged receivables and payables now age as at the selected end date.
 Checks: 185 unit tests, screens and keyboard pass, CI and CodeQL
 success, live asset matches dist.
+
+Account ledger now respects the as-at end date. Checks: 185 unit
+tests, screens and keyboard pass, CI and CodeQL success, live asset
+matches dist.
