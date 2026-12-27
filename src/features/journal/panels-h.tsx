@@ -131,7 +131,7 @@ export function CategorisePanel({ entries }: { entries: PostedEntry[] }) {
       <p className="mt-2 text-sm">
         {description.trim()
           ? suggestion
-            ? <>Suggested account <strong>{suggestion.account}</strong> (match score {suggestion.score})</>
+            ? <>Suggested account <strong>{suggestion.account}</strong> ({suggestion.confidence}% confidence, matched {suggestion.matchedWords.join(", ")})</>
             : "No suggestion from history yet. Categorise once and it learns the words."
           : "Type a bank description to see the suggestion."}
       </p>
