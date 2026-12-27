@@ -23,7 +23,14 @@ export function App() {
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
-    document.title = `Ledgink · ${section.charAt(0).toUpperCase() + section.slice(1)}`;
+    const titles: Record<string, string> = {
+      dashboard: "Dashboard", journal: "Journal", invoices: "Invoices",
+      orders: "Quotes & orders", contacts: "Contacts", bills: "Bills",
+      bank: "Bank", inventory: "Inventory", payroll: "Payroll",
+      assets: "Assets & loans", reports: "Reports",
+      tax: "Tax & e-invoice", settings: "Settings & tools",
+    };
+    document.title = `Ledgink · ${titles[section] ?? section}`;
     window.scrollTo({ top: 0 });
   }, [section]);
   useEffect(() => {
