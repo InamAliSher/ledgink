@@ -34,12 +34,12 @@ export function TimesheetPanel({ onCreate }: {
       <h2 className="text-sm font-semibold">{panelTitle("Timesheet to invoice")}</h2>
       <p className="mt-1 text-sm text-ink-muted">One row per task: description, hours, hourly rate.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Timesheet contact" placeholder="Contact" value={contact}
-          onChange={(e) => setContact(e.target.value)} className={inputCls} />
+        <label className="text-sm">Contact <input aria-label="Timesheet contact" placeholder="Contact" value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
       </div>
-      <textarea aria-label="Timesheet rows" value={text} onChange={(e) => setText(e.target.value)}
+      <label className="mt-2 block text-sm">Rows <textarea aria-label="Timesheet rows" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder={"Example: Bookkeeping,7.5,2000"}
-        className="mt-2 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
+        className="w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       <button disabled={!contact.trim() || !text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
         onClick={() => onCreate(contact, text)}>Create invoice draft</button>
     </section>
