@@ -6,7 +6,10 @@ const validDate = (y: number, m: number, d: number) => {
 };
 export function parseReceiptText(text: string): ReceiptDraft {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const vendor = lines.find((l) => !/^(tax invoice|invoice|receipt|cash memo)$/i.test(l)) ?? "";
+  const labelled = lines.find((l) => /^(supplier|vendor|from|sold by)\s*:/i.test(l));
+  const vendor = labelled
+    ? labelled.replace(/^[^:]+:\s*/, "").trim()
+    : lines.find((l) => !/^(tax invoice|invoice|receipt|cash memo)$/i.test(l)) ?? "";
   const dateMatch = text.match(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
   let date = "";
   if (dateMatch?.[1]) {
