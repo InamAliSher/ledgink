@@ -243,3 +243,6 @@ Recheck after the period legs: lint 0 warnings and 0 errors on 187
 files, links 42 files and 32 links with 0 problems, bundle 242.9KB gz
 of 350KB, README current, resource use current, 166 third-party
 notices current.
+
+Accessibility and design recheck: journal light, journal dark RTL and
+playground each 0 violations; all 8 light and dark design shots pass.
