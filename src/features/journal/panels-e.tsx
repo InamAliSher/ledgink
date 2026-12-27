@@ -65,14 +65,14 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     <section aria-label="Loan amortisation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Loan amortisation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Loan lender" placeholder="Lender" value={lender}
-          onChange={(e) => setLender(e.target.value)} className={inputCls} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Loan principal" placeholder="Principal" value={principal}
-          onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Loan annual rate percent" placeholder="Rate % p.a." value={rate}
-          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Loan months" placeholder="Months" value={months}
-          onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} />
+        <label className="text-sm">Lender <input aria-label="Loan lender" placeholder="Lender" value={lender}
+          onChange={(e) => setLender(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Principal <input inputMode="decimal" autoComplete="off" aria-label="Loan principal" placeholder="Principal" value={principal}
+          onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} /></label>
+        <label className="text-sm">Rate <input inputMode="decimal" autoComplete="off" aria-label="Loan annual rate percent" placeholder="Rate % p.a." value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-sm">Months <input inputMode="decimal" autoComplete="off" aria-label="Loan months" placeholder="Months" value={months}
+          onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} /></label>
       </div>
       {rows.length > 0 && (
         <p className="mt-2 text-sm text-ink-muted">
