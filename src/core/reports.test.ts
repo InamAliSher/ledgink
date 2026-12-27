@@ -109,3 +109,17 @@ describe("report periods", () => {
     expect(balanceSheet(entries, SEED_ACCOUNTS, "2026-01-31").balances).toBe(true);
   });
 });
+
+describe("aging boundaries and csv escaping", () => {
+  it("due today is current and csv quotes are doubled", () => {
+    const doc: Document = {
+      id: "due-today", number: "INV-2", kind: "invoice", contact: "Acme",
+      date: "2026-12-01", dueDate: "2026-12-24",
+      lines: [{ description: "x", account: "4000 Sales", amountMinor: 5000n }],
+      status: "posted", paidMinor: 0n, entrySeq: 2,
+    };
+    expect(agedReceivables([doc], packFor("PK"), "2026-12-24").current).toBe(5000n);
+    expect(reportCsv([{ account: '4000 "Sales"', amount: -123n }], 2))
+      .toBe('Account,Amount\n"4000 ""Sales""",-1.23');
+  });
+});
