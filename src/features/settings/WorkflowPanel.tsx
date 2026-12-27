@@ -46,8 +46,8 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
         Queue bills and invoices for approval, and documents waiting to be entered. Local only.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Approval label" placeholder="Bill or invoice label" value={label}
-          onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" />
+        <label className="text-sm">Approval <input aria-label="Approval label" placeholder="Bill or invoice label" value={label}
+          onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => {
             if (!label.trim()) return;
@@ -57,8 +57,8 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
             }]);
             setLabel("");
           }}>Queue for approval</button>
-        <input aria-label="Inbox document name" placeholder="Document name" value={docName}
-          onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" />
+        <label className="text-sm">Document <input aria-label="Inbox document name" placeholder="Document name" value={docName}
+          onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!docName.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => {
             if (!docName.trim()) return;
