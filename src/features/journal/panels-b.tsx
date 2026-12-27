@@ -476,9 +476,9 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         <ul className="mt-1 divide-y divide-hairline text-sm">
           {entries.slice(-5).reverse().map((e) => (
             <li key={e.seq} className="flex gap-3 py-2">
-              <span className="text-ink-muted">#{e.seq}</span>
-              <span>{e.date}</span>
-              <span className="truncate">{e.lines[0]?.description || e.lines[0]?.account}</span>
+              <span className="shrink-0 text-ink-muted">#{e.seq}</span>
+              <span className="shrink-0 whitespace-nowrap">{e.date}</span>
+              <span className="min-w-0 flex-1 truncate" title={e.lines[0]?.description || e.lines[0]?.account}>{e.lines[0]?.description || e.lines[0]?.account}</span>
               <span className="money ms-auto">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</span>
             </li>
           ))}
