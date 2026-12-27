@@ -516,7 +516,8 @@ export function OpeningBalances({ chart, onPost }: {
       <div className="mt-2 flex gap-2">
         <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
           onClick={() => setRows((prev) => [...prev, { account: "", amount: "" }])}>Add row</button>
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!rows.some((r) => r.account && r.amount.trim())}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onPost(rows)}>Post opening balances</button>
       </div>
     </section>
