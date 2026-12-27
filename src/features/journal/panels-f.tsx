@@ -69,9 +69,9 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
           onChange={setAccount}
           options={chart.filter((a) => a.code.startsWith("5")).map((a) =>
             ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onClaim(employee, description, amount, account)}>Post claim</button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => onReimburse(employee, amount)}>Reimburse</button>
       </div>
     </section>
@@ -99,7 +99,7 @@ export function MileagePanel({ onPost }: {
           onChange={(e) => setKm(e.target.value)} className={`${inputCls} w-24`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Mileage rate per km" placeholder="Rate per km" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={!employee.trim() || !km.trim() || !rate.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => onPost(employee, trip, km, rate)}>Post mileage</button>
       </div>
     </section>
