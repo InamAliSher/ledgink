@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { panelTitle } from "../../i18n/catalog";
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
@@ -57,7 +57,8 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let rows: LoanRow[] = [];
   try {
-    if (principal && months) rows = amortisation(BigInt(Math.round(Number(principal) * 100)), Number(rate || 0), Number(months));
+    const parsedPrincipal = parseMoney(principal, currency);
+    if (parsedPrincipal.ok && months) rows = amortisation(parsedPrincipal.amountMinor, Number(rate || 0), Number(months));
   } catch { rows = []; }
   return (
     <section aria-label="Loan amortisation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
