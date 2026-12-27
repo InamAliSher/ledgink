@@ -40,6 +40,7 @@ export function App() {
   const [privacy, setPrivacy] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
+  const [paletteIndex, setPaletteIndex] = useState(0);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.code === "KeyK") {
@@ -182,19 +183,22 @@ export function App() {
           <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}>
             <input autoFocus aria-label="Command search" placeholder="Jump to… (Esc closes)"
-              value={paletteQuery} onChange={(e) => setPaletteQuery(e.target.value)}
+              value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
+                const commands = filterCommands(paletteQuery);
+                if (e.key === "ArrowDown") { e.preventDefault(); setPaletteIndex((i) => Math.min(i + 1, commands.length - 1)); }
+                if (e.key === "ArrowUp") { e.preventDefault(); setPaletteIndex((i) => Math.max(i - 1, 0)); }
                 if (e.key === "Enter") {
-                  const first = filterCommands(paletteQuery)[0];
-                  if (first) runCommand(first.id);
+                  const chosen = commands[paletteIndex] ?? commands[0];
+                  if (chosen) runCommand(chosen.id);
                 }
               }}
               className="w-full rounded-md border border-hairline bg-paper-raised px-3 py-2 text-sm" />
             <ul className="mt-2 max-h-72 overflow-auto">
-              {filterCommands(paletteQuery).map((c) => (
+              {filterCommands(paletteQuery).map((c, index) => (
                 <li key={c.id}>
-                  <button className="flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper"
-                    onClick={() => runCommand(c.id)}>
+                  <button className={`flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper ${index === paletteIndex ? "bg-paper font-medium" : ""}`}
+                    onMouseEnter={() => setPaletteIndex(index)} onClick={() => runCommand(c.id)}>
                     <span>{c.label}</span>
                     <span className="ms-auto text-ink-muted">{c.hint}</span>
                   </button>
