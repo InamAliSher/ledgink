@@ -309,8 +309,15 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
           onChange={(e) => setText(e.target.value)}
           placeholder={"Date,Description,Amount\n23/12/2026,Client receipt,118000.00"}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" />
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+          disabled={!text.trim()}
           onClick={() => { onImport(text); setText(""); }}>Import statement</button>
+        <label className="cursor-pointer rounded-md border border-hairline px-3 py-1 text-sm">
+          Choose statement file
+          <input type="file" accept=".csv,.ofx,.qif,.xml,.sta,.mt940,text/csv,text/plain" className="sr-only"
+            aria-label="Bank statement file"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void f.text().then(setText); e.target.value = ""; }} />
+        </label>
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Suggestions</p>
@@ -323,6 +330,7 @@ export function BankPanel({ lines, currency, locale, onImport, onCreateDraft }: 
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX
       </p>
+      {lines.length === 0 && <p className="mt-1 text-sm text-ink-muted">No bank lines yet. Paste or choose a statement above.</p>}
       <ul className="mt-1 space-y-1 text-sm">
         {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
