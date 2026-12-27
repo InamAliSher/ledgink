@@ -172,7 +172,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "bank") && (
-      <BankPanel lines={bankLines} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n} currency={currency} locale={locale}
+      <BankPanel lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
@@ -192,6 +192,25 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           ] });
           setAnnounce("Journal draft created from bank line. Choose the other account.");
           focusCell(1, 0, true);
+        }}
+        onCode={(line: BankLine, account: string) => {
+          if (!account || account === "1010 Bank — Main") {
+            setAnnounce("Choose an account other than Bank to code this line."); return;
+          }
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `bank-code-${line.id}`,
+            date: line.date, lockDate, currency,
+            lines: [
+              { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
+              { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
+            ],
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setBankLines((prev) => prev.map((l) => l.id === line.id
+              ? { ...l, matchedEntrySeq: entry.seq } : l));
+            setAnnounce(`Coded bank line to ${account}, entry #${entry.seq}`);
+            record(`Bank line coded to ${account}`);
+          }).catch((err: Error) => setAnnounce(err.message));
         }} />
       )}
       {activity.length > 0 && (
