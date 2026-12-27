@@ -140,7 +140,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
             <span>actual <span className="money">{money(r.actualMinor)}</span></span>
             <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
               variance <span className="money">{money(r.varianceMinor)}</span></span>
-            <button className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+            <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">No budgets yet.</li>}
