@@ -2,6 +2,7 @@
 
 import { panelTitle } from "../../i18n/catalog";
 import { cashMovement } from "../../core/cash-chart";
+import { workQueue } from "../../core/work-queue";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -348,11 +349,8 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   const cash = balancesOf(entries).get("1010 Bank — Main") ?? 0n;
   const profit = plOf(entries, chart).netProfit;
   const empty = entries.length === 0 && documents.length === 0;
-  const queue = [
-    ...overdue.map((d) => ({ label: `Chase overdue invoice ${d.number} · ${d.contact}`, value: money(docBalance(d, pack)) })),
-    ...billsDue.map((d) => ({ label: `Pay bill ${d.number} · ${d.contact}`, value: money(docBalance(d, pack)) })),
-    ...unmatched.slice(0, 5).map((l) => ({ label: `Review bank line · ${l.description}`, value: money(l.amountMinor) })),
-  ];
+  const queue = workQueue(entries, documents, bankLines, pack, today)
+    .map((item) => ({ label: item.label, value: money(item.amountMinor) }));
   if (empty) {
     return (
       <section aria-label="Work queue" className="mt-4 rounded-xl border border-hairline bg-paper-raised px-6 py-8">
