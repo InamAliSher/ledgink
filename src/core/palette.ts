@@ -8,7 +8,7 @@ export const PALETTE_COMMANDS: PaletteCommand[] = [
   { id: "Inventory", label: "Inventory", hint: "Stock" },
   { id: "Price list", label: "Price list", hint: "Margins" },
   { id: "Barcode SKU search", label: "Barcode search", hint: "Scan SKU" },
-  { id: "BAS worksheet (AU)", label: "BAS worksheet", hint: "AU GST" },
+  { id: "BAS worksheet (AU)", label: "Tax worksheet", hint: "Country pack" },
   { id: "E-invoice UBL export", label: "UBL e-invoice", hint: "Peppol XML" },
   { id: "Receipt OCR draft", label: "Receipt draft", hint: "Local OCR" },
   { id: "dark", label: "Toggle dark mode", hint: "Theme" },

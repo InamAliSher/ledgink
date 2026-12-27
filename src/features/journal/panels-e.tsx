@@ -183,7 +183,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={onGenerate}>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
           Generate due drafts
         </button>
       </div>
