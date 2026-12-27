@@ -178,12 +178,12 @@ export function LeavePanel() {
       <h2 className="text-sm font-semibold">{panelTitle("Leave balances")}</h2>
       <p className="mt-1 text-sm text-ink-muted">This session only. Employee names are not stored.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input aria-label="Leave employee" placeholder="Employee" value={employee}
-          onChange={(e) => setEmployee(e.target.value)} className={inputCls} />
+        <label className="text-sm">Employee <input aria-label="Leave employee" placeholder="Employee" value={employee}
+          onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <AriaSelect label="Leave type" value={type} onChange={setType}
           options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: t }))} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
-          onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} />
+        <label className="text-sm">Hours <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
+          onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!employee.trim() || !hours.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => apply((b) => accrue(b, Number(hours)))}>Accrue</button>
