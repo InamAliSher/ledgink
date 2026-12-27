@@ -64,14 +64,14 @@ export function Documents({ documents, pack, currency, locale, contacts, company
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
-            <input aria-label={i === 0 ? "Document description" : `Document description ${i + 1}`}
+            <label className="text-xs text-ink-muted">Description <input aria-label={i === 0 ? "Document description" : `Document description ${i + 1}`}
               placeholder="Description" value={line.description}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
-              className={inputCls} />
-            <input aria-label={i === 0 ? "Document amount" : `Document amount ${i + 1}`}
+              className={inputCls} /></label>
+            <label className="text-xs text-ink-muted">Amount <input aria-label={i === 0 ? "Document amount" : `Document amount ${i + 1}`}
               placeholder="Amount (net)" value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
-              className={`${inputCls} w-32`} />
+              className={`${inputCls} w-32`} /></label>
             <AriaSelect label={i === 0 ? "Document tax code" : `Document tax code ${i + 1}`}
               value={line.taxCode || "none"}
               onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
@@ -87,10 +87,10 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           onClick={() => setDocLines((prev) => [...prev, { description: "", amount: "", taxCode: "" }])}>
           Add line
         </button>
-        <input aria-label="Document currency" placeholder="Currency (blank = base)" value={docCurrency}
-          onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-36`} />
-        <input inputMode="decimal" autoComplete="off" aria-label="Exchange rate" placeholder="Rate to base" value={rate}
-          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} />
+        <label className="text-xs text-ink-muted">Currency <input aria-label="Document currency" placeholder="Blank = base" value={docCurrency}
+          onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-28`} /></label>
+        <label className="text-xs text-ink-muted">Rate <input inputMode="decimal" autoComplete="off" aria-label="Exchange rate" placeholder="Rate to base" value={rate}
+          onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
