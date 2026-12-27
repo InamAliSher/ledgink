@@ -22,3 +22,14 @@ describe("sync both paths", () => {
     expect(conflicts).toHaveLength(1);
   });
 });
+
+describe("encrypted books file", () => {
+  it("round-trips large text without plaintext", async () => {
+    const { decryptSyncText, encryptSyncText } = await import("./sync");
+    const text = JSON.stringify({ books: "rent ".repeat(30000) });
+    const envelope = await encryptSyncText(text, "correct horse");
+    expect(JSON.stringify(envelope)).not.toContain("rent rent");
+    expect(await decryptSyncText(envelope, "correct horse")).toBe(text);
+    await expect(decryptSyncText(envelope, "wrong")).rejects.toThrow();
+  });
+});
