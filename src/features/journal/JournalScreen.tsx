@@ -825,7 +825,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   return (
-    <section aria-label={t(locale, "journalEntry")} className={`app-screen screen-${section} mx-auto max-w-6xl p-3 sm:p-6`}>
+    <section aria-label={section === "journal" ? t(locale, "journalEntry") : section} className={`app-screen screen-${section} mx-auto max-w-6xl p-3 sm:p-6`}>
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : section.charAt(0).toUpperCase() + section.slice(1)}</h1>
