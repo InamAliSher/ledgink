@@ -9,6 +9,8 @@ export function ClosablePanel() {
   const [template, setTemplate] = useState("soleTrader");
   const [source, setSource] = useState<MigrationSource>("xero");
   const [csv, setCsv] = useState("Date,Description,Amount\n2026-01-01,Sale,100");
+  const [feedback, setFeedback] = useState("");
+  const [feedbackStatus, setFeedbackStatus] = useState("");
   const preview = migrationPreview(source, csv);
   const scenarios = cashflowScenarios(100000n, 10000n);
   const proposal = aiProposeOnly("monthly rent");
@@ -29,11 +31,11 @@ export function ClosablePanel() {
             onClick={() => setTemplate(name)}>{name === "soleTrader" ? "Sole trader" : name}</button>
         ))}
       </div>
-      <p className="mt-2 text-sm">{template}: {CHART_TEMPLATES[template]!.map((a) => `${a.code} ${a.name}`).join(" · ")}</p>
+      <p className="mt-2 text-sm">{template === "soleTrader" ? "Sole trader" : template}: {CHART_TEMPLATES[template]!.map((a) => `${a.code} ${a.name}`).join(" · ")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(["xero", "qbo", "zoho", "wave"] as MigrationSource[]).map((name) => (
           <button key={name} className="rounded-md border border-hairline px-2 py-1 text-sm"
-            onClick={() => setSource(name)}>{name}</button>
+            onClick={() => setSource(name)}>{{ xero: "Xero", qbo: "QuickBooks Online", zoho: "Zoho", wave: "Wave" }[name]}</button>
         ))}
       </div>
       <textarea aria-label="Migration CSV" value={csv} onChange={(e) => setCsv(e.target.value)}
@@ -49,11 +51,22 @@ export function ClosablePanel() {
       <label className="mt-2 block text-sm">Capture inbox camera
         <input type="file" accept="image/*" capture="environment" className="ms-2" />
       </label>
-    <form className="mt-3" onSubmit={(e) => e.preventDefault()}>
+    <form className="mt-3" onSubmit={(e) => {
+        e.preventDefault();
+        if (!feedback.trim()) return;
+        try {
+          const prior = JSON.parse(localStorage.getItem("ledgink.feedback") ?? "[]") as string[];
+          localStorage.setItem("ledgink.feedback", JSON.stringify([...prior, feedback.trim()]));
+          setFeedbackStatus("Feedback saved in this browser.");
+          setFeedback("");
+        } catch { setFeedbackStatus("Feedback could not be saved in this browser."); }
+      }}>
         <label className="text-sm">Feedback (local only)
-          <input name="feedback" className="ms-2 rounded-md border border-hairline px-2 py-1" />
+          <input name="feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)}
+            className="ms-2 rounded-md border border-hairline px-2 py-1" />
         </label>
-        <button className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm">Save feedback</button>
+        <button disabled={!feedback.trim()} className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm disabled:opacity-50">Save feedback</button>
+        {feedbackStatus && <p role="status" className="mt-1 text-sm">{feedbackStatus}</p>}
       </form>
     </section>
   );
