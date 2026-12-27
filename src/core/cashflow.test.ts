@@ -14,3 +14,16 @@ describe("cashflow forecast", () => {
     expect(rows[0]!.netMinor).toBe(10000n);
   });
 });
+
+describe("cashflow seeded demo dates", () => {
+  it("includes draft bill and invoice due in January", () => {
+    const doc = (kind: string, dueDate: string, amountMinor: bigint) => ({ id: dueDate + kind, number: "X", kind,
+      contact: "A", date: "2026-12-25", dueDate, status: "draft", paidMinor: 0n, entrySeq: null,
+      lines: [{ id: "l", description: "x", amountMinor }] }) as never;
+    const rows = cashflowForecast(
+      [doc("bill", "2027-01-02", 2500000n), doc("invoice", "2027-01-09", 15000000n)],
+      packFor("PK"), "2026-12-28");
+    expect(rows[0]!.outMinor).toBe(2500000n);
+    expect(rows[1]!.inMinor).toBe(15000000n);
+  });
+});
