@@ -66,3 +66,8 @@ export function marginPercent(item: InventoryItem): number | null {
   if (!item.salePriceMinor || item.salePriceMinor <= 0n) return null;
   return Math.round(Number(item.salePriceMinor - item.unitCostMinor) / Number(item.salePriceMinor) * 1000) / 10;
 }
+
+export function lowStockItems(items: readonly InventoryItem[], threshold = 5): InventoryItem[] {
+  return items.filter((item) => item.quantity <= threshold)
+    .sort((a, b) => a.quantity - b.quantity || a.sku.localeCompare(b.sku));
+}
