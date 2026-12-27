@@ -53,12 +53,13 @@ export function PayrollPanel({ currency, locale, onImport }: { currency: Currenc
 
 export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   assets: FixedAsset[]; currency: CurrencyCode; locale: string;
-  onAdd: (name: string, cost: string, lifeYears: string) => void;
+  onAdd: (name: string, cost: string, lifeYears: string, salvage: string) => void;
   onDepreciate: (asset: FixedAsset) => void;
 }) {
   const [name, setName] = useState("");
   const [cost, setCost] = useState("");
   const [life, setLife] = useState("");
+  const [salvage, setSalvage] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -71,8 +72,10 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           onChange={(e) => setCost(e.target.value)} className={`${inputCls} w-32`} />
         <input inputMode="decimal" autoComplete="off" aria-label="Asset life years" placeholder="Life (years)" value={life}
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} />
+        <input inputMode="decimal" autoComplete="off" aria-label="Asset salvage value" placeholder="Salvage (optional)" value={salvage}
+          onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} />
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => { onAdd(name, cost, life); setName(""); setCost(""); setLife(""); }}>
+          onClick={() => { onAdd(name, cost, life, salvage); setName(""); setCost(""); setLife(""); setSalvage(""); }}>
           Add asset
         </button>
       </div>
@@ -81,7 +84,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span>{asset.name}</span>
             <span className="text-ink-muted">
-              cost {money(asset.costMinor)} · {asset.lifeYears}y · {asset.monthsDepreciated} months
+              cost {money(asset.costMinor)} · {asset.lifeYears}y straight-line · {asset.monthsDepreciated} months{asset.salvageMinor ? ` · salvage ${money(asset.salvageMinor)}` : ""}
             </span>
             <span>book value <span className="money">{money(bookValue(asset))}</span></span>
             <span className="text-ink-muted">{money(monthlyDepreciation(asset))}/month</span>

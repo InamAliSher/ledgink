@@ -26,3 +26,14 @@ describe("acquisition", () => {
       .reduce((n, l) => n + l.amountMinor, 0n)).toBe(0n);
   });
 });
+
+describe("asset salvage", () => {
+  it("depreciates to salvage exactly in final month", () => {
+    const asset: FixedAsset = { id: "a", name: "Van", costMinor: 100001n,
+      lifeYears: 1 / 12, monthsDepreciated: 0, salvageMinor: 1n };
+    expect(depreciationLines(asset, () => "x")[0]?.amountMinor).toBe(100000n);
+    expect(bookValue({ ...asset, monthsDepreciated: 1 })).toBe(1n);
+    expect(() => depreciationLines({ ...asset, monthsDepreciated: 1 }, () => "x"))
+      .toThrow("fully depreciated");
+  });
+});
