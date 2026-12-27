@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint } from "./storage";
+import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, newerSavedState } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
@@ -79,5 +79,23 @@ describe("workflow in backup", () => {
     expect(restored.approvals?.[0]?.amountMinor).toBe(8500000n);
     expect(restored.inbox?.[0]?.name).toBe("receipt.pdf");
     expect(backupSummary(restored)).toMatchObject({ approvals: 1, inbox: 1 });
+  });
+});
+
+describe("newer saved state", () => {
+  it("IndexedDB wins ties, newer local wins", () => {
+    const base = deserializeState(serializeState({
+      lines: [], entries: [], accounts: [], recent: [], country: "PK", currency: "PKR",
+      date: "2026-12-27", lockDate: null, attachments: [], documents: [], contacts: [],
+      bankLines: [], templates: [], activity: [], items: [], assets: [], budgets: [],
+      projects: [], role: "owner", bankRules: [], recurringInvoices: [],
+      status: "draft", draftId: "d", reversesSeq: null,
+    }))!;
+    const older = { ...base, savedAt: "2026-12-27T10:00:00.000Z" };
+    const newer = { ...base, savedAt: "2026-12-27T11:00:00.000Z" };
+    expect(newerSavedState(older, newer)).toBe(newer);
+    expect(newerSavedState(newer, older)).toBe(newer);
+    expect(newerSavedState(older, older)).toBe(older);
+    expect(newerSavedState(null, older)).toBe(older);
   });
 });

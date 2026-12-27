@@ -270,3 +270,12 @@ export const backupSummaryText = (summary: BackupSummary) =>
   `${summary.items} items, ${summary.accounts} accounts, ` +
   `${summary.approvals} approvals, ${summary.inbox} inbox` +
   (summary.savedAt ? `, saved ${summary.savedAt.slice(0, 16).replace("T", " ")}` : "");
+
+/** Newer saved bundle wins; IndexedDB is primary, localStorage fallback. */
+export function newerSavedState(
+  local: SavedState | null, indexedDb: SavedState | null,
+): SavedState | null {
+  if (!local) return indexedDb;
+  if (!indexedDb) return local;
+  return indexedDb.savedAt >= local.savedAt ? indexedDb : local;
+}

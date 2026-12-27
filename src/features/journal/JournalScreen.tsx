@@ -12,7 +12,7 @@ import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { parseSnapshot, shouldSnapshot } from "../../core/snapshot";
 import { pullRelay, pushRelay } from "../../core/relay";
-import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
+import { backupSummary, backupSummaryText, deserializeState, newerSavedState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
@@ -113,6 +113,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     try { return localStorage.getItem("ledgink.lastExport") ?? ""; } catch { return ""; }
   });
   const [storageKb, setStorageKb] = useState(0);
+  const [idbStatus, setIdbStatus] = useState<"idle" | "saving" | "saved" | "fallback">("idle");
   const [currency, setCurrency] = useState<CurrencyCode>(
     (saved?.currency as CurrencyCode) || "PKR");
   const [journalDate, setJournalDate] = useState<CalendarDate>(() => {
@@ -247,8 +248,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       if (cancelled || !json) return;
       const restored = deserializeState(json);
       if (!restored) return;
-      const localAt = saved?.savedAt ?? "";
-      if (restored.savedAt <= localAt) return;
+      if (newerSavedState(saved, restored) !== restored) return;
+      if (saved && restored.savedAt === saved.savedAt) return;
       applyRestored(restored, "Restored from local database");
     }).catch(() => { /* IndexedDB unavailable: localStorage stands */ });
     return () => { cancelled = true; };
@@ -301,7 +302,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           channel.close();
         } catch { /* storage event fallback stands */ }
         try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
-        void idbSave(json, idbKeyFor(companyState.active)).catch(() => { /* localStorage copy stands */ });
+        setIdbStatus("saving");
+        void idbSave(json, idbKeyFor(companyState.active))
+          .then(() => setIdbStatus("saved"))
+          .catch(() => setIdbStatus("fallback"));
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(JSON.parse(json).savedAt as string);
       } catch { /* storage full or blocked: draft stays in memory */ }
@@ -944,6 +948,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </details>
         <span className="self-center text-xs text-ink-muted" aria-live="polite">
           {savedAt ? `Saved locally ${new Date(savedAt).toLocaleTimeString(locale)}` : "Local autosave on"}
+          {idbStatus === "saving" ? " · database saving…" : idbStatus === "saved" ? " · database saved" : idbStatus === "fallback" ? " · database unavailable, browser copy stands" : ""}
         </span>
         <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
       </div>
