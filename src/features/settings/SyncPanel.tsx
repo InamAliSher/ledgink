@@ -49,10 +49,10 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay }: {
         <p className="text-sm font-medium">Self-host relay</p>
         <p className="mt-1 text-sm text-ink-muted">Ciphertext only. Session token is used once here and never stored.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <input aria-label="Relay server" placeholder="https://books.example" value={server}
-            onChange={(e) => setServer(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
-          <input aria-label="Relay session token" type="password" autoComplete="off" placeholder="Session token" value={token}
-            onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
+          <label className="text-sm">Server <input aria-label="Relay server" placeholder="https://books.example" value={server}
+            onChange={(e) => setServer(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
+          <label className="text-sm">Session token <input aria-label="Relay session token" type="password" autoComplete="off" placeholder="Session token" value={token}
+            onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
           <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
             onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus("Encrypted books pushed to relay")).catch((err: Error) => setStatus(err.message))}>
             Push to relay</button>
