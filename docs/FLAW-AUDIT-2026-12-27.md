@@ -151,3 +151,7 @@ screens and keyboard pass, CI and CodeQL success.
 
 Mileage now shows visible field labels. Checks: 184 unit tests, screens
 and keyboard pass, CI and CodeQL success.
+
+Price list now shows a visible sale-price label and amount spacing.
+Checks: 184 unit tests, screens and keyboard pass, CI and CodeQL
+success, live asset matches dist.
