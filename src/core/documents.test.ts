@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import {
-  convertDocument, docBalance, docPostingLines, docStatus, docTotal, nextDocNumber,
+  convertDocument, docBalance, docPostingLines, docStatus, docTotal, nextDocNumber, previewTotals,
   paymentLines, type Document,
 } from "./documents";
 import { packFor } from "./tax";
@@ -95,5 +95,16 @@ describe("sales orders", () => {
     const inv = convertDocument(so, [so], "2", "2026-12-24", "2027-01-23");
     expect(inv.kind).toBe("invoice");
     expect(inv.number).toBe("INV-0001");
+  });
+});
+
+describe("document preview totals", () => {
+  it("exact subtotal tax total and invalid flag", () => {
+    const totals = previewTotals([
+      { description: "Work", amount: "100000", taxCode: "GST18" },
+      { description: "Bad", amount: "abc", taxCode: "" },
+    ], packFor("PK"), "PKR");
+    expect(totals).toEqual({ netMinor: 10000000n, taxMinor: 1800000n,
+      totalMinor: 11800000n, invalid: true });
   });
 });
