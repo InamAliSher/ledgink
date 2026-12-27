@@ -217,11 +217,11 @@ export function AuditExportPanel({ entries, activity }: {
         Every posted line with its hash chain, plus the activity log. For your accountant or auditor.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+        <button disabled={entries.length === 0} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries))}>
           Download audit CSV ({entries.length} entries)
         </button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm"
+        <button disabled={activity.length === 0} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
           Download activity CSV
         </button>
