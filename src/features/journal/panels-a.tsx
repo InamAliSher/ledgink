@@ -279,14 +279,14 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           </ul> ); })()}
         <h2 className="mt-4 text-sm font-semibold">Tax summary</h2>
         <ul className="mt-2 space-y-1 text-sm">
-          {taxSummary(entries).map((row) => (
+          {taxSummary(inPeriod).map((row) => (
             <li key={row.code} className="flex gap-3">
               <span className="font-mono">{row.code}</span>
               <span className="text-ink-muted">net <span className="money">{money(row.net)}</span></span>
               <span className="ms-auto">tax <span className="money">{money(row.tax)}</span></span>
             </li>
           ))}
-          {taxSummary(entries).length === 0 && <li className="text-ink-muted">No coded tax lines yet.</li>}
+          {taxSummary(inPeriod).length === 0 && <li className="text-ink-muted">No coded tax lines in period.</li>}
         </ul>
         <button className="mt-3 text-xs underline" onClick={() => {
           const asAt = entries.filter((e) => !to || e.date <= to);
