@@ -82,3 +82,11 @@ describe("period lock and backdating", () => {
     expect(backdateWarning([], "2026-12-01")).toBeNull();
   });
 });
+
+describe("immutable account id", () => {
+  it("stamps account code at posting", async () => {
+    const { entry } = await postEntry([], input("acct"));
+    expect(entry.lines[0]?.accountId).toBe("5000");
+    expect(entry.lines[1]?.accountId).toBe("1010");
+  });
+});
