@@ -97,7 +97,15 @@ export function ReceiptPanel({ onDraft }: {
       detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]>;
     } }).TextDetector;
     if (!Detector) {
-      setNote("Local text detection is not supported in this browser. Paste OCR text from your phone scanner; nothing leaves this device either way.");
+      try {
+        setNote("Reading locally with on-device OCR…");
+        const { recognize } = await import("tesseract.js");
+        const { data } = await recognize(file, "eng");
+        setText(data.text);
+        setNote(data.text.trim() ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
+      } catch {
+        setNote("Could not read that image locally. Paste OCR text instead.");
+      }
       return;
     }
     try {
