@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export { PostedEntries, PasteDialog, TrialBalance, HelpDialog, ProofBar, Reports } from "./panels-a";
-export { Documents, ContactsChart, BankPanel, WorkQueue, OpeningBalances, InventoryPanel } from "./panels-b";
+export { Documents, ContactsChart, BankPanel, InventoryPanel } from "./panels-b";
+export { WorkQueue, OpeningBalances } from "./panels-i";
 export { PayrollPanel, AssetsPanel, BudgetsPanel, ProjectsPanel, RolesPanel, AuditExportPanel } from "./panels-c";
 export { BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel } from "./panels-d";
 export { TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel } from "./panels-e";
