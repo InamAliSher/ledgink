@@ -13,13 +13,15 @@ export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> =
     { code: "4000", name: "Sales" }, { code: "5100", name: "Salaries" },
   ],
 };
-export type MigrationSource = "xero" | "qbo" | "zoho" | "wave";
+export type MigrationSource = "xero" | "qbo" | "zoho" | "wave" | "myob" | "sage" | "tally";
 export function migrationPreview(source: MigrationSource, csv: string) {
   const lines = csv.trim().split(/\r?\n/).filter(Boolean);
   const header = (lines[0] ?? "").toLowerCase();
   const known: Record<MigrationSource, string[]> = {
     xero: ["date", "description", "amount"], qbo: ["date", "name", "amount"],
     zoho: ["date", "customer", "total"], wave: ["date", "description", "amount"],
+    myob: ["date", "account", "amount"], sage: ["date", "nominal", "amount"],
+    tally: ["date", "ledger", "amount"],
   };
   const mapped = known[source].filter((field) => header.includes(field));
   return { source, rows: Math.max(0, lines.length - 1), mapped, ready: mapped.length >= 2 };

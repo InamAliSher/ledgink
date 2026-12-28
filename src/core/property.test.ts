@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { importerPreview } from "./batch2";
 import { migrationPreview } from "./closable";
 import { proofTotals } from "./money";
 
@@ -14,8 +13,8 @@ describe("property and fuzz", () => {
   });
   it("importers never throw on fuzz csv", () => {
     fc.assert(fc.property(fc.string(), (csv: string) => {
-      importerPreview("myob", csv); importerPreview("sage", csv);
-      importerPreview("tally", csv); migrationPreview("xero", csv);
+      migrationPreview("myob", csv); migrationPreview("sage", csv);
+      migrationPreview("tally", csv); migrationPreview("xero", csv);
       return true;
     }));
   });
