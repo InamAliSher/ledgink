@@ -216,3 +216,16 @@ export function previewTotals(
   return { netMinor: docNet(doc), taxMinor: docTax(doc, pack),
     totalMinor: docTotal(doc, pack), invalid };
 }
+
+import { postEntry, type PostedEntry } from "./ledger";
+export async function postDocumentAtomic(
+  entries: readonly PostedEntry[], doc: Document, pack: CountryPack,
+  makeId: () => string, currency: string,
+): Promise<{ entry: PostedEntry; document: Document }> {
+  if (doc.status !== "draft") throw new Error("Only draft documents can post");
+  const { entry } = await postEntry(entries, {
+    id: makeId(), idempotencyKey: `doc:${doc.id}`, date: doc.date,
+    currency, lines: docPostingLines(doc, pack, makeId),
+  });
+  return { entry, document: { ...doc, status: "posted", entrySeq: entry.seq } };
+}
