@@ -1,6 +1,6 @@
 # Third-party notices
 
-Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 112, Apache-2.0 33, MPL-2.0 13, OFL-1.1 4, 0BSD 1, BlueOak-1.0.0 1, BSD-3-Clause 1, ISC 1.
+Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 120, Apache-2.0 37, MPL-2.0 13, OFL-1.1 4, 0BSD 1, BlueOak-1.0.0 1, BSD-2-Clause 1, BSD-3-Clause 1, ISC 1.
 
 - @emnapi/core 1.11.3 — MIT
 - @emnapi/runtime 1.11.3 — MIT
@@ -106,6 +106,7 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - aria-hidden 1.2.6 — MIT
 - assertion-error 2.0.1 — MIT
 - axe-core 4.14.1 — MPL-2.0
+- bmp-js 0.1.0 — MIT
 - chai 6.3.0 — MIT
 - client-only 0.0.1 — MIT
 - clsx 2.1.1 — MIT
@@ -121,6 +122,8 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - fsevents 2.3.3 — MIT
 - graceful-fs 4.2.12 — BlueOak-1.0.0
 - hono 5.0.5 — MIT
+- idb-keyval 6.3.0 — Apache-2.0
+- is-url 1.2.4 — MIT
 - jiti 2.7.0 — MIT
 - lightningcss 1.33.0 — MPL-2.0
 - lightningcss-android-arm64 1.33.0 — MPL-2.0
@@ -140,7 +143,9 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - motion-utils 15.0.0 — MIT
 - nanoid 3.3.20 — MIT
 - napi-windows-process-start-time 0.1.0 — MIT
+- node-fetch 2.7.0 — MIT
 - obug 3.0.0 — MIT
+- opencollective-postinstall 2.0.3 — MIT
 - oxlint 1.99.0 — MIT
 - picocolors 1.1.1 — ISC
 - picomatch 4.0.7 — MIT
@@ -152,19 +157,27 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - react-aria-components 1.23.0 — Apache-2.0
 - react-dom 19.3.1 — MIT
 - react-stately 3.52.0 — Apache-2.0
+- regenerator-runtime 0.13.11 — MIT
 - rolldown 1.5.1 — MIT
 - scheduler 0.28.0 — MIT
 - source-map-js 1.3.0 — BSD-3-Clause
 - std-env 4.3.0 — MIT
 - tailwindcss 4.3.5 — MIT
 - tapable 2.3.6 — MIT
+- tesseract.js 7.0.0 — Apache-2.0
+- tesseract.js-core 7.0.0 — Apache-2.0
 - tinybench 6.2.6 — MIT
 - tinyexec 1.6.0 — MIT
 - tinyglobby 0.2.17 — MIT
+- tr46 0.0.3 — MIT
 - tslib 2.9.1 — 0BSD
 - tw-animate-css 1.5.0 — MIT
 - typescript 7.1.2 — Apache-2.0
 - use-sync-external-store 1.7.0 — MIT
 - vite 8.4.5 — MIT
 - vitest 5.1.2 — MIT
+- wasm-feature-detect 1.10.1 — Apache-2.0
+- webidl-conversions 3.0.1 — BSD-2-Clause
+- whatwg-url 5.0.0 — MIT
 - why-is-node-running 3.2.1 — MIT
+- zlibjs 0.3.1 — MIT
