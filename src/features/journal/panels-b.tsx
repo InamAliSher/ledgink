@@ -255,7 +255,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
         <div className="mt-2 flex gap-2">
           <label className="text-sm">Contact <input aria-label="New contact" placeholder="New contact" value={contact}
             onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
-          <button disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          <button title={!contact.trim() ? "Enter a contact first" : undefined} disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => { onAddContact(contact); setContact(""); }}>Add contact</button>
         </div>
         <label className="mt-2 block text-sm">Search <input aria-label="Search contacts" placeholder="Search contacts" value={search}
@@ -340,7 +340,7 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
           placeholder={"Example only:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00"}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
-          disabled={!text.trim()}
+          title={!text.trim() ? "Enter text first" : undefined} disabled={!text.trim()}
           onClick={() => { onImport(text); setText(""); }}>Import statement</button>
         <label className="cursor-pointer rounded-md border border-hairline px-3 py-1 text-sm">
           Choose statement file
