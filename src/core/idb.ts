@@ -3,12 +3,13 @@
 // larger quota. localStorage remains the synchronous fallback.
 const DB_NAME = "ledgink";
 const STORE = "bundle";
+const ENTRIES = "entries";
 const KEY = "v1";
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); if (!req.result.objectStoreNames.contains(ENTRIES)) req.result.createObjectStore(ENTRIES); };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
@@ -17,8 +18,14 @@ function openDb(): Promise<IDBDatabase> {
 export async function idbSave(json: string, key: string = KEY): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, "readwrite");
+    const tx = db.transaction([STORE, ENTRIES], "readwrite");
     tx.objectStore(STORE).put(json, key);
+    try {
+      const parsed = JSON.parse(json) as { entries?: { seq?: number }[] };
+      const store = tx.objectStore(ENTRIES);
+      store.clear();
+      for (const entry of parsed.entries ?? []) if (typeof entry.seq === "number") store.put(entry, `${key}:${entry.seq}`);
+    } catch { /* bundle remains authoritative */ }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
