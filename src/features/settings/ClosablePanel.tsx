@@ -33,9 +33,9 @@ export function ClosablePanel() {
       </div>
       <p className="mt-2 text-sm">{template === "soleTrader" ? "Sole trader" : template}: {CHART_TEMPLATES[template]!.map((a) => `${a.code} ${a.name}`).join(" · ")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {(["xero", "qbo", "zoho", "wave"] as MigrationSource[]).map((name) => (
+        {(["xero", "qbo", "zoho", "wave", "myob", "sage", "tally"] as MigrationSource[]).map((name) => (
           <button key={name} className="rounded-md border border-hairline px-2 py-1 text-sm"
-            onClick={() => setSource(name)}>{{ xero: "Xero", qbo: "QuickBooks Online", zoho: "Zoho", wave: "Wave" }[name]}</button>
+            onClick={() => setSource(name)}>{{ xero: "Xero", qbo: "QuickBooks Online", zoho: "Zoho", wave: "Wave", myob: "MYOB", sage: "Sage", tally: "Tally" }[name]}</button>
         ))}
       </div>
       <label className="mt-2 block text-sm">Migration CSV (example shown, replace with yours)
