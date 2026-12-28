@@ -258,3 +258,4 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - Live asset verified 28 Dec 2026: production index-F1RP3L-7.js matches dist.
 - Design shots rechecked 28 Dec 2026: all 8 light/dark pass.
 - Gemini road Phase 1, 28 Dec 2026: batch files zero, zero lint disables, README honest 170+ tests (171 actual), lint 0/161.
+- Gemini road progress, 28 Dec 2026: batch zero, zero disables, server logout/balance/login guard, input/output tax, WHT/TDS, categorise roles, fonts 46->9, UBL categories. Main 363b6e3, 174 tests.
