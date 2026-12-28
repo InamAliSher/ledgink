@@ -2,6 +2,7 @@
 // AI-free categorise: weighted token frequency from your own posted
 // history, with the matched words shown. Nothing leaves the device.
 import type { PostedEntry } from "./ledger";
+import { SEED_ACCOUNTS, type Account } from "./accounts";
 const STOP = new Set(["the", "and", "for", "payment", "paid", "bank", "transfer",
   "january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december", "jan", "feb", "mar", "apr",
@@ -12,7 +13,7 @@ const tokens = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/)
 export interface CategorySuggestion {
   account: string; score: number; confidence: number; matchedWords: string[];
 }
-export function suggestCategory(entries: readonly PostedEntry[], description: string):
+export function suggestCategory(entries: readonly PostedEntry[], description: string, chart: readonly Account[] = SEED_ACCOUNTS):
   CategorySuggestion | null {
   const wanted = new Set(tokens(description));
   if (!wanted.size) return null;
@@ -20,8 +21,8 @@ export function suggestCategory(entries: readonly PostedEntry[], description: st
   entries.forEach((entry, index) => {
     const recency = 1 + index / Math.max(1, entries.length);
     for (const line of entry.lines) {
-      if (line.account.startsWith("1010") || line.account.startsWith("1100")
-        || line.account.startsWith("2000") || line.isTaxLine) continue;
+      const role = chart.find((a) => a.code === line.account.split(" ")[0])?.role;
+      if (role === "cash" || role === "ar_control" || role === "ap_control" || line.isTaxLine) continue;
       const matched = [...new Set(tokens(`${line.description} ${line.account}`))]
         .filter((t) => wanted.has(t));
       if (!matched.length) continue;
