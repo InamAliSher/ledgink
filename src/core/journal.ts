@@ -12,6 +12,8 @@ export interface JournalLine {
   taxCode?: string | undefined;
   isTaxLine?: boolean | undefined;
   project?: string | undefined;
+  foreignMinor?: bigint | undefined;
+  fxRate?: string | undefined;
 }
 
 export interface JournalState {
