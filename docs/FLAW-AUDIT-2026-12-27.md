@@ -260,3 +260,4 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - Gemini road Phase 1, 28 Dec 2026: batch files zero, zero lint disables, README honest 170+ tests (171 actual), lint 0/161.
 - Gemini road progress, 28 Dec 2026: batch zero, zero disables, server logout/balance/login guard, input/output tax, WHT/TDS, categorise roles, fonts 46->9, UBL categories. Main 363b6e3, 174 tests.
 - Gemini road 2, 28 Dec 2026: cashflow opening, bank seed reconciles, save failures surfaced, structured IDB entries, FX foreign/rate, accountId stamp. Main ee1bdb4, 176 tests, Wiki 176.
+- CI/CodeQL success on ec97c8f, 28 Dec 2026. 178 tests.
