@@ -163,7 +163,7 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">Project <input aria-label="Project name" placeholder="Project name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-        <button disabled={!name.trim()}
+        <button title={!name.trim() ? "Enter a name first" : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => { onAdd(name); setName(""); }}>Add project</button>
         {projects.map((pr) => (

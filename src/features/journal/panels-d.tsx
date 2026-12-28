@@ -139,7 +139,7 @@ export function ImportJournalPanel({ onImport }: {
       <label className="mt-2 block text-sm">Journal CSV <textarea aria-label="Journal CSV" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder="Date,Account,Description,Debit,Credit"
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
-      <button disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+      <button title={!text.trim() ? "Enter text first" : undefined} disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
         onClick={() => onImport(text)}>Load as draft</button>
       {!text.trim() && <span className="ms-2 text-xs text-ink-muted">Paste a journal CSV first.</span>}
     </section>
@@ -166,7 +166,7 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd }: {
         ))}
         <label className="text-sm">Company <input aria-label="New company name" placeholder="New company" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-        <button disabled={!name.trim()}
+        <button title={!name.trim() ? "Enter a name first" : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
           onClick={() => onAdd(name)}>Add company</button>
       </div>
