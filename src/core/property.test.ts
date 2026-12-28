@@ -23,3 +23,22 @@ describe("property and fuzz", () => {
     expect(JSON.parse(JSON.stringify(bundle))).toEqual(bundle);
   });
 });
+
+import { accountBalances } from "./ledger";
+describe("ledger invariants", () => {
+  it("trial balance always nets zero for balanced entries", () => {
+    fc.assert(fc.property(
+      fc.array(fc.bigInt({ min: -100000n, max: 100000n }), { maxLength: 20 }),
+      (amounts) => {
+        const entries = amounts.map((amount, i) => ({
+          seq: i + 1, lines: [
+            { id: `a${i}`, account: "5000 Rent", description: "", amountMinor: amount },
+            { id: `b${i}`, account: "1010 Bank — Main", description: "", amountMinor: -amount },
+          ],
+        })) as never[];
+        const balances = accountBalances(entries as never);
+        return [...balances.values()].reduce((n, v) => n + v, 0n) === 0n;
+      },
+    ));
+  });
+});
