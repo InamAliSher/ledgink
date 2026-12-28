@@ -38,7 +38,6 @@ import { convertDocument, nextDocNumber, type DocKind, type Document } from "../
 import { blank, type Col } from "./fixtures";
 import { type Locale } from "../../i18n/catalog";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 type PanelComponent = ComponentType<any>;
 export interface ScreenPanelsContext {
   section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
