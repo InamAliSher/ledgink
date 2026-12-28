@@ -38,3 +38,16 @@ describe("ubl tax categories", () => {
     expect(std).toContain("<cbc:Percent>10.00</cbc:Percent>");
   });
 });
+
+describe("en16931 required elements", () => {
+  it("carries customization, profile, parties, tax and monetary totals", () => {
+    const doc = { id: "1", number: "INV-3", kind: "invoice", contact: "B", date: "2026-12-24",
+      dueDate: "2027-01-23", status: "posted", paidMinor: 0n, entrySeq: 1,
+      lines: [{ description: "Work", account: "4000 Sales", amountMinor: 1000n, taxCode: "GST" }] } as never;
+    const xml = ublInvoice(doc, packFor("AU"), "S", "AUD");
+    for (const tag of ["CustomizationID", "ProfileID", "AccountingSupplierParty",
+      "AccountingCustomerParty", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine"]) {
+      expect(xml).toContain(tag);
+    }
+  });
+});
