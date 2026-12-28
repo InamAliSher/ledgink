@@ -21,7 +21,7 @@ export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from 
       }
       if (line.account.startsWith("5100") && line.amountMinor > 0n
         && !/super/i.test(line.description)) wages += line.amountMinor;
-      if (/PAYG|withholding/i.test(line.description) && line.amountMinor < 0n) {
+      if ((line.account.startsWith("2120") || /PAYG|withholding/i.test(line.description)) && line.amountMinor < 0n) {
         withholding += -line.amountMinor;
       }
     }

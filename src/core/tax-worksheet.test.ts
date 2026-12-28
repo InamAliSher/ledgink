@@ -50,3 +50,12 @@ describe("tax period", () => {
     expect(taxBoxes([jan, feb], ["GST"]).outputTaxMinor).toBe(3600n);
   });
 });
+
+describe("withholding box", () => {
+  it("counts 2120 withholding payable lines", () => {
+    const entries = [{ date: "2026-12-01", lines: [
+      { account: "2120 Withholding tax payable", description: "WHT", amountMinor: -4500n },
+    ] }] as never[];
+    expect(taxBoxes(entries as never, ["WHT"]).withholdingMinor).toBe(4500n);
+  });
+});
