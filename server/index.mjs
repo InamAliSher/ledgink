@@ -27,16 +27,19 @@ app.post("/api/auth/register", async (c) => {
 });
 const loginFails=new Map();
 app.post("/api/auth/login", async (c) => {
-  const ip=c.req.header("x-forwarded-for")??"local";
-  const rec=loginFails.get(ip);
+  const ip=process.env.LEDGINK_TRUST_PROXY==="1"?(c.req.header("x-forwarded-for")?.split(",")[0]?.trim()??"local"):"local";
+  const { name, password } = await c.req.json().catch(()=>({}));
+  if(typeof name!=="string"||typeof password!=="string"||!name||password.length<8) return c.json({error:"name and 8+ character password required"},400);
+  const key=`${ip}:${name.toLowerCase()}`;
+  const rec=loginFails.get(key);
   if(rec&&rec.n>=10&&Date.now()-rec.at<15*60*1000) return c.json({error:"too many attempts"},429);
-  const { name, password } = await c.req.json();
   const row = db.prepare("SELECT pass_hash, role FROM users WHERE name=?").get(name);
-  if (!row || !verifyPassword(password ?? "", row.pass_hash)) { const r=loginFails.get(ip)??{n:0,at:Date.now()}; r.n++; r.at=Date.now(); loginFails.set(ip,r); return c.json({ error: "invalid login" }, 401); } loginFails.delete(ip);
+  if (!row || !verifyPassword(password ?? "", row.pass_hash)) { const r=loginFails.get(key)??{n:0,at:Date.now()}; r.n++; r.at=Date.now(); loginFails.set(key,r); return c.json({ error: "invalid login" }, 401); } loginFails.delete(key);
   const token = randomUUID();
   db.prepare("INSERT INTO sessions VALUES (?,?,?,?)").run(hash(token), name, row.role ?? "owner", Date.now() + 30*24*60*60*1000);
   return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
+app.post("/api/auth/logout", (c) => { const t=c.req.header("authorization")?.replace("Bearer ",""); if(t) db.prepare("DELETE FROM sessions WHERE token=?").run(hash(t)); return c.json({ok:true}); });
 for (const table of ["entries", "documents"]) {
   app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name).map((row)=>JSON.parse(row.body))); });
   app.post(`/api/${table}`, async (c) => {
@@ -44,7 +47,11 @@ for (const table of ["entries", "documents"]) {
     const session = auth(c);
     if (!session) return c.json({ error: "login required" }, 401);
     if (session.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
-    const body = await c.req.json();
+    const body = await c.req.json().catch(()=>null);
+    if(!body||typeof body!=="object"||Array.isArray(body)) return c.json({error:"object body required"},400);
+    if(table==="entries"){ const lines=body.lines; if(!Array.isArray(lines)||lines.length<2) return c.json({error:"entry needs 2+ lines"},400);
+      let total=0n; for(const l of lines){ try{ total+=BigInt(l.amountMinor); }catch{ return c.json({error:"line amountMinor must be integer minor units"},400); } if(!l.account) return c.json({error:"line account required"},400); }
+      if(total!==0n) return c.json({error:"entry must balance to zero"},400); }
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
     if (table === "entries") {
