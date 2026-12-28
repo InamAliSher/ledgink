@@ -95,9 +95,13 @@ app.post("/api/sync/:room", async (c) => {
     .run(c.req.param("room"), JSON.stringify(envelope), s.name);
   return c.json({ ok: true }, 201);
 });
-app.get("/api/sync/:room", (c) => { const s=auth(c); return s ? c.json(
-  db.prepare("SELECT envelope FROM sync_blobs WHERE room=? AND owner=? ORDER BY seq")
-    .all(c.req.param("room"), s.name).map((row) => JSON.parse(row.envelope))) : c.json({error:"login required"},401); });
+app.get("/api/sync/:room", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401);
+  const since = Number(c.req.query("since") ?? 0);
+  const rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq")
+    .all(c.req.param("room"), s.name, Number.isFinite(since) ? since : 0);
+  return c.req.query("since") === undefined
+    ? c.json(rows.map((row) => JSON.parse(row.envelope)))
+    : c.json({ cursor: rows.at(-1)?.seq ?? since, items: rows.map((row) => ({ seq: row.seq, envelope: JSON.parse(row.envelope) })) }); });
 app.use("/*", serveStatic({ root: "./dist" }));
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 8080) });
 console.log("Ledgink Hono SQLite server listening");
