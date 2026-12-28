@@ -42,3 +42,15 @@ export async function idbLoad(key: string = KEY): Promise<string | null> {
   db.close();
   return value;
 }
+
+export async function idbEntries(key: string = KEY): Promise<unknown[]> {
+  const db = await openDb();
+  const values = await new Promise<unknown[]>((resolve, reject) => {
+    const req = db.transaction(ENTRIES, "readonly").objectStore(ENTRIES)
+      .getAll(IDBKeyRange.bound(`${key}:`, `${key}:\uffff`));
+    req.onsuccess = () => resolve(req.result as unknown[]);
+    req.onerror = () => reject(req.error);
+  });
+  db.close();
+  return values;
+}
