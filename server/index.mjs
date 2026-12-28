@@ -51,7 +51,7 @@ for (const table of ["entries", "documents"]) {
     if(!body||typeof body!=="object"||Array.isArray(body)) return c.json({error:"object body required"},400);
     if(table==="entries"){ const lines=body.lines; if(!Array.isArray(lines)||lines.length<2) return c.json({error:"entry needs 2+ lines"},400);
       let total=0n; for(const l of lines){ try{ total+=BigInt(l.amountMinor); }catch{ return c.json({error:"line amountMinor must be integer minor units"},400); } if(!l.account) return c.json({error:"line account required"},400); }
-      if(total!==0n) return c.json({error:"entry must balance to zero"},400); }
+      if(total!==0n) return c.json({error:"entry must balance to zero"},400); if(body.hash!==undefined&&!/^[0-9a-f]{64}$/.test(body.hash)) return c.json({error:"entry hash must be sha256 hex"},400); if(body.prevHash!==undefined&&!/^[0-9a-f]{64}$/.test(body.prevHash)) return c.json({error:"entry prevHash must be sha256 hex"},400); }
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
     if (table === "entries") {
