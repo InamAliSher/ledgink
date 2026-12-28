@@ -13,8 +13,10 @@ export const DEMO_ENTRIES: { description: string; lines: [string, bigint, string
   { description: "Taxable consulting invoice", lines: [["1100 Accounts receivable", 11800000n], ["4000 Sales", -10000000n, "GST18"], ["2100 Tax payable", -1800000n, "GST18", true]] },
 ];
 export const demoBankLines = (date: string, newId: () => string) => [
+  { id: newId(), date, description: "Owner capital introduced", amountMinor: 50000000n, matchedEntrySeq: null },
   { id: newId(), date, description: "Consulting sales receipt", amountMinor: 24000000n, matchedEntrySeq: null },
   { id: newId(), date, description: "Office rent payment", amountMinor: -8500000n, matchedEntrySeq: null },
+  { id: newId(), date, description: "Salaries paid", amountMinor: -12000000n, matchedEntrySeq: null },
   { id: newId(), date, description: "Unmatched bank fee", amountMinor: -150000n, matchedEntrySeq: null },
 ];
 export const DEMO_ITEMS = [

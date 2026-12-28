@@ -14,7 +14,8 @@ describe("demo seed coverage", () => {
     expect(DEMO_ENTRIES.some((e) => e.lines.some((l) => l[2] === "GST18" && l[3]))).toBe(true);
     let n = 0;
     const lines = demoBankLines("2026-12-27", () => `bank-${++n}`);
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(5);
+    expect(lines.reduce((n, l) => n + l.amountMinor, 0n)).toBe(53350000n);
     expect(lines.some((l) => l.amountMinor < 0n)).toBe(true);
   });
 });
