@@ -299,14 +299,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           channel.postMessage({ company: companyState.active, tabId: tabIdRef.current });
           channel.close();
         } catch { /* storage event fallback stands */ }
-        try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch {}
+        try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch { setAnnounce("Hourly snapshot could not be saved. Export a backup."); }
         setIdbStatus("saving");
         void idbSave(json, idbKeyFor(companyState.active))
           .then(() => setIdbStatus("saved"))
           .catch(() => setIdbStatus("fallback"));
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(JSON.parse(json).savedAt as string);
-      } catch { /* storage full or blocked: draft stays in memory */ }
+      } catch { setAnnounce("Save failed: storage full or blocked. Export a backup now."); setIdbStatus("fallback"); }
     }, 300);
     return () => window.clearTimeout(timer);
   }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq]);
