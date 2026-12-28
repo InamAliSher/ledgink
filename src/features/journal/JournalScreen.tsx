@@ -223,11 +223,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setBankLines(demoBankLines(journalDate.toString(), uuidv7));
       setDocuments([
         { id: uuidv7(), number: "INV-0001", kind: "invoice", contact: "Acme Design Co",
-          date: journalDate.toString(), dueDate: journalDate.add({ days: 30 }).toString(),
+          date: journalDate.toString(), dueDate: journalDate.add({ days: 21 }).toString(),
           lines: [{ description: "Bookkeeping services", account: "4000 Sales", amountMinor: 15000000n }],
           status: "draft", paidMinor: 0n, entrySeq: null },
         { id: uuidv7(), number: "BILL-0001", kind: "bill", contact: "City Supplies",
-          date: journalDate.toString(), dueDate: journalDate.add({ days: 30 }).toString(),
+          date: journalDate.toString(), dueDate: journalDate.add({ days: 14 }).toString(),
           lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
           status: "draft", paidMinor: 0n, entrySeq: null },
       ]);
