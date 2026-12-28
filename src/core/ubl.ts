@@ -9,6 +9,13 @@ const amt = (minor: bigint) => {
   const abs = minor < 0n ? -minor : minor;
   return `${sign}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
 };
+const category = (pack: CountryPack, taxCode?: string) => {
+  const code = pack.codes.find((c) => c.code === taxCode);
+  const id = !code ? "S" : code.kind === "zero" ? "Z" : code.kind === "exempt" ? "E"
+    : code.kind === "out_of_scope" ? "O" : code.kind === "reverse_charge" ? "AE" : "S";
+  const rate = code?.components.reduce((n, c) => n + c.rateBps, 0) ?? 0;
+  return { id, percent: (rate / 100).toFixed(2) };
+};
 const endpoint = (id?: string) => {
   const match = id?.trim().match(/^(\d{4}):(\S+)$/);
   return match ? `<cbc:EndpointID schemeID="${match[1]}">${esc(match[2]!)}</cbc:EndpointID>` : "";
@@ -25,7 +32,7 @@ export function ublInvoice(
     <cbc:InvoicedQuantity unitCode="EA">1</cbc:InvoicedQuantity>
     <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:LineExtensionAmount>
     <cac:Item><cbc:Name>${esc(l.description)}</cbc:Name>${l.taxCode ? `
-      <cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>` : ""}</cac:Item>
+      <cac:ClassifiedTaxCategory><cbc:ID>${category(pack, l.taxCode).id}</cbc:ID><cbc:Percent>${category(pack, l.taxCode).percent}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>` : ""}</cac:Item>
     <cac:Price><cbc:PriceAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:PriceAmount></cac:Price>
   </cac:InvoiceLine>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -46,7 +53,7 @@ export function ublInvoice(
     <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="${esc(currency)}">${amt(net)}</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="${esc(currency)}">${amt(tax)}</cbc:TaxAmount>
-      <cac:TaxCategory><cbc:ID>S</cbc:ID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
+      <cac:TaxCategory><cbc:ID>${category(pack, doc.lines[0]?.taxCode).id}</cbc:ID><cbc:Percent>${category(pack, doc.lines[0]?.taxCode).percent}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>
     </cac:TaxSubtotal>
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
