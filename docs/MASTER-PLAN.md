@@ -83,3 +83,11 @@ P0 foundation and ledger, P1 workflows and banking, P2 insight,
 mobile, Urdu, release gates.
 
 Commit messages describe the improvement, never batch numbers.
+
+## Gemini road plan, 28 Dec 2026
+Verified at source: main daf80bf, 26 batch files (462 lines, helpers used only by their tests except importerPreview in property tests), JournalScreen + ScreenPanels + panels-a..h = 4,303 lines, tax components all post to 2100 Tax payable.
+Board decision: keep hash routing and React state for now (no router/state library until split proves need); structured IndexedDB stores over SQLite-WASM (smaller bundle, no OPFS worker risk, $0); no Evolu/CRDT on money. Implement phases 1-4 one leg at a time, verify each claim before fixing, no report-only legs.
+Phase 1: delete/move batch helpers, dead exports/deps, docs dedupe, split screens, strict TS.
+Phase 2: structured storage, attachment blobs, server validation/revocation/hash verify, sync cursor, restore errors, loginFails spoof fix.
+Phase 3: immutable accountId, atomic subledger-GL, multicurrency base/FX, input/output tax + WHT, invariants.
+Phase 4: OCR/importers/UBL validation/PWA/fonts/categorise real or flagged.
