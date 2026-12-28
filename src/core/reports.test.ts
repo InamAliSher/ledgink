@@ -77,7 +77,7 @@ describe("aging, tax summary, csv", () => {
   });
 });
 
-import { closingLines } from "./reports";
+import { closingLines, comparativeReport } from "./reports";
 import { proofTotals } from "./money";
 
 describe("year-end close", () => {
@@ -121,5 +121,11 @@ describe("aging boundaries and csv escaping", () => {
     expect(agedReceivables([doc], packFor("PK"), "2026-12-24").current).toBe(5000n);
     expect(reportCsv([{ account: '4000 "Sales"', amount: -123n }], 2))
       .toBe('Account,Amount\n"4000 ""Sales""",-1.23');
+  });
+});
+
+describe("comparative report", () => {
+  it("shows change by account", () => {
+    expect(comparativeReport(new Map([["4000", 10n]]), new Map([["4000", 7n]]))[0]?.changeMinor).toBe(3n);
   });
 });

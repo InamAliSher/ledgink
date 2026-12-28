@@ -205,3 +205,12 @@ export function closingLines(
   });
   return lines;
 }
+
+export function comparativeReport(current: Map<string, bigint>, prior: Map<string, bigint>) {
+  const keys = new Set([...current.keys(), ...prior.keys()]);
+  return [...keys].sort().map((account) => {
+    const cur = current.get(account) ?? 0n;
+    const prev = prior.get(account) ?? 0n;
+    return { account, currentMinor: cur, priorMinor: prev, changeMinor: cur - prev };
+  });
+}
