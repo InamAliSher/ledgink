@@ -27,3 +27,14 @@ describe("ubl parties and exact amounts", () => {
     expect(xml).toContain("Buyer &amp; Co");
   });
 });
+
+describe("ubl tax categories", () => {
+  it("zero and standard carry category and percent", () => {
+    const base = { id: "1", number: "INV-2", kind: "invoice", contact: "B", date: "2026-12-24",
+      dueDate: "2027-01-23", status: "posted", paidMinor: 0n, entrySeq: 1 } as never;
+    const zero = ublInvoice({ ...(base as object), lines: [{ description: "Export", account: "4000 Sales", amountMinor: 1000n, taxCode: "FRE" }] } as never, packFor("AU"), "S", "AUD");
+    expect(zero).toContain("<cbc:ID>Z</cbc:ID>");
+    const std = ublInvoice({ ...(base as object), lines: [{ description: "Work", account: "4000 Sales", amountMinor: 1000n, taxCode: "GST" }] } as never, packFor("AU"), "S", "AUD");
+    expect(std).toContain("<cbc:Percent>10.00</cbc:Percent>");
+  });
+});
