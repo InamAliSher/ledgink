@@ -100,7 +100,7 @@ export async function postEntry(
 
   const lines = input.lines
     .filter((l) => l.account.trim() || l.amountMinor !== 0n)
-    .map((l) => Object.freeze({ ...l }));
+    .map((l) => Object.freeze({ ...l, accountId: l.accountId ?? l.account.trim().split(" ")[0] }));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Journal date is required");
   if (input.lockDate && input.date <= input.lockDate) {
     throw new Error(`Period locked to ${input.lockDate}. Journals on or before that date cannot post.`);

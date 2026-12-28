@@ -12,6 +12,7 @@ export interface JournalLine {
   taxCode?: string | undefined;
   isTaxLine?: boolean | undefined;
   project?: string | undefined;
+  accountId?: string | undefined;
   foreignMinor?: bigint | undefined;
   fxRate?: string | undefined;
 }
