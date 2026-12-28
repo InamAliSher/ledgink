@@ -108,3 +108,18 @@ describe("document preview totals", () => {
       totalMinor: 11800000n, invalid: true });
   });
 });
+
+import { postDocumentAtomic } from "./documents";
+describe("atomic subledger posting", () => {
+  it("posts GL and marks document together, refuses repost", async () => {
+    let n = 0;
+    const doc = { id: "d1", number: "INV-1", kind: "invoice", contact: "Acme",
+      date: "2026-12-28", dueDate: "2027-01-18", status: "draft", paidMinor: 0n,
+      entrySeq: null, lines: [{ description: "Work", account: "4000 Sales", amountMinor: 100000n }] } as never;
+    const { entry, document } = await postDocumentAtomic([], doc, packFor("PK"), () => `id-${++n}`, "PKR");
+    expect(entry.seq).toBe(1);
+    expect(document.status).toBe("posted");
+    expect(document.entrySeq).toBe(1);
+    await expect(postDocumentAtomic([entry], document, packFor("PK"), () => "x", "PKR")).rejects.toThrow();
+  });
+});
