@@ -7,7 +7,8 @@ import type { JournalLine } from "./journal";
 export interface TaxComponent {
   name: string;
   rateBps: number; // basis points, 1000 = 10%
-  account: string; // semantic account label the tax line posts to
+  account: string; // output tax account
+  inputAccount?: string | undefined; // input tax account, defaults 2110
 }
 export interface TaxCode {
   code: string;
@@ -130,8 +131,8 @@ export function computeTaxLines(
         : divHalfUp(base * rate, 10_000n);
       if (tax === 0n) continue;
       drafts.push({
-        account: component.account,
-        description: `${component.name} on ${code.label} (${pack.country} pack ${pack.version})`,
+        account: tax > 0n ? (component.inputAccount ?? "2110 Tax receivable") : component.account,
+        description: `${component.name} ${tax > 0n ? "input" : "output"} on ${code.label} (${pack.country} pack ${pack.version})`,
         amountMinor: tax,
         taxCode: code.code,
       });

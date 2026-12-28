@@ -10,7 +10,7 @@ const line = (amountMinor: bigint, taxCode?: string): JournalLine =>
 describe("tax packs as data", () => {
   it("AU GST exclusive and inclusive", () => {
     const au = packFor("AU");
-    expect(computeTaxLines([line(-100000n, "GST")], au).drafts[0]?.amountMinor).toBe(-10000n);
+    expect(computeTaxLines([line(-100000n, "GST")], packFor("AU")).drafts[0]?.amountMinor).toBe(-10000n);
     // 110.00 gross incl 10% -> tax 10.00
     expect(computeTaxLines([line(-11000n, "GST-INC")], au).drafts[0]?.amountMinor).toBe(-1000n);
   });
@@ -73,5 +73,12 @@ describe("paste column mapping", () => {
     expect(preview.errorCount).toBe(0);
     expect(preview.rows[0]).toMatchObject({ account: "5000 Rent", description: "December rent", taxCode: "GST18", debit: 8500000n, credit: 0n });
     expect(preview.rows[1]).toMatchObject({ account: "1010 Bank", debit: 0n, credit: 8500000n });
+  });
+});
+
+describe("input output tax accounts", () => {
+  it("purchase tax debits receivable, sale credits payable", () => {
+    expect(computeTaxLines([line(100000n, "GST")], packFor("AU")).drafts[0]?.account).toBe("2110 Tax receivable");
+    expect(computeTaxLines([line(-100000n, "GST")], packFor("AU")).drafts[0]?.account).toBe("2100 Tax payable");
   });
 });

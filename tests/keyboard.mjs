@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 
 const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
 const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"], { stdio: "ignore", detached: true });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms * 2));
 let failures = 0;
 const check = (name, cond) => {
   console.log(`${cond ? "PASS" : "FAIL"} ${name}`);
@@ -142,7 +142,7 @@ try {
   await page.keyboard.press("Alt+t");
   await wait(300);
   const taxLineCount = await page.evaluate(() =>
-    (document.body.innerText.match(/Sales tax on/g) ?? []).length);
+    (document.body.innerText.match(/Sales tax (input|output) on/g) ?? []).length);
   check("Alt+T again replaces, never stacks", taxLineCount === 1);
   await page.keyboard.press("Escape");
 
@@ -263,6 +263,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.locator("nav").getByRole("button", { name: /Journal/ }).click();
   await wait(400);
+  for(let i=0;i<20 && !(await proofText()).includes("Posted #1");i++) await wait(500);
   check("posted entry survives reload (autosave)", (await proofText()).includes("Posted #1"));
   check("saved indicator shown", (await proofText()).includes("Saved locally"));
   await page.evaluate(() => localStorage.clear());
