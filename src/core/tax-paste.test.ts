@@ -82,3 +82,10 @@ describe("input output tax accounts", () => {
     expect(computeTaxLines([line(-100000n, "GST")], packFor("AU")).drafts[0]?.account).toBe("2100 Tax payable");
   });
 });
+
+describe("withholding codes", () => {
+  it("PK WHT and IN TDS post to 2120", () => {
+    expect(computeTaxLines([line(100000n, "WHT")], packFor("PK")).drafts[0]?.account).toBe("2120 Withholding tax payable");
+    expect(computeTaxLines([line(100000n, "TDS")], packFor("IN")).drafts[0]?.amountMinor).toBe(2000n);
+  });
+});

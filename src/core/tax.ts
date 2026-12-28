@@ -13,7 +13,7 @@ export interface TaxComponent {
 export interface TaxCode {
   code: string;
   label: string;
-  kind: "standard" | "zero" | "exempt" | "out_of_scope" | "reverse_charge";
+  kind: "standard" | "zero" | "exempt" | "out_of_scope" | "reverse_charge" | "withholding";
   inclusive: boolean; // line amount already includes tax
   components: TaxComponent[];
 }
@@ -45,6 +45,8 @@ export const COUNTRY_PACKS: CountryPack[] = [
         components: [{ name: "Sales tax", rateBps: 1800, account: "2100 Tax payable" }] },
       { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
       { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+      { code: "WHT", label: "Withholding tax (check rate)", kind: "withholding", inclusive: false,
+        components: [{ name: "WHT", rateBps: 450, account: "2120 Withholding tax payable", inputAccount: "2120 Withholding tax payable" }] },
     ],
   },
   {
@@ -82,6 +84,8 @@ export const COUNTRY_PACKS: CountryPack[] = [
         ] },
       { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
       { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+      { code: "TDS", label: "TDS withholding (check rate)", kind: "withholding", inclusive: false,
+        components: [{ name: "TDS", rateBps: 200, account: "2120 Withholding tax payable", inputAccount: "2120 Withholding tax payable" }] },
     ],
   },
 ];

@@ -11,7 +11,7 @@ try{
  const screens=["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings"];
  const seeded={dashboard:"535,000.00",invoices:"INV-0001",contacts:"Acme Design Co",bills:"BILL-0001",bank:"Unmatched bank fee",inventory:"87,500.00",reports:"Balance sheet balances",tax:"18,000.00"};
  for(const s of screens){
-  await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(1500);
+  await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); for(let i=0;i<20;i++){await wait(500); const t=await page.locator("body").innerText(); if(!seeded[s]||t.includes(seeded[s])) break;}
   const text=await page.locator("body").innerText();
   if(text.includes("Something broke")) throw new Error(`screen ${s} crashed`);
   if(seeded[s] && !text.includes(seeded[s])) throw new Error(`screen ${s} missing seeded ${seeded[s]}`);
