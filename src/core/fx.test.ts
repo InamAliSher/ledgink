@@ -21,3 +21,13 @@ describe("fx payment", () => {
     expect(lines.at(-1)?.account).toContain("4900");
   });
 });
+
+describe("fx payment base amounts", () => {
+  it("carries foreign amount and rate, balances with realised FX", () => {
+    let n = 0;
+    const lines = fxPaymentLines("invoice", "INV-1", 10000n, "278.50", "280.00", () => `l${++n}`);
+    expect(lines[0]?.foreignMinor).toBe(10000n);
+    expect(lines[0]?.fxRate).toBe("280.00");
+    expect(lines.reduce((sum, l) => sum + l.amountMinor, 0n)).toBe(0n);
+  });
+});

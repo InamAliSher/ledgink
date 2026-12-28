@@ -33,12 +33,12 @@ export function fxPaymentLines(
   const diff = atPay - atDoc;
   const lines: JournalLine[] = kind === "invoice"
     ? [
-        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: atPay },
-        { id: makeId(), account: "1100 Accounts receivable", description: `Payment ${number} @ ${docRate}`, amountMinor: -atDoc },
+        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: atPay, foreignMinor, fxRate: payRate },
+        { id: makeId(), account: "1100 Accounts receivable", description: `Payment ${number} @ ${docRate}`, amountMinor: -atDoc, foreignMinor: -foreignMinor, fxRate: docRate },
       ]
     : [
-        { id: makeId(), account: "2000 Accounts payable", description: `Payment ${number} @ ${docRate}`, amountMinor: atDoc },
-        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: -atPay },
+        { id: makeId(), account: "2000 Accounts payable", description: `Payment ${number} @ ${docRate}`, amountMinor: atDoc, foreignMinor, fxRate: docRate },
+        { id: makeId(), account: "1010 Bank — Main", description: `Payment ${number} @ ${payRate}`, amountMinor: -atPay, foreignMinor: -foreignMinor, fxRate: payRate },
       ];
   if (diff !== 0n) {
     lines.push({ id: makeId(), account: "4900 FX gain/loss",
