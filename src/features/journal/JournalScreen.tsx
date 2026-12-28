@@ -233,7 +233,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       ]);
       setAnnounce("Demo data loaded");
     })().catch((err: Error) => setAnnounce(err.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -254,7 +253,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       applyRestored(restored, "Restored from local database");
     }).catch(() => { /* IndexedDB unavailable: localStorage stands */ });
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const tabIdRef = useRef(uuidv7());
@@ -283,7 +281,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       };
     } catch { channel = null; }
     return () => { window.removeEventListener("storage", onStorage); channel?.close(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Autosave: every change lands in local storage, debounced. Queued
@@ -591,7 +588,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [help, pastePreview]);
 
   const suggestions = useMemo(
