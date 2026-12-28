@@ -262,3 +262,9 @@ playground each 0 violations; all 8 light and dark design shots pass.
 - Gemini road 2, 28 Dec 2026: cashflow opening, bank seed reconciles, save failures surfaced, structured IDB entries, FX foreign/rate, accountId stamp. Main ee1bdb4, 176 tests, Wiki 176.
 - CI/CodeQL success on ec97c8f, 28 Dec 2026. 178 tests.
 - A11Y/design recheck 28 Dec 2026: 0 violations light/dark RTL/playground, 8 design shots pass.
+
+## 28 Dec evening
+Atomic subledger, structured entries query, EN16931 elements, sync cursor,
+lazy tesseract OCR, panels split. Projects board updated as InamAliSher.
+Trademark max-dig verdict keep+watch. Open: human timing, phone/Urdu,
+release approval, JournalScreen/ScreenPanels split.
