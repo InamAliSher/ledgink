@@ -393,7 +393,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       </section>
       )}
       {(section === "dashboard" || section === "reports") && (
-      <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} />
+      <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} openingMinor={balancesOf(entries).get("1010 Bank — Main") ?? 0n} />
       )}
       {(section === "bank") && (
       <ImportJournalPanel onImport={(text: string) => {

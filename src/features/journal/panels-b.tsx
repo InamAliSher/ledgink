@@ -119,7 +119,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
               <span className="money float-end">{money(totals.totalMinor)}</span></p>
             {totals.invalid && <p className="text-warning">Check amounts: one line is not a valid amount.</p>}
             <p className="text-xs text-ink-muted">
-              {company ? `From ${company} · ` : ""}Number assigned on save · issued today · due in 30 days
+              {company ? `From ${company} · ` : ""}Number assigned on save · due date shown below
             </p>
           </div> ); })()}
       </div>
