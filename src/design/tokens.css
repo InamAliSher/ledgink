@@ -204,4 +204,4 @@ body { min-height: 100svh; }
   main { padding: 0 !important; }
   section { break-inside: avoid; }
 }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled { opacity: 0.65; cursor: not-allowed; }
