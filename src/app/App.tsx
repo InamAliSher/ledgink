@@ -229,7 +229,7 @@ export function App() {
         </div>
       )}
 </main>
-        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] py-2 text-[var(--sidebar-muted)] md:hidden">
+        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
           {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Settings"]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (
