@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { EmptyState } from "../../ui/EmptyState";
+import { PageHeader } from "../../ui/PageHeader";
 import { cashMovement } from "../../core/cash-chart";
 import { workQueue } from "../../core/work-queue";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -77,9 +79,9 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </div>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Ready for review · overdue first</h2>
+        <PageHeader title="Ready for review · overdue first" />
         {queue.length === 0
-          ? <p className="mt-1 text-sm text-ink-muted">Nothing waiting. Books are clear.</p>
+          ? <EmptyState>Nothing waiting. Books are clear.</EmptyState>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
               {queue.map((q, i) => (
                 <li key={i} className="flex items-center gap-3 py-2">
