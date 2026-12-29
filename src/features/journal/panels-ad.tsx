@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { panelTitle } from "../../i18n/catalog";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+
+import { useState } from "react";
+
+import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
+
+
+
+export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRemove }: {
+  list: RecurringInvoice[]; currency: CurrencyCode; locale: string;
+  onAdd: (contact: string, description: string, amount: string, intervalDays: string) => void;
+  onGenerate: () => void; onRemove: (id: string) => void;
+}) {
+  const [contact, setContact] = useState("");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [interval, setInterval] = useState("30");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const today = new Date().toISOString().slice(0, 10);
+  const due = dueRecurring(list, today);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  return (
+    <section aria-label="Recurring invoices" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
+      <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only. Add needs contact, amount and interval.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <label className="text-sm">Contact <input aria-label="Recurring contact" placeholder="Contact" value={contact}
+          onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Description <input aria-label="Recurring description" placeholder="Description" value={description}
+          onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Recurring amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-sm">Every days <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
+          onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} /></label>
+        <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+          onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
+          Generate due drafts
+        </button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {list.map((r) => (
+          <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{r.contact} · {r.description}</span>
+            <span className="money">{money(r.amountMinor)}</span>
+            <span className="text-ink-muted">every {r.intervalDays} days · next {r.nextDate}</span>
+            <button aria-label={`Remove recurring ${r.contact} ${r.description}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
