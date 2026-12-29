@@ -205,3 +205,5 @@ body { min-height: 100svh; }
   section { break-inside: avoid; }
 }
 button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.motion-reduced *, .motion-reduced *::before, .motion-reduced *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
