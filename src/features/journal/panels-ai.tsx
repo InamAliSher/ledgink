@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { panelTitle } from "../../i18n/catalog";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+import { type PostedEntry } from "../../core/ledger";
+
+import { useState } from "react";
+import { AriaSelect } from "../../ui/AriaSelect";
+
+import { budgetRows, type Budget } from "../../core/budgets";
+
+
+
+export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd, onRemove }: {
+  budgets: Budget[]; entries: PostedEntry[]; chart: { code: string; name: string }[];
+  currency: CurrencyCode; locale: string;
+  onAdd: (account: string, month: string, amount: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [account, setAccount] = useState("");
+  const [month, setMonth] = useState("");
+  const [amount, setAmount] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const rows = budgetRows(budgets, entries);
+  return (
+    <section aria-label="Budgets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <AriaSelect label="Budget account" value={account || "none"}
+          onChange={(value) => setAccount(value === "none" ? "" : value)}
+          options={[{ value: "none", label: "Account" },
+            ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
+        <label className="text-sm">Month <input aria-label="Budget month" placeholder="2026-12" value={month}
+          onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} /></label>
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
+          onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
+        <button disabled={!account || !month.trim() || !amount.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{r.account} · {r.month}</span>
+            <span className="text-ink-muted">budget{" "}<span className="money">{money(r.amountMinor)}</span></span>
+            <span>actual{" "}<span className="money">{money(r.actualMinor)}</span></span>
+            <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
+              variance{" "}<span className="money">{money(r.varianceMinor)}</span></span>
+            <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+          </li>
+        ))}
+        {rows.length === 0 && <li className="text-ink-muted">No budgets yet.</li>}
+      </ul>
+    </section>
+  );
+}
+
