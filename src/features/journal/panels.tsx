@@ -15,7 +15,8 @@ export { TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLink
 export { StatementPanel } from "./panels-o";
 export { ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel } from "./panels-f";
 export { PriceListPanel } from "./panels-r";
-export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel } from "./panels-g";
+export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel } from "./panels-g";
+export { TaxWorksheetPanel } from "./panels-u";
 export { UblPanel } from "./panels-n";
 export { PeppolPanel, SaftPanel, ReceiptPanel } from "./panels-h";
 export { CategorisePanel } from "./panels-s";
