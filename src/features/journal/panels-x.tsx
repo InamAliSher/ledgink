@@ -11,6 +11,13 @@ import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
 
 
 
+const companyKey = (name: string) => {
+  try {
+    const active = localStorage.getItem("ledgink.activeCompany");
+    return active && active !== "default" ? `${name}.${active}` : name;
+  } catch { return name; }
+};
+
 export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
 }) {
