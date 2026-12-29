@@ -13,12 +13,6 @@ import type { CountryPack } from "../../core/tax";
 import { amortisation, type LoanRow } from "../../core/loan";
 import { dueRecurring, type RecurringInvoice } from "../../core/recurring";
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
 
 export function TimesheetPanel({ onCreate }: {
   onCreate: (contact: string, text: string) => void;
