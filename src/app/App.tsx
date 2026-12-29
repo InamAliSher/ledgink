@@ -134,7 +134,7 @@ export function App() {
             ))}
             <button onClick={() => setPaletteOpen(true)}
               className="nav-item mt-2 hidden w-full rounded-lg border border-[var(--hairline)] px-3 py-2 text-start text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">
-              Jump to… <kbd className="float-end text-xs">Ctrl K</kbd>
+              Commands <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
           <div className="mt-4 hidden text-xs md:mt-auto md:block md:space-y-2">
@@ -196,7 +196,7 @@ export function App() {
           onClick={() => setPaletteOpen(false)}>
           <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}>
-            <input autoFocus aria-label="Command search" placeholder="Jump to… (Esc closes)"
+            <input autoFocus aria-label="Command search" placeholder="Commands… (Esc closes)"
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
                 const commands = filterCommands(paletteQuery);
