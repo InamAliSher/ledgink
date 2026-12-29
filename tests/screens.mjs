@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
-const exe=`${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
+const exe=process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
 const preview=spawn("npm",["run","preview","--","--port","4177","--strictPort"],{cwd:`${process.env.HOME}/workspace/ledgink`,stdio:"ignore",detached:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
