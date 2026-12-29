@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export { PostedEntries, PasteDialog, TrialBalance, HelpDialog } from "./panels-a";
+export { PostedEntries, PasteDialog, TrialBalance } from "./panels-a";
+export { HelpDialog } from "./panels-ah";
 export { ProofBar } from "./panels-ab";
 export { Reports } from "./panels-m";
 export { Documents } from "./panels-b";
@@ -8,7 +9,8 @@ export { BankPanel } from "./panels-k";
 export { InventoryPanel } from "./panels-j";
 export { WorkQueue } from "./panels-i";
 export { OpeningBalances } from "./panels-t";
-export { PayrollPanel, AssetsPanel, BudgetsPanel } from "./panels-c";
+export { PayrollPanel, AssetsPanel } from "./panels-c";
+export { BudgetsPanel } from "./panels-ai";
 export { ProjectsPanel } from "./panels-ac";
 export { RolesPanel } from "./panels-w";
 export { AuditExportPanel } from "./panels-p";
@@ -29,7 +31,8 @@ export { LeavePanel } from "./panels-ag";
 export { SuperPanel } from "./panels-v";
 export { TaxWorksheetPanel } from "./panels-u";
 export { UblPanel } from "./panels-n";
-export { PeppolPanel, SaftPanel } from "./panels-h";
+export { PeppolPanel } from "./panels-h";
+export { SaftPanel } from "./panels-aj";
 export { ReceiptPanel } from "./panels-aa";
 export { CategorisePanel } from "./panels-s";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
