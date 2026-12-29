@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-export { PostedEntries, PasteDialog, TrialBalance, HelpDialog, ProofBar } from "./panels-a";
+export { PostedEntries, PasteDialog, TrialBalance, HelpDialog } from "./panels-a";
+export { ProofBar } from "./panels-ab";
 export { Reports } from "./panels-m";
 export { Documents } from "./panels-b";
 export { ContactsChart } from "./panels-l";
@@ -7,13 +8,15 @@ export { BankPanel } from "./panels-k";
 export { InventoryPanel } from "./panels-j";
 export { WorkQueue } from "./panels-i";
 export { OpeningBalances } from "./panels-t";
-export { PayrollPanel, AssetsPanel, BudgetsPanel, ProjectsPanel } from "./panels-c";
+export { PayrollPanel, AssetsPanel, BudgetsPanel } from "./panels-c";
+export { ProjectsPanel } from "./panels-ac";
 export { RolesPanel } from "./panels-w";
 export { AuditExportPanel } from "./panels-p";
 export { BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel } from "./panels-d";
 export { CompaniesPanel } from "./panels-y";
 export { RemindersPanel } from "./panels-q";
-export { TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel } from "./panels-e";
+export { TimesheetPanel, LoanPanel, ReportPackPanel } from "./panels-e";
+export { RecurringPanel } from "./panels-ad";
 export { PaymentLinkPanel } from "./panels-x";
 export { StatementPanel } from "./panels-o";
 export { ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel } from "./panels-f";

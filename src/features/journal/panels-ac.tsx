@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { panelTitle } from "../../i18n/catalog";
+import { formatMoney, type CurrencyCode } from "../../core/money";
+import { type PostedEntry } from "../../core/ledger";
+
+import { useState } from "react";
+
+import { projectTotals } from "../../core/projects";
+
+
+
+export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTagDraft }: {
+  projects: string[]; entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+  onAdd: (name: string) => void; onTagDraft: (name: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const totals = projectTotals(entries);
+  return (
+    <section aria-label="Projects" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{panelTitle("Projects")}</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <label className="text-sm">Project <input aria-label="Project name" placeholder="Project name" value={name}
+          onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
+        <button title={!name.trim() ? "Enter a name first" : undefined} disabled={!name.trim()}
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          onClick={() => { onAdd(name); setName(""); }}>Add project</button>
+        {projects.map((pr) => (
+          <button key={pr} className="rounded-md border border-hairline px-3 py-1 text-sm"
+            onClick={() => onTagDraft(pr)}>Tag draft: {pr}</button>
+        ))}
+      </div>
+      <ul className="mt-2 space-y-1 text-sm">
+        {totals.map((t) => (
+          <li key={t.project} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
+            <span>{t.project}</span>
+            <span className="text-ink-muted">income{" "}<span className="money">{money(t.incomeMinor)}</span></span>
+            <span className="text-ink-muted">expense{" "}<span className="money">{money(t.expenseMinor)}</span></span>
+            <span>net{" "}<span className="money">{money(t.netMinor)}</span></span>
+          </li>
+        ))}
+        {totals.length === 0 && <li className="text-ink-muted">No tagged entries yet. Tag a draft, then post it.</li>}
+      </ul>
+    </section>
+  );
+}
+
