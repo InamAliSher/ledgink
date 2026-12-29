@@ -132,7 +132,7 @@ export function App() {
                 ))}
               </div>
             ))}
-            <button onClick={() => setPaletteOpen(true)}
+            <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="nav-item mt-2 hidden w-full rounded-lg border border-[var(--hairline)] px-3 py-2 text-start text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">
               Commands <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
@@ -155,7 +155,7 @@ export function App() {
         <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
         <main id="main" className="min-w-0 flex-1 pb-16 md:pb-0">
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
-            <button onClick={() => setPaletteOpen(true)}
+            <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> Commands <kbd className="text-xs">Ctrl K</kbd>
             </button>
@@ -242,7 +242,7 @@ export function App() {
             );
           })}
           {!["dashboard", "journal", "invoices", "bank", "settings"].includes(section) && (
-            <button aria-current="page" onClick={() => setPaletteOpen(true)}
+            <button aria-current="page" onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="flex min-h-11 min-w-14 flex-col items-center gap-0.5 text-[11px] font-semibold text-[var(--sidebar-text)]">
               <Search aria-hidden size={19} strokeWidth={1.8} className="text-[var(--brass)]" />
               {section.charAt(0).toUpperCase() + section.slice(1)}
