@@ -45,7 +45,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     void import("./panels").then((mod) => { if (live) setPanelsModule(mod); });
     return () => { live = false; };
   }, []);
-  const EmptyPanel = () => null;
+  const EmptyPanel = () => <p role="status" className="animate-pulse text-sm text-ink-muted">Loading…</p>;
   const AssetsPanel = panelsModule?.AssetsPanel ?? EmptyPanel;
   const BankPanel = panelsModule?.BankPanel ?? EmptyPanel;
   const BudgetsPanel = panelsModule?.BudgetsPanel ?? EmptyPanel;
