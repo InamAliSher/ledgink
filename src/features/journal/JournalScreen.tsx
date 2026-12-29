@@ -2,6 +2,7 @@
 import { ScreenPanels } from "./ScreenPanels";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { Skeleton } from "../../ui/Skeleton";
+import { attachmentHash } from "../../core/attachments-idb";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
@@ -433,10 +434,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
+      const hash = await attachmentHash(file).catch(() => undefined);
       setAttachments((prev) => [...prev, {
         id: uuidv7(), name: file.name, mime: file.type, size: file.size,
-        dataUrl: String(reader.result),
+        dataUrl: String(reader.result), hash,
       }]);
       setAnnounce(`Attached ${file.name}`);
     };
