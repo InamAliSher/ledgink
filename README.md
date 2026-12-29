@@ -15,7 +15,7 @@ Urdu deeper strings await native review; trademark not cleared.
 
 ## Try it
 
-Technical preview. Live demo: https://ledgink-app-demo.pages.dev/ (synthetic data only,
+Technical preview. Live demo: https://ledgink-app-demo.pages.dev/ (auto-deploys from main; synthetic data only,
 noindex, no analytics; books stay in your browser).
 
 ```sh
