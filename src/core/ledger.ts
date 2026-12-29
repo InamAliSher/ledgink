@@ -14,6 +14,7 @@ export interface Attachment {
   mime: string;
   size: number;
   dataUrl: string;
+  hash?: string | undefined;
 }
 export const MAX_ATTACHMENT_BYTES = 1_500_000;
 
@@ -55,7 +56,7 @@ export function canonicalEntry(input: {
     date: input.date,
     currency: input.currency,
     reversesSeq: input.reversesSeq,
-    attachments: (input.attachments ?? []).map((a) => ({ id: a.id, name: a.name, size: a.size })),
+    attachments: (input.attachments ?? []).map((a) => ({ id: a.id, name: a.name, size: a.size, hash: a.hash ?? null })),
     prevHash: input.prevHash,
     lines: input.lines.map((l) => ({
       ...(l.project ? { project: l.project } : {}),
