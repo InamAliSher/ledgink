@@ -90,11 +90,12 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
             {line.matchedEntrySeq === null && (
               <span className="ms-auto flex flex-wrap items-center gap-2">
                 <AriaSelect label={`Code account ${line.description}`}
-                  value={codeAccounts[line.id] ?? accounts[0] ?? ""}
+                  value={codeAccounts[line.id] ?? ""}
                   onChange={(value) => setCodeAccounts((prev) => ({ ...prev, [line.id]: value }))}
-                  options={accounts.map((a) => ({ value: a, label: a }))} />
-                <button className="text-xs font-medium underline"
-                  onClick={() => onCode(line, codeAccounts[line.id] ?? accounts[0] ?? "")}>
+                  options={[{ value: "", label: "Choose account" }, ...accounts.map((a) => ({ value: a, label: a }))]} />
+                <button className="text-xs font-medium underline" disabled={!codeAccounts[line.id]}
+                  title={!codeAccounts[line.id] ? "Choose an account first" : undefined}
+                  onClick={() => onCode(line, codeAccounts[line.id] ?? "")}>
                   Code and post
                 </button>
                 <button className="text-xs underline" onClick={() => onCreateDraft(line)}>
