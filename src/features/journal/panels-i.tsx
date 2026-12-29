@@ -2,6 +2,7 @@
 
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader } from "../../ui/PageHeader";
+import { Toolbar } from "../../ui/Toolbar";
 import { cashMovement } from "../../core/cash-chart";
 import { workQueue } from "../../core/work-queue";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -79,7 +80,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </div>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <PageHeader title="Ready for review · overdue first" />
+        <Toolbar label="Work queue"><PageHeader title="Ready for review · overdue first" /></Toolbar>
         {queue.length === 0
           ? <EmptyState>Nothing waiting. Books are clear.</EmptyState>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
