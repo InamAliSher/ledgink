@@ -92,7 +92,7 @@ body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 }
 
 .privacy-blur .money { filter: blur(6px); }
-.privacy-blur .money:hover { filter: none; }
+.privacy-blur .money:active { filter: none; }
 
 /* Bracket focus: ledger corners on the focused grid cell. */
 [role="gridcell"][tabindex="0"] { position: relative; }
