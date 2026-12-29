@@ -135,7 +135,7 @@ export function App() {
             ))}
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="nav-item mt-2 hidden w-full rounded-lg border border-[var(--hairline)] px-3 py-2 text-start text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">
-              Commands <kbd className="float-end text-xs">Ctrl K</kbd>
+              {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
           <div className="mt-4 hidden text-xs md:mt-auto md:block md:space-y-2">
@@ -158,11 +158,11 @@ export function App() {
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
-              <Search aria-hidden size={15} /> Commands <kbd className="text-xs">Ctrl K</kbd>
+              <Search aria-hidden size={15} /> {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="text-xs">Ctrl K</kbd>
             </button>
             <details data-create-menu className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
-                <Plus aria-hidden size={15} /> Create
+                <Plus aria-hidden size={15} /> {locale === "ur-PK" ? "بنائیں" : "Create"}
               </summary>
               <div className="absolute end-0 z-40 mt-1 flex w-44 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
                 {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["orders", "Quote or order"], ["contacts", "Contact"], ["bank", "Bank import"], ["inventory", "Inventory item"], ["payroll", "Payroll"], ["assets", "Asset or loan"]] as const).map(([id, label]) => (

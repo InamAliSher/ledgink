@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import { formatMoney, type CurrencyCode } from "../../core/money";
+import { type PostedEntry } from "../../core/ledger";
+
+import { useState } from "react";
+
+
+
+import { taxBoxes } from "../../core/tax-worksheet";
+
+
+
+export function TaxWorksheetPanel({ entries, currency, locale, title, codes, labels, note }: {
+  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+  title: string; codes: string[]; note: string;
+  labels: { sales: string; purchases: string; output: string; input: string; net: string };
+}) {
+  const money = (n: bigint) => formatMoney(n, currency, locale);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const invalidRange = Boolean(from && to && from > to);
+  const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
+  const b = taxBoxes(entries, codes, from, to);
+  const rows: [string, bigint][] = [
+    [labels.sales, b.salesNetMinor], [labels.purchases, b.purchasesNetMinor],
+    [labels.output, b.outputTaxMinor], [labels.input, b.inputTaxMinor],
+    [labels.net, b.netTaxMinor],
+  ];
+  return (
+    <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <p className="mt-1 text-sm text-ink-muted">{note}</p>
+      <div className="mt-2 flex flex-wrap gap-2 text-sm">
+        <label>From <input type="date" aria-label={`${title} from date`} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>To <input type="date" aria-label={`${title} to date`} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>All dates</button>}
+        <span className="self-center text-ink-muted">{inPeriod.length} posted entries in period</span>
+      </div>
+      {invalidRange && <p className="mt-1 text-sm text-warning">From date is after To date, so no entries match.</p>}
+      <ul className="mt-2 space-y-1 text-sm">
+        {rows.map(([label, value]) => (
+          <li key={label} className="flex border-t border-hairline py-1">
+            <span>{label}</span><span className="money ms-auto">{money(value)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
