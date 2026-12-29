@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export { PostedEntries, PasteDialog, TrialBalance, HelpDialog, ProofBar, Reports } from "./panels-a";
-export { Documents, ContactsChart } from "./panels-b";
+export { Documents } from "./panels-b";
+export { ContactsChart } from "./panels-l";
 export { BankPanel } from "./panels-k";
 export { InventoryPanel } from "./panels-j";
 export { WorkQueue, OpeningBalances } from "./panels-i";
