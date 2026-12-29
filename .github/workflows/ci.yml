@@ -3,9 +3,13 @@ on:
   push:
     branches: [main]
   pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,9 +24,6 @@ jobs:
       - run: npm run check:resources
       - run: npm run check:notices
       - run: npm run lint
-      - name: Unused code report (knip)
-        continue-on-error: true
-        run: npx -y knip --no-progress
       - run: npm run build
       - run: npm run check:bundle
       - name: Keyboard contract + accessibility (runner Chrome)
@@ -32,7 +33,9 @@ jobs:
           npm run test:e2e
           npm run test:a11y
   docker:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t ledgink .
