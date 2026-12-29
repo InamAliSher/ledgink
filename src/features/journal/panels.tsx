@@ -10,7 +10,8 @@ export { PayrollPanel, AssetsPanel, BudgetsPanel, ProjectsPanel, RolesPanel, Aud
 export { BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel } from "./panels-d";
 export { TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel } from "./panels-e";
 export { ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel } from "./panels-f";
-export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel } from "./panels-g";
+export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel } from "./panels-g";
+export { UblPanel } from "./panels-n";
 export { PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel } from "./panels-h";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
 export { ClosablePanel } from "../settings/ClosablePanel";
