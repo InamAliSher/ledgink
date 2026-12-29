@@ -10,7 +10,6 @@ import { AriaSelect } from "../../ui/AriaSelect";
 import { bookValue, monthlyDepreciation, type FixedAsset } from "../../core/assets";
 import { budgetRows, type Budget } from "../../core/budgets";
 import { projectTotals } from "../../core/projects";
-import { roleLabel, type Role } from "../../core/roles";
 import { parsePayrollCsv, payrollSummary, payrollTerms } from "../../core/payroll";
 
 
@@ -181,20 +180,6 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
         ))}
         {totals.length === 0 && <li className="text-ink-muted">No tagged entries yet. Tag a draft, then post it.</li>}
       </ul>
-    </section>
-  );
-}
-
-export function RolesPanel({ role, onChange }: { role: Role; onChange: (role: Role) => void }) {
-  return (
-    <section aria-label="Local role" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{panelTitle("Local role")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">
-        One device, one role at a time. Viewer can read everything and post nothing.
-      </p>
-      <AriaSelect label="Role" value={role}
-        onChange={(value) => onChange(value as Role)}
-        options={(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => ({ value: r, label: roleLabel(r) }))} />
     </section>
   );
 }
