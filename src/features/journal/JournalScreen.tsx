@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { ScreenPanels } from "./ScreenPanels";
 import { AriaSelect } from "../../ui/AriaSelect";
+import { Skeleton } from "../../ui/Skeleton";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
@@ -45,7 +46,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     void import("./panels").then((mod) => { if (live) setPanelsModule(mod); });
     return () => { live = false; };
   }, []);
-  const EmptyPanel = () => <p role="status" className="animate-pulse text-sm text-ink-muted">Loading…</p>;
+  const EmptyPanel = () => <Skeleton />;
   const AssetsPanel = panelsModule?.AssetsPanel ?? EmptyPanel;
   const BankPanel = panelsModule?.BankPanel ?? EmptyPanel;
   const BudgetsPanel = panelsModule?.BudgetsPanel ?? EmptyPanel;
