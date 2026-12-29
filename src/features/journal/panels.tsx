@@ -16,7 +16,8 @@ export { ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, Rece
 export { PriceListPanel } from "./panels-r";
 export { BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel } from "./panels-g";
 export { UblPanel } from "./panels-n";
-export { PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel } from "./panels-h";
+export { PeppolPanel, SaftPanel, ReceiptPanel } from "./panels-h";
+export { CategorisePanel } from "./panels-s";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
 export { ClosablePanel } from "../settings/ClosablePanel";
 export { SyncPanel } from "../settings/SyncPanel";
