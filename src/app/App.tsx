@@ -177,7 +177,7 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
-              <span>Demo only. Synthetic data, never real books. Books stay in this browser; host sees IP/browser. No analytics.</span>
+              <span className="truncate">Demo only. Synthetic data, never real books.</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   if (!window.confirm("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
