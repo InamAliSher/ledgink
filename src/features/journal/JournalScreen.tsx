@@ -853,8 +853,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         <label className="text-xs text-ink-muted">
           <AriaSelect label="Currency" value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
-        <label className="text-xs text-ink-muted">Tax pack
-          <AriaSelect label="Country tax pack" value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
+        <label className="text-xs text-ink-muted">
+          <AriaSelect label="Tax pack" value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
         </label>
       </div>
 
