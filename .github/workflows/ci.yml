@@ -20,6 +20,9 @@ jobs:
       - run: npm run check:resources
       - run: npm run check:notices
       - run: npm run lint
+      - name: Unused code report (knip)
+        continue-on-error: true
+        run: npx -y knip --no-progress
       - run: npm run build
       - run: npm run check:bundle
       - name: Keyboard contract + accessibility (runner Chrome)
