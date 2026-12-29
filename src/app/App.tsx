@@ -157,7 +157,7 @@ export function App() {
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => setPaletteOpen(true)}
               className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
-              <Search aria-hidden size={15} /> Search <kbd className="text-xs">Ctrl K</kbd>
+              <Search aria-hidden size={15} /> Commands <kbd className="text-xs">Ctrl K</kbd>
             </button>
             <details data-create-menu className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
