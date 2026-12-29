@@ -850,7 +850,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           </Popover>
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? `Period locked to ${lockDate}` : "Period: open"}</span>
-        <label className="text-xs text-ink-muted">Currency
+        <label className="text-xs text-ink-muted">
           <AriaSelect label="Currency" value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
         <label className="text-xs text-ink-muted">Tax pack
