@@ -93,7 +93,8 @@ export function App() {
     root.dir = dir;
     root.lang = locale;
     root.classList.toggle("privacy-blur", privacy);
-  }, [theme, density, dir, locale, privacy]);
+    root.classList.toggle("motion-reduced", motion === "reduced");
+  }, [theme, density, dir, locale, privacy, motion]);
 
 
   return (
