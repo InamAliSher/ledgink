@@ -153,7 +153,7 @@ export function App() {
             </label>
           </div>
         </aside>
-        <a href="#main" className="sr-only focus:not-sr-only">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only">{locale === "ur-PK" ? "مواد پر جائیں" : "Skip to content"}</a>
         <main id="main" className="min-w-0 flex-1 pb-16 md:pb-0">
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
@@ -177,7 +177,7 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
-              <span className="truncate">Demo only. Synthetic data, never real books.</span>
+              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو۔ فرضی ڈیٹا، اصل کھاتے کبھی نہیں۔" : "Demo only. Synthetic data, never real books."}</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   if (!window.confirm("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
