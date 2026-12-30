@@ -40,7 +40,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{initialKind === "bill" ? "New bill" : initialKind === "quote" ? "New quote or order" : "New invoice"}</h2>
+      <h2 className="text-sm font-semibold">{initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} <span className="font-normal text-ink-muted">· {documents.length} on file · new below</span></h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <AriaSelect label="Document kind" value={kind}
           onChange={(value) => setKind(value as DocKind)}
