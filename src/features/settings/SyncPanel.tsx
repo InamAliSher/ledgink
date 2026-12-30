@@ -47,6 +47,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay }: {
       </div>
       <div className="mt-4 border-t border-hairline pt-3">
         <p className="text-sm font-medium">Self-host relay</p>
+        <p className="mt-1 text-xs text-ink-muted">Command log: whole encrypted bundle today; per-command merge is not live yet.</p>
         <p className="mt-1 text-sm text-ink-muted">Ciphertext only. Session token is used once here and never stored.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="text-sm">Server <input aria-label="Relay server" placeholder="https://books.example" value={server}
