@@ -39,9 +39,9 @@ export function Documents({ documents, pack, currency, locale, contacts, company
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
-    <section aria-label={initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} className="mt-4 flex flex-col rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{initialKind === "bill" ? "Bills" : initialKind === "quote" ? "Quotes and orders" : "Invoices"} <span className="font-normal text-ink-muted">· {documents.length} on file · new below</span></h2>
-      <div className="mt-2 flex flex-wrap gap-2">
+      <div className="order-3 mt-2 flex flex-wrap gap-2">
         <AriaSelect label="Document kind" value={kind}
           onChange={(value) => setKind(value as DocKind)}
           options={[
@@ -90,7 +90,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           <span className="text-xs text-ink-muted">Add a contact and an amount first.</span>
         )}
       </div>
-      <div aria-label="Live preview" className="mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
+      <div aria-label="Live preview" className="order-4 mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{kind} preview</p>
         <p className="mt-2 text-lg font-semibold">{contact || "Contact name"}</p>
         <ul className="mt-2 divide-y divide-hairline text-sm">
@@ -113,7 +113,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
             </p>
           </div> ); })()}
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+      <div className="order-1 mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
         {(["all", "draft", "open", "part-paid", "paid", "overdue"] as const).map((tab) => (
           <button key={tab} aria-pressed={statusTab === tab} onClick={() => setStatusTab(tab)}
             className={`rounded-full border border-hairline px-3 py-1 text-xs capitalize ${statusTab === tab ? "bg-accent font-medium text-on-accent" : ""}`}>
@@ -126,8 +126,8 @@ export function Documents({ documents, pack, currency, locale, contacts, company
             className="ms-1 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
         </label>
       </div>
-      {visibleDocs.length === 0 && <p className="mt-2 text-sm text-ink-muted">No documents match. Create one above.</p>}
-      <ul className="mt-2 space-y-1 text-sm">
+      {visibleDocs.length === 0 && <p className="order-2 mt-2 text-sm text-ink-muted">No documents match. Create one below.</p>}
+      <ul className="order-2 mt-2 space-y-1 text-sm">
         {visibleDocs.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
