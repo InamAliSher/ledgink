@@ -18,6 +18,9 @@ export const PALETTE_COMMANDS: PaletteCommand[] = [
   { id: "BAS worksheet (AU)", label: "Tax worksheet", hint: "Country pack" },
   { id: "E-invoice UBL export", label: "UBL e-invoice", hint: "Peppol XML" },
   { id: "Receipt OCR draft", label: "Receipt draft", hint: "Local OCR" },
+  { id: "invoices", label: "Search invoices", hint: "Entity" },
+  { id: "bank", label: "Search bank lines", hint: "Entity" },
+  { id: "tax", label: "Search tax codes", hint: "Entity" },
   { id: "dark", label: "Toggle dark mode", hint: "Theme" },
   { id: "urdu", label: "Toggle Urdu RTL", hint: "Locale" },
 ];
