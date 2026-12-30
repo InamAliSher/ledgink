@@ -18,7 +18,7 @@ import { backupSummary, backupSummaryText, deserializeState, newerSavedState, se
 import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
-type PanelsModule = typeof import("./panels");
+import { usePanels } from "./use-panels";
 import { matchBankLines, type BankLine } from "../../core/bank";
 
 import { closingLines } from "../../core/reports";
@@ -41,12 +41,7 @@ import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
-  const [panelsModule, setPanelsModule] = useState<PanelsModule | null>(null);
-  useEffect(() => {
-    let live = true;
-    void import("./panels").then((mod) => { if (live) setPanelsModule(mod); });
-    return () => { live = false; };
-  }, []);
+  const panelsModule = usePanels();
   const EmptyPanel = () => <Skeleton />;
   const AssetsPanel = panelsModule?.AssetsPanel ?? EmptyPanel;
   const BankPanel = panelsModule?.BankPanel ?? EmptyPanel;
