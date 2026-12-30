@@ -221,7 +221,7 @@ try {
   await page.getByText("Unlock period").click();
 
   // Invoice: create, post to AR, record receipt.
-  await page.locator("nav").getByRole("button", { name: /Invoices/ }).click();
+  await page.locator("nav").getByRole("button", { name: /Invoices|انوائس/ }).click();
   await wait(300);
   await page.getByLabel("Contact", { exact: true }).fill("Acme Pty");
   await page.getByLabel("Document description").fill("Bookkeeping December");
@@ -236,7 +236,7 @@ try {
   await expectText("invoice paid", "paid in full");
 
   // Bank import: receipt matches posted payment entry.
-  await page.locator("nav").getByRole("button", { name: /Bank/ }).click();
+  await page.locator("nav").getByRole("button", { name: /Bank|بینک/ }).click();
   await wait(300);
   await page.getByLabel("Bank statement CSV").fill(
     "Date,Description,Amount\n23/12/2026,Acme receipt,118000.00\n24/12/2026,Unknown,500.00");
