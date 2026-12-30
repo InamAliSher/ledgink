@@ -106,7 +106,7 @@ export function App() {
           Ledgink
         </p>
           <p className="text-xs text-[var(--sidebar-muted)]">{t(locale, "tagline")}</p>
-          <nav className="mt-5 hidden text-sm md:block" aria-label="Primary">
+          <nav className="mt-5 hidden text-sm md:block" aria-label={locale === "ur-PK" ? "اہم" : "Primary"}>
             {([
               [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
               [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
@@ -187,11 +187,11 @@ export function App() {
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
-          role="dialog" aria-modal="true" aria-label="Command palette"
+          role="dialog" aria-modal="true" aria-label={locale === "ur-PK" ? "احکامات" : "Command palette"}
           onClick={() => setPaletteOpen(false)}>
           <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}>
-            <input autoFocus aria-label="Command search" placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
+            <input autoFocus aria-label={locale === "ur-PK" ? "احکامات تلاش" : "Command search"} placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
                 const commands = filterCommands(paletteQuery);
