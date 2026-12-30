@@ -10,3 +10,9 @@ export function usePanels(): PanelsModule | null {
   }, []);
   return mod;
 }
+
+export function panelsOrEmpty(mod: PanelsModule | null, empty: PanelsModule[keyof PanelsModule]): PanelsModule {
+  return new Proxy((mod ?? {}) as PanelsModule, {
+    get: (target, prop) => (target as Record<string, unknown>)[prop as string] ?? empty,
+  });
+}
