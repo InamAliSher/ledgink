@@ -1,29 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { type ComponentType, type Dispatch, type SetStateAction } from "react";
 
-import { parseMoney, type CurrencyCode } from "../../core/money";
-import { type JournalCommand, type JournalLine } from "../../core/journal";
-import { type Account } from "../../core/accounts";
+import { parseMoney } from "../../core/money";
 import { uuidv7 } from "../../core/id";
-import { accountBalances as balancesOf, postEntry as postEntryCore, type EntryStatus, type PostedEntry } from "../../core/ledger";
-import { type CountryPack } from "../../core/tax";
+import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
-import { parseDate, type CalendarDate } from "@internationalized/date";
+import { parseDate } from "@internationalized/date";
 import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { parseBankStatement } from "../../core/bank-formats";
 
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
-import type { Budget } from "../../core/budgets";
 import { canPost, type Role } from "../../core/roles";
-import type { BankRule } from "../../core/bank-rules";
 import { revaluationLines, type Revaluation } from "../../core/fx-revaluation";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
-import { advance, dueRecurring, type RecurringInvoice } from "../../core/recurring";
+import { advance, dueRecurring } from "../../core/recurring";
 import { parseChartCsv } from "../../core/chart-import";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
@@ -34,95 +28,9 @@ import { superGuarantee, superLines } from "../../core/super";
 
 import { acquisitionLines } from "../../core/assets";
 
-import { convertDocument, nextDocNumber, type DocKind, type Document } from "../../core/documents";
-import { blank, type Col } from "./fixtures";
-import { type Locale } from "../../i18n/catalog";
-
-type PanelComponent = ComponentType<any>;
-export interface ScreenPanelsContext {
-  section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
-  currency: CurrencyCode; locale: Locale; documents: Document[];
-  pack: CountryPack; journalDate: CalendarDate; bankLines: BankLine[];
-  bankRules: BankRule[]; items: InventoryItem[]; activity: { at: string; text: string }[];
-  assets: FixedAsset[]; budgets: Budget[]; projects: string[]; role: Role;
-  companyState: { companies: string[]; active: string }; contacts: string[];
-  contactDetails: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
-  setContactDetails: Dispatch<SetStateAction<Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>>>;
-  recurringInvoices: RecurringInvoice[];
-  dispatch: Dispatch<JournalCommand>;
-  focusCell: (r: number, c: Col, allowNewRow?: boolean) => void;
-  setAnnounce: Dispatch<SetStateAction<string>>;
-  record: (text: string) => void;
-  setEntries: Dispatch<SetStateAction<PostedEntry[]>>;
-  setDocuments: Dispatch<SetStateAction<Document[]>>;
-  setContacts: Dispatch<SetStateAction<string[]>>;
-  setAccounts: Dispatch<SetStateAction<Account[]>>;
-  setBankLines: Dispatch<SetStateAction<BankLine[]>>;
-  setBankRules: Dispatch<SetStateAction<BankRule[]>>;
-  setItems: Dispatch<SetStateAction<InventoryItem[]>>;
-  setAssets: Dispatch<SetStateAction<FixedAsset[]>>;
-  setBudgets: Dispatch<SetStateAction<Budget[]>>;
-  setProjects: Dispatch<SetStateAction<string[]>>;
-  setRecurringInvoices: Dispatch<SetStateAction<RecurringInvoice[]>>;
-  setRole: Dispatch<SetStateAction<Role>>;
-  setStatus: Dispatch<SetStateAction<EntryStatus>>;
-  setDraftId: Dispatch<SetStateAction<string>>;
-  setReversesSeq: Dispatch<SetStateAction<number | null>>;
-  setJournalDate: Dispatch<SetStateAction<CalendarDate>>;
-  lockDate: string | null;
-  setLockDate: Dispatch<SetStateAction<string | null>>;
-  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string, docDate?: string) => void;
-  postDocument: (doc: Document) => void;
-  payDocument: (doc: Document, amountText: string, payRate?: string) => void;
-  exportEncryptedBooks: (passphrase: string) => Promise<void>;
-  importEncryptedBooks: (file: File, passphrase: string) => Promise<void>;
-  pushEncryptedRelay: (server: string, token: string, passphrase: string) => Promise<void>;
-  pullEncryptedRelay: (server: string, token: string, passphrase: string) => Promise<void>;
-  AssetsPanel: PanelComponent;
-  BankPanel: PanelComponent;
-  BudgetsPanel: PanelComponent;
-  ProjectsPanel: PanelComponent;
-  RolesPanel: PanelComponent;
-  WorkflowPanel: PanelComponent;
-  ClosablePanel: PanelComponent;
-  SyncPanel: PanelComponent;
-  AuditExportPanel: PanelComponent;
-  BankRulesPanel: PanelComponent;
-  FxRevaluationPanel: PanelComponent;
-  CashflowPanel: PanelComponent;
-  ImportJournalPanel: PanelComponent;
-  CompaniesPanel: PanelComponent;
-  RemindersPanel: PanelComponent;
-  TimesheetPanel: PanelComponent;
-  LoanPanel: PanelComponent;
-  ReportPackPanel: PanelComponent;
-  RecurringPanel: PanelComponent;
-  PaymentLinkPanel: PanelComponent;
-  StatementPanel: PanelComponent;
-  ChartImportPanel: PanelComponent;
-  DemoSeedPanel: PanelComponent;
-  ExpenseClaimsPanel: PanelComponent;
-  MileagePanel: PanelComponent;
-  ReceivingPanel: PanelComponent;
-  PriceListPanel: PanelComponent;
-  BarcodeSearchPanel: PanelComponent;
-  PayslipPanel: PanelComponent;
-  LeavePanel: PanelComponent;
-  SuperPanel: PanelComponent;
-  TaxWorksheetPanel: PanelComponent;
-  UblPanel: PanelComponent;
-  PeppolPanel: PanelComponent;
-  SaftPanel: PanelComponent;
-  ReceiptPanel: PanelComponent;
-  CategorisePanel: PanelComponent;
-  ContactsChart: PanelComponent;
-  Documents: PanelComponent;
-  InventoryPanel: PanelComponent;
-  OpeningBalances: PanelComponent;
-  PayrollPanel: PanelComponent;
-  Reports: PanelComponent;
-  TrialBalance: PanelComponent;
-}
+import { convertDocument, nextDocNumber, type Document } from "../../core/documents";
+import { blank } from "./fixtures";
+import type { ScreenPanelsContext } from "./screen-panels-context";
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
   const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance } = ctx;
   const postEntry: typeof postEntryCore = async (...args) => {
