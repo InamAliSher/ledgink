@@ -74,14 +74,15 @@ export function parseOfx(text: string, currency: CurrencyCode, newId: () => stri
   blocks.forEach((block, i) => {
     const amountRaw = tag(block, "TRNAMT");
     const dateRaw = tag(block, "DTPOSTED").replace(/\D/g, "").slice(0, 8);
-    const description = tag(block, "NAME") || tag(block, "MEMO") || "Bank entry";
+    const name = tag(block, "NAME"); const memo = tag(block, "MEMO");
+    const description = [name, memo].filter(Boolean).join(" — ") || "Bank entry";
     const parsed = parseMoney(amountRaw, currency);
     if (!parsed.ok || dateRaw.length !== 8) {
       errors.push(`Transaction ${i + 1}: unreadable amount or date`);
       return;
     }
     lines.push({
-      id: newId(),
+      id: tag(block, "FITID") || newId(),
       date: `${dateRaw.slice(0, 4)}-${dateRaw.slice(4, 6)}-${dateRaw.slice(6, 8)}`,
       description,
       amountMinor: parsed.amountMinor,
