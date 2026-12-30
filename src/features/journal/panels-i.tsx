@@ -94,17 +94,20 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </ul>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Recent activity</h2>
-        <ul className="mt-1 divide-y divide-hairline text-sm">
+        <PageHeader title="Recent activity" />
+        <table className="mt-1 w-full text-sm">
+          <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">Entry</th><th scope="col" className="py-1 pe-3 font-medium">Date</th><th scope="col" className="py-1 pe-3 font-medium">Description</th><th scope="col" className="py-1 text-end font-medium">Amount</th></tr></thead>
+          <tbody className="divide-y divide-hairline">
           {entries.slice(-5).reverse().map((e) => (
-            <li key={e.seq} className="flex gap-3 py-2">
-              <span className="shrink-0 text-ink-muted">#{e.seq}</span>
-              <span className="shrink-0 whitespace-nowrap">{e.date}</span>
-              <span className="min-w-0 flex-1 truncate" title={e.lines[0]?.description || e.lines[0]?.account}>{e.lines[0]?.description || e.lines[0]?.account}</span>
-              <span className="money ms-auto">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</span>
-            </li>
+            <tr key={e.seq}>
+              <td className="py-2 pe-3 text-ink-muted">#{e.seq}</td>
+              <td className="whitespace-nowrap py-2 pe-3">{e.date}</td>
+              <td className="max-w-0 truncate py-2 pe-3" title={e.lines[0]?.description || e.lines[0]?.account}>{e.lines[0]?.description || e.lines[0]?.account}</td>
+              <td className="money py-2 text-end">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</td>
+            </tr>
           ))}
-        </ul>
+          </tbody>
+        </table>
       </div>
     </section>
   );
