@@ -231,7 +231,7 @@ export function App() {
       )}
 </main>
         <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
-          {([["dashboard", "Home"], ["journal", "Journal"], ["invoices", "Invoices"], ["bank", "Bank"], ["settings", "Settings"]] as const).map(([id, label]) => {
+          {([["dashboard", locale === "ur-PK" ? "گھر" : "Home"], ["journal", locale === "ur-PK" ? "جرنل" : "Journal"], ["invoices", locale === "ur-PK" ? "انوائس" : "Invoices"], ["bank", locale === "ur-PK" ? "بینک" : "Bank"], ["settings", locale === "ur-PK" ? "ترتیبات" : "Settings"]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (
               <button key={id} aria-current={section === id ? "page" : undefined}
