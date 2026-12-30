@@ -26,6 +26,7 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
           {lines.length ? `${matched} of ${lines.length} matched` : "import CSV, CAMT.053, MT940 or OFX"}
         </span>
       </h2>
+      {lines.length > 0 && <div className="mt-2 h-1.5 overflow-hidden rounded bg-paper" role="progressbar" aria-valuenow={Math.round(matched / lines.length * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Matched percent"><div className="h-full bg-[var(--brass)]" style={{ width: `${matched / lines.length * 100}%` }} /></div>}
       <div className="mt-2 grid gap-4 md:grid-cols-[55%_45%]">
         <div className="flex flex-wrap items-start gap-2">
         <label className="w-full max-w-xl text-xs text-ink-muted">Paste statement (example format shown)
