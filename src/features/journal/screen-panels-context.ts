@@ -23,6 +23,7 @@ import { type DocKind, type Document } from "../../core/documents";
 import { type Col } from "./fixtures";
 import { type Locale } from "../../i18n/catalog";
 
+// Panels have heterogeneous props; per-panel prop types are the tracked fix.
 type PanelComponent = ComponentType<any>;
 export interface ScreenPanelsContext {
   section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
