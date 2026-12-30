@@ -116,9 +116,9 @@ export function App() {
             {([
               [locale === "ur-PK" ? "جائزہ" : "Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
               [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
-              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["bank", "Bank"], ["inventory", "Inventory"]]],
-              [locale === "ur-PK" ? "لوگ اور اثاثے" : "People & assets", [["payroll", "Payroll"], ["assets", "Assets & loans"]]],
-              [locale === "ur-PK" ? "رپورٹس" : "Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice"], ["settings", "Settings & tools"]]],
+              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["bank", "Bank"], ["inventory", "Inventory (starter)"]]],
+              [locale === "ur-PK" ? "لوگ اور اثاثے" : "People & assets", [["payroll", "Payroll (starter)"], ["assets", "Assets & loans"]]],
+              [locale === "ur-PK" ? "رپورٹس" : "Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
                 <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)] md:block">{group}</p>
@@ -165,7 +165,7 @@ export function App() {
                 <Plus aria-hidden size={15} /> {locale === "ur-PK" ? "بنائیں" : "Create"}
               </summary>
               <div className="absolute end-0 z-40 mt-1 flex w-44 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
-                {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["orders", "Quote or order"], ["contacts", "Contact"], ["bank", "Bank import"], ["inventory", "Inventory item"], ["payroll", "Payroll"], ["assets", "Asset or loan"]] as const).map(([id, label]) => (
+                {([["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["orders", "Quote or order"], ["contacts", "Contact"], ["bank", "Bank import"], ["inventory", "Inventory item"], ["payroll", "Payroll (starter)"], ["assets", "Asset or loan"]] as const).map(([id, label]) => (
                   <button key={id} className="rounded px-2 py-1.5 text-start text-sm hover:bg-accent-soft"
                     onClick={(event) => {
                       setRoute("journal"); setSection(id);
