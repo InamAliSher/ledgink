@@ -114,11 +114,11 @@ export function App() {
           <p className="text-xs text-[var(--sidebar-muted)]">{t(locale, "tagline")}</p>
           <nav className="mt-5 hidden text-sm md:block" aria-label="Primary">
             {([
-              [locale === "ur-PK" ? "جائزہ" : "Overview", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
+              [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
+              [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
               [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
-              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["bank", "Bank"], ["inventory", "Inventory (starter)"]]],
-              [locale === "ur-PK" ? "لوگ اور اثاثے" : "People & assets", [["payroll", "Payroll (starter)"], ["assets", "Assets & loans"]]],
-              [locale === "ur-PK" ? "رپورٹس" : "Insight", [["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["settings", "Settings & tools"]]],
+              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory (starter)"]]],
+              [locale === "ur-PK" ? "کھاتے" : "Books", [["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["payroll", "Payroll (starter)"], ["assets", "Assets & loans"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
                 <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)] md:block">{group}</p>
