@@ -140,7 +140,7 @@ export function App() {
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
               <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: "32px" }, { value: "comfortable", label: "40px" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
-              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: "System" }, { value: "reduced", label: "Reduced" }, { value: "full", label: "Full" }]} /></label>
+              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: locale === "ur-PK" ? "کم" : "Reduced" }, { value: "full", label: locale === "ur-PK" ? "مکمل" : "Full" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
               <input type="checkbox" aria-label={t(locale, "privacy")} checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />
