@@ -197,7 +197,7 @@ export function App() {
           onClick={() => setPaletteOpen(false)}>
           <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}>
-            <input autoFocus aria-label="Command search" placeholder="Commands… (Esc closes)"
+            <input autoFocus aria-label="Command search" placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
                 const commands = filterCommands(paletteQuery);
@@ -220,11 +220,11 @@ export function App() {
                 </li>
               ))}
               {filterCommands(paletteQuery).length === 0 && (
-                <li className="px-3 py-2 text-sm text-ink-muted">No command matches.</li>
+                <li className="px-3 py-2 text-sm text-ink-muted">{locale === "ur-PK" ? "کوئی حکم نہیں ملا۔" : "No command matches."}</li>
               )}
             </ul>
             <p className="mt-1 px-3 text-xs text-ink-muted">
-              {filterCommands(paletteQuery).length} commands · arrow keys and Enter, scroll for more
+              {filterCommands(paletteQuery).length} {locale === "ur-PK" ? "احکامات · تیر والی کلیدیں اور Enter" : "commands · arrow keys and Enter, scroll for more"}
             </p>
           </div>
         </div>
