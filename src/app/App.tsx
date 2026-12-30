@@ -71,7 +71,7 @@ export function App() {
     if (id === "urdu") { setLocale((v) => v === "ur-PK" ? "en-AU" : "ur-PK"); return; }
     setRoute("journal");
     const map: Record<string, string> = {
-      dashboard: "dashboard", journal: "journal", orders: "orders",
+      dashboard: "dashboard", journal: "journal", orders: "orders", invoices: "invoices", bank: "bank", tax: "tax",
       contacts: "contacts", bills: "bills", payroll: "payroll",
       assets: "assets", settings: "settings",
       Documents: "invoices", "Bank reconciliation": "bank",
