@@ -1,6 +1,6 @@
 # Third-party notices
 
-Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 120, Apache-2.0 37, MPL-2.0 13, OFL-1.1 4, 0BSD 1, BlueOak-1.0.0 1, BSD-2-Clause 1, BSD-3-Clause 1, ISC 1.
+Ledgink bundles and builds with the packages below, generated from [package-lock.json](package-lock.json). Each keeps its own licence; full licence texts ship in each package. Fonts are OFL-1.1. Summary: MIT 119, Apache-2.0 37, MPL-2.0 13, OFL-1.1 4, 0BSD 1, BlueOak-1.0.0 1, BSD-2-Clause 1, BSD-3-Clause 1, ISC 1.
 
 - @emnapi/core 1.11.3 — MIT
 - @emnapi/runtime 1.11.3 — MIT
@@ -171,7 +171,6 @@ Ledgink bundles and builds with the packages below, generated from [package-lock
 - tinyglobby 0.2.17 — MIT
 - tr46 0.0.3 — MIT
 - tslib 2.9.1 — 0BSD
-- tw-animate-css 1.5.0 — MIT
 - typescript 7.1.2 — Apache-2.0
 - use-sync-external-store 1.7.0 — MIT
 - vite 8.4.5 — MIT
