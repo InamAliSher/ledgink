@@ -69,6 +69,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             : closeReady(closeChecklist(entries, documents, bankLines, pack, today))
               ? "Ready to lock the period."
               : "Clear the open items, then lock the period."}
+          {" "}Lock covers journal postings; module locks for documents and payroll are not live yet.
         </p>
         {!lockDate && (
           <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today))}
