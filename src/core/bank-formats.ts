@@ -27,14 +27,14 @@ export function parseCamt053(text: string, currency: CurrencyCode, newId: () => 
     const amountRaw = tag(entry, "Amt");
     const credit = /<CdtDbtInd>\s*CRDT/i.test(entry);
     const date = (tag(entry, "Dt") || tag(entry, "DtTm")).slice(0, 10);
-    const description = tag(entry, "Ustrd") || tag(entry, "AddtlNtryInf") || "Bank entry";
+    const description = [tag(entry, "Nm"), tag(entry, "Ustrd") || tag(entry, "AddtlNtryInf")].filter(Boolean).join(" — ") || "Bank entry";
     const parsed = parseMoney(amountRaw, currency);
     if (!parsed.ok || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       errors.push(`Entry ${i + 1}: unreadable amount or date`);
       return;
     }
     lines.push({
-      id: newId(), date, description,
+      id: tag(entry, "AcctSvcrRef") || newId(), date, description,
       amountMinor: credit ? parsed.amountMinor : -parsed.amountMinor,
       matchedEntrySeq: null,
     });
