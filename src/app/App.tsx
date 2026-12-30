@@ -4,6 +4,7 @@ import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
 import { t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
+import { sectionTitle } from "../core/section-titles";
 import { filterCommands } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
@@ -25,20 +26,7 @@ export function App() {
   const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
-    const titles: Record<string, string> = locale === "ur-PK" ? {
-      dashboard: "ڈیش بورڈ", journal: "جرنل", invoices: "انوائس",
-      orders: "کوٹ اور آرڈر", contacts: "رابطے", bills: "بل",
-      bank: "بینک", inventory: "انوینٹری", payroll: "پے رول",
-      assets: "اثاثے اور قرضے", reports: "رپورٹس",
-      tax: "ٹیکس", settings: "ترتیبات",
-    } : {
-      dashboard: "Dashboard", journal: "Journal", invoices: "Invoices",
-      orders: "Quotes & orders", contacts: "Contacts", bills: "Bills",
-      bank: "Bank", inventory: "Inventory", payroll: "Payroll",
-      assets: "Assets & loans", reports: "Reports",
-      tax: "Tax & e-invoice", settings: "Settings & tools",
-    };
-    document.title = `Ledgink · ${titles[section] ?? section}`;
+    document.title = `Ledgink · ${sectionTitle(section, locale)}`;
     document.querySelector("details[data-create-menu]")?.removeAttribute("open");
     window.scrollTo({ top: 0 });
   }, [section, locale]);
