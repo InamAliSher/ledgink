@@ -122,7 +122,7 @@ export function App() {
                     className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-[var(--sidebar-active)] font-semibold text-[var(--sidebar-text)]" : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"}`}>
                     {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
                       return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[var(--brass)]" />; })()}
-                    {label}
+                    {locale === "ur-PK" ? sectionTitle(id, locale) : label}
                   </button>
                 ))}
               </div>
