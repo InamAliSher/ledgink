@@ -21,9 +21,17 @@ type Route = "journal" | "playground";
 export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
+  const params = new URLSearchParams(location.search);
+  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
-    const titles: Record<string, string> = {
+    const titles: Record<string, string> = locale === "ur-PK" ? {
+      dashboard: "ڈیش بورڈ", journal: "جرنل", invoices: "انوائس",
+      orders: "کوٹ اور آرڈر", contacts: "رابطے", bills: "بل",
+      bank: "بینک", inventory: "انوینٹری", payroll: "پے رول",
+      assets: "اثاثے اور قرضے", reports: "رپورٹس",
+      tax: "ٹیکس", settings: "ترتیبات",
+    } : {
       dashboard: "Dashboard", journal: "Journal", invoices: "Invoices",
       orders: "Quotes & orders", contacts: "Contacts", bills: "Bills",
       bank: "Bank", inventory: "Inventory", payroll: "Payroll",
@@ -33,20 +41,18 @@ export function App() {
     document.title = `Ledgink · ${titles[section] ?? section}`;
     document.querySelector("details[data-create-menu]")?.removeAttribute("open");
     window.scrollTo({ top: 0 });
-  }, [section]);
+  }, [section, locale]);
   useEffect(() => {
     const onHash = () => setSectionState(location.hash.replace("#/", "") || "dashboard");
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  const params = new URLSearchParams(location.search);
   const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
     const q = params.get("theme");
     if (q === "dark" || q === "light") return q;
     const saved = localStorage.getItem("ledgink.theme");
     return saved === "dark" || saved === "light" || saved === "system" ? saved : "system";
   });
-  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
   const [density, setDensity] = useState<"compact" | "comfortable">("compact");
   const [motion, setMotion] = useState<"system" | "reduced" | "full">("system");
   const [privacy, setPrivacy] = useState(false);
