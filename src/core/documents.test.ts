@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import {
-  convertDocument, docBalance, docPostingLines, docStatus, docTotal, nextDocNumber, previewTotals,
+  AR_ACCOUNT, AP_ACCOUNT, convertDocument, docBalance, docNet, docTax, docPostingLines, docStatus, docTotal, nextDocNumber, previewTotals,
   paymentLines, type Document,
 } from "./documents";
 import { packFor } from "./tax";
@@ -121,5 +121,14 @@ describe("atomic subledger posting", () => {
     expect(document.status).toBe("posted");
     expect(document.entrySeq).toBe(1);
     await expect(postDocumentAtomic([entry], document, packFor("PK"), () => "x", "PKR")).rejects.toThrow();
+  });
+});
+
+describe("doc net and tax", () => {
+  it("net and tax split", () => {
+    expect(docNet(invoice)).toBe(10000000n);
+    expect(docTax(invoice, pack)).toBe(1800000n);
+    expect(AR_ACCOUNT).toContain("1100");
+    expect(AP_ACCOUNT).toContain("2000");
   });
 });
