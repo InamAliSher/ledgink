@@ -9,8 +9,8 @@ describe("PWA shell", () => {
 });
 import ctx from "../features/journal/screen-panels-context.ts?raw";
 describe("typed panels guard", () => {
-  it("only one explicit any remains", () => {
-    expect((ctx.match(/ComponentType<any>/g) ?? []).length).toBe(1);
+  it("no explicit any remains", () => {
+    expect((ctx.match(/ComponentType<any>/g) ?? []).length).toBe(0);
   });
 });
 import journal from "../features/journal/JournalScreen.tsx?raw";
