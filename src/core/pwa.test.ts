@@ -7,3 +7,9 @@ describe("PWA shell", () => {
     expect(sw).toContain('event.request.mode === "navigate"');
   });
 });
+import ctx from "../features/journal/screen-panels-context.ts?raw";
+describe("typed panels guard", () => {
+  it("only one explicit any remains", () => {
+    expect((ctx.match(/ComponentType<any>/g) ?? []).length).toBe(1);
+  });
+});
