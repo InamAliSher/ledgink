@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-const CACHE = "ledgink-shell-v3";
+const CACHE = "ledgink-shell-v4";
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest"])));
