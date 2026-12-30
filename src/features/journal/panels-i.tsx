@@ -67,7 +67,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </div>
         {cashMovement(entries).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">No bank movement posted yet.</p>
-          : <div className="mt-3 flex h-24 items-end gap-2" role="img" aria-label="Cash movement chart">
+          : <div className="mt-3 flex h-28 items-end gap-2 border-b border-hairline" role="img" aria-label="Cash movement chart, signed amounts, zero line at base">
               {cashMovement(entries).map((move) => (
                 <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                   <div title={`#${move.seq} ${move.date} ${money(move.amountMinor)}`}
@@ -75,6 +75,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
                     style={{ height: `${move.heightPercent * 0.82}%`, minHeight: "8px",
                       background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
                   <span className="text-[10px] text-ink-muted">#{move.seq} · {move.date.slice(5)}</span>
+                  <span className="money text-[10px] text-ink-muted">{money(move.amountMinor)}</span>
                 </div>
               ))}
             </div>}
