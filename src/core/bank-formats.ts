@@ -54,12 +54,12 @@ export function parseMt940(text: string, currency: CurrencyCode, newId: () => st
     const amountRaw = m[3] ?? "";
     const date = `20${yymmdd.slice(0, 2)}-${yymmdd.slice(2, 4)}-${yymmdd.slice(4, 6)}`;
     const descMatch = block.match(/:86:([^\r\n]*(?:\r?\n(?!:)[^\r\n]*)*)/);
-    const description = (descMatch?.[1] ?? "Bank entry").replace(/\s+/g, " ").trim();
+    const description = (descMatch?.[1] ?? "Bank entry").replace(/\?\d{2}/g, " ").replace(/\s+/g, " ").trim() || "Bank entry";
     const parsed = parseMoney((amountRaw ?? "").replace(",", "."), currency);
     if (!parsed.ok) { errors.push(`Line ${i + 1}: unreadable amount`); return; }
     const credit = mark === "C" || mark === "RD";
     lines.push({
-      id: newId(), date, description,
+      id: block.match(/\/\/([^\r\n]+)/)?.[1]?.trim() || newId(), date, description,
       amountMinor: credit ? parsed.amountMinor : -parsed.amountMinor,
       matchedEntrySeq: null,
     });
