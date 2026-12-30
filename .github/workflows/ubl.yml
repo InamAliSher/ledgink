@@ -1,0 +1,22 @@
+name: UBL check
+on:
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ubl
+  cancel-in-progress: true
+jobs:
+  ubl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run src/core/ubl.test.ts src/core/en16931.test.ts 2>/dev/null || npx vitest run -t "UBL|EN 16931|en16931"
