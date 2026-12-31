@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+export { Reports } from "./panels-m";
+export { TrialBalance } from "./panels-an";
+export { AssetsPanel } from "./panels-ao";
+export { BudgetsPanel } from "./panels-ai";
+export { ProjectsPanel } from "./panels-ac";
+export { AuditExportPanel } from "./panels-p";
+export { CashflowPanel } from "./panels-ak";
+export { LoanPanel } from "./panels-ar";
+export { ReportPackPanel } from "./panels-al";
+export { FxRevaluationPanel } from "./panels-aq";
+export { InventoryPanel } from "./panels-j";
+export { PayrollPanel } from "./panels-c";
+export { TimesheetPanel } from "./panels-e";
+export { PayslipPanel } from "./panels-ap";
+export { LeavePanel } from "./panels-ag";
+export { SuperPanel } from "./panels-v";
+export { MileagePanel } from "./panels-af";
+export { ExpenseClaimsPanel } from "./panels-am";
+export { TaxWorksheetPanel } from "./panels-u";
+export { UblPanel } from "./panels-n";
+export { PeppolPanel } from "./panels-h";
+export { SaftPanel } from "./panels-aj";
