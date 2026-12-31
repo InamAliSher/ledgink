@@ -1,0 +1,272 @@
+// SPDX-License-Identifier: Apache-2.0
+
+
+import { parseMoney } from "../../core/money";
+import { uuidv7 } from "../../core/id";
+import { postEntry as postEntryCore } from "../../core/ledger";
+
+
+import { type InventoryItem } from "../../core/inventory";
+import { parsePayrollCsv, payrollLines } from "../../core/payroll";
+import { revaluationLines, type Revaluation } from "../../core/fx-revaluation";
+import { parseChartCsv } from "../../core/chart-import";
+import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
+import { mileageAmountMinor, mileageLines } from "../../core/mileage";
+import { receivingLines } from "../../core/receiving";
+import { makePayslip } from "../../core/payslip";
+import { superGuarantee, superLines } from "../../core/super";
+
+
+import { convertDocument, type Document } from "../../core/documents";
+import type { ScreenPanelsContext } from "./screen-panels-context";
+export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
+  const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
+  return (<>
+      {(section === "payroll") && (
+      <ExpenseClaimsPanel chart={accounts}
+        onClaim={(employee: string, description: string, amount: string, account: string) => {
+          const parsed = parseMoney(amount, currency);
+          try {
+            if (!parsed.ok) throw new Error("Claim amount invalid");
+            const lines = expenseClaimLines(employee, description, parsed.amountMinor, account, uuidv7);
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `claim-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency, lines })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Expense claim posted for ${employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Claim refused"); }
+        }}
+        onReimburse={(employee: string, amount: string) => {
+          const parsed = parseMoney(amount, currency);
+          if (!parsed.ok || parsed.amountMinor <= 0n || !employee.trim()) {
+            setAnnounce("Reimbursement needs employee and positive amount"); return;
+          }
+          void postEntry(entries, { id: uuidv7(), idempotencyKey: `reimburse-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: reimbursementLines(employee, parsed.amountMinor, uuidv7) })
+            .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+              setAnnounce(`Reimbursed ${employee}, entry #${entry.seq}`); })
+            .catch((err: Error) => setAnnounce(err.message));
+        }} />
+      )}
+      {(section === "payroll") && (
+      <MileagePanel onPost={(employee: string, trip: string, km: string, rate: string) => {
+          const parsedRate = parseMoney(rate, currency);
+          try {
+            if (!parsedRate.ok || !employee.trim()) throw new Error("Mileage needs employee, km and rate");
+            const amount = mileageAmountMinor(km, parsedRate.amountMinor);
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `mileage-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency,
+              lines: mileageLines(employee, trip, km, amount, uuidv7) })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Mileage posted for ${employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Mileage refused"); }
+        }} />
+      )}
+      {(section === "orders") && (
+      <ReceivingPanel documents={documents} pack={pack} currency={currency} locale={locale}
+        onReceive={(doc: Document) => {
+          void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: receivingLines(doc, pack, uuidv7) })
+            .then(({ entry }) => {
+              setEntries((prev) => [...prev, entry]);
+              setDocuments((prev) => {
+                const bill = convertDocument(doc, prev, uuidv7(), journalDate.toString(), journalDate.add({ days: 30 }).toString());
+                return [...prev.filter((d) => d.id !== doc.id), bill];
+              });
+              setAnnounce(`Goods received for ${doc.number}, entry #${entry.seq}, bill draft created`);
+              record(`Received ${doc.number}, entry #${entry.seq}`);
+            }).catch((err: Error) => setAnnounce(err.message));
+        }} />
+      )}
+      {(section === "inventory") && (
+      <PriceListPanel items={items} currency={currency} locale={locale}
+        onSetPrice={(item: InventoryItem, price: string) => {
+          const parsed = parseMoney(price, currency);
+          if (!parsed.ok || parsed.amountMinor <= 0n) { setAnnounce("Sale price must be positive"); return; }
+          setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, salePriceMinor: parsed.amountMinor } : i));
+          setAnnounce(`Price set for ${item.sku}`);
+        }}
+        onInvoice={(item: InventoryItem) => {
+          if (!item.salePriceMinor) return;
+          createDocument("invoice", "Walk-in customer",
+            [{ description: `${item.sku} ${item.name}`,
+               amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
+        }} />
+      )}
+      {(section === "inventory") && (
+      <BarcodeSearchPanel items={items} currency={currency} locale={locale}
+        onInvoice={(item: InventoryItem) => {
+          if (!item.salePriceMinor) return;
+          createDocument("invoice", "Walk-in customer",
+            [{ description: `${item.sku} ${item.name}`,
+               amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
+        }} />
+      )}
+      {(section === "payroll") && (
+      <PayslipPanel currency={currency} locale={locale}
+        onPost={(employee: string, gross: string, tax: string, superAmt: string) => {
+          const g = parseMoney(gross, currency); const t = parseMoney(tax || "0", currency);
+          const sup = parseMoney(superAmt || "0", currency);
+          try {
+            if (!g.ok || !t.ok || !sup.ok) throw new Error("Payslip amounts invalid");
+            const slip = makePayslip(employee, g.amountMinor, t.amountMinor, sup.amountMinor);
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `payslip-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency,
+              lines: payrollLines([{ employee: slip.employee, grossMinor: slip.grossMinor,
+                taxMinor: slip.taxMinor, superMinor: slip.superMinor, netMinor: slip.netMinor }], uuidv7) })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Payroll posted for ${slip.employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Payslip refused"); }
+        }} />
+      )}
+      {(section === "payroll") && (
+      <LeavePanel />
+      )}
+      {(section === "payroll") && (
+      <SuperPanel currency={currency} locale={locale} country={pack.country}
+        onPost={(employee: string, earnings: string, rate: string) => {
+          const parsed = parseMoney(earnings, currency);
+          try {
+            if (!parsed.ok || !employee.trim()) throw new Error("Super needs employee and earnings");
+            const amount = superGuarantee(parsed.amountMinor, Number(rate));
+            void postEntry(entries, { id: uuidv7(), idempotencyKey: `super-${Date.now()}`,
+              date: journalDate.toString(), lockDate, currency,
+              lines: superLines(employee, amount, uuidv7) })
+              .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
+                setAnnounce(`Super payable posted for ${employee}, entry #${entry.seq}`); })
+              .catch((err: Error) => setAnnounce(err.message));
+          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Super refused"); }
+        }} />
+      )}
+      {(section === "tax" && pack.country === "AU") && (
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="BAS worksheet (AU)" codes={["GST", "GST-INC", "FRE", "EXP"]}
+        note="Starter worksheet from GST-coded posted lines. G1 is net sales here, add GST for the inclusive label. Not lodgement advice."
+        labels={{ sales: "G1 Total sales (net)", purchases: "G11 Non-capital purchases (net)",
+          output: "1A GST on sales", input: "1B GST on purchases", net: "Net GST payable / (refund)" }} />
+      )}
+      {(section === "tax" && pack.country === "GB") && (
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="VAT return boxes (UK)" codes={["VAT20", "VAT5", "ZERO", "EXEMPT", "RC"]}
+        note="Starter boxes from VAT-coded posted lines. Box 6 and 7 are net values here. Not filing advice."
+        labels={{ sales: "Box 6 Total sales (net)", purchases: "Box 7 Total purchases (net)",
+          output: "Box 1 VAT due on sales", input: "Box 4 VAT reclaimed", net: "Box 5 Net VAT payable / (reclaim)" }} />
+      )}
+      {(section === "tax" && pack.country === "NZ") && (
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="GST return summary (NZ)" codes={["GST15", "GST15-INC", "ZERO", "EXEMPT"]}
+        note="Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice."
+        labels={{ sales: "Total sales (net)", purchases: "Total purchases (net)",
+          output: "GST collected", input: "GST credits", net: "Net GST payable / (refund)" }} />
+      )}
+      {(section === "tax" && pack.country === "PK") && (
+      <TaxWorksheetPanel entries={entries} currency={currency} locale={locale}
+        title="FBR sales tax summary (PK)" codes={["GST18", "GST18-INC", "ZERO", "EXEMPT"]}
+        note="Starter summary from sales-tax-coded posted lines for the FBR monthly return working papers. Annexure detail and filing stay with you or your tax adviser."
+        labels={{ sales: "Taxable sales (net)", purchases: "Taxable purchases (net)",
+          output: "Output sales tax", input: "Input sales tax", net: "Net sales tax payable / (adjustable)" }} />
+      )}
+      {(section === "tax") && (
+      <UblPanel documents={documents} pack={pack} currency={currency} />
+      )}
+      {(section === "tax") && (
+      <PeppolPanel documents={documents} />
+      )}
+      {(section === "tax") && (
+      <SaftPanel accounts={accounts} entries={entries} currency={currency} />
+      )}
+      {(section === "tax") && (
+      <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
+        onPost={(rows: Revaluation[], rate: string) => {
+          if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
+          void postEntry(entries, {
+            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
+            date: journalDate.toString(), lockDate, currency,
+            lines: revaluationLines(rows, rate, uuidv7),
+          }).then(({ entry }) => {
+            setEntries((prev) => [...prev, entry]);
+            setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
+            record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
+          }).catch((err: Error) => setAnnounce(err.message));
+        }} />
+      )}
+      {(section === "bills") && (
+      <ReceiptPanel onDraft={(vendor: string, total: string, date: string) => {
+          createDocument("bill", vendor,
+            [{ description: "Receipt", amount: total, taxCode: "" }], "", "", date || undefined);
+        }} />
+      )}
+      {(section === "bank") && (
+      <CategorisePanel entries={entries} />
+      )}
+      {(section === "payroll") && (
+      <PayrollPanel currency={currency} locale={locale} country={pack.country} onImport={(text: string, period: string) => {
+        const { rows, errors } = parsePayrollCsv(text, currency);
+        if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
+        void postEntry(entries, {
+          id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
+          date: journalDate.toString(), lockDate, currency,
+          lines: payrollLines(rows, uuidv7, pack.country),
+        }).then(({ entry }) => {
+          setEntries((prev) => [...prev, entry]);
+          setAnnounce(`Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
+          record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
+        }).catch((err: Error) => setAnnounce(err.message));
+      }} />
+      )}
+      {(section === "settings") && (
+      <OpeningBalances chart={accounts} onPost={(rows: { account: string; amount: string }[]) => {
+        const parsed = rows.filter((r) => r.account && r.amount.trim())
+          .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
+        if (!parsed.length || parsed.some((r) => !r.parsed.ok)) {
+          setAnnounce("Opening balances need an account and a valid amount on every row");
+          return;
+        }
+        const lines = parsed.map((r) => ({
+          id: uuidv7(), account: r.account, description: "Opening balance",
+          amountMinor: r.parsed.ok ? r.parsed.amountMinor : 0n,
+        }));
+        const difference = -lines.reduce((n, l) => n + l.amountMinor, 0n);
+        if (difference !== 0n) {
+          lines.push({ id: uuidv7(), account: "3100 Retained earnings",
+            description: "Opening balance difference", amountMinor: difference });
+        }
+        void postEntry(entries, {
+          id: uuidv7(), idempotencyKey: `opening-${Date.now()}`,
+          date: journalDate.toString(), lockDate, currency, lines,
+        }).then(({ entry }) => {
+          setEntries((prev) => [...prev, entry]);
+          setAnnounce(`Opening balances posted as entry #${entry.seq}`); record(`Opening balances posted as entry #${entry.seq}`);
+        }).catch((err: Error) => setAnnounce(err.message));
+      }} />
+      )}
+      {(section === "contacts") && (
+      <ContactsChart contacts={contacts} contactDetails={contactDetails} onContactDetail={(name: string, field: string, value: string) => setContactDetails((prev) => ({ ...prev, [name]: { ...prev[name], [field]: value } }))} documents={documents} pack={pack}
+        currency={currency} locale={locale} chart={accounts}
+        onAddContact={(name: string) => {
+          const trimmed = name.trim();
+          if (!trimmed) { setAnnounce("Contact name required"); return; }
+          setContacts((prev) => prev.includes(trimmed) ? prev : [...prev, trimmed]);
+        }}
+        onAddAccount={(code: string, name: string, role: string) => {
+          if (!/^\d+$/.test(code.trim()) || !name.trim()) { setAnnounce("Account needs a numeric code and a name"); return; }
+          if (accounts.some((a) => a.code === code.trim())) { setAnnounce(`Account ${code.trim()} already exists`); return; }
+          setAccounts((prev) => [...prev, { code: code.trim(), name: name.trim(), role }]);
+          setAnnounce(`Account ${code.trim()} ${name.trim()} added`);
+        }}
+        onToggleArchive={(code: string) => setAccounts((prev) => prev.map((a) =>
+          a.code === code ? { ...a, archived: !a.archived } : a))} />
+      )}
+      {(section === "contacts") && (
+      <ChartImportPanel onImport={(text: string) => {
+          const { accounts: added, errors } = parseChartCsv(text, accounts);
+          if (added.length) setAccounts((prev) => [...prev, ...added]);
+          setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
+        }} />
+      )}
+  </>);
+}
