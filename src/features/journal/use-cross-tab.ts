@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+import { useEffect, useRef } from "react";
+import { deserializeState, stateFingerprint, type SavedState } from "../../core/storage";
+import { uuidv7 } from "../../core/id";
+export function useCrossTab(opts: {
+  savedAt: string; savedSavedAt: string; storageKey: string; company: string;
+  applyRestored: (restored: SavedState, message: string) => void;
+}) {
+  const tabIdRef = useRef(uuidv7());
+  const externalFingerprintRef = useRef("");
+  const lastSavedAtRef = useRef(opts.savedSavedAt);
+  useEffect(() => { lastSavedAtRef.current = opts.savedAt; }, [opts.savedAt]);
+  useEffect(() => {
+    const applyExternal = (json: string | null) => {
+      if (!json) return;
+      const restored = deserializeState(json);
+      if (!restored || restored.savedAt <= lastSavedAtRef.current) return;
+      externalFingerprintRef.current = stateFingerprint(json);
+      opts.applyRestored(restored, "Updated from another tab");
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === opts.storageKey) applyExternal(event.newValue);
+    };
+    window.addEventListener("storage", onStorage);
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel("ledgink-state");
+      channel.onmessage = (event: MessageEvent) => {
+        const data = event.data as { company?: string; tabId?: string };
+        if (data.company !== opts.company || data.tabId === tabIdRef.current) return;
+        try { applyExternal(localStorage.getItem(opts.storageKey)); } catch { /* ignore */ }
+      };
+    } catch { channel = null; }
+    return () => { window.removeEventListener("storage", onStorage); channel?.close(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return { tabIdRef, externalFingerprintRef };
+}

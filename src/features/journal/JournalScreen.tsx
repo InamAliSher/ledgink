@@ -21,6 +21,7 @@ import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internat
 import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
+import { useCrossTab } from "./use-cross-tab";
 import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
 
@@ -175,33 +176,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     return () => { cancelled = true; };
   }, []);
 
-  const tabIdRef = useRef(uuidv7());
-  const externalFingerprintRef = useRef("");
-  const lastSavedAtRef = useRef(saved?.savedAt ?? "");
-  useEffect(() => { lastSavedAtRef.current = savedAt; }, [savedAt]);
-  useEffect(() => {
-    const applyExternal = (json: string | null) => {
-      if (!json) return;
-      const restored = deserializeState(json);
-      if (!restored || restored.savedAt <= lastSavedAtRef.current) return;
-      externalFingerprintRef.current = stateFingerprint(json);
-      applyRestored(restored, "Updated from another tab");
-    };
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === storageKey) applyExternal(event.newValue);
-    };
-    window.addEventListener("storage", onStorage);
-    let channel: BroadcastChannel | null = null;
-    try {
-      channel = new BroadcastChannel("ledgink-state");
-      channel.onmessage = (event: MessageEvent) => {
-        const data = event.data as { company?: string; tabId?: string };
-        if (data.company !== companyState.active || data.tabId === tabIdRef.current) return;
-        try { applyExternal(localStorage.getItem(storageKey)); } catch { /* ignore */ }
-      };
-    } catch { channel = null; }
-    return () => { window.removeEventListener("storage", onStorage); channel?.close(); };
-  }, []);
+  const { tabIdRef, externalFingerprintRef } = useCrossTab({ savedAt, savedSavedAt: saved?.savedAt ?? "", storageKey, company: companyState.active, applyRestored });
 
   // Autosave: every change lands in local storage, debounced. Queued
   // restores as draft, never as posted.
@@ -799,9 +774,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </button>
         <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent disabled:opacity-40"
           onClick={post} title={problems.length ? problems.join("; ") : "Post this journal"}>
-          {status === "queued" ? "Queued…" : "Post entry"}
+          {status === "queued" ? (rtl ? "قطار میں…" : "Queued…") : rtl ? "اندراج پوسٹ کریں" : "Post entry"}
         </button>
-        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={newEntry}>New entry</button>
+        <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={newEntry}>{rtl ? "نیا اندراج" : "New entry"}</button>
         {status === "posted" && currentEntry && (
           <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => reverseEntry(currentEntry)}>
             Reverse #{currentEntry.seq}
