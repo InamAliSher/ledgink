@@ -194,7 +194,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   };
 
   const createDocument = (kind: DocKind, contact: string,
-    rawLines: { description: string; amount: string; taxCode: string }[],
+    rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined }[],
     docCurrency: string, rate: string, docDate?: string) => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
@@ -213,7 +213,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       contact: contact.trim(), date: start.toString(), dueDate: due,
       lines: parsedLines.map((l) => ({
         description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
-        account: kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent",
+        account: l.account || (kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent"),
         amountMinor: l.parsed.ok ? l.parsed.amountMinor : 0n,
         taxCode: l.taxCode || undefined,
       })),
@@ -574,9 +574,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   return (
     <section aria-label={section === "journal" ? t(locale, "journalEntry") : section} className={`app-screen screen-${section} mx-auto max-w-7xl p-3 sm:p-6`}>
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-end gap-2 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : ({ orders: "Quotes & orders", assets: "Assets & loans", tax: "Tax & e-invoice", settings: "Settings & tools" } as Record<string, string>)[section] ?? section.charAt(0).toUpperCase() + section.slice(1)}</h1>
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{section === "journal" ? t(locale, "journalEntry") : ({ orders: "Quotes & orders", assets: "Assets & loans", tax: "Tax & e-invoice", settings: "Settings & tools" } as Record<string, string>)[section] ?? section.charAt(0).toUpperCase() + section.slice(1)}</h1>
           <p className="text-sm text-ink-muted">{section === "journal"
             ? rtl
               ? `${status === "draft" ? "مسودہ" : status === "queued" ? "مقامی قطار میں · ابھی پوسٹ نہیں" : `پوسٹ شدہ${currentEntry ? ` #${currentEntry.seq}` : ""} · صرف پڑھنے کے لیے`} · صرف مقامی · سرور سے تصدیق نہیں${reversesSeq ? ` · الٹ #${reversesSeq}` : ""} · ${mode === "edit" ? "ترمیم" : "نیویگیشن"} قطار ${focus.r + 1}`
@@ -604,10 +604,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${lockDate} تک بند` : `Period locked to ${lockDate}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
         <label className="text-xs text-ink-muted">
-          <AriaSelect label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
+          <AriaSelect hideLabelMobile label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
         <label className="text-xs text-ink-muted">
-          <AriaSelect label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
+          <AriaSelect hideLabelMobile label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
         </label>
       </div>
 
@@ -617,14 +617,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
       <p aria-live="polite" className="sr-only">{announce}</p>
       {section === "journal" && (<>
-      <div className="mt-4 flex flex-wrap gap-2 text-sm">
+      <div className="mt-2 flex flex-wrap gap-2 text-sm sm:mt-4">
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { dispatch({ type: "addLine", line: blank(), afterId: lines[focus.r]?.id }); focusCell(focus.r + 1, 0, true); }}>
-          {rtl ? "لائن شامل کریں" : "Add line"} <kbd className="text-xs text-ink-muted">Alt+Enter</kbd>
+          {rtl ? "لائن شامل کریں" : "Add line"} <kbd className="hidden text-xs text-ink-muted sm:inline">Alt+Enter</kbd>
         </button>
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={addTaxLines}>
-          {rtl ? "ٹیکس لائنیں شامل کریں" : "Add tax lines"} <kbd className="text-xs text-ink-muted">Alt+T</kbd>
+          {rtl ? "ٹیکس لائنیں شامل کریں" : "Add tax lines"} <kbd className="hidden text-xs text-ink-muted sm:inline">Alt+T</kbd>
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
           {rtl ? "شارٹ کٹ" : "Shortcuts"} <kbd className="text-xs text-ink-muted">?</kbd>
