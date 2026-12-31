@@ -19,6 +19,7 @@ import { idbLoad, idbSave } from "../../core/idb";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { panelsOrEmpty, usePanels } from "./use-panels";
+import { useSaved } from "./use-saved";
 import { matchBankLines, type BankLine } from "../../core/bank";
 
 import { closingLines } from "../../core/reports";
@@ -35,7 +36,7 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { fxPaymentLines } from "../../core/fx";
 
-import { idbKeyFor, loadCompanies, storageKeyFor } from "../../core/companies";
+import { idbKeyFor } from "../../core/companies";
 import { docBalance, docPostingLines, nextDocNumber, paymentLines, type DocKind, type Document } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
@@ -45,14 +46,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const EmptyPanel = () => <Skeleton />;
   const { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = panelsOrEmpty(panelsModule, EmptyPanel);
   const rtl = locale === "ur-PK";
-  const [companyState] = useState(loadCompanies);
-  const storageKey = storageKeyFor(companyState.active);
-  const [saved] = useState(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      return raw ? deserializeState(raw) : null;
-    } catch { return null; }
-  });
+  const { companyState, storageKey, saved } = useSaved();
   const [state, dispatch] = useReducer(journalReducer, undefined,
     () => initialJournal(saved?.lines.length ? saved.lines : seed));
   const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
