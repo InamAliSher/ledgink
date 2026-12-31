@@ -223,7 +223,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     };
     setDocuments((prev) => [...prev, doc]);
     setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
-    setAnnounce(`${doc.number} created as draft`);
+    setAnnounce(rtl ? `${doc.number} مسودہ بن گیا` : `${doc.number} created as draft`);
   };
 
   const postDocument = (doc: Document) => {
@@ -235,7 +235,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
-      setAnnounce(`${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
+      setAnnounce(rtl ? `${doc.number} اندراج #${entry.seq} کے طور پر پوسٹ ہوا` : `${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
     }).catch((err: Error) => setAnnounce(err.message));
   };
 
@@ -262,7 +262,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, paidMinor: d.paidMinor + amount,
             status: d.paidMinor + amount >= docBalance(d, pack) + d.paidMinor ? "paid" as const : "part-paid" as const } : d));
-      setAnnounce(amount === balance ? `${doc.number} paid in full, entry #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`);
+      setAnnounce(amount === balance ? (rtl ? `${doc.number} مکمل ادا، اندراج #${entry.seq}` : `${doc.number} paid in full, entry #${entry.seq}`) : (rtl ? `${doc.number} جزوی ادائیگی درج، اندراج #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`));
     }).catch((err: Error) => setAnnounce(err.message));
   };
 

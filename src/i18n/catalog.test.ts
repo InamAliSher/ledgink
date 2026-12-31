@@ -30,3 +30,14 @@ describe("panel headings urdu", () => {
     expect(panelHeadings["Bank reconciliation"]).toContain("ملان");
   });
 });
+
+import bankPanel from "../features/journal/panels-k.tsx?raw";
+import documentsPanel from "../features/journal/panels-b.tsx?raw";
+describe("urdu banking and documents surfaces", () => {
+  it("core labels translated, no bare English headings", () => {
+    for (const s of ["بینک ملان", "اسٹیٹمنٹ درآمد کریں", "کوڈ کر کے پوسٹ کریں", "غیر ملا"]) expect(bankPanel).toContain(s);
+    for (const s of ["شامل کریں", "وصولی درج کریں", "کوئی ٹیکس نہیں", "دستاویزات تلاش"]) expect(documentsPanel).toContain(s);
+    expect(bankPanel).not.toContain(">Import statement</button>");
+    expect(documentsPanel).not.toContain(">Record receipt");
+  });
+});
