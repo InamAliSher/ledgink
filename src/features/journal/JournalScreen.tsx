@@ -578,34 +578,36 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{section === "journal" ? t(locale, "journalEntry") : ({ orders: "Quotes & orders", assets: "Assets & loans", tax: "Tax & e-invoice", settings: "Settings & tools" } as Record<string, string>)[section] ?? section.charAt(0).toUpperCase() + section.slice(1)}</h1>
           <p className="text-sm text-ink-muted">{section === "journal"
-            ? `${status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed${reversesSeq ? ` · reverses #${reversesSeq}` : ""} · ${mode === "edit" ? "Editing" : "Navigating"} row ${focus.r + 1}, ${COLS[focus.c]}`
-            : "Local only · your books stay in this browser"}</p>
+            ? rtl
+              ? `${status === "draft" ? "مسودہ" : status === "queued" ? "مقامی قطار میں · ابھی پوسٹ نہیں" : `پوسٹ شدہ${currentEntry ? ` #${currentEntry.seq}` : ""} · صرف پڑھنے کے لیے`} · صرف مقامی · سرور سے تصدیق نہیں${reversesSeq ? ` · الٹ #${reversesSeq}` : ""} · ${mode === "edit" ? "ترمیم" : "نیویگیشن"} قطار ${focus.r + 1}`
+              : `${status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed${reversesSeq ? ` · reverses #${reversesSeq}` : ""} · ${mode === "edit" ? "Editing" : "Navigating"} row ${focus.r + 1}, ${COLS[focus.c]}`
+            : rtl ? "صرف مقامی · آپ کے کھاتے اسی براؤزر میں رہتے ہیں" : "Local only · your books stay in this browser"}</p>
         </div>
-        <DatePicker aria-label="Journal date" className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
-          <Label className="text-xs text-ink-muted">Date</Label>
+        <DatePicker aria-label={rtl ? "جرنل تاریخ" : "Journal date"} className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
+          <Label className="text-xs text-ink-muted">{rtl ? "تاریخ" : "Date"}</Label>
           <div className="flex items-center gap-1 rounded-md border border-hairline bg-paper-raised px-2 py-1">
             <DateInput>{(s) => <DateSegment segment={s} className="px-0.5 tabular-nums outline-none focus:bg-accent-soft" />}</DateInput>
-            <Button className="px-1 text-ink-muted" aria-label="Open calendar">▾</Button>
+            <Button className="px-1 text-ink-muted" aria-label={rtl ? "کیلنڈر کھولیں" : "Open calendar"}>▾</Button>
           </div>
           <Popover className="rounded-lg border border-hairline bg-paper-raised p-3 shadow-lg">
             <Dialog>
               <Calendar>
                 <header className="flex items-center justify-between pb-2">
-                  <Button slot="previous" aria-label="Previous month">‹</Button>
+                  <Button slot="previous" aria-label={rtl ? "پچھلا مہینہ" : "Previous month"}>‹</Button>
                   <Heading className="text-sm font-medium" />
-                  <Button slot="next" aria-label="Next month">›</Button>
+                  <Button slot="next" aria-label={rtl ? "اگلا مہینہ" : "Next month"}>›</Button>
                 </header>
                 <CalendarGrid>{(d) => <CalendarCell date={d} className="size-8 rounded text-center text-sm leading-8 hover:bg-accent-soft data-[selected]:bg-accent data-[selected]:text-on-accent" />}</CalendarGrid>
               </Calendar>
             </Dialog>
           </Popover>
         </DatePicker>
-        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? `Period locked to ${lockDate}` : "Period: open"}</span>
+        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${lockDate} تک بند` : `Period locked to ${lockDate}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
         <label className="text-xs text-ink-muted">
-          <AriaSelect label="Currency" value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
+          <AriaSelect label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
         <label className="text-xs text-ink-muted">
-          <AriaSelect label="Tax pack" value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
+          <AriaSelect label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
         </label>
       </div>
 
@@ -618,34 +620,34 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       <div className="mt-4 flex flex-wrap gap-2 text-sm">
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={() => { dispatch({ type: "addLine", line: blank(), afterId: lines[focus.r]?.id }); focusCell(focus.r + 1, 0, true); }}>
-          Add line <kbd className="text-xs text-ink-muted">Alt+Enter</kbd>
+          {rtl ? "لائن شامل کریں" : "Add line"} <kbd className="text-xs text-ink-muted">Alt+Enter</kbd>
         </button>
         <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
           onClick={addTaxLines}>
-          Add tax lines <kbd className="text-xs text-ink-muted">Alt+T</kbd>
+          {rtl ? "ٹیکس لائنیں شامل کریں" : "Add tax lines"} <kbd className="text-xs text-ink-muted">Alt+T</kbd>
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
-          Shortcuts <kbd className="text-xs text-ink-muted">?</kbd>
+          {rtl ? "شارٹ کٹ" : "Shortcuts"} <kbd className="text-xs text-ink-muted">?</kbd>
         </button>
         <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent disabled:opacity-40"
-          onClick={post} title={problems.length ? problems.join("; ") : "Post this journal"}>
+          onClick={post} title={problems.length ? problems.join("; ") : rtl ? "یہ جرنل پوسٹ کریں" : "Post this journal"}>
           {status === "queued" ? (rtl ? "قطار میں…" : "Queued…") : rtl ? "اندراج پوسٹ کریں" : "Post entry"}
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={newEntry}>{rtl ? "نیا اندراج" : "New entry"}</button>
         {status === "posted" && currentEntry && (
           <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => reverseEntry(currentEntry)}>
-            Reverse #{currentEntry.seq}
+            {rtl ? "الٹ" : "Reverse"} #{currentEntry.seq}
           </button>
         )}
         <details className="relative">
-          <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">More</summary>
+          <summary className="cursor-pointer list-none rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft">{rtl ? "مزید" : "More"}</summary>
           <div className="absolute start-0 z-20 sm:end-0 sm:start-auto mt-1 flex w-52 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
-            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">Backup</p>
-            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>Export backup</button>
-            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={() => void restoreSnapshot()}>Restore hourly snapshot</button>
+            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "بیک اپ" : "Backup"}</p>
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={exportBackup}>{rtl ? "بیک اپ برآمد کریں" : "Export backup"}</button>
+            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft" onClick={() => void restoreSnapshot()}>{rtl ? "فی گھنٹہ اسنیپ شاٹ بحال کریں" : "Restore hourly snapshot"}</button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
-              Import backup
-              <input type="file" accept="application/json" className="sr-only" aria-label="Import backup"
+              {rtl ? "بیک اپ درآمد کریں" : "Import backup"}
+              <input type="file" accept="application/json" className="sr-only" aria-label={rtl ? "بیک اپ درآمد کریں" : "Import backup"}
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; }} />
             </label>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
@@ -660,7 +662,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                   setAnnounce(`Year-end close posted as entry #${entry.seq}. Lock the period to protect it.`); record(`Year-end close posted as entry #${entry.seq}`);
                 }).catch((err: Error) => setAnnounce(err.message));
               }}>
-              Year-end close
+              {rtl ? "سالانہ بندش" : "Year-end close"}
             </button>
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => {
@@ -672,47 +674,47 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 }]);
                 setAnnounce(`Template saved: ${name}`);
               }}>
-              Save as recurring template
+              {rtl ? "دہرایا جانے والا ٹیمپلیٹ محفوظ کریں" : "Save as recurring template"}
             </button>
             <label className="cursor-pointer rounded px-2 py-1 hover:bg-accent-soft">
-              Attach file
-              <input type="file" className="sr-only" aria-label="Attach file" disabled={readOnly}
+              {rtl ? "فائل منسلک کریں" : "Attach file"}
+              <input type="file" className="sr-only" aria-label={rtl ? "فائل منسلک کریں" : "Attach file"} disabled={readOnly}
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.target.value = ""; }} />
             </label>
-            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">Period</p>
+            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "مدت" : "Period"}</p>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); }}>
-              Lock period to journal date
+              {rtl ? "مدت جرنل تاریخ تک بند کریں" : "Lock period to journal date"}
             </button>
             {lockDate && (
               <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
                 onClick={() => { setLockDate(null); setAnnounce("Period unlocked"); }}>
-                Unlock period
+                {rtl ? "مدت کھولیں" : "Unlock period"}
               </button>
             )}
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
-              Load 20-line example journal
+              {rtl ? "20 لائن مثال جرنل لوڈ کریں" : "Load 20-line example journal"}
             </button>
           </div>
         </details>
         <span className="self-center text-xs text-ink-muted" aria-live="polite">
-          {savedAt ? `Saved locally ${new Date(savedAt).toLocaleTimeString(locale)}` : "Local autosave on"}
-          {idbStatus === "saving" ? " · database saving…" : idbStatus === "saved" ? " · database saved" : idbStatus === "fallback" ? " · database unavailable, browser copy stands" : ""}
+          {savedAt ? (rtl ? `مقامی محفوظ ${new Date(savedAt).toLocaleTimeString(locale)}` : `Saved locally ${new Date(savedAt).toLocaleTimeString(locale)}`) : rtl ? "مقامی خودکار محفوظ آن" : "Local autosave on"}
+          {idbStatus === "saving" ? (rtl ? " · ڈیٹا بیس محفوظ ہو رہا ہے…" : " · database saving…") : idbStatus === "saved" ? (rtl ? " · ڈیٹا بیس محفوظ" : " · database saved") : idbStatus === "fallback" ? (rtl ? " · ڈیٹا بیس دستیاب نہیں، براؤزر نقل موجود" : " · database unavailable, browser copy stands") : ""}
         </span>
-        <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error</span>
+        <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">{rtl ? "تیر حرکت · لکھ کر ترمیم · Alt+B توازن · Alt+D نقل · Alt+C کھاتہ بنائیں · Alt+T ٹیکس لائنیں · قطاریں چسپاں کریں · F8 اگلی غلطی" : "Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error"}</span>
       </div>
 
       {entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
         <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
-          {lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
-          Books live only in this browser ({storageKb} KB). Export a backup from More.
+          {rtl ? (lastExportAt ? "آخری بیک اپ برآمد ایک ہفتے سے زیادہ پہلے تھی۔" : "ابھی کوئی بیک اپ برآمد نہیں ہوا۔") : lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
+          {rtl ? `کھاتے صرف اس براؤزر میں ہیں (${storageKb} KB)۔ مزید سے بیک اپ برآمد کریں۔` : `Books live only in this browser (${storageKb} KB). Export a backup from More.`}
         </p>
       )}
 
       {templates.length > 0 && (
-        <div aria-label="Recurring templates" className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-xs text-ink-muted">Templates</span>
+        <div aria-label={rtl ? "دہرائے جانے والے ٹیمپلیٹ" : "Recurring templates"} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-xs text-ink-muted">{rtl ? "ٹیمپلیٹ" : "Templates"}</span>
           {templates.map((t) => (
             <span key={t.id} className="flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5">
               <button className="underline" disabled={readOnly} onClick={() => {
@@ -721,21 +723,21 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 focusCell(0, 0);
               }}>{t.name}</button>
               <button aria-label={`Delete template ${t.name}`} className="text-ink-muted hover:text-proof-bad"
-                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>Remove</button>
+                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
             </span>
           ))}
         </div>
       )}
 
       {attachments.length > 0 && (
-        <ul aria-label="Attachments" className="mt-3 flex flex-wrap gap-2 text-sm">
+        <ul aria-label={rtl ? "منسلکات" : "Attachments"} className="mt-3 flex flex-wrap gap-2 text-sm">
           {attachments.map((a) => (
             <li key={a.id} className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1">
               <a href={a.dataUrl} download={a.name} className="underline">{a.name}</a>
               <span className="text-xs text-ink-muted">{Math.max(1, Math.round(a.size / 1024))} KB</span>
               {!readOnly && (
-                <button aria-label={`Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
-                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>Remove</button>
+                <button aria-label={rtl ? `ہٹائیں ${a.name}` : `Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
+                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
               )}
             </li>
           ))}
@@ -788,7 +790,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </>
         <div role="row" className="journal-head grid min-w-[38rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_4.5rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{t(locale, c.toLowerCase() as MessageKey)}</span>)}
-          <span role="columnheader" aria-label="Row actions" />
+          <span role="columnheader" aria-label={rtl ? "قطار اعمال" : "Row actions"} />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
@@ -857,7 +859,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-ink-muted">Expressions like <code className="font-mono">120*1.1</code> parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.</p>
+      <p className="mt-2 text-xs text-ink-muted">{rtl ? <>اظہار جیسے <code className="font-mono">120*1.1</code> بالکل درست پڑھے جاتے ہیں۔ اضافی درستگی نشان زد ہوتی ہے، کبھی گول نہیں۔ Enter کبھی خاموشی سے پہلی کھاتہ تجویز نہیں چنتا۔</> : <>Expressions like <code className="font-mono">120*1.1</code> parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.</>}</p>
 
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
         statusLabel={t(locale, status === "draft" ? "draftLocal" : status === "queued" ? "queued" : "postedLocal")} />
