@@ -9,19 +9,19 @@ import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../c
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, verifyChain, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
+import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
-import { parseSnapshot, shouldSnapshot } from "../../core/snapshot";
-import { pullRelay, pushRelay } from "../../core/relay";
-import { backupSummary, backupSummaryText, deserializeState, newerSavedState, serializeState, stateFingerprint, type SavedState } from "../../core/storage";
-import { idbLoad, idbSave } from "../../core/idb";
-import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
+import { deserializeState, newerSavedState, serializeState, type SavedState } from "../../core/storage";
+import { idbLoad } from "../../core/idb";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
 import { useCrossTab } from "./use-cross-tab";
+import { useBackupActions } from "./use-backup-actions";
+import { useDemoSeed } from "./use-demo-seed";
+import { useAutosave } from "./use-autosave";
 import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
 
@@ -30,12 +30,11 @@ import { type InventoryItem } from "../../core/inventory";
 
 import { type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
-import { canManage, canPost, type Role } from "../../core/roles";
+import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 
 import { type RecurringInvoice } from "../../core/recurring";
 
-import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines, demoDocuments } from "../../core/demo-seed";
 
 import { fxPaymentLines } from "../../core/fx";
 
@@ -128,33 +127,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce(message);
   };
 
-  const demoSeedStarted = useRef(false);
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const isDemo = location.hostname.endsWith(".pages.dev") || params.get("demo") === "1";
-    if (!isDemo || demoSeedStarted.current) return;
-    if (saved && (saved.entries.length || saved.documents.length)) return;
-    demoSeedStarted.current = true;
-    void (async () => {
-      let current: PostedEntry[] = [];
-      for (const demo of DEMO_ENTRIES) {
-        const { entry } = await postEntry(current, {
-          id: uuidv7(), idempotencyKey: `demo-${demo.description}`,
-          date: journalDate.toString(), lockDate: null, currency,
-          lines: demo.lines.map(([account, amountMinor, taxCode, isTaxLine]) => ({
-            id: uuidv7(), account, description: demo.description, amountMinor, taxCode, isTaxLine,
-          })),
-        });
-        current = [...current, entry];
-      }
-      setEntries(current);
-      setContacts(DEMO_CONTACTS); setContactDetails(DEMO_CONTACT_DETAILS);
-      setItems(DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i })));
-      setBankLines(demoBankLines(journalDate.toString(), uuidv7));
-      setDocuments(demoDocuments(journalDate.toString(), journalDate.add({ days: 21 }).toString(), journalDate.add({ days: 14 }).toString(), uuidv7));
-      setAnnounce("Demo data loaded");
-    })().catch((err: Error) => setAnnounce(err.message));
-  }, []);
+  useDemoSeed({ saved, journalDate, currency, setEntries, setContacts, setContactDetails, setItems, setBankLines, setDocuments, setAnnounce });
 
   useEffect(() => {
     setBankLines((prev) => {
@@ -178,132 +151,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const { tabIdRef, externalFingerprintRef } = useCrossTab({ savedAt, savedSavedAt: saved?.savedAt ?? "", storageKey, company: companyState.active, applyRestored });
 
-  // Autosave: every change lands in local storage, debounced. Queued
-  // restores as draft, never as posted.
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const json = serializeState({
-          lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
-        });
-        if (stateFingerprint(json) === externalFingerprintRef.current) return;
-        localStorage.setItem(storageKey, json);
-        try {
-          const channel = new BroadcastChannel("ledgink-state");
-          channel.postMessage({ company: companyState.active, tabId: tabIdRef.current });
-          channel.close();
-        } catch { /* storage event fallback stands */ }
-        try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch { setAnnounce("Hourly snapshot could not be saved. Export a backup."); }
-        setIdbStatus("saving");
-        void idbSave(json, idbKeyFor(companyState.active))
-          .then(() => setIdbStatus("saved"))
-          .catch(() => setIdbStatus("fallback"));
-        setStorageKb(Math.round(json.length / 1024));
-        setSavedAt(JSON.parse(json).savedAt as string);
-      } catch { setAnnounce("Save failed: storage full or blocked. Export a backup now."); setIdbStatus("fallback"); }
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq]);
+  const currentJson = () => serializeState({
+    lines: state.lines, entries, accounts, recent, country, currency,
+    date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
+  });
+  useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
 
-  const exportBackup = () => {
-    const json = serializeState({
-      lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
-    });
-    const dryRun = deserializeState(json);
-    if (!dryRun || dryRun.entries.length !== entries.length) {
-      setAnnounce("Backup dry-run failed. Nothing was exported.");
-      return;
-    }
-    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ledgink-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    try {
-      const now = new Date().toISOString();
-      localStorage.setItem("ledgink.lastExport", now);
-      setLastExportAt(now);
-    } catch { /* ignore */ }
-    setAnnounce(`Backup exported and dry-run verified: ${backupSummaryText(backupSummary(dryRun))}`);
-  };
-
-  const importBackup = (file: File) => {
-    if (!canManage(role)) { setAnnounce("Only the owner can import a backup."); return; }
-    void file.text().then(async (text) => {
-      const restored = deserializeState(text);
-      if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
-      const chain = await verifyChain(restored.entries);
-      if (!chain.ok) {
-        setAnnounce(`Backup refused: hash chain broken at entry ${chain.brokenAtSeq}`);
-        return;
-      }
-      const summary = backupSummaryText(backupSummary(restored));
-      if (!window.confirm(`Replace current books with this backup?\n${summary}\nHash chain verified.`)) {
-        setAnnounce("Backup import cancelled");
-        return;
-      }
-      applyRestored(restored, `Backup imported: ${summary}`);
-    });
-  };
-  const restoreSnapshot = async () => {
-    if (!canManage(role)) { setAnnounce("Only the owner can restore a snapshot."); return; }
-    const snapshot = parseSnapshot(localStorage.getItem(storageKey + ".snapshot"));
-    if (!snapshot) { setAnnounce("No hourly snapshot on this device yet."); return; }
-    const restored = deserializeState(snapshot.json);
-    if (!restored) { setAnnounce("Hourly snapshot is damaged. Nothing was restored."); return; }
-    const chain = await verifyChain(restored.entries);
-    if (!chain.ok) { setAnnounce(`Snapshot refused: hash chain broken at entry ${chain.brokenAtSeq}`); return; }
-    const summary = backupSummaryText(backupSummary(restored));
-    const when = new Date(snapshot.at).toLocaleString();
-    if (!window.confirm(`Replace current books with the hourly snapshot from ${when}?\n${summary}\nHash chain verified.`)) {
-      setAnnounce("Snapshot restore cancelled"); return;
-    }
-    applyRestored(restored, `Hourly snapshot restored: ${summary}`);
-  };
-  const encryptedEnvelope = async (passphrase: string) => {
-    const json = serializeState({
-      lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
-    });
-    return encryptSyncText(json, passphrase);
-  };
-  const exportEncryptedBooks = async (passphrase: string) => {
-    const envelope = await encryptedEnvelope(passphrase);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ledgink-sync-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setAnnounce("Encrypted sync file downloaded");
-  };
-  const importEncryptedBooks = async (file: File, passphrase: string) => {
-    const envelope = JSON.parse(await file.text()) as SyncEnvelope;
-    await applyEncryptedEnvelope(envelope, passphrase);
-  };
-  const applyEncryptedEnvelope = async (envelope: SyncEnvelope, passphrase: string) => {
-    if (!canManage(role)) throw new Error("Only the owner can import encrypted books.");
-    const restored = deserializeState(await decryptSyncText(envelope, passphrase));
-    if (!restored) throw new Error("That file is not a Ledgink sync file");
-    const chain = await verifyChain(restored.entries);
-    if (!chain.ok) throw new Error(`Sync file refused: hash chain broken at entry ${chain.brokenAtSeq}`);
-    const summary = backupSummaryText(backupSummary(restored));
-    if (!window.confirm(`Replace current books with these encrypted books?\n${summary}\nHash chain verified.`)) {
-      throw new Error("Encrypted import cancelled");
-    }
-    applyRestored(restored, `Encrypted books imported: ${summary}`);
-  };
-
-  const pushEncryptedRelay = async (server: string, token: string, passphrase: string) => {
-    await pushRelay(server, token, await encryptedEnvelope(passphrase));
-    setAnnounce("Encrypted books pushed to relay");
-  };
-  const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
-    await applyEncryptedEnvelope(await pullRelay(server, token), passphrase);
-  };
+  const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
+    useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, applyRestored, setAnnounce, setLastExportAt });
   const readOnly = status !== "draft" || !canPost(role);
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
