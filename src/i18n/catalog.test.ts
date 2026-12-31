@@ -57,3 +57,21 @@ describe("urdu home and reports surfaces", () => {
     expect(reportPackPanel).not.toContain(">Preview pack</button>");
   });
 });
+
+import syncPanel from "../features/settings/SyncPanel.tsx?raw";
+import workflowPanel from "../features/settings/WorkflowPanel.tsx?raw";
+import closablePanel from "../features/settings/ClosablePanel.tsx?raw";
+import rolesPanel from "../features/journal/panels-w.tsx?raw";
+import companiesPanel from "../features/journal/panels-y.tsx?raw";
+describe("urdu settings surface", () => {
+  it("core labels translated, no bare English headings", () => {
+    for (const s of ["خفیہ سنک فائل", "خفیہ کھاتے برآمد کریں", "ریلے پر بھیجیں"]) expect(syncPanel).toContain(s);
+    for (const s of ["منظوریاں اور دستاویز ان باکس", "منظوری کے لیے قطار", "درج شدہ نشان لگائیں"]) expect(workflowPanel).toContain(s);
+    for (const s of ["سیٹ اپ وزرڈ اور ٹولز", "رائے محفوظ کریں"]) expect(closablePanel).toContain(s);
+    expect(rolesPanel).toContain("مقامی کردار");
+    expect(companiesPanel).toContain("کمپنی شامل کریں");
+    expect(syncPanel).not.toContain(">Encrypted sync file</h2>");
+    expect(workflowPanel).not.toContain(">Approvals and document inbox</h2>");
+    expect(closablePanel).not.toContain(">Setup wizard and tools</h2>");
+  });
+});
