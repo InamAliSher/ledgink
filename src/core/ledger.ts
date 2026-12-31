@@ -60,6 +60,9 @@ function canonicalEntry(input: {
     prevHash: input.prevHash,
     lines: input.lines.map((l) => ({
       ...(l.project ? { project: l.project } : {}),
+      ...(l.accountId ? { accountId: l.accountId } : {}),
+      ...(l.foreignMinor !== undefined ? { foreignMinor: l.foreignMinor.toString() } : {}),
+      ...(l.fxRate ? { fxRate: l.fxRate } : {}),
       account: l.account,
       description: l.description,
       amountMinor: l.amountMinor.toString(),
@@ -124,7 +127,7 @@ export async function postEntry(
     currency: input.currency,
     lines: Object.freeze(lines),
     reversesSeq,
-    attachments: Object.freeze([...(input.attachments ?? [])]) as Attachment[],
+    attachments: Object.freeze((input.attachments ?? []).map((a) => Object.freeze({ ...a }))) as Attachment[],
     prevHash,
     hash,
   });
@@ -140,6 +143,10 @@ export function reversalLines(entry: PostedEntry, newId: () => string): JournalL
     amountMinor: -l.amountMinor,
     taxCode: l.taxCode,
     isTaxLine: l.isTaxLine,
+    project: l.project,
+    accountId: l.accountId,
+    foreignMinor: l.foreignMinor === undefined ? undefined : -l.foreignMinor,
+    fxRate: l.fxRate,
   }));
 }
 
@@ -147,7 +154,8 @@ export async function verifyChain(entries: readonly PostedEntry[]): Promise<{
   ok: boolean; brokenAtSeq: number | null;
 }> {
   let prevHash = GENESIS_HASH;
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
+    if (entry.seq !== index + 1) return { ok: false, brokenAtSeq: entry.seq };
     if (entry.prevHash !== prevHash) return { ok: false, brokenAtSeq: entry.seq };
     const hash = await sha256Hex(canonicalEntry({
       id: entry.id, date: entry.date, currency: entry.currency, lines: entry.lines,

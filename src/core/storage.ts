@@ -18,6 +18,9 @@ import { sanitizeModuleLocks, type ModuleLocks } from "./module-locks";
 export interface SavedState {
   v: 1;
   savedAt: string;
+  company?: string | undefined;
+  rev?: number | undefined;
+  writer?: string | undefined;
   lines: JournalLine[];
   entries: PostedEntry[];
   accounts: Account[];
@@ -52,6 +55,9 @@ const lineOut = (l: JournalLine) => ({
   id: l.id, account: l.account, description: l.description,
   amountMinor: l.amountMinor.toString(), taxCode: l.taxCode ?? null,
   isTaxLine: l.isTaxLine ?? false, project: l.project ?? null,
+  accountId: l.accountId ?? null,
+  foreignMinor: l.foreignMinor === undefined ? null : l.foreignMinor.toString(),
+  fxRate: l.fxRate ?? null,
 });
 const lineIn = (raw: unknown): JournalLine => {
   const l = raw as Record<string, unknown>;
@@ -62,6 +68,9 @@ const lineIn = (raw: unknown): JournalLine => {
     taxCode: l.taxCode ? String(l.taxCode) : undefined,
     isTaxLine: l.isTaxLine === true ? true : undefined,
     project: l.project ? String(l.project) : undefined,
+    accountId: l.accountId ? String(l.accountId) : undefined,
+    foreignMinor: l.foreignMinor === null || l.foreignMinor === undefined ? undefined : BigInt(String(l.foreignMinor)),
+    fxRate: l.fxRate ? String(l.fxRate) : undefined,
   };
 };
 
@@ -69,6 +78,9 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
   return JSON.stringify({
     v: 1,
     savedAt: new Date().toISOString(),
+    company: state.company ?? null,
+    rev: state.rev ?? 0,
+    writer: state.writer ?? null,
     lines: state.lines.map(lineOut),
     entries: state.entries.map((e) => ({ ...e, lines: e.lines.map(lineOut) })),
     accounts: state.accounts,
@@ -111,6 +123,9 @@ export function deserializeState(json: string): SavedState | null {
     return {
       v: 1,
       savedAt: String(raw.savedAt ?? ""),
+      company: typeof raw.company === "string" ? raw.company : undefined,
+      rev: typeof raw.rev === "number" ? raw.rev : undefined,
+      writer: typeof raw.writer === "string" ? raw.writer : undefined,
       lines: (raw.lines as unknown[]).map(lineIn),
       entries: (raw.entries as Record<string, unknown>[]).map((e) => ({
         seq: Number(e.seq), id: String(e.id),

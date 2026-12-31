@@ -61,11 +61,22 @@ export function matchBankLines(
   bankLines: readonly BankLine[], entries: readonly PostedEntry[], bankAccount: string,
 ): BankLine[] {
   const used = new Set<number>();
+  const tokens = (text: string) => new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2));
   return bankLines.map((line) => {
     if (line.matchedEntrySeq !== null) { used.add(line.matchedEntrySeq); return line; }
-    const hit = entries.find((entry) =>
-      !used.has(entry.seq) &&
-      entry.lines.some((l) => l.account === bankAccount && l.amountMinor === line.amountMinor));
+    const lineTokens = tokens(line.description);
+    const candidates = entries
+      .filter((entry) => !used.has(entry.seq)
+        && entry.lines.some((l) => l.account === bankAccount && l.amountMinor === line.amountMinor))
+      .map((entry) => {
+        const days = Math.abs((Date.parse(entry.date) - Date.parse(line.date)) / 86400000);
+        const shared = entry.lines.flatMap((l) => [...tokens(l.description)])
+          .filter((w) => lineTokens.has(w)).length;
+        return { entry, days, score: shared * 10 - days };
+      })
+      .filter((c) => c.days <= 7 || c.score > 0)
+      .sort((a, b) => b.score - a.score || a.days - b.days);
+    const hit = candidates[0]?.entry;
     if (!hit) return line;
     used.add(hit.seq);
     return { ...line, matchedEntrySeq: hit.seq };

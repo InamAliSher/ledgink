@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Both sync paths: encrypted file first, self-hosted relay optional.
 // Relay and file carry ciphertext only; passphrase never leaves device.
-export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string }
+export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string; company?: string | undefined }
 export interface SyncEnvelope { v: 1; salt: string; iv: string; cipher: string }
 
 const b64 = (bytes: Uint8Array) => {

@@ -32,7 +32,7 @@ export function inventoryValue(items: readonly InventoryItem[]): bigint {
   return items.reduce((n, item) => n + valueFor(item.quantity, item.unitCostMinor), 0n);
 }
 
-/** Receive stock: Dr Inventory Cr Accounts payable.
+/** Receive stock: Dr Inventory Cr GRNI clearing (bill credits AP once).
  *  Write off / use stock: Dr Cost of goods sold Cr Inventory. */
 export function stockAdjustmentLines(
   item: InventoryItem, deltaQty: number, newId: () => string,
@@ -48,7 +48,7 @@ export function stockAdjustmentLines(
   if (deltaQty > 0) {
     return [
       { id: newId(), account: "1200 Inventory", description: `Stock received ${item.sku} ${item.name}`, amountMinor: value },
-      { id: newId(), account: "2000 Accounts payable", description: `Stock received ${item.sku}`, amountMinor: -value },
+      { id: newId(), account: "2010 Goods received not invoiced", description: `Stock received ${item.sku}`, amountMinor: -value },
     ];
   }
   return [
@@ -73,4 +73,22 @@ export function marginPercent(item: InventoryItem): number | null {
 export function lowStockItems(items: readonly InventoryItem[], threshold = 5): InventoryItem[] {
   return items.filter((item) => item.quantity <= threshold)
     .sort((a, b) => a.quantity - b.quantity || a.sku.localeCompare(b.sku));
+}
+
+/** Cost of goods sold lines for selling qty units of an item. */
+export function cogsLines(item: InventoryItem, qty: number, newId: () => string): JournalLine[] {
+  if (qty <= 0) throw new Error("Sale quantity must be positive");
+  if (item.quantity < qty) throw new Error(`Insufficient stock for ${item.sku}`);
+  const value = qty === item.quantity ? inventoryValue([item]) : valueFor(qty, item.unitCostMinor);
+  if (value === 0n) return [];
+  return [
+    { id: newId(), account: "5150 Cost of goods sold", description: `COGS ${item.sku} ${item.name}`, amountMinor: value },
+    { id: newId(), account: "1200 Inventory", description: `COGS ${item.sku}`, amountMinor: -value },
+  ];
+}
+/** Weighted-average unit cost after receiving qty at a new unit cost. */
+export function weightedAverageCost(item: InventoryItem, qty: number, unitCostMinor: bigint): bigint {
+  const oldMilli = quantityMilli(item.quantity), newMilli = quantityMilli(qty);
+  if (oldMilli + newMilli === 0n) return unitCostMinor;
+  return (oldMilli * item.unitCostMinor + newMilli * unitCostMinor) / (oldMilli + newMilli);
 }

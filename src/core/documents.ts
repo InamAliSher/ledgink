@@ -15,6 +15,8 @@ interface DocLine {
   account: string;
   amountMinor: bigint; // net, positive
   taxCode?: string | undefined;
+  itemId?: string | undefined;
+  qtyMilli?: number | undefined;
 }
 
 export interface Document {
@@ -30,6 +32,7 @@ export interface Document {
   entrySeq: number | null;
   currency?: string | undefined;
   rate?: string | undefined;
+  received?: boolean | undefined;
 }
 
 export const AR_ACCOUNT = "1100 Accounts receivable";
@@ -72,6 +75,21 @@ export function docTotal(doc: Document, pack: CountryPack): bigint {
   const signed = drafts.reduce((n, d) => n + d.amountMinor, 0n);
   return docNet(doc) + (doc.kind === "invoice" ? -signed : signed);
 }
+function inclusiveShare(doc: Document, pack: CountryPack, index: number): bigint {
+  const drafts = taxDrafts(doc, pack).filter((d) => pack.codes.find((c) => c.code === d.taxCode)?.inclusive);
+  // taxDrafts aggregates per code; allocate each code's tax across its lines by amount.
+  let share = 0n;
+  for (const d of drafts) {
+    const idx = doc.lines.map((l, i) => l.taxCode === d.taxCode ? i : -1).filter((i) => i >= 0);
+    const totalAmt = idx.reduce((n, i) => n + doc.lines[i]!.amountMinor, 0n);
+    const taxAbs = d.amountMinor < 0n ? -d.amountMinor : d.amountMinor;
+    if (!idx.includes(index) || totalAmt === 0n) continue;
+    const before = idx.filter((i) => i < index).reduce((n, i) => n + (taxAbs * doc.lines[i]!.amountMinor) / totalAmt, 0n);
+    const isLast = idx[idx.length - 1] === index;
+    share += isLast ? taxAbs - before : (taxAbs * doc.lines[index]!.amountMinor) / totalAmt;
+  }
+  return share;
+}
 export function docBalance(doc: Document, pack: CountryPack): bigint {
   return docTotal(doc, pack) - doc.paidMinor;
 }
@@ -89,7 +107,6 @@ export function docPostingLines(
 ): JournalLine[] {
   const total = docTotal(doc, pack);
   const drafts = taxDrafts(doc, pack);
-  const incl = inclusiveTax(doc, pack);
   const lines: JournalLine[] = [];
   if (doc.kind === "invoice") {
     lines.push({
@@ -97,7 +114,7 @@ export function docPostingLines(
       description: `${doc.number} ${doc.contact}`, amountMinor: total,
     });
     doc.lines.forEach((l, i) => {
-      const share = i === 0 ? incl : 0n;
+      const share = inclusiveShare(doc, pack, i);
       lines.push({
         id: newId(), account: l.account || "4000 Sales",
         description: l.description, amountMinor: -(l.amountMinor - share), taxCode: l.taxCode,
@@ -108,9 +125,9 @@ export function docPostingLines(
       amountMinor: d.amountMinor, isTaxLine: true, taxCode: d.taxCode });
   } else {
     doc.lines.forEach((l, i) => {
-      const share = i === 0 ? incl : 0n;
+      const share = inclusiveShare(doc, pack, i);
       lines.push({
-        id: newId(), account: l.account || "5000 Rent",
+        id: newId(), account: doc.received ? "2010 Goods received not invoiced" : l.account || "5000 Rent",
         description: l.description, amountMinor: l.amountMinor - share, taxCode: l.taxCode,
       });
     });
@@ -126,6 +143,8 @@ export function docPostingLines(
     const converted = lines.map((l) => ({
       ...l,
       description: `${l.description} (${doc.currency ?? ""} @ ${doc.rate})`,
+      foreignMinor: l.amountMinor,
+      fxRate: doc.rate!,
       amountMinor: convertMinor(l.amountMinor, doc.rate!),
     }));
     // Per-line rounding can drift a minor unit; the control line absorbs it.
@@ -168,6 +187,7 @@ export function convertDocument(
   return {
     ...doc, id: newId, kind, number: nextDocNumber(docs, kind),
     date, dueDate, status: "draft", paidMinor: 0n, entrySeq: null,
+    received: doc.kind === "po" ? true : doc.received,
     lines: doc.lines.map((l) => ({ ...l })),
   };
 }

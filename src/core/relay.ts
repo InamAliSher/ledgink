@@ -8,10 +8,14 @@ export function relayBase(server: string): string {
   return url.origin + url.pathname.replace(/\/$/, "");
 }
 
+export function relayRoom(company: string): string {
+  let h = 5381; for (const ch of company) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+  return `books-${h.toString(36)}`;
+}
 export async function pushRelay(
-  server: string, token: string, envelope: SyncEnvelope, fetchFn: typeof fetch = fetch,
+  server: string, token: string, envelope: SyncEnvelope, fetchFn: typeof fetch = fetch, room = "books",
 ): Promise<void> {
-  const response = await fetchFn(`${relayBase(server)}/api/sync/books`, {
+  const response = await fetchFn(`${relayBase(server)}/api/sync/${room}`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify(envelope),
@@ -20,9 +24,9 @@ export async function pushRelay(
 }
 
 export async function pullRelay(
-  server: string, token: string, fetchFn: typeof fetch = fetch,
+  server: string, token: string, fetchFn: typeof fetch = fetch, room = "books",
 ): Promise<SyncEnvelope> {
-  const response = await fetchFn(`${relayBase(server)}/api/sync/books`, {
+  const response = await fetchFn(`${relayBase(server)}/api/sync/${room}`, {
     headers: { authorization: `Bearer ${token}` },
   });
   if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);

@@ -147,21 +147,19 @@ export interface TaxSummaryRow { code: string; net: bigint; tax: bigint }
 
 export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
   const byCode = new Map<string, TaxSummaryRow>();
+  const rowFor = (code: string) => {
+    const row = byCode.get(code) ?? { code, net: 0n, tax: 0n };
+    byCode.set(code, row); return row;
+  };
   for (const entry of entries) {
+    const codedCodes = [...new Set(entry.lines.filter((l) => l.taxCode && !l.isTaxLine).map((l) => l.taxCode!))];
     for (const line of entry.lines) {
-      if (!line.taxCode || line.isTaxLine) continue;
-      const row = byCode.get(line.taxCode) ?? { code: line.taxCode, net: 0n, tax: 0n };
-      row.net += line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
-      byCode.set(line.taxCode, row);
-    }
-    for (const line of entry.lines) {
-      if (!line.isTaxLine) continue;
-      // Attribute tax line to the entry's first coded line.
-      const coded = entry.lines.find((l) => l.taxCode && !l.isTaxLine);
-      if (!coded?.taxCode) continue;
-      const row = byCode.get(coded.taxCode) ?? { code: coded.taxCode, net: 0n, tax: 0n };
-      row.tax += line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
-      byCode.set(coded.taxCode, row);
+      if (line.taxCode && !line.isTaxLine) rowFor(line.taxCode).net += -line.amountMinor;
+      if (line.isTaxLine) {
+        const code = line.taxCode ?? (codedCodes.length === 1 ? codedCodes[0] : undefined);
+        if (code) rowFor(code).tax += -line.amountMinor;
+        else if (codedCodes.length > 1) rowFor("unattributed").tax += -line.amountMinor;
+      }
     }
   }
   return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));

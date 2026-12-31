@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, body TEXT, hash TEXT, ow
 CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY, body TEXT, owner TEXT);
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY, pass_hash TEXT, role TEXT DEFAULT 'owner');
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT, expires_at INTEGER);
-CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT, owner TEXT);`);
+CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT, owner TEXT); CREATE TABLE IF NOT EXISTS grants(owner TEXT, viewer TEXT, room TEXT, expires_at INTEGER, PRIMARY KEY(owner, viewer, room)); CREATE TABLE IF NOT EXISTS locks(owner TEXT PRIMARY KEY, lock_date TEXT);`);
 for (const sql of ["ALTER TABLE entries ADD COLUMN owner TEXT","ALTER TABLE documents ADD COLUMN owner TEXT","ALTER TABLE sessions ADD COLUMN expires_at INTEGER","ALTER TABLE sync_blobs ADD COLUMN owner TEXT"]) { try { db.exec(sql); } catch {} }
 const app = new Hono();
 app.use("*", async (c, next) => { const origin=process.env.LEDGINK_CORS_ORIGIN??"*"; if(c.req.method==="OPTIONS"){ return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,POST,DELETE,OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"86400"}}); } await next(); c.header("Access-Control-Allow-Origin",origin); c.header("X-Content-Type-Options","nosniff"); c.header("Referrer-Policy","no-referrer"); c.header("X-Frame-Options","DENY"); c.header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'"); });
@@ -26,7 +26,7 @@ app.post("/api/auth/register", async (c) => {
   if(rec&&rec.n>=20&&Date.now()-rec.at<15*60*1000) return c.json({error:"too many attempts"},429);
   const { name, password } = await c.req.json().catch(()=>({}));
   if (typeof name!=="string"||typeof password!=="string"||!name||name.length>64||password.length<8||password.length>256) return c.json({ error: "name and 8+ character password required" }, 400);
-  const first=db.prepare("SELECT COUNT(*) n FROM users").get().n===0; try { db.prepare("INSERT INTO users(name, pass_hash, role) VALUES (?,?,?)").run(name, hashPassword(password), first?"admin":"owner"); }
+  const first=db.prepare("SELECT COUNT(*) n FROM users").get().n===0; if(!first && process.env.LEDGINK_ALLOW_REGISTER!=="1") return c.json({error:"registration closed"},403); try { db.prepare("INSERT INTO users(name, pass_hash, role) VALUES (?,?,?)").run(name, hashPassword(password), first?"admin":"owner"); }
   catch { const r=registerFails.get(ip)??{n:0,at:Date.now()}; if(Date.now()-r.at>=15*60*1000){r.n=0;} r.n++; r.at=Date.now(); if(registerFails.size>10000)registerFails.clear(); registerFails.set(ip,r); return c.json({ error: "user exists" }, 409); }
   return c.json({ ok: true });
 });
@@ -56,8 +56,12 @@ app.post("/api/auth/role", async (c) => {
   db.prepare("UPDATE sessions SET role=? WHERE name=?").run(role, name);
   return c.json({ ok: true, name, role });
 });
+app.post("/api/grants", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { viewer, room, days } = await c.req.json().catch(()=>({})); if(typeof viewer!=="string"||!/^[a-z0-9-]{1,64}$/i.test(room??"")) return c.json({error:"viewer and room required"},400); db.prepare("INSERT INTO grants VALUES (?,?,?,?) ON CONFLICT(owner,viewer,room) DO UPDATE SET expires_at=excluded.expires_at").run(s.name, viewer, room, Date.now() + Math.min(Number(days)||30,365)*86400000); return c.json({ok:true}); });
+app.delete("/api/grants/:viewer/:room", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); db.prepare("DELETE FROM grants WHERE owner=? AND viewer=? AND room=?").run(s.name, c.req.param("viewer"), c.req.param("room")); return c.json({ok:true}); });
+app.post("/api/lock", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { lockDate } = await c.req.json().catch(()=>({})); if(lockDate!==null && !/^\d{4}-\d{2}-\d{2}$/.test(lockDate??"")) return c.json({error:"lockDate YYYY-MM-DD or null required"},400); db.prepare("INSERT INTO locks VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET lock_date=excluded.lock_date").run(s.name, lockDate); return c.json({ok:true, lockDate}); });
 app.post("/api/auth/logout", (c) => { const t=c.req.header("authorization")?.replace("Bearer ",""); if(t) db.prepare("DELETE FROM sessions WHERE token=?").run(hash(t)); return c.json({ok:true}); });
-for (const table of ["entries", "documents"]) {
+const plaintextApi = process.env.LEDGINK_PLAINTEXT_API === "1";
+for (const table of plaintextApi ? ["entries", "documents"] : []) {
   app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name).map((row)=>JSON.parse(row.body))); });
   app.post(`/api/${table}`, async (c) => {
     const token = c.req.header("authorization")?.replace("Bearer ", "");
@@ -66,7 +70,7 @@ for (const table of ["entries", "documents"]) {
     if (session.role === "viewer") return c.json({ error: "viewer cannot write" }, 403);
     if(Number(c.req.header("content-length")??0)>2_000_000) return c.json({error:"body too large"},413); const body = await c.req.json().catch(()=>null);
     if(!body||typeof body!=="object"||Array.isArray(body)) return c.json({error:"object body required"},400);
-    if(table==="entries"){ const err=validateEntry(body); if(err) return c.json({error:err},400); }
+    if(table==="entries"){ const err=validateEntry(body); if(err) return c.json({error:err},400); const lock=db.prepare("SELECT lock_date FROM locks WHERE owner=?").get(session.name)?.lock_date; if(lock && typeof body.date==="string" && body.date<=lock) return c.json({error:"period locked"},403); const last=db.prepare("SELECT body FROM entries WHERE owner=? ORDER BY rowid DESC LIMIT 1").get(session.name); if(last && body.prevHash){ try{ const prev=JSON.parse(last.body); if(prev.hash && body.prevHash!==prev.hash) return c.json({error:"hash chain prevHash mismatch"},409); }catch{} } }
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
     if (table === "entries") {
@@ -84,8 +88,9 @@ for (const table of ["entries", "documents"]) {
     return c.json({ ok: true });
   });
 }
-app.get("/api/backup", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json({entries: db.prepare("SELECT body FROM entries WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body)), documents: db.prepare("SELECT body FROM documents WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body))}); });
+app.get("/api/backup", (c) => { const s=auth(c); if(!plaintextApi) return c.json({error:"plaintext API disabled; relay ciphertext only"},404); if(!s||s.role==="viewer") return c.json({error:"login required"},401); return c.json({entries: db.prepare("SELECT body FROM entries WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body)), documents: db.prepare("SELECT body FROM documents WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body))}); });
 app.post("/api/restore", async (c) => {
+  if(!plaintextApi) return c.json({error:"plaintext API disabled; relay ciphertext only"},404);
   const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"login required"},401);
   const bundle = await c.req.json().catch(()=>null);
   if(!bundle||typeof bundle!=="object"||!Array.isArray(bundle.entries??[])||!Array.isArray(bundle.documents??[])) return c.json({error:"bundle with entries/documents arrays required"},400);
@@ -115,12 +120,14 @@ app.post("/api/sync/:room", async (c) => {
     return c.json({ error: "encrypted envelope required" }, 400);
   db.prepare("INSERT INTO sync_blobs(room, envelope, owner) VALUES (?,?,?)")
     .run(c.req.param("room"), JSON.stringify(envelope), s.name);
+  db.prepare("DELETE FROM sync_blobs WHERE owner=? AND room=? AND seq NOT IN (SELECT seq FROM sync_blobs WHERE owner=? AND room=? ORDER BY seq DESC LIMIT 20)").run(s.name, c.req.param("room"), s.name, c.req.param("room"));
   return c.json({ ok: true }, 201);
 });
 app.get("/api/sync/:room", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401);
   const since = Number(c.req.query("since") ?? 0);
-  const rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq")
+  let rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq")
     .all(c.req.param("room"), s.name, Number.isFinite(since) ? since : 0);
+  if (!rows.length) { const grant = db.prepare("SELECT owner FROM grants WHERE viewer=? AND room=? AND expires_at>?").get(s.name, c.req.param("room"), Date.now()); if (grant) rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq").all(c.req.param("room"), grant.owner, Number.isFinite(since) ? since : 0); }
   return c.req.query("since") === undefined
     ? c.json(rows.map((row) => JSON.parse(row.envelope)))
     : c.json({ cursor: rows.at(-1)?.seq ?? since, items: rows.map((row) => ({ seq: row.seq, envelope: JSON.parse(row.envelope) })) }); });
