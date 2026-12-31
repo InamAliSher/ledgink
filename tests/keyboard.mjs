@@ -213,7 +213,7 @@ try {
   // Period lock: lock to journal date, new entry cannot post that date.
   await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period")).open = true; });
   await page.getByText("Lock period to journal date").click();
-  await page.getByText("New entry").click();
+  await page.getByText(/New entry|نیا اندراج/).click();
   await wait(300);
   
   await expectText("period lock blocks posting", "This journal");
