@@ -21,3 +21,64 @@ describe("receipt supplier label", () => {
       .toBe("City Supplies");
   });
 });
+
+describe("receipt OCR proof (synthetic receipts, tesseract.js PSM 6, recorded text)", () => {
+  it("clean-pkr: vendor/date/total", () => {
+    const draft = parseReceiptText("CITY SUPPLIES\nRawalpindi\n\nDate: 28/12/2026\n\nPaper A4 1,000.00\nGST 18% 180.00\nSUBTOTAL 1,000.00\nTOTAL PKR 1,180.00\nThank you");
+    expect(draft.vendor).toBe("CITY SUPPLIES");
+    expect(draft.date).toBe("2026-12-28");
+    expect(draft.total).toBe("1180.00");
+  });
+  it("aud-tax: vendor/date/total", () => {
+    const draft = parseReceiptText("ACME DESIGN CO\n\nABN 12 345 678 901\n20/12/2026\n\nDesign work 500.00\nGST included 50.00\nTOTAL AUD 550.00");
+    expect(draft.vendor).toBe("ACME DESIGN CO");
+    expect(draft.date).toBe("2026-12-20");
+    expect(draft.total).toBe("550.00");
+  });
+  it("rotated: vendor/date/total", () => {
+    const draft = parseReceiptText("NORTHWIND TRADERS\n15/12/2026\n\nwidgets x10 2,000.00\nTax 340.00\nGRAND TOTAL 2,340.00");
+    expect(draft.vendor).toBe("NORTHWIND TRADERS");
+    expect(draft.date).toBe("2026-12-15");
+    expect(draft.total).toBe("2340.00");
+  });
+  it("skewed: vendor/date/total", () => {
+    const draft = parseReceiptText("METRO CASH AND CARRY\n10/12/2026\n\nGroceries 845.50\nTOTAL 845.50");
+    expect(draft.vendor).toBe("METRO CASH AND CARRY");
+    expect(draft.date).toBe("2026-12-10");
+    expect(draft.total).toBe("845.50");
+  });
+  it("low-contrast: vendor/date/total", () => {
+    const draft = parseReceiptText("STATIONERY HUB\n05/12/2026\n\nPens 320.00\nTOTAL 320.00");
+    expect(draft.vendor).toBe("STATIONERY HUB");
+    expect(draft.date).toBe("2026-12-05");
+    expect(draft.total).toBe("320.00");
+  });
+  it("urdu-vendor: vendor/date/total", () => {
+    const draft = parseReceiptText("AL MADINA STORE\n\nyok! aaall\n\n01/12/2026\n\nItems 760.00\nTOTAL PKR 760.00");
+    expect(draft.vendor).toBe("AL MADINA STORE");
+    expect(draft.date).toBe("2026-12-01");
+    expect(draft.total).toBe("760.00");
+  });
+  it("subtotal-trap: vendor/date/total", () => {
+    const draft = parseReceiptText("OFFICE DEPOT LAHORE\n25/11/2026\n\nChair 4,000.00\nSUBTOTAL 4,000.00\nGST 18% 720.00\nAMOUNT DUE 4,720.00\nCash 5,000.00\nChange 280.00");
+    expect(draft.vendor).toBe("OFFICE DEPOT LAHORE");
+    expect(draft.date).toBe("2026-11-25");
+    expect(draft.total).toBe("4720.00");
+  });
+  it("iso-date: vendor/date/total", () => {
+    const draft = parseReceiptText("TECH PARTS ISLAMABAD\n2026-11-20\n\nSSD 512GB 12,500.00\nTOTAL 12,500.00");
+    expect(draft.vendor).toBe("TECH PARTS ISLAMABAD");
+    expect(draft.date).toBe("2026-11-20");
+    expect(draft.total).toBe("12500.00");
+  });
+});
+
+describe("receipt OCR confusions", () => {
+  it("dotted date, integer total, Rs suffix, T0TAL", () => {
+    expect(parseReceiptText("City Supplies\n28.12.2026\nT0TAL Rs 1,180/-"))
+      .toEqual({ vendor: "City Supplies", date: "2026-12-28", total: "1180.00" });
+  });
+  it("thousand-dot total", () => {
+    expect(parseReceiptText("Metro\n10/12/2026\nTOTAL 1.180.00").total).toBe("1180.00");
+  });
+});
