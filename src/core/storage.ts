@@ -13,6 +13,7 @@ import type { BankRule } from "./bank-rules";
 import type { RecurringInvoice } from "./recurring";
 import type { Account } from "./accounts";
 import type { ApprovalItem, InboxItem } from "./workflow";
+import { sanitizeModuleLocks, type ModuleLocks } from "./module-locks";
 
 export interface SavedState {
   v: 1;
@@ -25,6 +26,7 @@ export interface SavedState {
   currency: string;
   date: string;
   lockDate: string | null;
+  moduleLocks?: ModuleLocks;
   attachments: Attachment[];
   documents: Document[];
   contacts: string[];
@@ -75,6 +77,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     currency: state.currency,
     date: state.date,
     lockDate: state.lockDate,
+    moduleLocks: state.moduleLocks ?? {},
     attachments: state.attachments,
     documents: state.documents.map((d) => ({
       ...d, paidMinor: d.paidMinor.toString(),
@@ -131,6 +134,7 @@ export function deserializeState(json: string): SavedState | null {
       currency: String(raw.currency ?? "PKR"),
       date: String(raw.date ?? ""),
       lockDate: typeof raw.lockDate === "string" ? raw.lockDate : null,
+      moduleLocks: sanitizeModuleLocks(raw.moduleLocks),
       attachments: Array.isArray(raw.attachments)
         ? (raw.attachments as Record<string, unknown>[])
             .filter((a) => typeof a.name === "string" && typeof a.dataUrl === "string"

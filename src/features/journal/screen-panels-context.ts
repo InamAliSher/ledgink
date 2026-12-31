@@ -22,6 +22,7 @@ import { type RecurringInvoice } from "../../core/recurring";
 import { type DocKind, type Document } from "../../core/documents";
 import { type Col } from "./fixtures";
 import { type Locale } from "../../i18n/catalog";
+import { type ModuleLocks } from "../../core/module-locks";
 
 export interface ScreenPanelsContext {
   section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
@@ -54,6 +55,7 @@ export interface ScreenPanelsContext {
   setReversesSeq: Dispatch<SetStateAction<number | null>>;
   setJournalDate: Dispatch<SetStateAction<CalendarDate>>;
   lockDate: string | null;
+  moduleLocks: ModuleLocks;
   setLockDate: Dispatch<SetStateAction<string | null>>;
   createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined }[], docCurrency: string, rate: string, docDate?: string) => void;
   postDocument: (doc: Document) => void;
