@@ -12,3 +12,7 @@ Ledgink project. Saying your product is "based on Ledgink" or
 The Ledgink name is not yet registered as a trademark. This policy
 states the project's intent and may be updated if registration
 proceeds.
+
+Trademark and domain status: not cleared, nothing registered. The
+name is used for this open-source project while that status stands;
+see the repository issues for the current position.

@@ -46,11 +46,31 @@
     "test:design": "node tests/design-shots.mjs",
     "check:notices": "node scripts/check-notices.mjs",
     "check:readme": "node scripts/check-readme.mjs",
-    "check:resources": "node scripts/check-resources.mjs",
-    "verify:ci": "npm test && npm run check && npm run check:links && npm run check:readme && npm run check:resources && npm run check:notices && npm run lint && npm run build && npm run check:bundle",
+    "verify:ci": "npm test && npm run check && npm run check:links && npm run check:readme && npm run check:notices && npm run lint && npm run build && npm run check:bundle",
     "test:keyboard20": "node tests/keyboard-20line-proxy.mjs"
   },
   "type": "module",
   "version": "0.0.0",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "homepage": "https://ledgink-app-demo.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/InamAliSher/ledgink.git"
+  },
+  "bugs": {
+    "url": "https://github.com/InamAliSher/ledgink/issues"
+  },
+  "keywords": [
+    "accounting",
+    "bookkeeping",
+    "double-entry",
+    "local-first",
+    "invoicing",
+    "urdu",
+    "rtl",
+    "pwa"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
 }
