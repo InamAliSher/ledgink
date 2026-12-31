@@ -51,3 +51,11 @@ describe("labels and tokens", () => {
     expect(ease.out).toHaveLength(4);
   });
 });
+import { isDue } from "./recurring";
+describe("recurring due", () => {
+  it("due by date", () => {
+    const r = { id: "1", contact: "A", amountMinor: 100n, taxCode: "GST18", frequency: "monthly", nextDate: "2026-12-31", account: "4000 Sales" } as never;
+    expect(isDue(r, "2026-12-31")).toBe(true);
+    expect(isDue(r, "2026-12-30")).toBe(false);
+  });
+});
