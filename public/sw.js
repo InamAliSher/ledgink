@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-const CACHE = "ledgink-shell-v4";
+const CACHE = "ledgink-shell-v5";
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest"])));
@@ -12,7 +12,7 @@ self.addEventListener("activate", (event) => {
 });
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   if (event.request.mode === "navigate") {
     // Network-first navigation: stale shell must never blank the app.
     event.respondWith(

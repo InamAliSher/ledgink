@@ -2,10 +2,15 @@
 export const DEFAULT_COMPANY = "My books";
 export const slugify = (name: string) =>
   name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "books";
+const nameHash = (name: string) => {
+  let h = 5381;
+  for (const ch of name) h = ((h << 5) + h + ch.codePointAt(0)!) >>> 0;
+  return h.toString(36);
+};
 export const storageKeyFor = (company: string) =>
-  company === DEFAULT_COMPANY ? "ledgink.v1" : `ledgink.v1.${slugify(company)}`;
+  company === DEFAULT_COMPANY ? "ledgink.v1" : `ledgink.v1.${slugify(company)}-${nameHash(company)}`;
 export const idbKeyFor = (company: string) =>
-  company === DEFAULT_COMPANY ? "v1" : `v1.${slugify(company)}`;
+  company === DEFAULT_COMPANY ? "v1" : `v1.${slugify(company)}-${nameHash(company)}`;
 export function loadCompanies(): { companies: string[]; active: string } {
   try {
     const companies = JSON.parse(localStorage.getItem("ledgink.companies") ?? "[]") as string[];
@@ -16,3 +21,7 @@ export function loadCompanies(): { companies: string[]; active: string } {
     return { companies: [DEFAULT_COMPANY], active: DEFAULT_COMPANY };
   }
 }
+export const legacyStorageKeyFor = (company: string) =>
+  company === DEFAULT_COMPANY ? "ledgink.v1" : `ledgink.v1.${slugify(company)}`;
+export const legacyIdbKeyFor = (company: string) =>
+  company === DEFAULT_COMPANY ? "v1" : `v1.${slugify(company)}`;

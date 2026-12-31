@@ -138,7 +138,7 @@ export function deserializeState(json: string): SavedState | null {
       attachments: Array.isArray(raw.attachments)
         ? (raw.attachments as Record<string, unknown>[])
             .filter((a) => typeof a.name === "string" && typeof a.dataUrl === "string"
-              && String(a.dataUrl).startsWith("data:"))
+              && /^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,/.test(String(a.dataUrl)))
             .map((a) => ({ id: String(a.id), name: String(a.name), mime: String(a.mime ?? ""),
               size: Number(a.size ?? 0), dataUrl: String(a.dataUrl) }))
         : [],

@@ -61,3 +61,21 @@ describe("per-command merge review", () => {
     expect(() => parseCommandLog('[{"id":"x"}]')).toThrow();
   });
 });
+describe("money guard hardening", () => {
+  it("structural payload and intra-batch duplicates cannot accept", async () => {
+    const { reviewCommands, applyCommandDecisions, isMoneyCommand } = await import("./sync");
+    expect(isMoneyCommand({ id: "x", device: "d", clock: 1, kind: "journal", payload: '{"amount":5}' })).toBe(true);
+    expect(isMoneyCommand({ id: "x", device: "d", clock: 1, kind: "note", payload: '{"amount\\u004dinor":5}' })).toBe(true);
+    const local = [{ id: "1", device: "a", clock: 1, kind: "note", payload: '{"amount":1}' }];
+    const incoming = [
+      { id: "1", device: "b", clock: 2, kind: "note", payload: '{"amount":2}' },
+      { id: "2", device: "b", clock: 3, kind: "note", payload: "one" },
+      { id: "2", device: "b", clock: 4, kind: "note", payload: "two" },
+    ];
+    const reviews = reviewCommands(local, incoming);
+    expect(reviews[0]!.status).toBe("money-conflict");
+    expect(reviews[2]!.canAccept).toBe(false);
+    const forged = [{ command: incoming[0]!, status: "conflict" as const, canAccept: true }];
+    expect(applyCommandDecisions(local, forged, new Set(["1"])).refused).toEqual(["1"]);
+  });
+});

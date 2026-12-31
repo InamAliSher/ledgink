@@ -2,7 +2,6 @@
 import { ScreenPanels } from "./ScreenPanels";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { Skeleton } from "../../ui/Skeleton";
-import { attachmentHash, saveAttachmentBlob } from "../../core/attachments-idb";
 import { formatDate } from "../../core/dates";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
@@ -10,7 +9,7 @@ import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../c
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import { backdateWarning, MAX_ATTACHMENT_BYTES, postEntry, postingProblems, reversalLines, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
+import { backdateWarning, postEntry, postingProblems, reversalLines, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, newerSavedState, serializeState, type SavedState } from "../../core/storage";
@@ -20,6 +19,7 @@ import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
 import { useCrossTab } from "./use-cross-tab";
+import { useAttach } from "./use-attach";
 import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
 import { ModuleLocksMenu } from "./module-locks-menu";
 import { useBackupActions } from "./use-backup-actions";
@@ -38,7 +38,7 @@ import { type RecurringInvoice } from "../../core/recurring";
 
 import { fxPaymentLines } from "../../core/fx";
 
-import { idbKeyFor } from "../../core/companies";
+import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { docBalance, docPostingLines, nextDocNumber, paymentLines, type DocKind, type Document } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
@@ -139,7 +139,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   useEffect(() => {
     let cancelled = false;
-    void idbLoad(idbKeyFor(companyState.active)).then((json) => {
+    void idbLoad(idbKeyFor(companyState.active)).then(async (json) => json ?? idbLoad(legacyIdbKeyFor(companyState.active))).then((json) => {
       if (cancelled || !json) return;
       const restored = deserializeState(json);
       if (!restored) return;
@@ -177,24 +177,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
   };
 
-  const attachFile = (file: File) => {
-    if (file.size > MAX_ATTACHMENT_BYTES) {
-      setAnnounce(`Attachment too large: ${file.name} is over 1.5 MB local limit`);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const hash = await attachmentHash(file).catch(() => undefined);
-      const id = uuidv7();
-      void saveAttachmentBlob(id, file).catch(() => { /* dataUrl in state remains */ });
-      setAttachments((prev) => [...prev, {
-        id, name: file.name, mime: file.type, size: file.size,
-        dataUrl: String(reader.result), hash,
-      }]);
-      setAnnounce(`Attached ${file.name}`);
-    };
-    reader.readAsDataURL(file);
-  };
+  const attachFile = useAttach(setAttachments, setAnnounce);
 
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined }[],

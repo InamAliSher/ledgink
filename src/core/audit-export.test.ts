@@ -11,3 +11,12 @@ describe("audit export", () => {
     expect(activityCsv([{ at: "2026-12-01T00:00:00Z", text: "Posted" }])).toContain("Posted");
   });
 });
+import { csvCell } from "./csv";
+describe("csvCell", () => {
+  it("neutralises formula leaders and quotes", () => {
+    expect(csvCell("=cmd")).toBe(`"'=cmd"`);
+    expect(csvCell("+1")).toBe(`"'+1"`);
+    expect(csvCell('a"b')).toBe(`"a""b"`);
+    expect(csvCell("2026-01-01")).toBe(`"2026-01-01"`);
+  });
+});

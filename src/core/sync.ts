@@ -66,15 +66,31 @@ export function mergeSyncLogs(a: SyncCommand[], b: SyncCommand[]) {
 // Per-command merge review. Money commands are never auto-merged:
 // a conflicting money command can only be rejected or kept local,
 // never accepted over the local version from the review list.
-const MONEY_KINDS = new Set(["post", "pay", "payment", "transfer", "adjust"]);
+const MONEY_KINDS = new Set(["post", "pay", "payment", "transfer", "adjust", "journal", "entry", "delete-entry", "reverse", "void", "document", "invoice", "bill"]);
+const MONEY_KEYS = new Set(["amountminor", "amount_minor", "amount", "total", "totalminor", "debit", "credit", "balance", "price", "rate"]);
+function payloadHasMoneyKey(value: unknown, depth = 0): boolean {
+  if (depth > 6 || value === null || typeof value !== "object") return false;
+  if (Array.isArray(value)) return value.some((v) => payloadHasMoneyKey(v, depth + 1));
+  return Object.entries(value).some(([k, v]) =>
+    MONEY_KEYS.has(k.toLowerCase()) || payloadHasMoneyKey(v, depth + 1));
+}
 export function isMoneyCommand(command: SyncCommand): boolean {
-  return MONEY_KINDS.has(command.kind) || /amountMinor|amount_minor/.test(command.payload);
+  if (MONEY_KINDS.has(command.kind.toLowerCase())) return true;
+  try { return payloadHasMoneyKey(JSON.parse(command.payload)); }
+  catch { return /amountMinor|amount_minor|"amount"|"total"/.test(command.payload); }
 }
 export type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
 export interface CommandReview { command: SyncCommand; status: CommandReviewStatus; canAccept: boolean }
 export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): CommandReview[] {
   const byId = new Map(local.map((c) => [c.id, c]));
+  const seenIncoming = new Map<string, SyncCommand>();
   return incoming.map((command) => {
+    const prior = seenIncoming.get(command.id);
+    if (prior && (prior.payload !== command.payload || prior.kind !== command.kind)) {
+      return { command, status: "money-conflict" as const, canAccept: false };
+    }
+    if (prior) return { command, status: "duplicate" as const, canAccept: false };
+    seenIncoming.set(command.id, command);
     const existing = byId.get(command.id);
     if (!existing) return { command, status: "new" as const, canAccept: true };
     if (existing.payload === command.payload && existing.kind === command.kind) {
@@ -97,7 +113,10 @@ export function applyCommandDecisions(
   const refused: string[] = [];
   for (const review of reviews) {
     if (!acceptedIds.has(review.command.id)) continue;
-    if (!review.canAccept) { refused.push(review.command.id); continue; }
+    const existing = byId.get(review.command.id);
+    const moneyConflict = existing && existing.payload !== review.command.payload
+      && (isMoneyCommand(review.command) || isMoneyCommand(existing));
+    if (!review.canAccept || moneyConflict) { refused.push(review.command.id); continue; }
     byId.set(review.command.id, review.command);
     applied.push(review.command.id);
   }

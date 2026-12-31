@@ -134,3 +134,11 @@ export function reconciliationReport(
     reconciled: unclearedStatement.length === 0 && unclearedBook.length === 0 && unexplainedMinor === 0n,
   };
 }
+
+/** Re-importing the same statement must not double lines: identity is
+ *  date + amount + description (ids are fresh on every parse). */
+export function dedupeBankLines(existing: BankLine[], incoming: BankLine[]): BankLine[] {
+  const key = (l: BankLine) => `${l.date}|${l.amountMinor}|${l.description.trim().toLowerCase()}`;
+  const seen = new Set(existing.map(key));
+  return incoming.filter((l) => !seen.has(key(l)));
+}

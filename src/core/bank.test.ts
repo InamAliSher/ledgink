@@ -91,3 +91,11 @@ describe("fuller reconciliation report", () => {
     expect(bad.reconciled).toBe(false);
   });
 });
+import { dedupeBankLines } from "./bank";
+describe("dedupeBankLines", () => {
+  it("re-import adds nothing twice", () => {
+    const line = { id: "a", date: "2026-01-01", description: "Fee", amountMinor: -100n, matchedEntrySeq: null };
+    expect(dedupeBankLines([line], [{ ...line, id: "b" }])).toEqual([]);
+    expect(dedupeBankLines([line], [{ ...line, id: "c", amountMinor: -200n }])).toHaveLength(1);
+  });
+});

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Approval workflow, document inbox queue, webhook event log and
 // local API export schema. All local, no network.
+import { csvCell } from "./csv";
 type ApprovalState = "pending" | "approved" | "rejected";
 export interface ApprovalItem {
   id: string;
@@ -45,8 +46,7 @@ export interface WebhookEvent {
 export function webhookLogCsv(events: WebhookEvent[]): string {
   const rows = ["id,type,at,payload"];
   for (const e of events) {
-    rows.push([e.id, e.type, e.at, JSON.stringify(e.payload).replace(/"/g, '""')]
-      .map((c) => `"${c}"`).join(","));
+    rows.push([e.id, e.type, e.at, JSON.stringify(e.payload)].map(csvCell).join(","));
   }
   return rows.join("\n");
 }
