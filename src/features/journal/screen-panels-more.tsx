@@ -68,11 +68,15 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "orders") && (
       <ReceivingPanel documents={documents} pack={pack} currency={currency} locale={locale}
         onReceive={(doc: Document) => {
+          const refusal = moduleLockRefusal("documents", journalDate.toString(), lockDate, moduleLocks, locale) ?? moduleLockRefusal("inventory", journalDate.toString(), lockDate, moduleLocks, locale);
+          if (refusal) { setAnnounce(refusal); return; }
           void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
-            date: journalDate.toString(), lockDate, currency,
+            date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
             lines: receivingLines(doc, pack, uuidv7) })
-            .then(({ entry }) => {
+            .then(({ entry, duplicate }) => {
+              if (duplicate) { setAnnounce(`${doc.number} already received as entry #${entry.seq}`); return; }
               setEntries((prev) => [...prev, entry]);
+              setItems((prev) => prev.map((i) => { const got = doc.lines.filter((l) => l.itemId === i.id).reduce((n, l) => n + (l.qtyMilli ?? 1000) / 1000, 0); return got ? { ...i, quantity: i.quantity + got } : i; }));
               setDocuments((prev) => {
                 const bill = convertDocument(doc, prev, uuidv7(), journalDate.toString(), journalDate.add({ days: 30 }).toString());
                 return [...prev.filter((d) => d.id !== doc.id), bill];
@@ -94,7 +98,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           if (!item.salePriceMinor) return;
           createDocument("invoice", "Walk-in customer",
             [{ description: `${item.sku} ${item.name}`,
-               amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
+               amount: "1", amountMinor: item.salePriceMinor, itemId: item.id, qtyMilli: 1000, taxCode: "" }], "", "");
         }} />
       )}
       {(section === "inventory") && (
@@ -103,7 +107,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           if (!item.salePriceMinor) return;
           createDocument("invoice", "Walk-in customer",
             [{ description: `${item.sku} ${item.name}`,
-               amount: (Number(item.salePriceMinor) / 100).toFixed(2), taxCode: "" }], "", "");
+               amount: "1", amountMinor: item.salePriceMinor, itemId: item.id, qtyMilli: 1000, taxCode: "" }], "", "");
         }} />
       )}
       {(section === "payroll") && (
@@ -185,10 +189,11 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onPost={(rows: Revaluation[], rate: string) => {
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
           void postEntry(entries, {
-            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${Date.now()}`,
-            date: journalDate.toString(), lockDate, currency,
+            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${journalDate.toString()}-${rows.map((r) => r.doc.id).join("-")}`,
+            date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
             lines: revaluationLines(rows, rate, uuidv7),
-          }).then(({ entry }) => {
+          }).then(({ entry, duplicate }) => {
+            if (duplicate) { setAnnounce(`FX revaluation already posted as entry #${entry.seq}`); return; }
             setEntries((prev) => [...prev, entry]);
             setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
             record(`FX revaluation @ ${rate}, entry #${entry.seq}`);

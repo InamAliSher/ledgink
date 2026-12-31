@@ -47,6 +47,7 @@ export function App() {
   const [density, setDensity] = useState<"compact" | "comfortable">(savedPrefs.density === "comfortable" ? "comfortable" : "compact");
   const [motion, setMotion] = useState<"system" | "reduced" | "full">(savedPrefs.motion === "reduced" || savedPrefs.motion === "full" ? savedPrefs.motion : "system");
   const [privacy, setPrivacy] = useState(savedPrefs.privacy === true);
+  const [folded, setFolded] = useState(savedPrefs.folded === true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [paletteIndex, setPaletteIndex] = useState(0);
@@ -99,8 +100,8 @@ export function App() {
     root.lang = locale;
     root.classList.toggle("privacy-blur", privacy);
     root.classList.toggle("motion-reduced", motion === "reduced");
-    try { localStorage.setItem("ledgink.prefs", JSON.stringify({ locale, density, motion, privacy })); } catch { /* private mode */ }
-  }, [theme, density, dir, locale, privacy, motion]);
+    try { localStorage.setItem("ledgink.prefs", JSON.stringify({ locale, density, motion, privacy, folded })); } catch { /* private mode */ }
+  }, [theme, density, dir, locale, privacy, motion, folded]);
 
 
   return (
@@ -109,7 +110,7 @@ export function App() {
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2">{locale === "ur-PK" ? "مواد پر جائیں" : "Skip to content"}</a>
-        <aside className="flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
+        <aside className={`flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen ${folded ? "md:w-16" : "md:w-60"} md:overflow-y-auto`}>
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
             <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
@@ -120,6 +121,7 @@ export function App() {
           Ledgink
         </p>
           <p className="hidden text-xs text-[var(--sidebar-muted)] sm:block">{t(locale, "tagline")}</p>
+          <button aria-label={folded ? "Expand sidebar" : "Fold sidebar"} aria-expanded={!folded} onClick={() => setFolded((v) => !v)} className="mt-2 hidden rounded px-2 py-1 text-xs text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">{folded ? "»" : "« Fold"}</button>
           <nav className="mt-5 hidden text-sm md:block" aria-label={locale === "ur-PK" ? "اہم" : "Primary"}>
             {([
               [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", locale === "ur-PK" ? "ڈیش بورڈ" : "Dashboard"], ["journal", t(locale, "journal")]]],
@@ -129,14 +131,14 @@ export function App() {
               [locale === "ur-PK" ? "کھاتے" : "Books", [["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["payroll", "Payroll (starter)"], ["assets", "Assets & loans"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
-                <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)] md:block">{group}</p>
+                <p className={`${folded ? "sr-only" : "hidden md:block"} px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)]`}>{group}</p>
                 {items.map(([id, label]) => (
                   <button key={id} aria-current={route === "journal" && section === id ? "page" : undefined}
                     onClick={(event) => { setRoute("journal"); setSection(id); event.currentTarget.blur(); }}
                     className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-[var(--sidebar-active)] font-semibold text-[var(--sidebar-text)]" : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"}`}>
                     {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
                       return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[var(--brass)]" />; })()}
-                    {locale === "ur-PK" ? sectionTitle(id, locale) : label}
+                    <span className={folded ? "sr-only" : ""}>{locale === "ur-PK" ? sectionTitle(id, locale) : label}</span>
                   </button>
                 ))}
               </div>
@@ -146,7 +148,7 @@ export function App() {
               {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="float-end text-xs">Ctrl K</kbd>
             </button>
           </nav>
-          <div className="mt-4 hidden text-xs md:mt-auto md:block md:space-y-2">
+          <div className={`mt-4 text-xs md:mt-auto md:space-y-2 ${section === "settings" ? "block space-y-2" : "hidden md:block"}`}>
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
               <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
@@ -185,7 +187,7 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
-              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو۔ فرضی ڈیٹا، اصل کھاتے کبھی نہیں۔" : "Demo only. Synthetic data, never real books."}</span>
+              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو۔ فرضی ڈیٹا، اصل کھاتے کبھی نہیں۔" : "Demo only. Synthetic data, never real books."}{import.meta.env.VITE_COMMIT ? ` · ${String(import.meta.env.VITE_COMMIT).slice(0, 7)}` : ""}</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   if (!window.confirm(locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں؟ یہ اس براؤزر میں Ledgink ڈیٹا صاف کر کے فرضی کھاتے دوبارہ لوڈ کرے گا۔" : "Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
@@ -253,7 +255,7 @@ export function App() {
             <button aria-current="page" onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="flex min-h-11 min-w-14 flex-col items-center gap-0.5 text-[11px] font-semibold text-[var(--sidebar-text)]">
               <Search aria-hidden size={19} strokeWidth={1.8} className="text-[var(--brass)]" />
-              {section.charAt(0).toUpperCase() + section.slice(1)}
+              <span className="max-w-14 truncate">{sectionTitle(section, locale)}</span>
             </button>
           )}
         </nav>

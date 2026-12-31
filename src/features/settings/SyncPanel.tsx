@@ -5,13 +5,13 @@ import {
   type CommandReview, type SyncCommand,
 } from "../../core/sync";
 
-const ACCEPTED_KEY = "ledgink.acceptedCommands";
-function loadAccepted(): SyncCommand[] {
-  try { return parseCommandLog(localStorage.getItem(ACCEPTED_KEY) ?? "[]"); }
+function loadAccepted(company: string): SyncCommand[] {
+  try { return parseCommandLog(localStorage.getItem(`ledgink.acceptedCommands.${company}`) ?? "[]"); }
   catch { return []; }
 }
 
-export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onApplyCommands, locale = "en-AU" }: {
+export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onApplyCommands, locale = "en-AU", company = "", role = "owner" }: {
+  company?: string; role?: string;
   onApplyCommands?: ((commands: SyncCommand[]) => Promise<{ posted: number; skipped: number }>) | undefined;
   locale?: string;
   onExport: (passphrase: string) => Promise<void>;
@@ -24,7 +24,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
   const [server, setServer] = useState("");
   const [token, setToken] = useState("");
   const ready = passphrase.length >= 8;
-  const [accepted, setAccepted] = useState<SyncCommand[]>(loadAccepted);
+  const [accepted, setAccepted] = useState<SyncCommand[]>(() => loadAccepted(company));
   const [incomingText, setIncomingText] = useState("");
   const [reviews, setReviews] = useState<CommandReview[]>([]);
   const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
@@ -97,7 +97,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"
           onClick={() => {
             try {
-              setReviews(reviewCommands(accepted, parseCommandLog(incomingText)));
+              const incoming = parseCommandLog(incomingText); const foreign = incoming.filter((c) => c.company && company && c.company !== company); if (foreign.length) { setStatus(`Refused ${foreign.length} commands for another company.`); return; } setReviews(reviewCommands(accepted, incoming));
               setDecisions({});
               setStatus("");
             } catch (err) { setStatus((err as Error).message); }
@@ -134,16 +134,17 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           </ul>
         )}
         {reviews.length > 0 && (
-          <button className="mt-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
+          <button disabled={role === "viewer"} className="mt-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
             onClick={async () => {
               const acceptedIds = new Set(Object.entries(decisions)
                 .filter(([, v]) => v === "accept").map(([k]) => k));
               const { merged, applied, refused } = applyCommandDecisions(accepted, reviews, acceptedIds);
-              setAccepted(merged);
-              try { localStorage.setItem(ACCEPTED_KEY, JSON.stringify(merged)); } catch { /* storage unavailable */ }
-              setReviews([]);
               const appliedCommands = reviews.filter((r) => applied.includes(r.command.id)).map((r) => r.command);
-              const result = onApplyCommands ? await onApplyCommands(appliedCommands) : { posted: 0, skipped: 0 };
+              const result = onApplyCommands ? await onApplyCommands(appliedCommands) : { posted: 0, skipped: appliedCommands.length };
+              const kept = result.skipped && result.posted === 0 ? accepted : merged;
+              setAccepted(kept);
+              try { localStorage.setItem(`ledgink.acceptedCommands.${company}`, JSON.stringify(kept)); } catch { /* storage unavailable */ }
+              setReviews([]);
               setStatus(ur
                 ? `${applied.length} کمانڈز مرج ہوئیں، ${result.posted} اندراجات پوسٹ ہوئے${refused.length ? `، ${refused.length} رقم تنازعے مسترد` : ""}۔`
                 : `${applied.length} commands merged, ${result.posted} entries posted to books${refused.length ? `, ${refused.length} money conflicts refused` : ""}.`);

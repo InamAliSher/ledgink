@@ -58,7 +58,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "reports") && (
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale}
-        documents={documents} bankLines={bankLines} pack={pack} lockDate={lockDate} onLockPeriod={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); record(`Period locked to ${journalDate.toString()}`); }} today={journalDate.toString()} />
+        documents={documents} bankLines={bankLines} pack={pack} lockDate={lockDate} onLockPeriod={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); record(`Period locked to ${journalDate.toString()}`); }} today={journalDate.toString()} items={items} />
       )}
       {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents key={section} initialKind={section === "bills" ? "bill" : section === "orders" ? "quote" : "invoice"} documents={documents} pack={pack} currency={currency} locale={locale}
@@ -267,7 +267,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "settings") && (
       <><WorkflowPanel currency={currency} locale={locale} />
-      <SetupToolsPanel locale={locale} /><SyncPanel locale={locale} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
+      <SetupToolsPanel locale={locale} /><SyncPanel locale={locale} company={companyState.active} role={role} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} locale={locale} />

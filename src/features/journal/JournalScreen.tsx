@@ -30,10 +30,10 @@ import { useAutosave } from "./use-autosave";
 import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
 import { closingLines } from "../../core/reports";
-import { type InventoryItem } from "../../core/inventory";
+import { cogsLines, type InventoryItem } from "../../core/inventory";
 import { type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
-import { canPost, type Role } from "../../core/roles";
+import { canManage, canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { type RecurringInvoice } from "../../core/recurring";
 
@@ -56,6 +56,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
   const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
   const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
+  const revRef = useRef(saved?.rev ?? 0);
   const [lastExportAt, setLastExportAt] = useState(() => {
     try { return localStorage.getItem("ledgink.lastExport") ?? ""; } catch { return ""; }
   });
@@ -95,15 +96,13 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [role, setRole] = useState<Role>(saved?.role ?? "owner");
   const [bankRules, setBankRules] = useState<BankRule[]>(saved?.bankRules ?? []);
   const [recurringInvoices, setRecurringInvoices] = useState<RecurringInvoice[]>(saved?.recurringInvoices ?? []);
-  const record = (text: string) =>
-    setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
+  const record = (text: string) => setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
   useEffect(() => { setAnnounce(""); }, [section]);
 
-  const workflowKey = (name: string) => workflowKeyFor(companyState.active, name);
-  const readWorkflowLocal = () => readWorkflow(companyState.active);
+  const workflowKey = (name: string) => workflowKeyFor(companyState.active, name); const readWorkflowLocal = () => readWorkflow(companyState.active);
   const applyRestored = (restored: SavedState, message: string) => {
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
     setRecent(restored.recent); setCountry(restored.country);
@@ -113,7 +112,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setActivity(restored.activity); setItems(restored.items);
     setAssets(restored.assets); setBudgets(restored.budgets);
     setProjects(restored.projects); setRole(restored.role);
-    setBankRules(restored.bankRules);
+    setBankRules(restored.bankRules); if (restored.rev) revRef.current = Math.max(revRef.current, restored.rev);
     setRecurringInvoices(restored.recurringInvoices);
     setCurrency((restored.currency as CurrencyCode) || "PKR");
     try { if (restored.date) setJournalDate(parseDate(restored.date)); } catch { /* keep */ }
@@ -155,13 +154,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const { tabIdRef, externalFingerprintRef } = useCrossTab({ savedAt, savedSavedAt: saved?.savedAt ?? "", storageKey, company: companyState.active, applyRestored });
 
   const currentJson = () => serializeState({
+    company: companyState.active, rev: ++revRef.current, writer: tabIdRef.current,
     lines: state.lines, entries, accounts, recent, country, currency,
     date: journalDate.toString(), lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
   });
   useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
 
   const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
-    useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, applyRestored, setAnnounce, setLastExportAt });
+    useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, company: companyState.active, applyRestored, setAnnounce, setLastExportAt });
   const readOnly = status !== "draft" || !canPost(role);
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
@@ -182,14 +182,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const attachFile = useAttach(setAttachments, setAnnounce);
 
   const createDocument = (kind: DocKind, contact: string,
-    rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined }[],
+    rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined; itemId?: string | undefined; qtyMilli?: number | undefined; amountMinor?: bigint | undefined }[],
     docCurrency: string, rate: string, docDate?: string) => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
       .map((l) => ({ ...l, parsed: parseMoney(l.amount, currency) }));
-    if (!parsedLines.length || parsedLines.some((l) => !l.parsed.ok || l.parsed.amountMinor <= 0n)) {
+    if (!parsedLines.length || parsedLines.some((l) => l.amountMinor === undefined && (!l.parsed.ok || l.parsed.amountMinor <= 0n))) {
       setAnnounce("Enter a positive net amount on every line");
       return;
     }
@@ -202,8 +202,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       lines: parsedLines.map((l) => ({
         description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
         account: l.account || (kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent"),
-        amountMinor: l.parsed.ok ? l.parsed.amountMinor : 0n,
-        taxCode: l.taxCode || undefined,
+        amountMinor: l.amountMinor ?? (l.parsed.ok ? l.parsed.amountMinor : 0n),
+        taxCode: l.taxCode || undefined, itemId: l.itemId, qtyMilli: l.qtyMilli,
       })),
       status: "draft", paidMinor: 0n, entrySeq: null,
       currency: docCurrency.trim() || undefined,
@@ -218,10 +218,22 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
+    let lines = docPostingLines(doc, pack, uuidv7);
+    if (doc.kind === "invoice") {
+      try {
+        for (const l of doc.lines) if (l.itemId) {
+          const item = items.find((i) => i.id === l.itemId);
+          if (!item) throw new Error("Invoice item no longer exists");
+          lines = [...lines, ...cogsLines(item, (l.qtyMilli ?? 1000) / 1000, uuidv7)];
+        }
+      } catch (err) { setAnnounce(err instanceof Error ? err.message : "Stock refused"); return; }
+    }
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate: effectiveLockDate("documents", lockDate, moduleLocks),
-      currency, lines: docPostingLines(doc, pack, uuidv7),
-    }).then(({ entry }) => {
+      currency, lines,
+    }).then(({ entry, duplicate }) => {
+      if (duplicate) { setAnnounce(`${doc.number} already posted as entry #${entry.seq}`); return; }
+      if (doc.kind === "invoice") setItems((prev) => prev.map((i) => { const sold = doc.lines.filter((l) => l.itemId === i.id).reduce((n, l) => n + (l.qtyMilli ?? 1000) / 1000, 0); return sold ? { ...i, quantity: i.quantity - sold } : i; }));
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
@@ -249,7 +261,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       lines: doc.currency && doc.rate && payRate.trim()
         ? fxPaymentLines(doc.kind, doc.number, amount, doc.rate, payRate.trim(), uuidv7)
         : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
-    }).then(({ entry }) => {
+    }).then(({ entry, duplicate }) => {
+      if (duplicate) { setAnnounce(`${doc.number} payment already recorded as entry #${entry.seq}`); return; }
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, paidMinor: d.paidMinor + amount,
@@ -264,32 +277,23 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
     const refusal = moduleLockRefusal("journal", journalDate.toString(), lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
-    setStatus("queued");
-    setAnnounce("Queued in the local outbox. Not posted yet.");
-    // Honest queued state: the entry sits in the outbox, then the local
-    // ledger accepts it. No server exists yet and the UI says so.
-    window.setTimeout(() => {
-      void postEntry(entries, {
+    void postEntry(entries, {
         id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate: effectiveLockDate("journal", lockDate, moduleLocks), attachments, currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
         setStatus("posted");
         setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}`);
-      }).catch((err: Error) => {
-        setStatus("draft");
-        setAnnounce(`Posting failed: ${err.message}`);
-      });
-    }, 650);
+    }).catch((err: Error) => {
+      setStatus("draft");
+      setAnnounce(`Posting failed: ${err.message}`);
+    });
   };
 
   const newEntry = () => {
     setErrors({});
     setReversesSeq(null);
     setDraftId(uuidv7());
-    setStatus("draft");
-    dispatch({ type: "replaceAll", lines: [blank(), blank()] });
-    setAttachments([]);
-    focusCell(0, 0);
+    setStatus("draft"); dispatch({ type: "replaceAll", lines: [blank(), blank()] }); setAttachments([]); focusCell(0, 0);
   };
 
   const reverseEntry = (entry: PostedEntry) => {
@@ -587,6 +591,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               : `${status === "draft" ? "Draft" : status === "queued" ? "Queued in local outbox · not posted yet" : `Posted${currentEntry ? ` #${currentEntry.seq}` : ""} · read-only`} · Local only · not server-confirmed${reversesSeq ? ` · reverses #${reversesSeq}` : ""} · ${mode === "edit" ? "Editing" : "Navigating"} row ${focus.r + 1}, ${COLS[focus.c]}`
             : rtl ? "صرف مقامی · آپ کے کھاتے اسی براؤزر میں رہتے ہیں" : "Local only · your books stay in this browser"}</p>
         </div>
+        {section === "journal" && (<>
         <DatePicker aria-label={rtl ? "جرنل تاریخ" : "Journal date"} className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
           <Label className="text-xs text-ink-muted">{rtl ? "تاریخ" : "Date"}</Label>
           <div className="flex items-center gap-1 rounded-md border border-hairline bg-paper-raised px-2 py-1">
@@ -613,6 +618,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         <label className="text-xs text-ink-muted">
           <AriaSelect hideLabelMobile label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
         </label>
+        </>)}
       </div>
 
       {section === "dashboard" && (<WorkQueue entries={entries} documents={documents} bankLines={bankLines}
@@ -686,17 +692,17 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) attachFile(f); e.target.value = ""; }} />
             </label>
             <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "مدت" : "Period"}</p>
-            <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+            <button disabled={!canManage(role)} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setLockDate(journalDate.toString()); setAnnounce(rtl ? `مدت ${formatDate(journalDate.toString(), locale)} تک بند` : `Period locked to ${formatDate(journalDate.toString(), locale)}`); }}>
               {rtl ? "مدت جرنل تاریخ تک بند کریں" : "Lock period to journal date"}
             </button>
             {lockDate && (
-              <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+              <button disabled={!canManage(role)} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
                 onClick={() => { setLockDate(null); setAnnounce("Period unlocked"); }}>
                 {rtl ? "مدت کھولیں" : "Unlock period"}
               </button>
             )}
-            <ModuleLocksMenu rtl={rtl} locale={locale} journalDate={journalDate.toString()} moduleLocks={moduleLocks} setModuleLocks={setModuleLocks} setAnnounce={setAnnounce} />
+            <ModuleLocksMenu canManageLocks={canManage(role)} rtl={rtl} locale={locale} journalDate={journalDate.toString()} moduleLocks={moduleLocks} setModuleLocks={setModuleLocks} setAnnounce={setAnnounce} />
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
               {rtl ? "20 لائن مثال جرنل لوڈ کریں" : "Load 20-line example journal"}

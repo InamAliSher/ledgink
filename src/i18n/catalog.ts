@@ -114,3 +114,5 @@ export const urduLoanwords = {
   setup: "سیٹ اپ", migration: "منتقلی", capture: "کیپچر ان باکس",
   cashflow: "کیش فلو", sync: "سنک", proposal: "تجویز",
 };
+
+export const makeL = (locale: string) => (en: string, ur: string) => locale === "ur-PK" ? ur : en;

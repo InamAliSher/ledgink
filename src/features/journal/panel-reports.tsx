@@ -11,6 +11,7 @@ import type { BankLine } from "../../core/bank";
 import type { Account } from "../../core/accounts";
 import { type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
+import type { InventoryItem } from "../../core/inventory";
 
 import { accountBalances as balancesOf } from "../../core/ledger";
 import { formatDate } from "../../core/dates";
@@ -33,10 +34,10 @@ function ReportRows({ lines, currency, locale }: {
   );
 }
 
-export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today, lockDate, onLockPeriod }: {
+export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today, lockDate, onLockPeriod, items = [] }: {
   entries: PostedEntry[]; chart: Account[]; currency: CurrencyCode; locale: string;
   documents: Document[]; bankLines: BankLine[]; pack: CountryPack; today: string;
-  lockDate: string | null; onLockPeriod: () => void;
+  lockDate: string | null; onLockPeriod: () => void; items?: InventoryItem[];
 }) {
   const [ledgerAccount, setLedgerAccount] = useState<string | null>(null);
   const [from, setFrom] = useState("");
@@ -55,6 +56,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
     "Bank lines matched": "بینک لائنز مل گئیں",
     "Overdue documents followed up": "زائد المیعاد دستاویزات کی پیروی",
     "Tax payable reviewed": "قابلِ ادائیگی ٹیکس دیکھا",
+    "Control accounts tie to subledgers": "کنٹرول کھاتے ذیلی کھاتوں سے ملتے ہیں",
   } as Record<string, string>)[label] ?? label;
   const checkDetail = (detail: string) => !ur ? detail : detail
     .replace(/^Debits equal credits$/, "ڈیبٹ اور کریڈٹ برابر ہیں")
@@ -83,7 +85,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{L("Period close checklist", "مدت بندش چیک لسٹ")}</h2>
         <ul className="mt-2 space-y-1 text-sm">
-          {closeChecklist(entries, documents, bankLines, pack, today).map((check) => (
+          {closeChecklist(entries, documents, bankLines, pack, today, items).map((check) => (
             <li key={check.label} className="flex gap-2">
               <span aria-hidden>{check.ok ? "✓" : "○"}</span>
               <span>{checkLabel(check.label)}</span>
@@ -93,13 +95,13 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </ul>
         <p className="mt-2 text-sm text-ink-muted">
           {lockDate ? (ur ? `مدت ${formatDate(lockDate, locale)} تک بند ہے۔` : `Period locked to ${formatDate(lockDate, locale)}.`)
-            : closeReady(closeChecklist(entries, documents, bankLines, pack, today))
+            : closeReady(closeChecklist(entries, documents, bankLines, pack, today, items))
               ? L("Ready to lock the period.", "مدت بند کرنے کے لیے تیار ہے۔")
               : L("Clear the open items, then lock the period.", "کھلے آئٹمز صاف کریں، پھر مدت بند کریں۔")}
-          {" "}{L("Lock covers journal postings; module locks for documents and payroll are not live yet.", "بندش جرنل پوسٹنگز پر ہے؛ دستاویزات اور پے رول کے ماڈیول لاک ابھی فعال نہیں۔")}
+          {" "}{L("Lock covers journal postings; module locks cover documents, bank, payroll and inventory.", "بندش جرنل پوسٹنگز پر ہے؛ ماڈیول لاک دستاویزات، بینک، پے رول اور انوینٹری پر ہیں۔")}
         </p>
         {!lockDate && (
-          <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today))}
+          <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today, items))}
             className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
             onClick={() => { if (window.confirm(ur ? `مدت ${formatDate(today, locale)} تک بند کریں؟ اس تاریخ یا اس سے پہلے کی پوسٹنگز مسترد ہوں گی۔` : `Lock period to ${formatDate(today, locale)}? Postings on or before that date will be refused.`)) onLockPeriod(); }}>
             {ur ? `مدت ${formatDate(today, locale)} تک بند کریں` : `Lock period to ${formatDate(today, locale)}`}

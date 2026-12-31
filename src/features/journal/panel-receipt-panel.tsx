@@ -24,7 +24,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
       try {
         setNote("Reading locally with on-device OCR…");
         const { createWorker, PSM } = await import("tesseract.js");
-        const worker = await createWorker("eng");
+        const worker = await createWorker("eng", undefined, { workerPath: "/ocr/worker.min.js", corePath: "/ocr", langPath: "/ocr", workerBlobURL: false, gzip: true });
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
         const { data } = await worker.recognize(file);
         await worker.terminate();

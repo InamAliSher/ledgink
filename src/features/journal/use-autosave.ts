@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useEffect, type RefObject } from "react";
-import { stateFingerprint } from "../../core/storage";
+import { deserializeState, stateFingerprint } from "../../core/storage";
 import { shouldSnapshot } from "../../core/snapshot";
 import { idbSave } from "../../core/idb";
 import { idbKeyFor } from "../../core/companies";
@@ -23,6 +23,17 @@ export function useAutosave(opts: {
       try {
         const json = currentJson();
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
+        try {
+          const existingRaw = localStorage.getItem(storageKey);
+          const existing = existingRaw ? deserializeState(existingRaw) : null;
+          const mine = deserializeState(json);
+          if (existing && mine && (existing.rev ?? 0) >= (mine.rev ?? 0)
+            && existing.writer && existing.writer !== tabIdRef.current
+            && stateFingerprint(existingRaw!) !== stateFingerprint(json)) {
+            setAnnounce("Another tab saved newer books. Reload to see them; this tab did not overwrite them.");
+            return;
+          }
+        } catch { /* CAS check best effort */ }
         try { localStorage.setItem(storageKey, json); } catch { setAnnounce("Browser storage full; saved to IndexedDB only. Export a backup."); }
         try {
           const channel = new BroadcastChannel("ledgink-state");

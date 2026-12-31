@@ -163,8 +163,8 @@ try {
   await wait(300);
   await page.getByText("Post entry").click();
   await wait(150);
-  await expectText("queued state shown honestly", "Queued");
-  await wait(900);
+  await expectText("posts without artificial queue delay", "Posted");
+  await wait(300);
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
   check("journal date stored on entry", /\d{1,2} [A-Z][a-z]{2} 20\d\d/.test(await proofText()));
   await page.locator("nav").getByRole("button", { name: /Reports/ }).click();

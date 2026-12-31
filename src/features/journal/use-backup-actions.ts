@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { backupSummary, backupSummaryText, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
-import { pullRelay, pushRelay } from "../../core/relay";
+import { pullRelay, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
@@ -11,11 +11,15 @@ export function useBackupActions(opts: {
   entriesLength: number;
   role: Role;
   storageKey: string;
+  company?: string;
   applyRestored: (restored: SavedState, message: string) => void;
   setAnnounce: (m: string) => void;
   setLastExportAt: (v: string) => void;
 }) {
-  const { currentJson, entriesLength, role, storageKey, applyRestored, setAnnounce, setLastExportAt } = opts;
+  const { currentJson, entriesLength, role, storageKey, company = "", applyRestored, setAnnounce, setLastExportAt } = opts;
+  const guardCompany = (restored: SavedState) => !restored.company || !company || restored.company === company;
+  const snapshotBeforeReplace = () => { try { localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() })); } catch { /* snapshot best effort */ } };
+  const applyGuarded = (restored: SavedState, message: string) => { snapshotBeforeReplace(); applyRestored({ ...restored, role }, message); };
   const exportBackup = () => { if (!canManage(role)) { setAnnounce("Viewer role cannot export books."); return; }
     const json = currentJson();
     const dryRun = deserializeState(json);
@@ -47,12 +51,13 @@ export function useBackupActions(opts: {
         setAnnounce(`Backup refused: hash chain broken at entry ${chain.brokenAtSeq}`);
         return;
       }
+      if (!guardCompany(restored)) { setAnnounce(`Backup refused: it belongs to company ${restored.company}, not ${company}.`); return; }
       const summary = backupSummaryText(backupSummary(restored));
-      if (!window.confirm(`Replace current books with this backup?\n${summary}\nHash chain verified.`)) {
+      if (!window.confirm(`Replace current books (${company || "active company"}) with this backup${restored.company ? ` from ${restored.company}` : " (legacy backup, company unverified)"}?\n${summary}\nHash chain verified. A pre-replace snapshot is kept on this device.`)) {
         setAnnounce("Backup import cancelled");
         return;
       }
-      applyRestored(restored, `Backup imported: ${summary}`);
+      applyGuarded(restored, `Backup imported: ${summary}`);
     });
   };
   const restoreSnapshot = async () => {
@@ -68,13 +73,14 @@ export function useBackupActions(opts: {
     if (!window.confirm(`Replace current books with the hourly snapshot from ${when}?\n${summary}\nHash chain verified.`)) {
       setAnnounce("Snapshot restore cancelled"); return;
     }
-    applyRestored(restored, `Hourly snapshot restored: ${summary}`);
+    applyGuarded(restored, `Hourly snapshot restored: ${summary}`);
   };
   const encryptedEnvelope = async (passphrase: string) => {
     const json = currentJson();
     return encryptSyncText(json, passphrase);
   };
   const exportEncryptedBooks = async (passphrase: string) => {
+    if (!canManage(role)) { setAnnounce("Only the owner can export encrypted books."); return; }
     const envelope = await encryptedEnvelope(passphrase);
     const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
     const a = document.createElement("a");
@@ -94,19 +100,21 @@ export function useBackupActions(opts: {
     if (!restored) throw new Error("That file is not a Ledgink sync file");
     const chain = await verifyChain(restored.entries);
     if (!chain.ok) throw new Error(`Sync file refused: hash chain broken at entry ${chain.brokenAtSeq}`);
+    if (!guardCompany(restored)) throw new Error(`Sync refused: books belong to company ${restored.company}, not ${company}.`);
     const summary = backupSummaryText(backupSummary(restored));
-    if (!window.confirm(`Replace current books with these encrypted books?\n${summary}\nHash chain verified.`)) {
+    if (!window.confirm(`Replace current books (${company || "active company"}) with these encrypted books${restored.company ? ` from ${restored.company}` : " (legacy bundle, company unverified)"}?\n${summary}\nHash chain verified. A pre-replace snapshot is kept on this device.`)) {
       throw new Error("Encrypted import cancelled");
     }
-    applyRestored(restored, `Encrypted books imported: ${summary}`);
+    applyGuarded(restored, `Encrypted books imported: ${summary}`);
   };
 
   const pushEncryptedRelay = async (server: string, token: string, passphrase: string) => {
-    await pushRelay(server, token, await encryptedEnvelope(passphrase));
+    if (!canManage(role)) throw new Error("Only the owner can push books to the relay.");
+    await pushRelay(server, token, await encryptedEnvelope(passphrase), fetch, relayRoom(company || "books"));
     setAnnounce("Encrypted books pushed to relay");
   };
   const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
-    await applyEncryptedEnvelope(await pullRelay(server, token), passphrase);
+    await applyEncryptedEnvelope(await pullRelay(server, token, fetch, relayRoom(company || "books")), passphrase);
   };
   return { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay };
 }

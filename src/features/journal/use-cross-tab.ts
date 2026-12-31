@@ -14,7 +14,8 @@ export function useCrossTab(opts: {
     const applyExternal = (json: string | null) => {
       if (!json) return;
       const restored = deserializeState(json);
-      if (!restored || restored.savedAt <= lastSavedAtRef.current) return;
+      if (!restored || (restored.company && restored.company !== opts.company)) return;
+      if (restored.savedAt <= lastSavedAtRef.current && !(restored.rev && restored.writer !== tabIdRef.current)) return;
       externalFingerprintRef.current = stateFingerprint(json);
       opts.applyRestored(restored, "Updated from another tab");
     };
