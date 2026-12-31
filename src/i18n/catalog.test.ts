@@ -41,3 +41,19 @@ describe("urdu banking and documents surfaces", () => {
     expect(documentsPanel).not.toContain(">Record receipt");
   });
 });
+
+import workQueuePanel from "../features/journal/panels-i.tsx?raw";
+import reportsPanel from "../features/journal/panels-m.tsx?raw";
+import reportPackPanel from "../features/journal/panels-al.tsx?raw";
+import cashflowPanel from "../features/journal/panels-ak.tsx?raw";
+describe("urdu home and reports surfaces", () => {
+  it("core labels translated, no bare English headings", () => {
+    for (const s of ["کام کی قطار", "نقدی کی حرکت", "حالیہ سرگرمی", "جائزے کے لیے تیار"]) expect(workQueuePanel).toContain(s);
+    for (const s of ["مدت بندش چیک لسٹ", "آمدنی", "اخراجات", "پرانے قابلِ ادائیگی", "ٹیکس خلاصہ"]) expect(reportsPanel).toContain(s);
+    for (const s of ["رپورٹ پیک", "پیک دیکھیں", "پرنٹ / PDF محفوظ کریں"]) expect(reportPackPanel).toContain(s);
+    expect(cashflowPanel).toContain("نقد بہاؤ پیش گوئی");
+    expect(workQueuePanel).not.toContain(">Cash movement</h2>");
+    expect(reportsPanel).not.toContain(">Period close checklist</h2>");
+    expect(reportPackPanel).not.toContain(">Preview pack</button>");
+  });
+});
