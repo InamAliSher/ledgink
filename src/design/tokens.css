@@ -126,7 +126,8 @@ button, summary { transition: transform 80ms ease, background-color 120ms ease; 
 
 /* Mobile containment: panels and tables never widen the page. */
 section, main { min-width: 0; }
-table { display: block; overflow-x: auto; max-width: 100%; }
+table { max-width: 100%; }
+@media (max-width: 767px) { table { display: block; overflow-x: auto; } }
 input, select, textarea { max-width: 100%; }
 
 @media print {
