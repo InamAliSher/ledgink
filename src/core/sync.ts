@@ -138,3 +138,34 @@ export function parseCommandLog(text: string): SyncCommand[] {
     };
   });
 }
+
+export interface CommandEntryDraft {
+  date: string; currency: string;
+  lines: { account: string; description: string; amountMinor: bigint }[];
+}
+/** A post/journal command carries an entry draft in its payload.
+ *  Anything else (note, malformed, unbalanced) returns null and is
+ *  never posted. Amounts must be integer minor units as strings. */
+export function parseCommandEntry(command: SyncCommand): CommandEntryDraft | null {
+  if (!["post", "journal", "entry"].includes(command.kind.toLowerCase())) return null;
+  let raw: unknown;
+  try { raw = JSON.parse(command.payload); } catch { return null; }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const body = raw as Record<string, unknown>;
+  if (typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return null;
+  if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency)) return null;
+  if (!Array.isArray(body.lines) || body.lines.length < 2) return null;
+  const lines: CommandEntryDraft["lines"] = [];
+  let total = 0n;
+  for (const line of body.lines) {
+    if (!line || typeof line !== "object") return null;
+    const l = line as Record<string, unknown>;
+    if (typeof l.account !== "string" || !l.account) return null;
+    let amount: bigint;
+    try { amount = BigInt(String(l.amountMinor)); } catch { return null; }
+    if (String(l.amountMinor) !== amount.toString()) return null;
+    total += amount;
+    lines.push({ account: l.account, description: typeof l.description === "string" ? l.description : "", amountMinor: amount });
+  }
+  return total === 0n ? { date: body.date, currency: body.currency, lines } : null;
+}

@@ -17,3 +17,10 @@ describe("server hardening", () => {
     expect(server).toContain("X-Content-Type-Options");
   });
 });
+describe("viewer role", () => {
+  it("owner can assign viewer and writes stay blocked", () => {
+    expect(server).toContain('"/api/auth/role"');
+    expect(server).toContain('["owner","viewer"].includes(role)');
+    expect(server).toContain('session.role === "viewer"');
+  });
+});

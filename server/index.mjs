@@ -46,6 +46,15 @@ app.post("/api/auth/login", async (c) => {
   db.prepare("INSERT INTO sessions VALUES (?,?,?,?)").run(hash(token), name, row.role ?? "owner", Date.now() + 30*24*60*60*1000);
   return c.json({ ok: true, token, role: row.role ?? "owner" });
 });
+app.post("/api/auth/role", async (c) => {
+  const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},401);
+  const { name, role } = await c.req.json().catch(()=>({}));
+  if(typeof name!=="string"||!["owner","viewer"].includes(role)) return c.json({error:"name and role owner|viewer required"},400);
+  const r=db.prepare("UPDATE users SET role=? WHERE name=?").run(role, name);
+  if(!r.changes) return c.json({error:"user not found"},404);
+  db.prepare("UPDATE sessions SET role=? WHERE name=?").run(role, name);
+  return c.json({ ok: true, name, role });
+});
 app.post("/api/auth/logout", (c) => { const t=c.req.header("authorization")?.replace("Bearer ",""); if(t) db.prepare("DELETE FROM sessions WHERE token=?").run(hash(t)); return c.json({ok:true}); });
 for (const table of ["entries", "documents"]) {
   app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name).map((row)=>JSON.parse(row.body))); });

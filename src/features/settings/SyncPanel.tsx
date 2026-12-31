@@ -11,7 +11,8 @@ function loadAccepted(): SyncCommand[] {
   catch { return []; }
 }
 
-export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale = "en-AU" }: {
+export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onApplyCommands, locale = "en-AU" }: {
+  onApplyCommands?: ((commands: SyncCommand[]) => Promise<{ posted: number; skipped: number }>) | undefined;
   locale?: string;
   onExport: (passphrase: string) => Promise<void>;
   onImport: (file: File, passphrase: string) => Promise<void>;
@@ -110,6 +111,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
                 <span className="font-mono text-xs">{command.id}</span>
                 <span>{command.kind}</span>
                 <span className="text-ink-muted">{command.device} · {command.clock}</span>
+                <span className="max-w-64 truncate font-mono text-xs text-ink-muted" title={command.payload}>{command.payload}</span>
                 <span className={reviewStatus === "money-conflict" ? "text-xs text-proof-bad" : "text-xs text-ink-muted"}>
                   {reviewStatus === "new" ? L("New", "نئی")
                     : reviewStatus === "duplicate" ? L("Duplicate, already here", "نقل، پہلے سے موجود")
@@ -133,16 +135,18 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
         )}
         {reviews.length > 0 && (
           <button className="mt-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
-            onClick={() => {
+            onClick={async () => {
               const acceptedIds = new Set(Object.entries(decisions)
                 .filter(([, v]) => v === "accept").map(([k]) => k));
               const { merged, applied, refused } = applyCommandDecisions(accepted, reviews, acceptedIds);
               setAccepted(merged);
               try { localStorage.setItem(ACCEPTED_KEY, JSON.stringify(merged)); } catch { /* storage unavailable */ }
               setReviews([]);
+              const appliedCommands = reviews.filter((r) => applied.includes(r.command.id)).map((r) => r.command);
+              const result = onApplyCommands ? await onApplyCommands(appliedCommands) : { posted: 0, skipped: 0 };
               setStatus(ur
-                ? `${applied.length} کمانڈز مرج ہوئیں${refused.length ? `، ${refused.length} رقم تنازعے مسترد` : ""}۔`
-                : `${applied.length} commands merged${refused.length ? `, ${refused.length} money conflicts refused` : ""}.`);
+                ? `${applied.length} کمانڈز مرج ہوئیں، ${result.posted} اندراجات پوسٹ ہوئے${refused.length ? `، ${refused.length} رقم تنازعے مسترد` : ""}۔`
+                : `${applied.length} commands merged, ${result.posted} entries posted to books${refused.length ? `, ${refused.length} money conflicts refused` : ""}.`);
             }}>
             {L("Apply decisions", "فیصلے لاگو کریں")}
           </button>

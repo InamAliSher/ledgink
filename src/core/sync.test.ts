@@ -79,3 +79,13 @@ describe("money guard hardening", () => {
     expect(applyCommandDecisions(local, forged, new Set(["1"])).refused).toEqual(["1"]);
   });
 });
+describe("parseCommandEntry", () => {
+  it("posts only balanced entry commands", async () => {
+    const { parseCommandEntry } = await import("./sync");
+    const good = { id: "1", device: "d", clock: 1, kind: "post", payload: JSON.stringify({ date: "2026-12-31", currency: "PKR", lines: [{ account: "1010 Bank", amountMinor: "100" }, { account: "4000 Sales", amountMinor: "-100" }] }) };
+    expect(parseCommandEntry(good)?.lines).toHaveLength(2);
+    expect(parseCommandEntry({ ...good, kind: "note" })).toBeNull();
+    expect(parseCommandEntry({ ...good, payload: '{"date":"2026-12-31","currency":"PKR","lines":[{"account":"A","amountMinor":"1"},{"account":"B","amountMinor":"-2"}]}' })).toBeNull();
+    expect(parseCommandEntry({ ...good, payload: "not json" })).toBeNull();
+  });
+});
