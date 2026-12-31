@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Lucide icon paths (ISC licence, lucide.dev), inlined to hold the
 // initial bundle budget. Same geometry as lucide-react.
-export interface IconProps { size?: number; strokeWidth?: number; className?: string; "aria-hidden"?: boolean }
+interface IconProps { size?: number; strokeWidth?: number; className?: string; "aria-hidden"?: boolean }
 function make(paths: string[]) {
   return function Icon({ size = 24, strokeWidth = 2, className }: IconProps) {
     return (<svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none"

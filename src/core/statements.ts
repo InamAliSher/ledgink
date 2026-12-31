@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { docBalance, docTotal, type Document } from "./documents";
 import type { CountryPack } from "./tax";
-export interface StatementRow { doc: Document; totalMinor: bigint; paidMinor: bigint; balanceMinor: bigint }
+interface StatementRow { doc: Document; totalMinor: bigint; paidMinor: bigint; balanceMinor: bigint }
 export function statement(docs: Document[], pack: CountryPack, contact: string, kind: "invoice" | "bill") {
   const rows: StatementRow[] = docs
     .filter((d) => d.kind === kind && d.contact === contact && d.status !== "draft")
