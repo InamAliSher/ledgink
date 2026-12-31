@@ -3,7 +3,7 @@
 Synthetic receipts generated locally (PIL, thermal style) and read through
 the real tesseract.js path with `tessedit_pageseg_mode: PSM.SINGLE_BLOCK`
 (6), then parsed by `parseReceiptText`. Recorded OCR text is locked in as
-regression tests in `src/core/receipt.test.ts`.
+regression tests in [src/core/receipt.test.ts](../src/core/receipt.test.ts).
 
 | Case | Vendor | Date | Total |
 |---|---|---|---|
