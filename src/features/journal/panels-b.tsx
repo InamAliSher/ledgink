@@ -35,7 +35,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const visibleDocs = documents.filter((doc) =>
     sectionKinds.includes(doc.kind)
     && (statusTab === "all" || docStatus(doc, pack) === statusTab)
-    && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())));
+    && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
   const [rate, setRate] = useState("");
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
