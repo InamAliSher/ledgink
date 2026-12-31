@@ -23,7 +23,8 @@ export function TrialBalance({ entries, currency, locale }: {
           onChange={(e) => setFilter(e.target.value)}
           className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
       </label>
-      <table className="mt-2 w-full text-sm">
+      <table className="mt-2 table w-full table-fixed text-sm">
+        <colgroup><col className="w-1/2" /><col className="w-1/4" /><col className="w-1/4" /></colgroup>
         <thead>
           <tr className="text-start text-xs text-ink-muted">
             <th scope="col" className="py-1 text-start font-medium">{L("Account", "کھاتہ")}</th>
@@ -34,9 +35,9 @@ export function TrialBalance({ entries, currency, locale }: {
         <tbody>
           {rows.map(([account, balance]) => (
             <tr key={account} className="border-t border-hairline">
-              <td className="py-1">{account}</td>
-              <td className="money py-1 text-end">{balance > 0n ? money(balance) : ""}</td>
-              <td className="money py-1 text-end">{balance < 0n ? money(-balance) : ""}</td>
+              <td className="truncate py-1 pe-4">{account}</td>
+              <td className="money py-1 ps-4 text-end">{balance > 0n ? money(balance) : ""}</td>
+              <td className="money py-1 ps-4 text-end">{balance < 0n ? money(-balance) : ""}</td>
             </tr>
           ))}
           {rows.length === 0 && (
@@ -45,9 +46,9 @@ export function TrialBalance({ entries, currency, locale }: {
         </tbody>
         <tfoot>
           <tr className="border-t border-hairline font-semibold">
-            <td className="py-1">{L("Total", "کل")}</td>
-            <td className="money py-1 text-end">{money(debitTotal)}</td>
-            <td className="money py-1 text-end">{money(creditTotal)}</td>
+            <td className="py-1 pe-4">{L("Total", "کل")}</td>
+            <td className="money py-1 ps-4 text-end">{money(debitTotal)}</td>
+            <td className="money py-1 ps-4 text-end">{money(creditTotal)}</td>
           </tr>
         </tfoot>
       </table>
