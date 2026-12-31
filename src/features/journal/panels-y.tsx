@@ -32,7 +32,7 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd, locale = "e
         <label className="text-sm">{L("Company", "کمپنی")} <input aria-label={L("New company name", "نئی کمپنی کا نام")} placeholder={L("New company", "نئی کمپنی")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
         <button title={!name.trim() ? L("Enter a name first", "پہلے نام لکھیں") : undefined} disabled={!name.trim()}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => onAdd(name)}>{L("Add company", "کمپنی شامل کریں")}</button>
       </div>
     </section>

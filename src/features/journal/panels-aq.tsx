@@ -30,7 +30,7 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
         <label className="text-sm">New rate <input inputMode="decimal" autoComplete="off" aria-label="New exchange rate" placeholder="New rate" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!rate.trim() || rows.length === 0}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => onPost(rows, rate)}>Post revaluation</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">

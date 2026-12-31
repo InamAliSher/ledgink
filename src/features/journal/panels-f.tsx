@@ -16,7 +16,7 @@ export function ChartImportPanel({ onImport }: { onImport: (text: string) => voi
       <label className="mt-2 block text-sm">Chart CSV <textarea aria-label="Chart CSV" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder={"Example: 6100,Marketing,expense"}
         className="w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
-      <button title={!text.trim() ? "Enter text first" : undefined} disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+      <button title={!text.trim() ? "Enter text first" : undefined} disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
         onClick={() => onImport(text)}>Import accounts</button>
     </section>
   );

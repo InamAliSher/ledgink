@@ -36,7 +36,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
         <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!account || !month.trim() || !amount.trim()}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">

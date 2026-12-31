@@ -42,7 +42,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
           onChange={(e) => setText(e.target.value)}
           placeholder={ur ? "صرف مثال:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00" : "Example only:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00"}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           title={!text.trim() ? L("Enter text first", "پہلے متن لکھیں") : undefined} disabled={!text.trim()}
           onClick={() => { onImport(text); setText(""); }}>{L("Import statement", "اسٹیٹمنٹ درآمد کریں")}</button>
         <label className="cursor-pointer rounded-md border border-hairline px-3 py-1 text-sm">

@@ -42,7 +42,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
       </label>
       {!ready && <p className="mt-1 text-xs text-ink-muted">{L("Use at least 8 characters to enable export, import and relay.", "برآمد، درآمد اور ریلے کے لیے کم از کم 8 حروف استعمال کریں۔")}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button disabled={!ready} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button disabled={!ready} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
           onClick={() => void onExport(passphrase)
             .then(() => setStatus(L("Encrypted sync file downloaded", "خفیہ سنک فائل ڈاؤن لوڈ ہو گئی")))
             .catch((err: Error) => setStatus(err.message))}>
@@ -70,10 +70,10 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
             onChange={(e) => setServer(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
           <label className="text-sm">{L("Session token", "سیشن ٹوکن")} <input aria-label={L("Relay session token", "ریلے سیشن ٹوکن")} type="password" autoComplete="off" placeholder={L("Session token", "سیشن ٹوکن")} value={token}
             onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
-          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pushed to relay", "خفیہ کھاتے ریلے پر بھیج دیے گئے"))).catch((err: Error) => setStatus(err.message))}>
             {L("Push to relay", "ریلے پر بھیجیں")}</button>
-          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+          <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void onPullRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pulled from relay", "خفیہ کھاتے ریلے سے لے لیے گئے"))).catch((err: Error) => setStatus(err.message))}>
             {L("Pull from relay", "ریلے سے لیں")}</button>
         </div>
@@ -93,7 +93,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
             placeholder='[{"id":"1","device":"phone","clock":1,"kind":"note","payload":"hello"}]'
             className="mt-1 w-full max-w-xl rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-xs" />
         </label>
-        <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+        <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"
           onClick={() => {
             try {
               setReviews(reviewCommands(accepted, parseCommandLog(incomingText)));
@@ -117,7 +117,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
                     : L("Conflict with local version", "مقامی نسخے سے تنازعہ")}
                 </span>
                 <span className="ms-auto flex gap-2">
-                  <button className="text-xs underline disabled:opacity-40" disabled={!canAccept}
+                  <button className="text-xs underline" disabled={!canAccept}
                     title={!canAccept ? L("This command cannot be accepted over the local version", "یہ کمانڈ مقامی نسخے پر قبول نہیں ہو سکتی") : undefined}
                     onClick={() => setDecisions((prev) => ({ ...prev, [command.id]: "accept" }))}>
                     {decisions[command.id] === "accept" ? L("Accepted ✓", "قبول ✓") : L("Accept", "قبول کریں")}

@@ -66,7 +66,7 @@ export function ClosablePanel({ locale = "en-AU" }: { locale?: string }) {
           <input name="feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)}
             className="ms-2 rounded-md border border-hairline px-2 py-1" />
         </label>
-        <button disabled={!feedback.trim()} className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm disabled:opacity-50">{L("Save feedback", "رائے محفوظ کریں")}</button>
+        <button disabled={!feedback.trim()} className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm">{L("Save feedback", "رائے محفوظ کریں")}</button>
         {feedbackStatus && <p role="status" className="mt-1 text-sm">{feedbackStatus}</p>}
       </form>
     </section>

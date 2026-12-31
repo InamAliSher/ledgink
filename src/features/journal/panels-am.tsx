@@ -34,9 +34,9 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse }: {
           onChange={setAccount}
           options={chart.filter((a) => a.code.startsWith("5")).map((a) =>
             ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))} />
-        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onClaim(employee, description, amount, account)}>Post claim</button>
-        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
+        <button disabled={!employee.trim() || !amount.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => onReimburse(employee, amount)}>Reimburse</button>
       </div>
     </section>

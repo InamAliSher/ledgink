@@ -52,7 +52,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Approval", "منظوری")} <input aria-label={L("Approval label", "منظوری لیبل")} placeholder={L("Bill or invoice label", "بل یا انوائس لیبل")} value={label}
           onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
-        <button disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => {
             if (!label.trim()) return;
             save([...approvals, {
@@ -63,7 +63,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
           }}>{L("Queue for approval", "منظوری کے لیے قطار")}</button>
         <label className="text-sm">{L("Document", "دستاویز")} <input aria-label={L("Inbox document name", "ان باکس دستاویز نام")} placeholder={L("Document name", "دستاویز نام")} value={docName}
           onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
-        <button disabled={!docName.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
+        <button disabled={!docName.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => {
             if (!docName.trim()) return;
             saveInbox([...inbox, {

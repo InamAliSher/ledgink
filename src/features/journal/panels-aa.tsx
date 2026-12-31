@@ -56,7 +56,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
       <p className="mt-1 text-sm">
         Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
       </p>
-      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+      <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         disabled={!draft.vendor || !draft.total}
         onClick={() => onDraft(draft.vendor, draft.total, draft.date)}>Create bill draft</button>
       {(!draft.vendor || !draft.total) && <p className="mt-1 text-sm text-ink-muted">Vendor and total are needed before creating the draft.</p>}

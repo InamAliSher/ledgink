@@ -29,7 +29,7 @@ export function MileagePanel({ onPost }: {
           onChange={(e) => setKm(e.target.value)} className={`${inputCls} w-24`} /></label>
         <label className="text-sm">Rate <input inputMode="decimal" autoComplete="off" aria-label="Mileage rate per km" placeholder="Rate per km" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <button disabled={!employee.trim() || !km.trim() || !rate.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button disabled={!employee.trim() || !km.trim() || !rate.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onPost(employee, trip, km, rate)}>Post mileage</button>
       </div>
     </section>

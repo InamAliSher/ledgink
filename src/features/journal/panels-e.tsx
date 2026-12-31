@@ -23,7 +23,7 @@ export function TimesheetPanel({ onCreate }: {
       <label className="mt-2 block text-sm">Rows <textarea aria-label="Timesheet rows" value={text} onChange={(e) => setText(e.target.value)}
         rows={4} placeholder={"Example: Bookkeeping,7.5,2000"}
         className="w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
-      <button disabled={!contact.trim() || !text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+      <button disabled={!contact.trim() || !text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         onClick={() => onCreate(contact, text)}>Create invoice draft</button>
     </section>
   );

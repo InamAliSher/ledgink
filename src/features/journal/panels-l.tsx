@@ -45,7 +45,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
         <div className="mt-2 flex gap-2">
           <label className="text-sm">{L("Contact", "رابطہ")} <input aria-label={L("New contact", "نیا رابطہ")} placeholder={L("New contact", "نیا رابطہ")} value={contact}
             onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
-          <button title={!contact.trim() ? L("Enter a contact first", "پہلے رابطہ درج کریں") : undefined} disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          <button title={!contact.trim() ? L("Enter a contact first", "پہلے رابطہ درج کریں") : undefined} disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
             onClick={() => { onAddContact(contact); setContact(""); }}>{L("Add contact", "رابطہ شامل کریں")}</button>
         </div>
         <label className="mt-2 block text-sm">{L("Search", "تلاش")} <input aria-label={L("Search contacts", "رابطے تلاش کریں")} placeholder={L("Search contacts", "رابطے تلاش کریں")} value={search}
@@ -83,7 +83,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
           <AriaSelect label={L("Account role", "اکاؤنٹ کردار")} value={role} onChange={setRole}
             options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
               "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: roleLabel(r) }))} />
-          <button disabled={!code.trim() || !name.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          <button disabled={!code.trim() || !name.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>{L("Add account", "اکاؤنٹ شامل کریں")}</button>
         </div>
         <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
