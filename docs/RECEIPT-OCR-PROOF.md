@@ -24,6 +24,5 @@ common `T0TAL` OCR confusion.
 
 Honest limit: this closes the OCR **code path** only. A real paper
 receipt photographed on a phone (glare, crumple, faded thermal print,
-Urdu-only vendor) is still unproven and remains a human gate alongside
-issue #3. OCR output is always shown for review and never posted
+Urdu-only vendor) is still unproven and remains unproven alongside issue #3. OCR output is always shown for review and never posted
 silently.

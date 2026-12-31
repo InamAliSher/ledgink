@@ -16,7 +16,7 @@
    chain after migration, keep the old bundle until verified.
 3. Export stays one JSON file; attachments export as a zip later.
 
-## Sync design (when Inam approves a server)
+## Sync design
 - Append-only entries make sync tractable: posted entries are immutable
   and hash-chained, so devices exchange entry logs, never edit conflicts.
 - Each device keeps its own chain segment; merge = union by entry id,
@@ -30,10 +30,6 @@
 - End-to-end encryption before any relay: bundle encrypted with a user
   passphrase (WebCrypto AES-GCM, PBKDF2), relay sees ciphertext only.
 
-## Decisions for Inam
-- IndexedDB migration before or after public demo?
-- File-sync only, self-hosted server, or both?
-- Passphrase-encrypted backup export now (local only) or with sync?
 
 ## Decision implemented, 24 December 2026: both, file first
 

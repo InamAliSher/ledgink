@@ -1,5 +1,31 @@
 # Changelog
 
-24 December 2026: Archival Precision redesign, live demo,
-batches 1-12, server, reports, inventory audit, help centre.
-No release published without Inam.
+All notable changes to Ledgink are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
+project aims to follow [Semantic Versioning](https://semver.org/)
+from its first release.
+
+## [Unreleased]
+
+### Added
+
+- Keyboard-first double-entry journal: exact bigint money, proof bar,
+  append-only posting, hash chain, reversals, period and per-module
+  locks, attachments with stored hashes.
+- Documents: invoices, bills, quotes, orders, credit notes, recurring,
+  statements, reminders, UBL e-invoice export, Peppol readiness check.
+- Bank import (CSV, CAMT, MT940, OFX), rules, matching, reconciliation
+  report with cleared/uncleared difference explained.
+- Contacts, inventory, payroll starters, assets, loans, budgets,
+  projects, multi-company and multi-currency books.
+- Reports: trial balance with totals and filter, profit and loss,
+  balance sheet, aged receivables/payables, cashflow, tax summaries
+  for AU/PK/GB/IN/NZ packs, SAF-T export, audit CSV.
+- Urdu RTL surfaces across journal, banking, documents, home, reports
+  and settings (native review pending), dark mode, command palette.
+- Local-first storage (IndexedDB), encrypted backup and relay sync,
+  per-command merge review, optional self-host server (Hono + SQLite).
+- Live synthetic demo auto-deploying from `main`.
+
+No release has been published yet; the first release will be tagged
+here when it ships.

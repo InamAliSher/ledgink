@@ -6,7 +6,7 @@ Sample companies AU, PK and GB are synthetic.
 
 ## 20-line keyboard timing (issue #2, closed 31 December 2026)
 
-The owner closed this gate completely on 31 December 2026 and waived
+The maintainer closed this gate completely on 31 December 2026 and waived
 the human timing run. No human timing was done and none is claimed.
 
 Automated proxy instead, reproducible with

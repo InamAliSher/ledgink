@@ -4,6 +4,20 @@
 
 Double-entry books in permanent ink.
 
+[![CI](https://github.com/InamAliSher/ledgink/actions/workflows/ci.yml/badge.svg)](https://github.com/InamAliSher/ledgink/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/InamAliSher/ledgink/actions/workflows/codeql.yml/badge.svg)](https://github.com/InamAliSher/ledgink/actions/workflows/codeql.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen.svg)](https://ledgink-app-demo.pages.dev/)
+
+![Ledgink dashboard, light theme](docs/assets/dashboard-light.png)
+
+<details>
+<summary>Dark theme</summary>
+
+![Ledgink dashboard, dark theme](docs/assets/dashboard-dark.png)
+
+</details>
+
 Local-first, open-source accounting for small books (global claim is a goal, not proven). Keyboard-first journal entry,
 exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
 and dark mode from day one. Browser books live locally by default and export as one JSON backup.
@@ -82,12 +96,14 @@ summaries from coded lines, not filing advice or lodgement. Roles are
 local only. Urdu is in native review; journal, banking, documents, home,
 reports and settings surfaces are translated, some deeper panel strings still English. Trademark and domain are not cleared. Demo is live on Cloudflare Pages with a synthetic-data banner.
 
-Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
-[docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
-[docs/RESOURCE-USE.md](docs/RESOURCE-USE.md). Latest deep audit:
-[docs/FLAW-AUDIT-2026-12-27.md](docs/FLAW-AUDIT-2026-12-27.md). Commits are signed; see
+Design and engineering notes: [docs/ROADMAP.md](docs/ROADMAP.md),
+[docs/SYNC-DESIGN.md](docs/SYNC-DESIGN.md),
+[docs/URDU-GLOSSARY.md](docs/URDU-GLOSSARY.md) and
+[docs/USER-TESTING.md](docs/USER-TESTING.md). Commits are signed; see
 [docs/SIGNING.md](docs/SIGNING.md). Name and trademark notes:
-[TRADEMARK.md](TRADEMARK.md) and [TRADEMARKS.md](TRADEMARKS.md).
+[TRADEMARKS.md](TRADEMARKS.md). Contributing:
+[CONTRIBUTING.md](CONTRIBUTING.md). Security reports:
+[SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

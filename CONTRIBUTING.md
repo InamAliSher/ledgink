@@ -25,8 +25,25 @@ npm run test:a11y
 
 ## Commits
 
-Sign your commits so GitHub shows Verified. Keep one leg per commit:
-build, verify, then push.
+Sign your commits so GitHub shows Verified, and sign off for the DCO
+(`git commit -S -s`). One logical change per commit: build, verify,
+then push.
+
+Commit subjects follow
+[Conventional Commits](https://www.conventionalcommits.org/):
+`type(scope): imperative summary`, lowercase type, no trailing period,
+72 characters or fewer. Types: `feat`, `fix`, `docs`, `refactor`,
+`test`, `perf`, `ci`, `chore`, `build`. Scopes name the area, for
+example `journal`, `bank`, `sync`, `i18n`, `a11y`, `core`, `readme`.
+Describe what changed for the reader, never internal process, ticket
+batches or planning labels. Breaking changes use `!` after the scope
+and a `BREAKING CHANGE:` footer.
+
+Public surfaces (issues, pull requests, commit messages, docs, Wiki)
+use a professional maintainer voice. Never quote private chat or
+internal instructions, and never use internal process language in
+public. Decisions are stated plainly, for example "Closed by
+maintainer decision on 31 Dec 2026."
 
 ## Licence and sign-off
 
