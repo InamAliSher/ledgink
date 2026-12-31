@@ -79,7 +79,7 @@ export function isMoneyCommand(command: SyncCommand): boolean {
   try { return payloadHasMoneyKey(JSON.parse(command.payload)); }
   catch { return /amountMinor|amount_minor|"amount"|"total"/.test(command.payload); }
 }
-export type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
+type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
 export interface CommandReview { command: SyncCommand; status: CommandReviewStatus; canAccept: boolean }
 export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): CommandReview[] {
   const byId = new Map(local.map((c) => [c.id, c]));
