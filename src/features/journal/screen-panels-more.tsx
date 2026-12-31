@@ -19,8 +19,9 @@ import { superGuarantee, superLines } from "../../core/super";
 
 import { convertDocument, type Document } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
+import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
 export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
-  const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
+  const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, moduleLocks, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
   return (<>
       {(section === "payroll") && (
       <ExpenseClaimsPanel chart={accounts}
@@ -205,11 +206,13 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "payroll") && (
       <PayrollPanel currency={currency} locale={locale} country={pack.country} onImport={(text: string, period: string) => {
+        const refusal = moduleLockRefusal("payroll", journalDate.toString(), lockDate, moduleLocks, locale);
+        if (refusal) { setAnnounce(refusal); return; }
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
         void postEntry(entries, {
           id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
-          date: journalDate.toString(), lockDate, currency,
+          date: journalDate.toString(), lockDate: effectiveLockDate("payroll", lockDate, moduleLocks), currency,
           lines: payrollLines(rows, uuidv7, pack.country),
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);

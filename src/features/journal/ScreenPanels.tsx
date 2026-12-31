@@ -24,9 +24,10 @@ import { acquisitionLines } from "../../core/assets";
 import { convertDocument, nextDocNumber, type Document } from "../../core/documents";
 import { blank } from "./fixtures";
 import type { ScreenPanelsContext } from "./screen-panels-context";
+import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
 import { ScreenPanelsMore } from "./screen-panels-more";
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
-  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel, Documents, InventoryPanel, Reports, TrialBalance } = ctx;
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel, Documents, InventoryPanel, Reports, TrialBalance } = ctx;
   const postEntry: typeof postEntryCore = async (...args) => {
     if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
     return postEntryCore(...args);
@@ -86,7 +87,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "bank") && (
-      <BankPanel lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n}
+      <BankPanel entries={entries} lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n}
         cashBalances={accounts.filter((a) => a.role === "cash").map((a) => ({ account: `${a.code} ${a.name}`, balanceMinor: balancesOf(entries).get(`${a.code} ${a.name}`) ?? 0n }))} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
@@ -109,12 +110,14 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           focusCell(1, 0, true);
         }}
         onCode={(line: BankLine, account: string) => {
+          const refusal = moduleLockRefusal("bank", line.date, lockDate, moduleLocks, locale);
+          if (refusal) { setAnnounce(refusal); return; }
           if (!account || account === "1010 Bank — Main") {
             setAnnounce("Choose an account other than Bank to code this line."); return;
           }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `bank-code-${line.id}`,
-            date: line.date, lockDate, currency,
+            date: line.date, lockDate: effectiveLockDate("bank", lockDate, moduleLocks), currency,
             lines: [
               { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
               { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
@@ -162,7 +165,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             const lines = stockAdjustmentLines(item, delta, uuidv7);
             void postEntry(entries, {
               id: uuidv7(), idempotencyKey: `stock-${item.id}-${Date.now()}`,
-              date: journalDate.toString(), lockDate, currency, lines,
+              date: journalDate.toString(), lockDate: effectiveLockDate("inventory", lockDate, moduleLocks), currency, lines,
             }).then(({ entry }) => {
               setEntries((prev) => [...prev, entry]);
               setItems((prev) => prev.map((i) => i.id === item.id
@@ -181,7 +184,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             const lines = stockAdjustmentLines(item, delta, uuidv7);
             void postEntry(entries, {
               id: uuidv7(), idempotencyKey: `stock-count-${item.id}-${Date.now()}`,
-              date: journalDate.toString(), lockDate, currency, lines,
+              date: journalDate.toString(), lockDate: effectiveLockDate("inventory", lockDate, moduleLocks), currency, lines,
             }).then(({ entry }) => {
               setEntries((prev) => [...prev, entry]);
               setItems((prev) => prev.map((i) => i.id === item.id

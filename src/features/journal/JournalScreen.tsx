@@ -20,6 +20,7 @@ import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
 import { useCrossTab } from "./use-cross-tab";
+import { LOCK_MODULES, MODULE_LABELS, effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
 import { useBackupActions } from "./use-backup-actions";
 import { useDemoSeed } from "./use-demo-seed";
 import { useAutosave } from "./use-autosave";
@@ -79,6 +80,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [chainResult, setChainResult] = useState("");
   const [country, setCountry] = useState(saved?.country ?? "PK");
   const [lockDate, setLockDate] = useState<string | null>(saved?.lockDate ?? null);
+  const [moduleLocks, setModuleLocks] = useState<ModuleLocks>(saved?.moduleLocks ?? {});
   const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
   const [documents, setDocuments] = useState<Document[]>(saved?.documents ?? []);
   const [contacts, setContacts] = useState<string[]>(saved?.contacts ?? []);
@@ -105,7 +107,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const applyRestored = (restored: SavedState, message: string) => {
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
     setRecent(restored.recent); setCountry(restored.country);
-    setLockDate(restored.lockDate); setAttachments(restored.attachments);
+    setLockDate(restored.lockDate); setModuleLocks(restored.moduleLocks ?? {}); setAttachments(restored.attachments);
     setDocuments(restored.documents); setContacts(restored.contacts); setContactDetails(restored.contactDetails ?? {});
     setBankLines(restored.bankLines); setTemplates(restored.templates);
     setActivity(restored.activity); setItems(restored.items);
@@ -154,9 +156,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const currentJson = () => serializeState({
     lines: state.lines, entries, accounts, recent, country, currency,
-    date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
+    date: journalDate.toString(), lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
   });
-  useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
+  useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
 
   const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
     useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, applyRestored, setAnnounce, setLastExportAt });
@@ -231,8 +233,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const postDocument = (doc: Document) => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
+    const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
+    if (refusal) { setAnnounce(refusal); return; }
     void postEntry(entries, {
-      id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate,
+      id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate: effectiveLockDate("documents", lockDate, moduleLocks),
       currency, lines: docPostingLines(doc, pack, uuidv7),
     }).then(({ entry }) => {
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
@@ -244,6 +248,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const payDocument = (doc: Document, amountText: string, payRate = "") => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to pay."); return; }
+    const refusal = moduleLockRefusal("documents", journalDate.toString(), lockDate, moduleLocks, locale);
+    if (refusal) { setAnnounce(refusal); return; }
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
@@ -256,7 +262,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     }
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
-      date: journalDate.toString(), lockDate, currency,
+      date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
       lines: doc.currency && doc.rate && payRate.trim()
         ? fxPaymentLines(doc.kind, doc.number, amount, doc.rate, payRate.trim(), uuidv7)
         : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
@@ -273,13 +279,15 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     if (readOnly) return;
     if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
+    const refusal = moduleLockRefusal("journal", journalDate.toString(), lockDate, moduleLocks, locale);
+    if (refusal) { setAnnounce(refusal); return; }
     setStatus("queued");
     setAnnounce("Queued in the local outbox. Not posted yet.");
     // Honest queued state: the entry sits in the outbox, then the local
     // ledger accepts it. No server exists yet and the UI says so.
     window.setTimeout(() => {
       void postEntry(entries, {
-        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate, attachments, currency, lines, reversesSeq,
+        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate: effectiveLockDate("journal", lockDate, moduleLocks), attachments, currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
         setStatus("posted");
@@ -695,6 +703,21 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 {rtl ? "مدت کھولیں" : "Unlock period"}
               </button>
             )}
+            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "ماڈیول تالے" : "Module locks"}</p>
+            {LOCK_MODULES.map((module) => (
+              <button key={module} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
+                onClick={() => {
+                  const locked = moduleLocks[module];
+                  setModuleLocks((prev) => ({ ...prev, [module]: locked ? null : journalDate.toString() }));
+                  setAnnounce(locked
+                    ? (rtl ? `${MODULE_LABELS[module].ur} کھل گیا` : `${MODULE_LABELS[module].en} unlocked`)
+                    : (rtl ? `${MODULE_LABELS[module].ur} ${formatDate(journalDate.toString(), locale)} تک بند` : `${MODULE_LABELS[module].en} locked to ${formatDate(journalDate.toString(), locale)}`));
+                }}>
+                {moduleLocks[module]
+                  ? (rtl ? `${MODULE_LABELS[module].ur} کھولیں (${formatDate(moduleLocks[module]!, locale)} تک بند)` : `Unlock ${MODULE_LABELS[module].en} (locked to ${formatDate(moduleLocks[module]!, locale)})`)
+                  : (rtl ? `${MODULE_LABELS[module].ur} جرنل تاریخ تک بند کریں` : `Lock ${MODULE_LABELS[module].en} to journal date`)}
+              </button>
+            ))}
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
               {rtl ? "20 لائن مثال جرنل لوڈ کریں" : "Load 20-line example journal"}
@@ -883,7 +906,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );
