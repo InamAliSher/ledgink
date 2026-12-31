@@ -91,3 +91,23 @@ Peppol dig, virtual window from performance dig.
 | accounting workflow digs | Bank cash coding, reconciliation summary, period close checklist and lock | Unmatched bank lines code and post in place; reports lock the period |
 | exact-money practice | Bigint parsing in loans, super, UBL, SAF-T, document preview | No float money in those paths; beyond-float totals render exact |
 | accessibility practice | Palette arrow keys, viewer read-only grid, plain labels | Keyboard selection visible; viewer cannot edit journal |
+
+## 31 December final sweep
+
+| Resource | Used how | Visible change |
+|---|---|---|
+| ledgink-autoloop skill | Finite coordinator batches, one writer, Board leg reports | Batches completed back to back instead of stopping after one leg |
+| harness2 pattern | Baseline vs variant scored by tests, CI and live demo | Winning splits and Urdu surfaces persisted with evidence |
+| knip (knip-unused-code skill) | Dead-export sweep | Zero unused exports after cleanup; panels barrel kept as type source |
+| tesseract.js | Real recognize path on generated receipts, PSM 6 | Vendor/date/total 8/8 synthetic, parser hardened |
+| security-audit + code-reviewer + impeccable + playwright-verification | Audit rerun dark/light, a11y, screens, keyboard | Owner-scoped documents, focus traps, 48px targets, axe clean |
+| humanizer | README, docs and Wiki wording | Plain counts, honest human-gate list |
+
+Not used, with reason: external autoloop/Ralph repos and harness2
+code (paid CLI agents, $0 rule, pattern only); Workbox (measured
+heavier than the hand service worker, see
+[PWA-WORKBOX-DECISION.md](PWA-WORKBOX-DECISION.md)); TanStack
+Table/Virtual in the editable grid (journal verdict); max-dig
+inventory repos beyond the settled verdicts (no new dig ordered).
+Inventory checked 31 December 2026: 1,670 items in the all-chats
+list, 84 custom skills installed, nothing dropped.
