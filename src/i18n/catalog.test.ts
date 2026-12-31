@@ -75,3 +75,23 @@ describe("urdu settings surface", () => {
     expect(closablePanel).not.toContain(">Setup wizard and tools</h2>");
   });
 });
+
+import inventoryPanel from "../features/journal/panels-j.tsx?raw";
+import payrollPanel from "../features/journal/panels-c.tsx?raw";
+import assetsPanel from "../features/journal/panels-ao.tsx?raw";
+import taxPanel from "../features/journal/panels-u.tsx?raw";
+import contactsPanel from "../features/journal/panels-l.tsx?raw";
+describe("urdu inventory payroll assets tax contacts panels", () => {
+  it("core labels translated, no bare English headings", () => {
+    for (const s of ["انوینٹری", "آئٹم شامل کریں", "کم اسٹاک", "ایڈجسٹمنٹ تاریخ"]) expect(inventoryPanel).toContain(s);
+    for (const s of ["پے رول درآمد", "تنخواہ کی مدت", "پے رول جرنل پوسٹ کریں"]) expect(payrollPanel).toContain(s);
+    for (const s of ["مقررہ اثاثے", "اثاثہ شامل کریں", "فرسودگی پوسٹ کریں", "کتابی قدر"]) expect(assetsPanel).toContain(s);
+    for (const s of ["FBR سیلز ٹیکس خلاصہ", "قابلِ ٹیکس فروخت", "تمام تاریخیں"]) expect(taxPanel).toContain(s);
+    for (const s of ["رابطہ شامل کریں", "رابطے تلاش کریں", "اکاؤنٹ شامل کریں", "گاہک"]) expect(contactsPanel).toContain(s);
+    expect(inventoryPanel).not.toContain(">Add item");
+    expect(payrollPanel).not.toContain(">Post payroll journal</button>");
+    expect(assetsPanel).not.toContain(">Add asset");
+    expect(taxPanel).not.toContain(">All dates</button>");
+    expect(contactsPanel).not.toContain(">Add contact</button>");
+  });
+});
