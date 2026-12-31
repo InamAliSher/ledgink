@@ -36,9 +36,9 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
         <label className="text-sm">Every days <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
           onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} /></label>
-        <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
+        <button className="rounded-md border border-hairline px-3 py-1 text-sm" disabled={due.length === 0} title={due.length ? "Generate due drafts" : "Nothing due today"} onClick={onGenerate}>
           Generate due drafts
         </button>
       </div>

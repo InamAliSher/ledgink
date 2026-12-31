@@ -99,7 +99,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </p>
         {!lockDate && (
           <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today))}
-            className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
             onClick={() => { if (window.confirm(ur ? `مدت ${formatDate(today, locale)} تک بند کریں؟ اس تاریخ یا اس سے پہلے کی پوسٹنگز مسترد ہوں گی۔` : `Lock period to ${formatDate(today, locale)}? Postings on or before that date will be refused.`)) onLockPeriod(); }}>
             {ur ? `مدت ${formatDate(today, locale)} تک بند کریں` : `Lock period to ${formatDate(today, locale)}`}
           </button>

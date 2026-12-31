@@ -522,7 +522,12 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       }
       if (e.code === "Escape") { e.preventDefault(); focusCell(focus.r, focus.c); }
       else if (e.code === "Enter") { e.preventDefault(); if (commit()) moveAfterCommit(1, 0); }
-      else if (e.code === "Tab") { e.preventDefault(); if (commit()) moveAfterCommit(0, e.shiftKey ? -1 : 1); }
+      else if (e.code === "Tab") {
+        const atEnd = focus.r === lines.length - 1 && focus.c === 4 && !e.shiftKey;
+        const atStart = focus.r === 0 && focus.c === 0 && e.shiftKey;
+        if (atEnd || atStart) { commit(); return; }
+        e.preventDefault(); if (commit()) moveAfterCommit(0, e.shiftKey ? -1 : 1);
+      }
       else if (focus.c === 0 && e.code === "ArrowDown") {
         e.preventDefault();
         setHighlight((h) => Math.min(h + 1, suggestions.length - 1));
@@ -542,13 +547,24 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       case "ArrowLeft": e.preventDefault(); moveAfterCommit(0, -nextCol); break;
       case "Home": e.preventDefault(); focusCell(focus.r, 0); break;
       case "End": e.preventDefault(); focusCell(focus.r, 4); break;
-      case "Tab": e.preventDefault(); moveAfterCommit(0, e.shiftKey ? -1 : 1); break;
+      case "Tab": {
+        const atEnd = focus.r === lines.length - 1 && focus.c === 4 && !e.shiftKey;
+        const atStart = focus.r === 0 && focus.c === 0 && e.shiftKey;
+        if (!atEnd && !atStart) { e.preventDefault(); moveAfterCommit(0, e.shiftKey ? -1 : 1); }
+        break;
+      }
       case "Enter": case "F2": e.preventDefault(); startEdit(); break;
       case "Slash":
         if (e.shiftKey) { e.preventDefault(); setHelp(true); }
         break;
       case "Delete": case "Backspace":
         e.preventDefault();
+        if (e.altKey && line && lines.length > 1) {
+          dispatch({ type: "removeLine", id: line.id });
+          focusCell(Math.min(focus.r, lines.length - 2), focus.c);
+          setAnnounce(`Row ${focus.r + 1} deleted`);
+          break;
+        }
         if (line) {
           if (focus.c === 0) dispatch({ type: "setAccount", id: line.id, account: "" });
           else if (focus.c === 1) dispatch({ type: "setDescription", id: line.id, description: "" });
@@ -578,7 +594,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         <DatePicker aria-label={rtl ? "جرنل تاریخ" : "Journal date"} className="ms-auto" value={journalDate} onChange={(d) => { if (d) setJournalDate(d); }} isReadOnly={readOnly}>
           <Label className="text-xs text-ink-muted">{rtl ? "تاریخ" : "Date"}</Label>
           <div className="flex items-center gap-1 rounded-md border border-hairline bg-paper-raised px-2 py-1">
-            <DateInput>{(s) => <DateSegment segment={s} className="px-0.5 tabular-nums outline-none focus:bg-accent-soft" />}</DateInput>
+            <DateInput>{(s) => <DateSegment segment={s} className="px-0.5 tabular-nums focus:bg-accent-soft" />}</DateInput>
             <Button className="px-1 text-ink-muted" aria-label={rtl ? "کیلنڈر کھولیں" : "Open calendar"}>▾</Button>
           </div>
           <Popover className="rounded-lg border border-hairline bg-paper-raised p-3 shadow-lg">
@@ -610,18 +626,18 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       <p aria-live="polite" className="sr-only">{announce}</p>
       {section === "journal" && (<>
       <div className="mt-2 flex flex-wrap gap-2 text-sm sm:mt-4">
-        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
+        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft"
           onClick={() => { dispatch({ type: "addLine", line: blank(), afterId: lines[focus.r]?.id }); focusCell(focus.r + 1, 0, true); }}>
           {rtl ? "لائن شامل کریں" : "Add line"} <kbd className="hidden text-xs text-ink-muted sm:inline">Alt+Enter</kbd>
         </button>
-        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft disabled:opacity-40"
+        <button disabled={readOnly} className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft"
           onClick={addTaxLines}>
           {rtl ? "ٹیکس لائنیں شامل کریں" : "Add tax lines"} <kbd className="hidden text-xs text-ink-muted sm:inline">Alt+T</kbd>
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={() => setHelp(true)}>
           {rtl ? "شارٹ کٹ" : "Shortcuts"} <kbd className="text-xs text-ink-muted">?</kbd>
         </button>
-        <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent disabled:opacity-40"
+        <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
           onClick={post} title={problems.length ? problems.join("; ") : rtl ? "یہ جرنل پوسٹ کریں" : "Post this journal"}>
           {status === "queued" ? (rtl ? "قطار میں…" : "Queued…") : rtl ? "اندراج پوسٹ کریں" : "Post entry"}
         </button>
@@ -656,7 +672,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               }}>
               {rtl ? "سالانہ بندش" : "Year-end close"}
             </button>
-            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
+            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => {
                 const name = lines.find((l) => l.description.trim())?.description.trim() || "Recurring journal";
                 setTemplates((prev) => [...prev, {
@@ -685,7 +701,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               </button>
             )}
             <ModuleLocksMenu rtl={rtl} locale={locale} journalDate={journalDate.toString()} moduleLocks={moduleLocks} setModuleLocks={setModuleLocks} setAnnounce={setAnnounce} />
-            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
+            <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
               {rtl ? "20 لائن مثال جرنل لوڈ کریں" : "Load 20-line example journal"}
             </button>

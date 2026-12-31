@@ -53,7 +53,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         <label className="text-xs">{L("Location", "جگہ")} <input aria-label={L("Item location", "آئٹم کی جگہ")} placeholder={L("Warehouse / shelf", "گودام / شیلف")} value={location}
           onChange={(e) => setLocation(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!sku.trim() || !name.trim() || !quantity.trim() || !unitCost.trim()}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(sku, name, quantity, unitCost, unit, category, location); setSku(""); setName(""); setQuantity(""); setUnitCost(""); setUnit(""); setCategory(""); setLocation(""); }}>
           {L("Add item", "آئٹم شامل کریں")}
         </button>
@@ -74,14 +74,14 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
                 value={deltas[item.id] ?? ""}
                 onChange={(e) => setDeltas((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
-              <button aria-label={`${L("Adjust stock", "اسٹاک ایڈجسٹ کریں")} ${item.sku}`} disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
+              <button aria-label={`${L("Adjust stock", "اسٹاک ایڈجسٹ کریں")} ${item.sku}`} disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
                 {L("Adjust stock", "اسٹاک ایڈجسٹ کریں")}
               </button>
               <label className="text-xs">{L("Counted", "گنتی")} <input aria-label={`${L("Counted quantity", "گنتی شدہ مقدار")} ${item.sku}`} placeholder={L("Counted", "گنتی")}
                 value={counts[item.id] ?? ""}
                 onChange={(e) => setCounts((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
-              <button aria-label={`${L("Stock count", "اسٹاک گنتی")} ${item.sku}`} disabled={!(counts[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed disabled:opacity-50" onClick={() => onCount(item, counts[item.id] ?? "")}>
+              <button aria-label={`${L("Stock count", "اسٹاک گنتی")} ${item.sku}`} disabled={!(counts[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed" onClick={() => onCount(item, counts[item.id] ?? "")}>
                 {L("Stock count", "اسٹاک گنتی")}
               </button>
             </span>

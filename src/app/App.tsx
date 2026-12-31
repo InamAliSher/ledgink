@@ -23,7 +23,8 @@ export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
   const params = new URLSearchParams(location.search);
-  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" ? "ur-PK" : "en-AU");
+  const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem("ledgink.prefs") ?? "{}") as Record<string, unknown>; } catch { return {}; } })();
+  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" || (!params.get("locale") && savedPrefs.locale === "ur-PK") ? "ur-PK" : "en-AU");
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
     document.title = `Ledgink · ${sectionTitle(section, locale)}`;
@@ -31,7 +32,8 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [section, locale]);
   useEffect(() => {
-    const onHash = () => setSectionState(location.hash.replace("#/", "") || "dashboard");
+    const known = new Set(["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings"]);
+    const onHash = () => { const next = location.hash.replace("#/", ""); if (known.has(next)) setSectionState(next); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -41,9 +43,9 @@ export function App() {
     const saved = localStorage.getItem("ledgink.theme");
     return saved === "dark" || saved === "light" || saved === "system" ? saved : "system";
   });
-  const [density, setDensity] = useState<"compact" | "comfortable">("compact");
-  const [motion, setMotion] = useState<"system" | "reduced" | "full">("system");
-  const [privacy, setPrivacy] = useState(false);
+  const [density, setDensity] = useState<"compact" | "comfortable">(savedPrefs.density === "comfortable" ? "comfortable" : "compact");
+  const [motion, setMotion] = useState<"system" | "reduced" | "full">(savedPrefs.motion === "reduced" || savedPrefs.motion === "full" ? savedPrefs.motion : "system");
+  const [privacy, setPrivacy] = useState(savedPrefs.privacy === true);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [paletteIndex, setPaletteIndex] = useState(0);
@@ -96,6 +98,7 @@ export function App() {
     root.lang = locale;
     root.classList.toggle("privacy-blur", privacy);
     root.classList.toggle("motion-reduced", motion === "reduced");
+    try { localStorage.setItem("ledgink.prefs", JSON.stringify({ locale, density, motion, privacy })); } catch { /* private mode */ }
   }, [theme, density, dir, locale, privacy, motion]);
 
 
@@ -103,13 +106,15 @@ export function App() {
     <>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
+        <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2">{locale === "ur-PK" ? "مواد پر جائیں" : "Skip to content"}</a>
         <aside className="flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
             <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
             <path d="M13 8h11v3H13zM13 13h6v3h-6z" fill="currentColor" />
-            <circle cx="24" cy="14.5" r="2.4" fill="#8A5A10" />
-            <path d="M6 27h13v2H6z" fill="#8A5A10" />
+            <circle cx="24" cy="14.5" r="2.4" fill="var(--brass)" />
+            <path d="M6 27h13v2H6z" fill="var(--brass)" />
           </svg>
           Ledgink
         </p>
@@ -146,7 +151,7 @@ export function App() {
             <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
               <AriaSelect dark label={t(locale, "locale")} value={locale} onChange={(value) => setLocale(value as typeof locale)} options={[{ value: "en-AU", label: "English (AU)" }, { value: "ur-PK", label: `اردو (ur-PK) · ${t(locale, "urduReview")}` }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
-              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: "32px" }, { value: "comfortable", label: "40px" }]} /></label>
+              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: locale === "ur-PK" ? "کم جگہ" : "Compact" }, { value: "comfortable", label: locale === "ur-PK" ? "آرام دہ" : "Comfortable" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
               <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: locale === "ur-PK" ? "کم" : "Reduced" }, { value: "full", label: locale === "ur-PK" ? "مکمل" : "Full" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
@@ -155,8 +160,7 @@ export function App() {
             </label>
           </div>
         </aside>
-        <a href="#main" className="sr-only focus:not-sr-only">{locale === "ur-PK" ? "مواد پر جائیں" : "Skip to content"}</a>
-        <main id="main" className="min-w-0 flex-1 pb-16 md:pb-0">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-16 md:pb-0">
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               data-commands-trigger className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
@@ -220,10 +224,10 @@ export function App() {
                 }
               }}
               className="w-full rounded-md border border-hairline bg-paper-raised px-3 py-2 text-sm" />
-            <ul className="mt-2 max-h-72 overflow-auto">
+            <ul role="listbox" aria-label={locale === "ur-PK" ? "احکامات" : "Commands"} className="mt-2 max-h-72 overflow-auto">
               {filterCommands(paletteQuery).map((c, index) => (
-                <li key={c.id}>
-                  <button className={`flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper ${index === paletteIndex ? "bg-paper font-medium" : ""}`}
+                <li key={c.id} role="option" aria-selected={index === paletteIndex}>
+                  <button className={`flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper ${index === paletteIndex ? "bg-accent-soft font-medium" : ""}`}
                     onMouseEnter={() => setPaletteIndex(index)} onClick={() => runCommand(c.id)}>
                     <span>{c.label}</span>
                     <span className="ms-auto text-ink-muted">{c.hint}</span>

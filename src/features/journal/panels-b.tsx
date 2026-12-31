@@ -92,7 +92,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <label className="text-xs text-ink-muted">{L("Rate", "شرح")} <input inputMode="decimal" autoComplete="off" aria-label={L("Exchange rate", "زر مبادلہ شرح")} placeholder={L("Rate to base", "بنیادی شرح")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
           {ur ? `${kindLabel(kind)} شامل کریں` : `Add ${kind}`}
         </button>

@@ -41,7 +41,7 @@ export function SaftPanel({ accounts, entries, currency }: {
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>
       {invalidRange && <p className="mt-1 text-sm text-warning">From date is after To date.</p>}
-      <button disabled={invalidRange} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50" onClick={download}>
+      <button disabled={invalidRange} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed" onClick={download}>
         Download SAF-T XML
       </button>
     </section>

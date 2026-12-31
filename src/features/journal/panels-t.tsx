@@ -39,7 +39,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
         <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
           onClick={() => setRows((prev) => [...prev, { account: "", amount: "" }])}>{L("Add row", "قطار شامل کریں")}</button>
         <button disabled={!rows.some((r) => r.account && r.amount.trim())}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => onPost(rows)}>{L("Post opening balances", "ابتدائی بیلنس پوسٹ کریں")}</button>
       </div>
     </section>

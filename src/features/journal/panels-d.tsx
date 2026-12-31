@@ -36,7 +36,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           options={[{ value: "none", label: "Account" },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
         <button disabled={!contains.trim() || !account}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(contains, account); setContains(""); }}>Add rule</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">

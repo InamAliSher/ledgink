@@ -20,7 +20,7 @@ export function DemoSeedPanel({ hasEntries, onSeed, locale = "en-AU" }: {
         {hasEntries ? L(" Your books already have entries, so seeding is disabled to protect them. Add a new company first for a clean demo.", " آپ کے کھاتوں میں پہلے سے اندراجات ہیں، اس لیے حفاظت کے لیے سیڈنگ بند ہے۔ صاف ڈیمو کے لیے پہلے نئی کمپنی شامل کریں۔") : ""}
       </p>
       <button disabled={hasEntries}
-        className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         onClick={onSeed}>{L("Load demo data", "ڈیمو ڈیٹا لوڈ کریں")}</button>
     </section>
   );

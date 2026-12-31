@@ -39,7 +39,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
         <label className="text-sm">{L("Acquired", "حاصل کردہ")} <input type="date" aria-label={L("Asset acquired date", "اثاثہ حاصل کرنے کی تاریخ")} value={acquiredOn}
           onChange={(e) => setAcquiredOn(e.target.value)} className={inputCls} /></label>
         <button disabled={!name.trim() || !cost.trim() || !life.trim()}
-          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(name, cost, life, salvage, acquiredOn); setName(""); setCost(""); setLife(""); setSalvage(""); setAcquiredOn(""); }}>
           {L("Add asset", "اثاثہ شامل کریں")}
         </button>

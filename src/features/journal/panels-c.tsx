@@ -32,7 +32,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
           <input type="month" aria-label={L("Pay period", "تنخواہ کی مدت")} value={period} onChange={(e) => setPeriod(e.target.value)}
             className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
         </label>
-        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
+        <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           disabled={!preview.rows.length || !period}
           onClick={() => { onImport(text, period); setText(""); }}>{L("Post payroll journal", "پے رول جرنل پوسٹ کریں")}</button>
       </div>
