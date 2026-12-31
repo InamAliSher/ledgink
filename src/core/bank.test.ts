@@ -49,3 +49,45 @@ describe("bank reconciliation summary", () => {
     });
   });
 });
+
+describe("fuller reconciliation report", () => {
+  it("statement vs book, cleared/uncleared, difference explained", async () => {
+    const { reconciliationReport } = await import("./bank");
+    const mk = async (id: string, amount: bigint) => (await postEntry([], {
+      id, idempotencyKey: id, date: "2026-12-23", currency: "PKR",
+      lines: [
+        { id: `${id}a`, account: "1010 Bank — Main", description: "", amountMinor: amount },
+        { id: `${id}b`, account: "4000 Sales", description: "", amountMinor: -amount },
+      ],
+    })).entry;
+    const e1 = { ...(await mk("r1", 10000n)), seq: 1 };
+    const e2 = { ...(await mk("r2", -3000n)), seq: 2 }; // in books, not on statement
+    const lines = [
+      { id: "1", date: "2026-12-23", description: "In", amountMinor: 10000n, matchedEntrySeq: 1 },
+      { id: "2", date: "2026-12-24", description: "Fee", amountMinor: -500n, matchedEntrySeq: null },
+    ];
+    const report = reconciliationReport(lines, [e1, e2], "1010 Bank — Main", 2000n);
+    expect(report.statementBalanceMinor).toBe(11500n);
+    expect(report.bookBalanceMinor).toBe(7000n);
+    expect(report.clearedMinor).toBe(10000n);
+    expect(report.unclearedStatementMinor).toBe(-500n);
+    expect(report.unclearedBookMinor).toBe(-3000n);
+    expect(report.differenceMinor).toBe(-4500n);
+    expect(report.explainedMinor).toBe(-4500n);
+    expect(report.unexplainedMinor).toBe(0n);
+    expect(report.reconciled).toBe(false);
+  });
+  it("reconciled when everything clears; mismatched match is unexplained", async () => {
+    const { reconciliationReport } = await import("./bank");
+    const entry = { seq: 1, lines: [{ account: "1010 Bank — Main", amountMinor: 9000n }] } as never;
+    const ok = reconciliationReport(
+      [{ id: "1", date: "2026-12-23", description: "In", amountMinor: 9000n, matchedEntrySeq: 1 }],
+      [entry], "1010 Bank — Main");
+    expect(ok.reconciled).toBe(true);
+    const bad = reconciliationReport(
+      [{ id: "1", date: "2026-12-23", description: "In", amountMinor: 9500n, matchedEntrySeq: 1 }],
+      [entry], "1010 Bank — Main");
+    expect(bad.unexplainedMinor).toBe(-500n);
+    expect(bad.reconciled).toBe(false);
+  });
+});
