@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
@@ -15,7 +16,7 @@ import {
 
 export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: CurrencyCode; locale?: string }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const stateLabel = (s: string) => !ur ? s : ({ pending: "منتظر", approved: "منظور", rejected: "مسترد" } as Record<string, string>)[s] ?? s;
   const [approvals, setApprovals] = useState<ApprovalItem[]>(() => {
     try { return JSON.parse(localStorage.getItem(companyKey("ledgink.approvals")) ?? "[]")

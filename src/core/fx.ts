@@ -11,15 +11,16 @@ export function parseRate(text: string): { num: bigint; den: bigint } | null {
   return { num, den };
 }
 
-export function convertMinor(amountMinor: bigint, rateText: string): bigint {
+export function convertMinor(amountMinor: bigint, rateText: string, fromExponent = 2, toExponent = 2): bigint {
   const rate = parseRate(rateText);
   if (!rate) throw new Error(`Unreadable exchange rate "${rateText}"`);
   const sign = amountMinor < 0n ? -1n : 1n;
   const abs = amountMinor < 0n ? -amountMinor : amountMinor;
-  const scaled = abs * rate.num;
-  const quotient = scaled / rate.den;
-  const remainder = scaled % rate.den;
-  const rounded = remainder * 2n >= rate.den ? quotient + 1n : quotient;
+  const scaled = abs * rate.num * 10n ** BigInt(Math.max(0, toExponent - fromExponent));
+  const divisor = rate.den * 10n ** BigInt(Math.max(0, fromExponent - toExponent));
+  const quotient = scaled / divisor;
+  const remainder = scaled % divisor;
+  const rounded = remainder * 2n >= divisor ? quotient + 1n : quotient;
   return sign * rounded;
 }
 

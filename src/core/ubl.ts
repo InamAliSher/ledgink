@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { minorToDecimal } from "./money";
 // UBL 2.1 Invoice export (Peppol BIS Billing 3.0 shape).
 import { docTotal, type Document } from "./documents";
 import type { CountryPack } from "./tax";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-const amt = (minor: bigint) => {
-  const sign = minor < 0n ? "-" : "";
-  const abs = minor < 0n ? -minor : minor;
-  return `${sign}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
-};
+const amt = (minor: bigint, currency = "PKR") => minorToDecimal(minor, currency);
 const category = (pack: CountryPack, taxCode?: string) => {
   const code = pack.codes.find((c) => c.code === taxCode);
   const id = !code ? "S" : code.kind === "zero" ? "Z" : code.kind === "exempt" ? "E"
@@ -30,10 +27,10 @@ export function ublInvoice(
   const lines = doc.lines.map((l, i) => `  <cac:InvoiceLine>
     <cbc:ID>${i + 1}</cbc:ID>
     <cbc:InvoicedQuantity unitCode="EA">1</cbc:InvoicedQuantity>
-    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:LineExtensionAmount>
+    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(l.amountMinor, currency)}</cbc:LineExtensionAmount>
     <cac:Item><cbc:Name>${esc(l.description)}</cbc:Name>${l.taxCode ? `
       <cac:ClassifiedTaxCategory><cbc:ID>${category(pack, l.taxCode).id}</cbc:ID><cbc:Percent>${category(pack, l.taxCode).percent}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:ClassifiedTaxCategory>` : ""}</cac:Item>
-    <cac:Price><cbc:PriceAmount currencyID="${esc(currency)}">${amt(l.amountMinor)}</cbc:PriceAmount></cac:Price>
+    <cac:Price><cbc:PriceAmount currencyID="${esc(currency)}">${amt(l.amountMinor, currency)}</cbc:PriceAmount></cac:Price>
   </cac:InvoiceLine>`).join("\n");
   const groups = new Map<string, bigint>();
   for (const l of doc.lines) groups.set(l.taxCode ?? "", (groups.get(l.taxCode ?? "") ?? 0n) + l.amountMinor);
@@ -41,7 +38,7 @@ export function ublInvoice(
     const cat = category(pack, code || undefined);
     const bps = BigInt(Math.round(Number(cat.percent) * 100));
     const groupTax = (groupNet * bps + 5000n) / 10000n;
-    return `    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID="${esc(currency)}">${amt(groupNet)}</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID="${esc(currency)}">${amt(groupTax)}</cbc:TaxAmount>\n      <cac:TaxCategory><cbc:ID>${cat.id}</cbc:ID><cbc:Percent>${cat.percent}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>\n    </cac:TaxSubtotal>`;
+    return `    <cac:TaxSubtotal>\n      <cbc:TaxableAmount currencyID="${esc(currency)}">${amt(groupNet, currency)}</cbc:TaxableAmount>\n      <cbc:TaxAmount currencyID="${esc(currency)}">${amt(groupTax, currency)}</cbc:TaxAmount>\n      <cac:TaxCategory><cbc:ID>${cat.id}</cbc:ID><cbc:Percent>${cat.percent}</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>\n    </cac:TaxSubtotal>`;
   }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
@@ -57,14 +54,14 @@ export function ublInvoice(
   <cac:AccountingSupplierParty><cac:Party>${endpoint(parties.supplierId)}<cac:PartyName><cbc:Name>${esc(supplier)}</cbc:Name></cac:PartyName>${parties.supplierTaxId ? `<cac:PartyTaxScheme><cbc:CompanyID>${esc(parties.supplierTaxId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ""}</cac:Party></cac:AccountingSupplierParty>
   <cac:AccountingCustomerParty><cac:Party>${endpoint(parties.buyerId)}<cac:PartyName><cbc:Name>${esc(doc.contact)}</cbc:Name></cac:PartyName></cac:Party></cac:AccountingCustomerParty>
   <cac:TaxTotal>
-    <cbc:TaxAmount currencyID="${esc(currency)}">${amt(tax)}</cbc:TaxAmount>
+    <cbc:TaxAmount currencyID="${esc(currency)}">${amt(tax, currency)}</cbc:TaxAmount>
 ${subtotals}
   </cac:TaxTotal>
   <cac:LegalMonetaryTotal>
-    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(net)}</cbc:LineExtensionAmount>
-    <cbc:TaxExclusiveAmount currencyID="${esc(currency)}">${amt(net)}</cbc:TaxExclusiveAmount>
-    <cbc:TaxInclusiveAmount currencyID="${esc(currency)}">${amt(total)}</cbc:TaxInclusiveAmount>
-    <cbc:PayableAmount currencyID="${esc(currency)}">${amt(total - doc.paidMinor)}</cbc:PayableAmount>
+    <cbc:LineExtensionAmount currencyID="${esc(currency)}">${amt(net, currency)}</cbc:LineExtensionAmount>
+    <cbc:TaxExclusiveAmount currencyID="${esc(currency)}">${amt(net, currency)}</cbc:TaxExclusiveAmount>
+    <cbc:TaxInclusiveAmount currencyID="${esc(currency)}">${amt(total, currency)}</cbc:TaxInclusiveAmount>
+    <cbc:PayableAmount currencyID="${esc(currency)}">${amt(total - doc.paidMinor, currency)}</cbc:PayableAmount>
   </cac:LegalMonetaryTotal>
 ${lines}
 </Invoice>

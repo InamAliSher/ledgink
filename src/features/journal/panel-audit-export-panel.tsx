@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { type PostedEntry } from "../../core/ledger";
 
 
@@ -12,7 +12,7 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
   entries: PostedEntry[]; activity: { at: string; text: string }[]; locale?: string;
 }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const download = (name: string, text: string) => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
     const a = document.createElement("a");

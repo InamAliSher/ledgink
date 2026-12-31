@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -42,7 +43,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const kindLabel = (k: DocKind) => ({ invoice: L("Invoice", "انوائس"), bill: L("Bill", "بل"), quote: L("Quote", "کوٹ"), so: L("Sales order", "فروخت آرڈر"), po: L("Purchase order", "خرید آرڈر") })[k];
   const statusLabel = (st: string) => ({ all: L("all", "تمام"), draft: L("draft", "مسودہ"), open: L("open", "کھلا"), "part-paid": L("part-paid", "جزوی ادا"), paid: L("paid", "ادا شدہ"), overdue: L("overdue", "زائد المیعاد") } as Record<string,string>)[st] ?? st;
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";

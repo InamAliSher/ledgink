@@ -32,6 +32,7 @@ export interface Document {
   entrySeq: number | null;
   currency?: string | undefined;
   rate?: string | undefined;
+  carryingRate?: string | undefined;
   received?: boolean | undefined;
 }
 
@@ -58,11 +59,6 @@ function taxDrafts(doc: Document, pack: CountryPack) {
     }
     return d;
   });
-}
-function inclusiveTax(doc: Document, pack: CountryPack): bigint {
-  return taxDrafts(doc, pack)
-    .filter((d) => pack.codes.find((c) => c.code === d.taxCode)?.inclusive)
-    .reduce((n, d) => n + (d.amountMinor < 0n ? -d.amountMinor : d.amountMinor), 0n);
 }
 export function docTax(doc: Document, pack: CountryPack): bigint {
   const drafts = taxDrafts(doc, pack).filter((d) =>

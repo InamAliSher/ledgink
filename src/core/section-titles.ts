@@ -5,13 +5,13 @@ export function sectionTitle(section: string, locale: string): string {
     orders: "کوٹ اور آرڈر", contacts: "رابطے", bills: "بل",
     bank: "بینک", inventory: "انوینٹری", payroll: "پے رول",
     assets: "اثاثے اور قرضے", reports: "رپورٹس",
-    tax: "ٹیکس", settings: "ترتیبات",
+    tax: "ٹیکس", settings: "ترتیبات", accounts: "کھاتوں کی فہرست",
   } : {
     dashboard: "Dashboard", journal: "Journal", invoices: "Invoices",
     orders: "Quotes & orders", contacts: "Contacts", bills: "Bills",
     bank: "Bank", inventory: "Inventory", payroll: "Payroll",
     assets: "Assets & loans", reports: "Reports",
-    tax: "Tax & e-invoice", settings: "Settings & tools",
+    tax: "Tax & e-invoice", settings: "Settings & tools", accounts: "Chart of accounts",
   };
   return titles[section] ?? section;
 }

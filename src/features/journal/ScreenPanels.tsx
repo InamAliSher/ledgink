@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
@@ -34,7 +35,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
   };
   const viewer = !canPost(role);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   return (<>
       {viewer && (
         <p className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3 text-sm" role="status">

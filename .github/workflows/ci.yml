@@ -34,6 +34,7 @@ jobs:
         run: |
           npm run test:e2e
           npm run test:a11y
+          npm run test:screens
   docker:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest

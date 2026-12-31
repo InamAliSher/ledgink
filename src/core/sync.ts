@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Both sync paths: encrypted file first, self-hosted relay optional.
 // Relay and file carry ciphertext only; passphrase never leaves device.
-export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string; company?: string | undefined }
+export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string; company?: string | undefined; parentHash?: string | undefined; headHash?: string | undefined }
+/** Schema gate before classification: malformed commands are money-unsafe by default. */
+export function validCommand(c: unknown): c is SyncCommand {
+  if (!c || typeof c !== "object") return false;
+  const r = c as Record<string, unknown>;
+  return typeof r.id === "string" && r.id.length > 0 && typeof r.kind === "string"
+    && typeof r.payload === "string" && typeof r.clock === "number" && Number.isFinite(r.clock);
+}
 export interface SyncEnvelope { v: 1; salt: string; iv: string; cipher: string }
 
 const b64 = (bytes: Uint8Array) => {
@@ -75,6 +82,7 @@ function payloadHasMoneyKey(value: unknown, depth = 0): boolean {
     MONEY_KEYS.has(k.toLowerCase()) || payloadHasMoneyKey(v, depth + 1));
 }
 export function isMoneyCommand(command: SyncCommand): boolean {
+  if (!validCommand(command)) return true;
   if (MONEY_KINDS.has(command.kind.toLowerCase())) return true;
   try { return payloadHasMoneyKey(JSON.parse(command.payload)); }
   catch { return /amountMinor|amount_minor|"amount"|"total"/.test(command.payload); }
@@ -135,6 +143,9 @@ export function parseCommandLog(text: string): SyncCommand[] {
     return {
       id: c.id, device: typeof c.device === "string" ? c.device : "unknown",
       clock: typeof c.clock === "number" ? c.clock : i, kind: c.kind, payload: c.payload,
+      company: typeof c.company === "string" ? c.company : undefined,
+      parentHash: typeof c.parentHash === "string" ? c.parentHash : undefined,
+      headHash: typeof c.headHash === "string" ? c.headHash : undefined,
     };
   });
 }

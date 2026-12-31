@@ -35,7 +35,7 @@ export interface SavedState {
   contacts: string[];
   bankLines: BankLine[];
   templates: { id: string; name: string; lines: JournalLine[] }[];
-  activity: { at: string; text: string }[];
+  activity: { at: string; text: string; hash?: string | undefined; prevHash?: string | undefined }[];
   items: InventoryItem[];
   assets: FixedAsset[];
   budgets: Budget[];
@@ -135,7 +135,7 @@ export function deserializeState(json: string): SavedState | null {
         lines: (e.lines as unknown[]).map(lineIn),
         attachments: Array.isArray(e.attachments) ? (e.attachments as Attachment[]) : [],
         reversesSeq: e.reversesSeq === null ? null : Number(e.reversesSeq),
-        prevHash: String(e.prevHash), hash: String(e.hash),
+        prevHash: String(e.prevHash), hash: String(e.hash), hashVersion: typeof e.hashVersion === "number" ? e.hashVersion : undefined,
       })),
       accounts: Array.isArray(raw.accounts)
         ? (raw.accounts as Record<string, unknown>[])
@@ -174,6 +174,7 @@ export function deserializeState(json: string): SavedState | null {
             entrySeq: d.entrySeq === null || d.entrySeq === undefined ? null : Number(d.entrySeq),
             currency: d.currency ? String(d.currency) : undefined,
             rate: d.rate ? String(d.rate) : undefined,
+            carryingRate: d.carryingRate ? String(d.carryingRate) : undefined,
           }))
         : [],
       contacts: Array.isArray(raw.contacts)
@@ -314,4 +315,31 @@ export function newerSavedState(
   if (!local) return indexedDb;
   if (!indexedDb) return local;
   return indexedDb.savedAt >= local.savedAt ? indexedDb : local;
+}
+
+/** Restore check: every attachment with a stored hash must match its bytes. */
+export async function verifyAttachmentHashes(
+  attachments: readonly { name: string; dataUrl: string; hash?: string | undefined }[],
+): Promise<string[]> {
+  const bad: string[] = [];
+  for (const a of attachments) {
+    if (!a.hash) continue;
+    const bytes = new TextEncoder().encode(a.dataUrl);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (hex !== a.hash) bad.push(a.name);
+  }
+  return bad;
+}
+export interface BalanceAssertion { account: string; date: string; expectedMinor: bigint }
+export function checkBalanceAssertions(
+  entries: readonly { date: string; lines: readonly { account: string; amountMinor: bigint }[] }[],
+  assertions: readonly BalanceAssertion[],
+): { assertion: BalanceAssertion; actualMinor: bigint; ok: boolean }[] {
+  return assertions.map((assertion) => {
+    const actualMinor = entries.filter((e) => e.date <= assertion.date)
+      .flatMap((e) => e.lines).filter((l) => l.account === assertion.account)
+      .reduce((n, l) => n + l.amountMinor, 0n);
+    return { assertion, actualMinor, ok: actualMinor === assertion.expectedMinor };
+  });
 }

@@ -2,6 +2,7 @@
 // Bank statement import and matching against posted bank lines.
 import type { PostedEntry } from "./ledger";
 import { parseMoney, type CurrencyCode } from "./money";
+import { parseCsvRows } from "./csv";
 
 export interface BankLine {
   id: string;
@@ -9,16 +10,17 @@ export interface BankLine {
   description: string;
   amountMinor: bigint; // signed: money in positive
   matchedEntrySeq: number | null;
+  suggestedEntrySeq?: number | null | undefined;
 }
 
 export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => string): {
   lines: BankLine[]; errors: string[];
 } {
-  const rows = text.trim().split(/\r?\n/).filter((r) => r.trim());
+  const rows = parseCsvRows(text);
   const lines: BankLine[] = [];
   const errors: string[] = [];
   rows.forEach((row, i) => {
-    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
+    const cells = row;
     if (i === 0 && /date/i.test(cells[0] ?? "")) return; // header
     const [dateRaw, description, amountRaw, debitRaw, creditRaw] = cells;
     const date = normalizeDate(dateRaw ?? "");
@@ -28,12 +30,20 @@ export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => 
       const parsed = parseMoney(amountRaw.replace(/[()]/g, (m) => m === "(" ? "-" : ""), currency);
       if (parsed.ok) amount = parsed.amountMinor;
     } else if (debitRaw || creditRaw) {
+      if (debitRaw && creditRaw) { errors.push(`Row ${i + 1}: both debit and credit filled`); return; }
       const debit = debitRaw ? parseMoney(debitRaw, currency) : null;
       const credit = creditRaw ? parseMoney(creditRaw, currency) : null;
+      if ((debitRaw && !debit?.ok) || (creditRaw && !credit?.ok)) {
+        errors.push(`Row ${i + 1}: unreadable debit/credit`); return;
+      }
       amount = (credit?.ok ? credit.amountMinor : 0n) - (debit?.ok ? debit.amountMinor : 0n);
     }
     if (amount === null || amount === 0n) {
       errors.push(`Row ${i + 1}: unreadable amount`);
+      return;
+    }
+    if (lines.some((l) => l.date === date && l.description === (description ?? "") && l.amountMinor === amount)) {
+      errors.push(`Row ${i + 1}: duplicate of an earlier row in this import, skipped`);
       return;
     }
     lines.push({
@@ -46,7 +56,10 @@ export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => 
 
 function normalizeDate(raw: string): string | null {
   const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (iso) return raw;
+  if (iso) {
+    const d = new Date(Date.UTC(+iso[1]!, +iso[2]! - 1, +iso[3]!));
+    return d.getUTCMonth() === +iso[2]! - 1 && d.getUTCDate() === +iso[3]! ? raw : null;
+  }
   const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   if (dmy) {
     const [, d, m, y] = dmy;
@@ -78,6 +91,9 @@ export function matchBankLines(
       .sort((a, b) => b.score - a.score || a.days - b.days);
     const hit = candidates[0]?.entry;
     if (!hit) return line;
+    if (candidates[1] && candidates[1].score === candidates[0]!.score && candidates[1].days === candidates[0]!.days) {
+      return { ...line, suggestedEntrySeq: hit.seq };
+    }
     used.add(hit.seq);
     return { ...line, matchedEntrySeq: hit.seq };
   });

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
@@ -18,7 +19,7 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
 }) {
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const T: Record<string, string> = {
     "BAS worksheet (AU)": "BAS ورک شیٹ (AU)", "VAT return boxes (UK)": "VAT ریٹرن خانے (UK)",
     "GST return summary (NZ)": "GST ریٹرن خلاصہ (NZ)", "FBR sales tax summary (PK)": "FBR سیلز ٹیکس خلاصہ (PK)",

@@ -195,6 +195,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           }).then(({ entry, duplicate }) => {
             if (duplicate) { setAnnounce(`FX revaluation already posted as entry #${entry.seq}`); return; }
             setEntries((prev) => [...prev, entry]);
+            setDocuments((prev) => prev.map((d) => rows.some((r) => r.doc.id === d.id) ? { ...d, carryingRate: rate } : d));
             setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
             record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
@@ -252,8 +253,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
       )}
-      {(section === "contacts") && (
-      <ContactsChart contacts={contacts} contactDetails={contactDetails} onContactDetail={(name: string, field: string, value: string) => setContactDetails((prev) => ({ ...prev, [name]: { ...prev[name], [field]: value } }))} documents={documents} pack={pack}
+      {(section === "contacts" || section === "accounts") && (
+      <ContactsChart only={section === "accounts" ? "chart" : "contacts"} contacts={contacts} contactDetails={contactDetails} onContactDetail={(name: string, field: string, value: string) => setContactDetails((prev) => ({ ...prev, [name]: { ...prev[name], [field]: value } }))} documents={documents} pack={pack}
         currency={currency} locale={locale} chart={accounts}
         onAddContact={(name: string) => {
           const trimmed = name.trim();
@@ -269,7 +270,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onToggleArchive={(code: string) => setAccounts((prev) => prev.map((a) =>
           a.code === code ? { ...a, archived: !a.archived } : a))} />
       )}
-      {(section === "contacts") && (
+      {(section === "accounts") && (
       <ChartImportPanel onImport={(text: string) => {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);

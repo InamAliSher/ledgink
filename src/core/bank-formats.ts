@@ -14,8 +14,9 @@ export function detectBankFormat(text: string): BankFormat {
 }
 
 function tag(block: string, name: string): string {
-  const m = block.match(new RegExp(`<${name}[^>]*>([^<]*)</${name}>`, "i"))
-    ?? block.match(new RegExp(`<${name}>([^<\r\n]+)`, "i"));
+  const safe = name.replace(/[^A-Za-z0-9:_-]/g, "");
+  const m = block.match(new RegExp(`<${safe}[^>]*>([^<]*)</${safe}>`, "i"))
+    ?? block.match(new RegExp(`<${safe}>([^<\r\n]+)`, "i"));
   return m?.[1]?.trim() ?? "";
 }
 

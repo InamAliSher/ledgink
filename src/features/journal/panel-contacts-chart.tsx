@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
@@ -11,7 +11,7 @@ import { accountRoleLabel, type Account } from "../../core/accounts";
 import { docBalance, type DocKind, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 
-export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive }: {
+export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, documents, pack, currency, locale, chart, onAddContact, onAddAccount, onToggleArchive, only }: {
   contacts: string[]; contactDetails?: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
   onContactDetail?: (name: string, field: string, value: string) => void;
   initialKind?: DocKind; documents: Document[]; pack: CountryPack;
@@ -19,6 +19,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
   onAddContact: (name: string) => void;
   onAddAccount: (code: string, name: string, role: string) => void;
   onToggleArchive: (code: string) => void;
+  only?: "contacts" | "chart" | undefined;
 }) {
   const [contact, setContact] = useState("");
   const [search, setSearch] = useState("");
@@ -27,7 +28,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
   const [role, setRole] = useState("expense");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const roleLabel = (role: string) => !ur ? accountRoleLabel(role) : ({
     cash: "نقد", ar_control: "وصول طلب کنٹرول", inventory: "انوینٹری", fixed_asset: "مقررہ اثاثہ",
     ap_control: "قابلِ ادائیگی کنٹرول", liability: "ذمہ داری", tax_payable: "قابلِ ادائیگی ٹیکس",
@@ -38,8 +39,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
     .filter((d) => d.contact === c && d.kind === kind && d.status !== "draft")
     .reduce((n, d) => n + docBalance(d, pack), 0n);
   return (
-    <section aria-label={L("Contacts and chart", "رابطے اور فہرست")} className="mt-4 grid gap-4 md:grid-cols-2">
-      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={only === "chart" ? L("Chart of accounts", "کھاتوں کی فہرست") : L("Contacts", "رابطے")} className="mt-4 grid gap-4 md:grid-cols-2">
+      {only !== "chart" && <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Contacts")}</h2>
         <p className="mt-1 text-sm text-ink-muted">{L("Balances count posted invoices and bills. Drafts do not move them yet.", "بیلنس میں پوسٹ شدہ انوائس اور بل گنے جاتے ہیں۔ مسودے ابھی انہیں نہیں ہلاتے۔")}</p>
         <div className="mt-2 flex gap-2">
@@ -72,8 +73,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
           {contacts.length === 0 && <li className="text-ink-muted">{L("No contacts yet.", "ابھی کوئی رابطہ نہیں۔")}</li>}
           {contacts.length > 0 && !contacts.some((c) => c.toLowerCase().includes(search.trim().toLowerCase())) && <li className="text-ink-muted">{L("No contacts match that search.", "اس تلاش سے کوئی رابطہ نہیں ملتا۔")}</li>}
         </ul>
-      </div>
-      <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      </div>}
+      {only !== "contacts" && <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Chart of accounts")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="text-sm">{L("Code", "کوڈ")} <input aria-label={L("Account code", "اکاؤنٹ کوڈ")} placeholder={L("Code", "کوڈ")} value={code}
@@ -98,7 +99,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
     </section>
   );
 }

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 function attachmentStoreName() { return "ledgink-attachments"; }
 export async function saveAttachmentBlob(id: string, blob: Blob): Promise<void> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const handle = await root.getFileHandle(`attachment-${id}`, { create: true });
+    const writable = await handle.createWritable();
+    await writable.write(blob); await writable.close(); return;
+  } catch { /* OPFS unavailable: IndexedDB fallback */ }
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction("blobs", "readwrite");
@@ -19,4 +25,12 @@ function openDb(): Promise<IDBDatabase> {
 export async function attachmentHash(blob: Blob): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function loadAttachmentBlob(id: string): Promise<Blob | null> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const handle = await root.getFileHandle(`attachment-${id}`);
+    return await handle.getFile();
+  } catch { return null; }
 }

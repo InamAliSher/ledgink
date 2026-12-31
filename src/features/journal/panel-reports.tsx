@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
@@ -49,7 +49,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   const bs = balanceSheet(entries, chart, to);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const checkLabel = (label: string) => !ur ? label : ({
     "Trial balance ties out": "ٹرائل بیلنس ملتا ہے",
     "Draft documents reviewed": "مسودہ دستاویزات دیکھیں",
@@ -159,10 +159,10 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         <h2 className="mt-4 text-sm font-semibold">{L("Tax summary", "ٹیکس خلاصہ")}</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {taxSummary(inPeriod).map((row) => (
-            <li key={row.code} className="flex gap-3">
+            <li key={row.code} className="flex flex-wrap gap-x-3 gap-y-1">
               <span className="font-mono">{row.code}</span>
               <span className="text-ink-muted">{L("net", "خالص")} <span className="money">{money(row.net)}</span></span>
-              <span className="ms-auto">{L("tax", "ٹیکس")} <span className="money">{money(row.tax)}</span></span>
+              <span className="text-ink-muted">{L("output", "آؤٹ پٹ")} <span className="money">{money(row.output)}</span></span><span className="text-ink-muted">{L("input", "ان پٹ")} <span className="money">{money(row.input)}</span></span><span className="ms-auto">{L("net payable", "خالص قابلِ ادائیگی")} <span className="money">{money(row.tax)}</span></span>
             </li>
           ))}
           {taxSummary(inPeriod).length === 0 && <li className="text-ink-muted">{L("No coded tax lines in period.", "مدت میں کوئی کوڈ شدہ ٹیکس لائن نہیں۔")}</li>}

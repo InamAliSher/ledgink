@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -13,7 +13,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
   onPost: (rows: { account: string; amount: string }[]) => void;
 }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const [rows, setRows] = useState([{ account: "", amount: "" }]);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (

@@ -10,6 +10,14 @@ export const CURRENCY_EXPONENTS = {
   CLF: 4,
 } as const;
 export type CurrencyCode = keyof typeof CURRENCY_EXPONENTS;
+export const exponentFor = (currency: string): number =>
+  (CURRENCY_EXPONENTS as Record<string, number>)[currency] ?? 2;
+export function minorToDecimal(minor: bigint, currency: string): string {
+  const exp = exponentFor(currency);
+  const sign = minor < 0n ? "-" : "";
+  const abs = (minor < 0n ? -minor : minor).toString().padStart(exp + 1, "0");
+  return exp === 0 ? sign + abs : `${sign}${abs.slice(0, -exp)}.${abs.slice(-exp)}`;
+}
 
 export type ParseResult =
   | { ok: true; amountMinor: bigint }

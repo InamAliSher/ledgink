@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
@@ -7,7 +8,7 @@ import {
 
 export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const templateLabel = (name: string) => !ur ? (name === "soleTrader" ? "Sole trader" : name) : ({ soleTrader: "واحد تاجر", retail: "خوردہ", services: "خدمات" } as Record<string, string>)[name] ?? name;
   const scenarioLabel = (name: string) => !ur ? name : ({ base: "بنیادی", upside: "بہتر", downside: "کمتر" } as Record<string, string>)[name] ?? name;
   const [template, setTemplate] = useState("soleTrader");

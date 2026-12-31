@@ -17,6 +17,9 @@ try {
     ["journal light", "http://localhost:4174/"],
     ["journal dark rtl", "http://localhost:4174/?theme=dark&locale=ur-PK"],
     ["playground", "http://localhost:4174/#/playground"],
+    ["reports 360", "http://localhost:4174/?demo=1#/reports"],
+    ["accounts", "http://localhost:4174/?demo=1#/accounts"],
+    ["bank 360 urdu", "http://localhost:4174/?demo=1&locale=ur-PK#/bank"],
   ]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, bypassCSP: true });
     await page.goto(url, { waitUntil: "networkidle" });

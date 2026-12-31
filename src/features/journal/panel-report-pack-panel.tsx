@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
@@ -22,7 +22,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   const [open, setOpen] = useState(false);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const agedLabel = (label: string) => !ur ? label : ({
     "Current": "موجودہ", "1-30 days": "1-30 دن",
     "31-60 days": "31-60 دن", "Over 60 days": "60 دن سے زیادہ",

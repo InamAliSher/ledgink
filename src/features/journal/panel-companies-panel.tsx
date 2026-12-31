@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -14,7 +14,7 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd, locale = "e
   onSwitch: (name: string) => void; onAdd: (name: string) => void;
 }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const [name, setName] = useState("");
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (

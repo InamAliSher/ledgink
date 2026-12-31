@@ -21,7 +21,7 @@ export function ProofBar({ totals, currency, locale, valid, statusLabel = "Draft
       <span aria-live="polite" className={`ms-auto inline-flex items-center gap-1.5 text-sm font-medium ${totals.balanced ? "text-proof-ok" : "text-proof-bad"}`}>
         {totals.debit === 0n && totals.credit === 0n ? (locale === "ur-PK" ? "خالی اندراج" : "Empty entry") : totals.balanced ? `✓ ${t(locale, "balanced")}` : `✕ ${t(locale, "unbalanced")}`}
       </span>
-      <span className="text-xs text-ink-muted">{valid ? t(locale, "valid") : locale === "ur-PK" ? "توجہ درکار" : "Needs attention"} · {statusLabel}</span>
+      <span className="text-xs text-ink-muted">{totals.debit === 0n && totals.credit === 0n ? (locale === "ur-PK" ? "ابھی کچھ پوسٹ نہیں" : "Nothing to post yet") : valid ? t(locale, "valid") : locale === "ur-PK" ? "توجہ درکار" : "Needs attention"} · {statusLabel}</span>
     </div>
   );
 }

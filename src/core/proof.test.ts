@@ -10,7 +10,7 @@ describe("proof: replay, immutability, exact balances",()=>{
   expect(await verifyChain(entries)).toEqual({ok:true,brokenAtSeq:null});
   expect(accountBalances(entries).get("5000 Rent")).toBe(500500n);
   expect(Object.isFrozen(entries[999])).toBe(true);
-  const dup=await postEntry(entries,{id:"dup",idempotencyKey:"k999",date:"2026-12-23",currency:"PKR",lines:lines(1n)});
+  const dup=await postEntry(entries,{id:"dup",idempotencyKey:"k999",date:"2026-12-23",currency:"PKR",lines:lines(1000n)});
   expect(dup.duplicate).toBe(true);
  },30000);
 });

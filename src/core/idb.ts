@@ -15,15 +15,16 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-export async function idbSave(json: string, key: string = KEY): Promise<void> {
+export async function idbSave(json: string, key: string = KEY, entriesChanged = true): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([STORE, ENTRIES], "readwrite");
     tx.objectStore(STORE).put(json, key);
     try {
+      if (!entriesChanged) throw new Error("entries unchanged");
       const parsed = JSON.parse(json) as { entries?: { seq?: number }[] };
       const store = tx.objectStore(ENTRIES);
-      store.clear();
+      const range = IDBKeyRange.bound(`${key}:`, `${key}:\uffff`); store.delete(range);
       for (const entry of parsed.entries ?? []) if (typeof entry.seq === "number") store.put(entry, `${key}:${entry.seq}`);
     } catch { /* bundle remains authoritative */ }
     tx.oncomplete = () => resolve();

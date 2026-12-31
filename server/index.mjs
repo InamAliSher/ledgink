@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, name TEXT, role TEXT
 CREATE TABLE IF NOT EXISTS sync_blobs(room TEXT, seq INTEGER PRIMARY KEY AUTOINCREMENT, envelope TEXT, owner TEXT); CREATE TABLE IF NOT EXISTS grants(owner TEXT, viewer TEXT, room TEXT, expires_at INTEGER, PRIMARY KEY(owner, viewer, room)); CREATE TABLE IF NOT EXISTS locks(owner TEXT PRIMARY KEY, lock_date TEXT);`);
 for (const sql of ["ALTER TABLE entries ADD COLUMN owner TEXT","ALTER TABLE documents ADD COLUMN owner TEXT","ALTER TABLE sessions ADD COLUMN expires_at INTEGER","ALTER TABLE sync_blobs ADD COLUMN owner TEXT"]) { try { db.exec(sql); } catch {} }
 const app = new Hono();
-app.use("*", async (c, next) => { const origin=process.env.LEDGINK_CORS_ORIGIN??"*"; if(c.req.method==="OPTIONS"){ return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,POST,DELETE,OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"86400"}}); } await next(); c.header("Access-Control-Allow-Origin",origin); c.header("X-Content-Type-Options","nosniff"); c.header("Referrer-Policy","no-referrer"); c.header("X-Frame-Options","DENY"); c.header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'"); });
+app.use("*", async (c, next) => { if (Number(c.req.header("content-length") ?? 0) > 5_000_000) return c.json({ error: "body too large" }, 413); const origin=process.env.LEDGINK_CORS_ORIGIN??""; if(c.req.method==="OPTIONS"){ return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET,POST,DELETE,OPTIONS","Access-Control-Allow-Headers":"Authorization, Content-Type","Access-Control-Max-Age":"86400"}}); } await next(); c.header("Access-Control-Allow-Origin",origin); c.header("X-Content-Type-Options","nosniff"); c.header("Referrer-Policy","no-referrer"); c.header("X-Frame-Options","DENY"); c.header("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'"); });
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(hash(t)):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
@@ -38,7 +38,7 @@ app.post("/api/auth/login", async (c) => {
   const ip=process.env.LEDGINK_TRUST_PROXY==="1"?(c.req.header("x-forwarded-for")?.split(",")[0]?.trim()??"local"):"local";
   const { name, password } = await c.req.json().catch(()=>({}));
   if(typeof name!=="string"||typeof password!=="string"||!name||password.length<8||password.length>256) return c.json({error:"name and 8+ character password required"},400);
-  const key=`${ip}:${name.toLowerCase()}`;
+  const key=ip;
   const rec=loginFails.get(key);
   if(rec&&rec.n>=10&&Date.now()-rec.at<15*60*1000) return c.json({error:"too many attempts"},429);
   const row = db.prepare("SELECT pass_hash, role FROM users WHERE name=?").get(name);
@@ -110,7 +110,8 @@ app.post("/api/restore", async (c) => {
 });
 // Self-hosted relay: encrypted blobs only, server never sees plaintext
 // or passphrase. Envelope shape validated, content opaque.
-app.post("/api/sync/:room", async (c) => {
+const syncHits=new Map();
+app.post("/api/sync/:room", async (c) => { const ip=process.env.LEDGINK_TRUST_PROXY==="1"?(c.req.header("x-forwarded-for")?.split(",")[0]?.trim()??"local"):"local"; const hit=syncHits.get(ip); if(hit&&hit.n>=60&&Date.now()-hit.at<60000) return c.json({error:"too many sync pushes"},429); syncHits.set(ip,{n:(hit&&Date.now()-hit.at<60000?hit.n:0)+1,at:hit&&Date.now()-hit.at<60000?hit.at:Date.now()});
   const s=auth(c);
   if(!s||s.role==="viewer") return c.json({error:"login required"},401);
   if(!/^[a-z0-9-]{1,64}$/i.test(c.req.param("room"))) return c.json({error:"bad room"},400);

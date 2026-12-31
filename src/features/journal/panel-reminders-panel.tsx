@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 
@@ -17,7 +17,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
 }) {
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const rows = overdueInvoices(documents, pack, new Date().toISOString().slice(0, 10));
   return (
     <section aria-label={L("Invoice reminders", "انوائس یاد دہانیاں")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

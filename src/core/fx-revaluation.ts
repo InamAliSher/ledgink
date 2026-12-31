@@ -10,7 +10,7 @@ export function revaluations(docs: Document[], pack: CountryPack, currency: stri
       && d.currency === currency && d.rate && docBalance(d, pack) > 0n)
     .map((doc) => {
       const balance = docBalance(doc, pack);
-      const diff = convertMinor(balance, newRate) - convertMinor(balance, doc.rate!);
+      const diff = convertMinor(balance, newRate) - convertMinor(balance, doc.carryingRate ?? doc.rate!);
       return { doc, diffMinor: doc.kind === "invoice" ? diff : -diff };
     })
     .filter((r) => r.diffMinor !== 0n);

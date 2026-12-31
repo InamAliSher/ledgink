@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -29,7 +30,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
   const [reviews, setReviews] = useState<CommandReview[]>([]);
   const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   return (
     <section aria-label={L("Encrypted sync file", "خفیہ سنک فائل")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{L("Encrypted sync file", "خفیہ سنک فائل")}</h2>

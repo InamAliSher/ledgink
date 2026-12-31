@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
@@ -16,7 +17,7 @@ export function CashflowPanel({ documents, pack, currency, locale, openingMinor 
 }) {
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const weekLabel = (label: string) => !ur ? label
     : label === "Overdue + this week" ? "زائد المیعاد + یہ ہفتہ"
     : label.replace(/^Week /, "ہفتہ ");

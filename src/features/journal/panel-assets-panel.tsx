@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 
@@ -22,7 +22,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   const [acquiredOn, setAcquiredOn] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={L("Fixed assets", "مقررہ اثاثے")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

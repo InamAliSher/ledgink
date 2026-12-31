@@ -9,7 +9,7 @@ try{
  const browser=await chromium.launch({executablePath:exe,args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[]; page.on("pageerror",e=>errors.push(e.message));
- const screens=["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings"];
+ const screens=["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings","accounts"];
  const seeded={dashboard:"535,000.00",invoices:"INV-0001",contacts:"Acme Design Co",bills:"BILL-0001",bank:"Unmatched bank fee",inventory:"87,500.00",reports:"Balance sheet balances",tax:"18,000.00"};
  for(const s of screens){
   await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); for(let i=0;i<20;i++){await wait(500); const t=await page.locator("body").innerText(); if(!seeded[s]||t.includes(seeded[s])) break;}

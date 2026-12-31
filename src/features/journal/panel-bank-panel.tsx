@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import type { PostedEntry } from "../../core/ledger";
@@ -19,7 +20,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
   const [codeAccounts, setCodeAccounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const summary = bankSummary(lines, ledgerBalance);
   const [openingText, setOpeningText] = useState("");
   const openingParsed = openingText.trim() ? parseMoney(openingText, currency) : null;

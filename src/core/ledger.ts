@@ -30,6 +30,7 @@ export interface PostedEntry {
   attachments: Attachment[];
   prevHash: string;
   hash: string;
+  hashVersion?: number | undefined;
 }
 
 export const GENESIS_HASH = "0".repeat(64);
@@ -49,14 +50,16 @@ export function postingProblems(lines: readonly JournalLine[]): string[] {
 function canonicalEntry(input: {
   id: string; date: string; currency: string; lines: readonly JournalLine[];
   reversesSeq: number | null; attachments?: Attachment[]; prevHash: string;
+  seq?: number; postedAt?: string; idempotencyKey?: string; hashVersion?: number;
 }): string {
   return JSON.stringify({
-    v: 1,
+    v: input.hashVersion ?? 1,
+    ...(input.hashVersion === 2 ? { seq: input.seq, postedAt: input.postedAt, idempotencyKey: input.idempotencyKey } : {}),
     id: input.id,
     date: input.date,
     currency: input.currency,
     reversesSeq: input.reversesSeq,
-    attachments: (input.attachments ?? []).map((a) => ({ id: a.id, name: a.name, size: a.size, hash: a.hash ?? null })),
+    attachments: (input.attachments ?? []).map((a) => input.hashVersion === 2 ? { id: a.id, name: a.name, mime: a.mime, size: a.size, hash: a.hash ?? null } : { id: a.id, name: a.name, size: a.size, hash: a.hash ?? null }),
     prevHash: input.prevHash,
     lines: input.lines.map((l) => ({
       ...(l.project ? { project: l.project } : {}),
@@ -100,29 +103,44 @@ export async function postEntry(
   },
 ): Promise<{ entry: PostedEntry; duplicate: boolean }> {
   const already = existing.find((e) => e.idempotencyKey === input.idempotencyKey);
-  if (already) return { entry: already, duplicate: true };
+  if (already) {
+    const samePayload = already.date === input.date && already.currency === input.currency
+      && already.lines.length === input.lines.filter((l) => l.account.trim() || l.amountMinor !== 0n).length
+      && already.lines.every((l, i) => { const n = input.lines.filter((x) => x.account.trim() || x.amountMinor !== 0n)[i]; return n && l.account === n.account && l.amountMinor === n.amountMinor && (l.taxCode ?? null) === (n.taxCode ?? null); });
+    if (!samePayload) throw new Error("Idempotency key was already used with a different journal. Use a new key for a different entry.");
+    return { entry: already, duplicate: true };
+  }
+  if (input.reversesSeq != null && existing.some((e) => e.reversesSeq === input.reversesSeq)) {
+    throw new Error(`Entry #${input.reversesSeq} has already been reversed. An entry can be reversed only once.`);
+  }
 
   const lines = input.lines
     .filter((l) => l.account.trim() || l.amountMinor !== 0n)
     .map((l) => Object.freeze({ ...l, accountId: l.accountId ?? l.account.trim().split(" ")[0] }));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date)) throw new Error("Journal date is required");
+  const dateMatch = input.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parsedDate = dateMatch ? new Date(Date.UTC(+dateMatch[1]!, +dateMatch[2]! - 1, +dateMatch[3]!)) : null;
+  if (!parsedDate || parsedDate.getUTCFullYear() !== +dateMatch![1]! || parsedDate.getUTCMonth() !== +dateMatch![2]! - 1 || parsedDate.getUTCDate() !== +dateMatch![3]!) throw new Error("Journal date must be a real calendar date (YYYY-MM-DD)");
   if (input.lockDate && input.date <= input.lockDate) {
     throw new Error(`Period locked to ${input.lockDate}. Journals on or before that date cannot post.`);
   }
+  if (!/^[A-Z]{3}$/.test(input.currency)) throw new Error("Currency must be a three-letter ISO code");
   const problems = postingProblems(lines);
   if (problems.length) throw new Error(problems.join("; "));
 
   const prevHash = existing[existing.length - 1]?.hash ?? GENESIS_HASH;
   const reversesSeq = input.reversesSeq ?? null;
+  const postedAt = input.postedAt ?? new Date().toISOString();
   const hash = await sha256Hex(canonicalEntry({
     id: input.id, date: input.date, currency: input.currency, lines, reversesSeq,
     attachments: input.attachments ?? [], prevHash,
+    seq: existing.length + 1, postedAt, idempotencyKey: input.idempotencyKey, hashVersion: 2,
   }));
   const entry: PostedEntry = Object.freeze({
     seq: existing.length + 1,
     id: input.id,
     idempotencyKey: input.idempotencyKey,
-    postedAt: input.postedAt ?? new Date().toISOString(),
+    postedAt,
+    hashVersion: 2,
     date: input.date,
     currency: input.currency,
     lines: Object.freeze(lines),
@@ -161,6 +179,8 @@ export async function verifyChain(entries: readonly PostedEntry[]): Promise<{
       id: entry.id, date: entry.date, currency: entry.currency, lines: entry.lines,
       attachments: entry.attachments ?? [],
       reversesSeq: entry.reversesSeq, prevHash: entry.prevHash,
+      seq: entry.seq, postedAt: entry.postedAt, idempotencyKey: entry.idempotencyKey,
+      hashVersion: entry.hashVersion ?? 1,
     }));
     if (hash !== entry.hash) return { ok: false, brokenAtSeq: entry.seq };
     prevHash = entry.hash;
@@ -170,11 +190,15 @@ export async function verifyChain(entries: readonly PostedEntry[]): Promise<{
 
 /** Net effect per account across posted entries; reversal cancels original. */
 export function accountBalances(entries: readonly PostedEntry[]): Map<string, bigint> {
-  const balances = new Map<string, bigint>();
+  const byCode = new Map<string, { label: string; balance: bigint }>();
   for (const entry of entries) {
     for (const line of entry.lines) {
-      balances.set(line.account, (balances.get(line.account) ?? 0n) + line.amountMinor);
+      const code = line.accountId ?? line.account.trim().split(" ")[0] ?? line.account;
+      const row = byCode.get(code) ?? { label: line.account, balance: 0n };
+      row.label = line.account;
+      row.balance += line.amountMinor;
+      byCode.set(code, row);
     }
   }
-  return balances;
+  return new Map([...byCode.values()].map((r) => [r.label, r.balance]));
 }

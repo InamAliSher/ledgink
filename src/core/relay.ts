@@ -35,3 +35,10 @@ export async function pullRelay(
   if (!latest) throw new Error("No encrypted books on relay yet");
   return latest;
 }
+
+export async function pullRelaySince(server: string, token: string, since: number, fetchFn: typeof fetch = fetch, room = "books"): Promise<{ cursor: number; envelopes: SyncEnvelope[] }> {
+  const response = await fetchFn(`${relayBase(server)}/api/sync/${room}?since=${since}`, { headers: { authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);
+  const data = await response.json() as { cursor: number; items: { seq: number; envelope: SyncEnvelope }[] };
+  return { cursor: data.cursor, envelopes: data.items.map((i) => i.envelope) };
+}

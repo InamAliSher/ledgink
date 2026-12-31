@@ -33,7 +33,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [section, locale]);
   useEffect(() => {
-    const known = new Set(["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings"]);
+    const known = new Set(["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings","accounts"]);
     const onHash = () => { const next = location.hash.replace("#/", ""); if (known.has(next)) setSectionState(next); };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -89,6 +89,7 @@ export function App() {
   };
   const dir = locale === "ur-PK" ? "rtl" : "ltr";
 
+  useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
   useEffect(() => {
     const root = document.documentElement;
     root.lang = locale;
@@ -128,7 +129,7 @@ export function App() {
               [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
               [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
               [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory (starter)"]]],
-              [locale === "ur-PK" ? "کھاتے" : "Books", [["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["payroll", "Payroll (starter)"], ["assets", "Assets & loans"], ["settings", "Settings & tools"]]],
+              [locale === "ur-PK" ? "کھاتے" : "Books", [["accounts", "Chart of accounts"], ["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["payroll", "Payroll (starter)"], ["assets", "Assets & loans"], ["settings", "Settings & tools"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
                 <p className={`${folded ? "sr-only" : "hidden md:block"} px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)]`}>{group}</p>
@@ -143,12 +144,8 @@ export function App() {
                 ))}
               </div>
             ))}
-            <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
-              className="nav-item mt-2 hidden w-full rounded-lg border border-[var(--hairline)] px-3 py-2 text-start text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">
-              {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="float-end text-xs">Ctrl K</kbd>
-            </button>
           </nav>
-          <div className={`mt-4 text-xs md:mt-auto md:space-y-2 ${section === "settings" ? "block space-y-2" : "hidden md:block"}`}>
+          <div className={`mt-4 text-xs md:mt-auto md:space-y-2 ${section === "settings" ? "block space-y-2" : "hidden"}`}>
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
               <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "locale")}

@@ -71,7 +71,7 @@ describe("aging, tax summary, csv", () => {
       { ...e.lines[1]!, taxCode: "GST18" },
       { ...e.lines[2]!, isTaxLine: true },
     ] };
-    expect(taxSummary([withTax])).toEqual([{ code: "GST18", net: 10000n, tax: 1800n }]);
+    expect(taxSummary([withTax])).toEqual([{ code: "GST18", net: 10000n, tax: 1800n, output: 1800n, input: 0n }]);
     expect(reportCsv([{ account: "4000 Sales", amount: 11800n }], 2))
       .toBe('Account,Amount\n"4000 Sales",118.00');
   });

@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
+import { minorToDecimal } from "./money";
 // SAF-T style audit file export: master accounts + GL entries.
 import type { Account } from "./accounts";
 import type { PostedEntry } from "./ledger";
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const amt = (minor: bigint) => {
-  const abs = minor < 0n ? -minor : minor;
-  return `${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
-};
+const amt = (minor: bigint, currency = "PKR") => minorToDecimal(minor < 0n ? -minor : minor, currency);
 export function saftXml(
   accounts: readonly Account[], allEntries: readonly PostedEntry[],
   company: string, currency: string, from = "", to = "",
@@ -28,8 +26,8 @@ ${e.lines.map((l, i) => `        <Line>
           <RecordID>${e.seq}-${i + 1}</RecordID>
           <AccountID>${esc(l.account.split(" ")[0] ?? "")}</AccountID>
           <Description>${esc(l.description)}</Description>
-          ${l.amountMinor >= 0n ? `<DebitAmount><Amount>${amt(l.amountMinor)}</Amount></DebitAmount>`
-            : `<CreditAmount><Amount>${amt(l.amountMinor)}</Amount></CreditAmount>`}
+          ${l.amountMinor >= 0n ? `<DebitAmount><Amount>${amt(l.amountMinor, currency)}</Amount></DebitAmount>`
+            : `<CreditAmount><Amount>${amt(l.amountMinor, currency)}</Amount></CreditAmount>`}
           ${l.taxCode ? `<TaxCode>${esc(l.taxCode)}</TaxCode>` : ""}
         </Line>`).join("\n")}
       </Transaction>`).join("\n");
@@ -50,8 +48,8 @@ ${master}
   </MasterFiles>
   <GeneralLedgerEntries>
     <NumberOfEntries>${entries.length}</NumberOfEntries>
-    <TotalDebit>${amt(totalDebit)}</TotalDebit>
-    <TotalCredit>${amt(totalCredit)}</TotalCredit>
+    <TotalDebit>${amt(totalDebit, currency)}</TotalDebit>
+    <TotalCredit>${amt(totalCredit, currency)}</TotalCredit>
     <Journal><JournalID>GL</JournalID><Description>General ledger</Description>
 ${txns}
     </Journal>

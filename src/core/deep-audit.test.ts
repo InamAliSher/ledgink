@@ -48,7 +48,7 @@ describe("deep audit fixes", () => {
       { id: "c", account: "2100 Tax payable", description: "", amountMinor: sign * -1800n, taxCode: "GST18", isTaxLine: true }] })).entry;
     const sale = await mk("s1", 1n, []);
     const reversal = await mk("s2", -1n, [sale] as never[]);
-    expect(taxSummary([sale, reversal])).toEqual([{ code: "GST18", net: 0n, tax: 0n }]);
+    expect(taxSummary([sale, reversal])).toEqual([{ code: "GST18", net: 0n, tax: 0n, output: 1800n, input: 1800n }]);
   });
   it("bank matching prefers date and counterparty", async () => {
     const mk = async (id: string, date: string, desc: string, prev: never[]) => (await postEntry(prev, { id, idempotencyKey: id, date, currency: "PKR", lines: [

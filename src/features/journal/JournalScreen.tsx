@@ -36,15 +36,11 @@ import type { Budget } from "../../core/budgets";
 import { canManage, canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { type RecurringInvoice } from "../../core/recurring";
-
-
 import { fxPaymentLines } from "../../core/fx";
-
 import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { docBalance, docPostingLines, nextDocNumber, paymentLines, type DocKind, type Document } from "../../core/documents";
 import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
-
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const panelsModule = usePanels(section);
   const EmptyPanel = () => <Skeleton />;
@@ -96,12 +92,11 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [role, setRole] = useState<Role>(saved?.role ?? "owner");
   const [bankRules, setBankRules] = useState<BankRule[]>(saved?.bankRules ?? []);
   const [recurringInvoices, setRecurringInvoices] = useState<RecurringInvoice[]>(saved?.recurringInvoices ?? []);
-  const record = (text: string) => setActivity((prev) => [...prev.slice(-199), { at: new Date().toISOString(), text }]);
+  const record = (text: string) => setActivity((prev) => { const at = new Date().toISOString(); const prevHash = prev.at(-1)?.hash ?? "genesis"; let h = 5381; for (const ch of prevHash + at + text) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return [...prev.slice(-199), { at, text, hash: h.toString(16), prevHash }]; });
   const [pastePreview, setPastePreview] = useState<PastePreview | null>(null);
   const [pasteConfirmErrors, setPasteConfirmErrors] = useState(false);
   const pack = packFor(country);
   useEffect(() => { setAnnounce(""); }, [section]);
-
   const workflowKey = (name: string) => workflowKeyFor(companyState.active, name); const readWorkflowLocal = () => readWorkflow(companyState.active);
   const applyRestored = (restored: SavedState, message: string) => {
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
@@ -128,16 +123,13 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setSavedAt(restored.savedAt);
     setAnnounce(message);
   };
-
   useDemoSeed({ saved, journalDate, currency, setEntries, setContacts, setContactDetails, setItems, setBankLines, setDocuments, setAnnounce });
-
   useEffect(() => {
     setBankLines((prev) => {
       const next = matchBankLines(prev, entries, "1010 Bank — Main");
       return next.some((l, i) => l.matchedEntrySeq !== prev[i]?.matchedEntrySeq) ? next : prev;
     });
   }, [entries]);
-
   useEffect(() => {
     let cancelled = false;
     void idbLoad(idbKeyFor(companyState.active)).then(async (json) => json ?? idbLoad(legacyIdbKeyFor(companyState.active))).then((json) => {
@@ -150,22 +142,18 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     }).catch(() => { /* IndexedDB unavailable: localStorage stands */ });
     return () => { cancelled = true; };
   }, []);
-
   const { tabIdRef, externalFingerprintRef } = useCrossTab({ savedAt, savedSavedAt: saved?.savedAt ?? "", storageKey, company: companyState.active, applyRestored });
-
   const currentJson = () => serializeState({
     company: companyState.active, rev: ++revRef.current, writer: tabIdRef.current,
     lines: state.lines, entries, accounts, recent, country, currency,
     date: journalDate.toString(), lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
   });
   useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
-
   const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
     useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, company: companyState.active, applyRestored, setAnnounce, setLastExportAt });
   const readOnly = status !== "draft" || !canPost(role);
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
-
   const addTaxLines = () => {
     const { drafts, unknownCodes } = computeTaxLines(lines, pack);
     if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
@@ -178,9 +166,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     })), blank()] });
     setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
   };
-
   const attachFile = useAttach(setAttachments, setAnnounce);
-
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined; itemId?: string | undefined; qtyMilli?: number | undefined; amountMinor?: bigint | undefined }[],
     docCurrency: string, rate: string, docDate?: string) => {
@@ -188,7 +174,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (!contact.trim()) { setAnnounce("Contact is required"); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
-      .map((l) => ({ ...l, parsed: parseMoney(l.amount, currency) }));
+      .map((l) => ({ ...l, parsed: parseMoney(l.amount, (docCurrency.trim().toUpperCase() || currency) as CurrencyCode) }));
     if (!parsedLines.length || parsedLines.some((l) => l.amountMinor === undefined && (!l.parsed.ok || l.parsed.amountMinor <= 0n))) {
       setAnnounce("Enter a positive net amount on every line");
       return;
@@ -213,7 +199,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
     setAnnounce(rtl ? `${doc.number} مسودہ بن گیا` : `${doc.number} created as draft`);
   };
-
   const postDocument = (doc: Document) => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
@@ -240,11 +225,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setAnnounce(rtl ? `${doc.number} اندراج #${entry.seq} کے طور پر پوسٹ ہوا` : `${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
     }).catch((err: Error) => setAnnounce(err.message));
   };
-
   const payDocument = (doc: Document, amountText: string, payRate = "") => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to pay."); return; }
     const refusal = moduleLockRefusal("documents", journalDate.toString(), lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
+    if (doc.currency && doc.currency !== currency && !payRate.trim()) {
+      setAnnounce(rtl ? `${doc.number} غیر ملکی کرنسی میں ہے۔ ادائیگی کی شرح درج کریں، ورنہ رقم غلط کھاتے میں جائے گی۔` : `${doc.number} is in ${doc.currency}. Enter the payment exchange rate first, otherwise the receipt would post at the wrong amount.`);
+      return;
+    }
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
@@ -259,7 +247,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
       date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
       lines: doc.currency && doc.rate && payRate.trim()
-        ? fxPaymentLines(doc.kind, doc.number, amount, doc.rate, payRate.trim(), uuidv7)
+        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRate.trim(), uuidv7)
         : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
     }).then(({ entry, duplicate }) => {
       if (duplicate) { setAnnounce(`${doc.number} payment already recorded as entry #${entry.seq}`); return; }
@@ -270,7 +258,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setAnnounce(amount === balance ? (rtl ? `${doc.number} مکمل ادا، اندراج #${entry.seq}` : `${doc.number} paid in full, entry #${entry.seq}`) : (rtl ? `${doc.number} جزوی ادائیگی درج، اندراج #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`));
     }).catch((err: Error) => setAnnounce(err.message));
   };
-
   const post = () => {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     if (readOnly) return;
@@ -281,6 +268,16 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate: effectiveLockDate("journal", lockDate, moduleLocks), attachments, currency, lines, reversesSeq,
       }).then(({ entry }) => {
         setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
+        if (reversesSeq !== null) {
+          const original = entries.find((e) => e.seq === reversesSeq);
+          if (original?.idempotencyKey.startsWith("pay-")) {
+            const docId = original.idempotencyKey.split("-").slice(1, -1).join("-");
+            setDocuments((prev) => prev.map((d) => d.id === docId ? { ...d, paidMinor: 0n, status: "posted" as const } : d));
+          } else if (original?.idempotencyKey.startsWith("doc-")) {
+            const docId = original.idempotencyKey.slice(4);
+            setDocuments((prev) => prev.map((d) => d.id === docId ? { ...d, status: "draft" as const, entrySeq: null, paidMinor: 0n } : d));
+          }
+        }
         setStatus("posted");
         setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}`);
     }).catch((err: Error) => {
@@ -288,15 +285,14 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setAnnounce(`Posting failed: ${err.message}`);
     });
   };
-
   const newEntry = () => {
     setErrors({});
     setReversesSeq(null);
     setDraftId(uuidv7());
     setStatus("draft"); dispatch({ type: "replaceAll", lines: [blank(), blank()] }); setAttachments([]); focusCell(0, 0);
   };
-
   const reverseEntry = (entry: PostedEntry) => {
+    if (entries.some((e) => e.reversesSeq === entry.seq)) { setAnnounce(`Entry #${entry.seq} has already been reversed. An entry can be reversed only once.`); return; }
     setErrors({});
     setReversesSeq(entry.seq);
     setDraftId(uuidv7());
@@ -311,7 +307,6 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const issues = useMemo(() => validateLines(lines), [lines]);
   const valid = issues.length === 0 && Object.keys(errors).length === 0;
   useFocusGlue({ gridRef, focus, mode, modeRef, linesLength: lines.length });
-
   useEffect(() => {
     if (mode !== "edit") return;
     const input = gridRef.current?.querySelector<HTMLInputElement>("[data-edit-input]");
@@ -613,7 +608,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${formatDate(lockDate, locale)} تک بند` : `Period locked to ${formatDate(lockDate, locale)}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
         <label className="text-xs text-ink-muted">
-          <AriaSelect hideLabelMobile label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
+          <AriaSelect hideLabelMobile label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => { if (entries.length > 0 && value !== currency) { setAnnounce(rtl ? "پہلے اندراج کے بعد بنیادی کرنسی تبدیل نہیں ہو سکتی، ورنہ سارے کھاتے دوبارہ لیبل ہو جائیں گے۔" : "Base currency is locked after the first posting, otherwise every balance would be relabelled and rescaled."); return; } setCurrency(value as CurrencyCode); }} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
         <label className="text-xs text-ink-muted">
           <AriaSelect hideLabelMobile label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
@@ -865,7 +860,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             <span role="gridcell"><button aria-label={`${t(locale, "deleteRow")} ${r + 1}`} tabIndex={-1}
               className="text-ink-muted hover:text-proof-bad"
               onClick={() => { dispatch({ type: "removeLine", id: line.id }); focusCell(Math.min(r, lines.length - 2), focus.c); }}>
-              Remove
+              {rtl ? "ہٹائیں" : "Remove"}
             </button></span>
           </div>
         ))}

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader } from "../../ui/PageHeader";
@@ -23,7 +24,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
 }) {
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   const queueLabel = (label: string) => !ur ? label : label
     .replace(/^Chase overdue invoice /, "زائد المیعاد انوائس کا پیچھا کریں ")
     .replace(/^Pay bill /, "بل ادا کریں ")
@@ -39,7 +40,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   const profit = plOf(entries, chart).netProfit;
   const empty = entries.length === 0 && documents.length === 0;
   const queue = workQueue(entries, documents, bankLines, pack, today)
-    .map((item) => ({ label: queueLabel(item.label), value: money(item.amountMinor) }));
+    .map((item) => ({ label: item.label, value: money(item.amountMinor), section: item.section }));
   if (empty) {
     return (
       <section aria-label={L("Work queue", "کام کی قطار")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-6 py-8">
@@ -78,12 +79,12 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </div>
         {cashMovement(entries).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.", "ابھی کوئی بینک حرکت پوسٹ نہیں ہوئی۔")}</p>
-          : <div className="mt-3 flex h-28 items-end gap-2 border-b border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base", "نقدی حرکت چارٹ، دستخط شدہ رقوم، بنیاد پر صفر لائن")}>
+          : <div className="relative mt-3 flex h-28 items-stretch gap-2 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base", "نقدی حرکت چارٹ، دستخط شدہ رقوم، بنیاد پر صفر لائن")}>
               {cashMovement(entries).map((move) => (
-                <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1">
                   <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
                     className="mx-auto w-full max-w-16 rounded-t"
-                    style={{ height: `${move.heightPercent * 0.82}%`, minHeight: "8px",
+                    style={{ height: `${move.heightPercent * 0.36}%`, minHeight: "8px", transform: move.amountMinor >= 0n ? "translateY(-50%)" : "translateY(50%)",
                       background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
                   <span className="text-[10px] text-ink-muted">#{move.seq} · {formatDate(move.date, locale)}</span>
                   <span className="money text-[10px] text-ink-muted">{money(move.amountMinor)}</span>
@@ -99,7 +100,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
               {queue.map((q, i) => (
                 <li key={i} className="flex items-center gap-3 py-2">
                   <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
-                  <span>{q.label}</span>
+                  <a className="underline-offset-2 hover:underline" href={`#/${q.section}`}>{queueLabel(q.label)}</a>
                   <span className="money ms-auto font-medium">{q.value}</span>
                 </li>
               ))}

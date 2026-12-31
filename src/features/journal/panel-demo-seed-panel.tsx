@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 
 
@@ -11,7 +11,7 @@ export function DemoSeedPanel({ hasEntries, onSeed, locale = "en-AU" }: {
   hasEntries: boolean; onSeed: () => void; locale?: string;
 }) {
   const ur = locale === "ur-PK";
-  const L = (en: string, urText: string) => ur ? urText : en;
+  const L = makeL(locale);
   return (
     <section aria-label={L("Demo data", "ڈیمو ڈیٹا")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Demo data")}</h2>

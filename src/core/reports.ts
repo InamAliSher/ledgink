@@ -45,7 +45,7 @@ const sorted = (lines: ReportLine[]) => lines.sort((a, b) => a.account.localeCom
 export function profitLoss(
   allEntries: readonly PostedEntry[], chart: readonly Account[], from = "", to = "",
 ): ProfitLoss {
-  const entries = allEntries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
+  const entries = allEntries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to) && !e.idempotencyKey.startsWith("close-"));
   const income: ReportLine[] = [];
   const expenses: ReportLine[] = [];
   for (const [account, balance] of accountBalances(entries)) {
@@ -143,12 +143,21 @@ function aged(
   return aging;
 }
 
-export interface TaxSummaryRow { code: string; net: bigint; tax: bigint }
+export function balancesByCurrency(entries: readonly PostedEntry[]): Map<string, Map<string, bigint>> {
+  const byCurrency = new Map<string, Map<string, bigint>>();
+  for (const entry of entries) {
+    const bucket = byCurrency.get(entry.currency) ?? new Map<string, bigint>();
+    for (const line of entry.lines) bucket.set(line.account, (bucket.get(line.account) ?? 0n) + line.amountMinor);
+    byCurrency.set(entry.currency, bucket);
+  }
+  return byCurrency;
+}
+export interface TaxSummaryRow { code: string; net: bigint; tax: bigint; output: bigint; input: bigint }
 
 export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
   const byCode = new Map<string, TaxSummaryRow>();
   const rowFor = (code: string) => {
-    const row = byCode.get(code) ?? { code, net: 0n, tax: 0n };
+    const row = byCode.get(code) ?? { code, net: 0n, tax: 0n, output: 0n, input: 0n };
     byCode.set(code, row); return row;
   };
   for (const entry of entries) {
@@ -157,8 +166,8 @@ export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
       if (line.taxCode && !line.isTaxLine) rowFor(line.taxCode).net += -line.amountMinor;
       if (line.isTaxLine) {
         const code = line.taxCode ?? (codedCodes.length === 1 ? codedCodes[0] : undefined);
-        if (code) rowFor(code).tax += -line.amountMinor;
-        else if (codedCodes.length > 1) rowFor("unattributed").tax += -line.amountMinor;
+        const target = code ? rowFor(code) : codedCodes.length > 1 ? rowFor("unattributed") : null;
+        if (target) { target.tax += -line.amountMinor; if (line.amountMinor < 0n) target.output += -line.amountMinor; else target.input += line.amountMinor; }
       }
     }
   }

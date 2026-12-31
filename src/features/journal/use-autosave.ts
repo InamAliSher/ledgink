@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { deserializeState, stateFingerprint } from "../../core/storage";
 import { shouldSnapshot } from "../../core/snapshot";
 import { idbSave } from "../../core/idb";
@@ -17,9 +17,11 @@ export function useAutosave(opts: {
   setStorageKb: (v: number) => void;
   setSavedAt: (v: string) => void;
 }) {
+  const lastEntriesRef = useRef("");
   const { currentJson, deps, storageKey, company, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt } = opts;
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      const save = () => {
       try {
         const json = currentJson();
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
@@ -42,12 +44,16 @@ export function useAutosave(opts: {
         } catch { /* storage event fallback stands */ }
         try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch { setAnnounce("Hourly snapshot could not be saved. Export a backup."); }
         setIdbStatus("saving");
-        void idbSave(json, idbKeyFor(company))
+        const entriesFp = stateFingerprint(JSON.stringify((JSON.parse(json) as { entries?: unknown }).entries ?? [])); const entriesChanged = entriesFp !== lastEntriesRef.current; lastEntriesRef.current = entriesFp;
+        void idbSave(json, idbKeyFor(company), entriesChanged)
           .then(() => setIdbStatus("saved"))
           .catch(() => setIdbStatus("fallback"));
         setStorageKb(Math.round(json.length / 1024));
         setSavedAt(JSON.parse(json).savedAt as string);
       } catch { setAnnounce("Save failed: storage full or blocked. Export a backup now."); setIdbStatus("fallback"); }
+      };
+      if (navigator.locks?.request) void navigator.locks.request(`ledgink-save-${company}`, save);
+      else save();
     }, 300);
     return () => window.clearTimeout(timer);
   }, deps);
