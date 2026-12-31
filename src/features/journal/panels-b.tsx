@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
@@ -190,7 +191,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         ))}
       </ul>
       {printing && (
-        <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl" aria-label={ur ? `${printing.number} پرنٹ کریں` : `Print ${printing.number}`}>
+        <TrapDialog label={ur ? `${printing.number} پرنٹ کریں` : `Print ${printing.number}`} onClose={() => setPrinting(null)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <button aria-label={ur ? `پرنٹ ${printing.number} بند کریں` : `Close print ${printing.number}`} className="no-print float-end text-sm underline" onClick={() => setPrinting(null)}>{L("Close", "بند کریں")}</button>
           <p className="text-xs uppercase tracking-wide text-ink-muted">{company || "Ledgink"}</p>
           <h3 className="mt-1 text-2xl font-semibold">
@@ -222,7 +223,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             <button aria-label={ur ? `پرنٹ ${printing.number} بند کریں` : `Close print ${printing.number}`} className="rounded-md border border-hairline px-3 py-1 text-sm"
               onClick={() => setPrinting(null)}>{L("Close", "بند کریں")}</button>
           </div>
-        </div>
+        </TrapDialog>
       )}
     </section>
   );

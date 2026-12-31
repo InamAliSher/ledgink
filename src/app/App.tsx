@@ -4,6 +4,7 @@ import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
 import { t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
+import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
 import { filterCommands } from "../core/palette";
 import {
@@ -200,18 +201,9 @@ export function App() {
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
-          role="dialog" aria-modal="true" aria-label={locale === "ur-PK" ? "احکامات" : "Command palette"}
-          onClick={() => setPaletteOpen(false)}
-          onKeyDown={(e) => {
-            if (e.key !== "Tab") return;
-            const focusables = e.currentTarget.querySelectorAll<HTMLElement>("input, button");
-            if (!focusables.length) return;
-            const first = focusables[0]!, last = focusables[focusables.length - 1]!;
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-          }}>
-          <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
-            onClick={(e) => e.stopPropagation()}>
+          onClick={() => setPaletteOpen(false)}>
+          <TrapDialog label={locale === "ur-PK" ? "احکامات" : "Command palette"} onClose={() => setPaletteOpen(false)}
+            className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl">
             <input autoFocus aria-label={locale === "ur-PK" ? "احکامات تلاش" : "Command search"} placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
@@ -241,7 +233,7 @@ export function App() {
             <p className="mt-1 px-3 text-xs text-ink-muted">
               {filterCommands(paletteQuery).length} {locale === "ur-PK" ? "احکامات · تیر والی کلیدیں اور Enter" : "commands · arrow keys and Enter, scroll for more"}
             </p>
-          </div>
+          </TrapDialog>
         </div>
       )}
 </main>

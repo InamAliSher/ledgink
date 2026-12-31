@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { TrapDialog } from "../../ui/TrapDialog";
 
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
@@ -63,7 +64,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
       </div>
       {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees (this session only, names are not stored): {employees.join(", ")}</p>}
       {open && (
-        <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
+        <TrapDialog label="Payslip" onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
             <button className="no-print rounded-md border border-hairline px-2 py-1 text-xs" onClick={() => setOpen(false)}>Close payslip</button>
@@ -75,7 +76,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
             <li className="flex border-t border-hairline py-1">Superannuation <span className="money ms-auto">{money(minor(superAmt))}</span></li>
             <li className="flex border-t border-hairline py-1 font-semibold">Net pay <span className="money ms-auto">{money(minor(gross) - minor(tax))} {currency}</span></li>
           </ul>
-        </div>
+        </TrapDialog>
       )}
     </section>
   );

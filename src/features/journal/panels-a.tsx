@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { TrapDialog } from "../../ui/TrapDialog";
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
@@ -62,7 +63,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
   return (
       
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={onCancel}>
-          <div role="dialog" aria-label="Paste preview" className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+          <TrapDialog label="Paste preview" onClose={onCancel} className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl">
             <h2 className="font-semibold">Paste preview</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {pastePreview.rows.length} rows from row {focus.r + 1}.
@@ -88,7 +89,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
 onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? `Apply with ${pastePreview.errorCount} errors?` : "Apply paste"}</button>
               <button className="rounded-md border border-hairline px-3 py-1" onClick={onCancel}>Cancel</button>
             </div>
-          </div>
+          </TrapDialog>
         </div>
   );
 }
