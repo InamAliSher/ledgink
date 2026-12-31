@@ -10,7 +10,7 @@ import { parseMoney, type CurrencyCode } from "./money";
 export type DocKind = "invoice" | "bill" | "quote" | "po" | "so";
 export type DocStatus = "draft" | "posted" | "part-paid" | "paid";
 
-export interface DocLine {
+interface DocLine {
   description: string;
   account: string;
   amountMinor: bigint; // net, positive

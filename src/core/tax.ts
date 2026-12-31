@@ -4,13 +4,13 @@
 // Zero-rated, exempt and out-of-scope stay distinct codes, never merged.
 import type { JournalLine } from "./journal";
 
-export interface TaxComponent {
+interface TaxComponent {
   name: string;
   rateBps: number; // basis points, 1000 = 10%
   account: string; // output tax account
   inputAccount?: string | undefined; // input tax account, defaults 2110
 }
-export interface TaxCode {
+interface TaxCode {
   code: string;
   label: string;
   kind: "standard" | "zero" | "exempt" | "out_of_scope" | "reverse_charge" | "withholding";

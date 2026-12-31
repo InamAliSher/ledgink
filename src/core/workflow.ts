@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Approval workflow, document inbox queue, webhook event log and
 // local API export schema. All local, no network.
-export type ApprovalState = "pending" | "approved" | "rejected";
+type ApprovalState = "pending" | "approved" | "rejected";
 export interface ApprovalItem {
   id: string;
   kind: "invoice" | "bill";

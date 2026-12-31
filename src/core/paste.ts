@@ -4,7 +4,7 @@
 import { parseMoney, type CurrencyCode } from "./money";
 import type { JournalLine } from "./journal";
 
-export interface PasteRow {
+interface PasteRow {
   account: string;
   description: string;
   taxCode: string;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-export function attachmentStoreName() { return "ledgink-attachments"; }
+function attachmentStoreName() { return "ledgink-attachments"; }
 export async function saveAttachmentBlob(id: string, blob: Blob): Promise<void> {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {

@@ -46,7 +46,7 @@ export function postingProblems(lines: readonly JournalLine[]): string[] {
 }
 
 /** Canonical form: stable key order, bigint as string. Hash input only. */
-export function canonicalEntry(input: {
+function canonicalEntry(input: {
   id: string; date: string; currency: string; lines: readonly JournalLine[];
   reversesSeq: number | null; attachments?: Attachment[]; prevHash: string;
 }): string {
