@@ -88,3 +88,49 @@ export function bankSummary(lines: readonly BankLine[], ledgerMinor: bigint): Ba
     statementMinor, ledgerMinor, differenceMinor: ledgerMinor - statementMinor,
   };
 }
+
+export interface ReconciliationReport {
+  openingMinor: bigint;
+  statementBalanceMinor: bigint; // opening + imported statement lines
+  bookBalanceMinor: bigint; // ledger bank balance
+  clearedMinor: bigint; clearedCount: number; // matched statement lines
+  unclearedStatementMinor: bigint; unclearedStatementCount: number;
+  unclearedBookMinor: bigint; unclearedBookCount: number; // book bank lines with no statement match
+  differenceMinor: bigint; // book - statement balance
+  explainedMinor: bigint; // uncleared book - uncleared statement - opening
+  unexplainedMinor: bigint; // difference - explained; non-zero means a match amount differs
+  reconciled: boolean;
+}
+/** Fuller reconciliation: statement vs book balance with the difference
+ *  explained by uncleared items on both sides. Identity:
+ *  book - (opening + statement) = unclearedBook - unclearedStatement
+ *  - opening + unexplained, where unexplained is only non-zero when a
+ *  matched pair has different amounts on each side. */
+export function reconciliationReport(
+  lines: readonly BankLine[], entries: readonly PostedEntry[],
+  bankAccount: string, openingMinor: bigint = 0n,
+): ReconciliationReport {
+  const matchedSeqs = new Set(lines.map((l) => l.matchedEntrySeq).filter((s) => s !== null));
+  const cleared = lines.filter((l) => l.matchedEntrySeq !== null);
+  const unclearedStatement = lines.filter((l) => l.matchedEntrySeq === null);
+  const bookLines = entries.flatMap((e) =>
+    e.lines.filter((l) => l.account === bankAccount).map((l) => ({ seq: e.seq, amountMinor: l.amountMinor })));
+  const unclearedBook = bookLines.filter((l) => !matchedSeqs.has(l.seq));
+  const sum = (rows: readonly { amountMinor: bigint }[]) => rows.reduce((n, l) => n + l.amountMinor, 0n);
+  const statementBalanceMinor = openingMinor + sum(lines);
+  const bookBalanceMinor = sum(bookLines);
+  const clearedMinor = sum(cleared);
+  const unclearedStatementMinor = sum(unclearedStatement);
+  const unclearedBookMinor = sum(unclearedBook);
+  const differenceMinor = bookBalanceMinor - statementBalanceMinor;
+  const explainedMinor = unclearedBookMinor - unclearedStatementMinor - openingMinor;
+  const unexplainedMinor = differenceMinor - explainedMinor;
+  return {
+    openingMinor, statementBalanceMinor, bookBalanceMinor,
+    clearedMinor, clearedCount: cleared.length,
+    unclearedStatementMinor, unclearedStatementCount: unclearedStatement.length,
+    unclearedBookMinor, unclearedBookCount: unclearedBook.length,
+    differenceMinor, explainedMinor, unexplainedMinor,
+    reconciled: unclearedStatement.length === 0 && unclearedBook.length === 0 && unexplainedMinor === 0n,
+  };
+}

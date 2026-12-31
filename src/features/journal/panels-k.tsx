@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
+import type { PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 
-import { bankSummary, type BankLine } from "../../core/bank";
+import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
 import { formatDate } from "../../core/dates";
 
-export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
-  lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
+export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
+  entries?: PostedEntry[]; lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
   onCreateDraft: (line: BankLine) => void;
   onCode: (line: BankLine, account: string) => void;
@@ -20,6 +21,10 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
   const ur = locale === "ur-PK";
   const L = (en: string, urText: string) => ur ? urText : en;
   const summary = bankSummary(lines, ledgerBalance);
+  const [openingText, setOpeningText] = useState("");
+  const openingParsed = openingText.trim() ? parseMoney(openingText, currency) : null;
+  const openingMinor = openingParsed?.ok ? openingParsed.amountMinor : 0n;
+  const report = reconciliationReport(lines, entries, "1010 Bank — Main", openingMinor);
   const matched = summary.matchedCount;
   return (
     <section aria-label={L("Bank reconciliation", "بینک ملان")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -71,6 +76,34 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
             <p className="money font-medium">{money(value)}</p>
           </div>
         ))}
+      </div>
+      <div className="mt-3 rounded-lg border border-hairline px-3 py-2">
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Reconciliation report", "ملان رپورٹ")}</p>
+        <label className="mt-2 block text-xs text-ink-muted">{L("Statement opening balance", "اسٹیٹمنٹ ابتدائی بیلنس")}
+          <input aria-label={L("Statement opening balance", "اسٹیٹمنٹ ابتدائی بیلنس")} inputMode="decimal" value={openingText}
+            onChange={(e) => setOpeningText(e.target.value)} placeholder="0.00"
+            className="ms-2 w-32 rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
+        </label>
+        {openingText.trim() && !openingParsed?.ok && <p className="mt-1 text-xs text-proof-bad">{L("Opening balance is not a valid amount; treating it as zero.", "ابتدائی بیلنس درست رقم نہیں؛ صفر سمجھا جا رہا ہے۔")}</p>}
+        <dl className="mt-2 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
+          {([[L("Statement balance", "اسٹیٹمنٹ بیلنس"), report.statementBalanceMinor],
+            [L("Book balance", "کھاتہ بیلنس"), report.bookBalanceMinor],
+            [ur ? `کلیئر شدہ (${report.clearedCount})` : `Cleared (${report.clearedCount})`, report.clearedMinor],
+            [ur ? `غیر کلیئر اسٹیٹمنٹ (${report.unclearedStatementCount})` : `Uncleared statement (${report.unclearedStatementCount})`, report.unclearedStatementMinor],
+            [ur ? `غیر کلیئر کھاتہ اندراجات (${report.unclearedBookCount})` : `Uncleared book entries (${report.unclearedBookCount})`, report.unclearedBookMinor],
+            [L("Difference (book − statement)", "فرق (کھاتہ − اسٹیٹمنٹ)"), report.differenceMinor],
+            [L("Explained by uncleared items", "غیر کلیئر اشیا سے واضح"), report.explainedMinor],
+            [L("Unexplained", "غیر واضح"), report.unexplainedMinor]] as [string, bigint][]).map(([label, value]) => (
+            <div key={label}><dt className="text-xs text-ink-muted">{label}</dt><dd className="money font-medium">{money(value)}</dd></div>
+          ))}
+        </dl>
+        <p className="mt-2 text-sm text-ink-muted" role="status">
+          {report.reconciled
+            ? L("Reconciled: every statement line and book entry has cleared, nothing unexplained.", "ملان مکمل: ہر اسٹیٹمنٹ لائن اور کھاتہ اندراج کلیئر ہے، کچھ غیر واضح نہیں۔")
+            : report.unexplainedMinor !== 0n
+              ? L("Not reconciled: a matched pair has different amounts on each side. Check the matched entries.", "ملان نامکمل: ایک ملے ہوئے جوڑے کی رقوم دونوں طرف مختلف ہیں۔ ملے ہوئے اندراجات دیکھیں۔")
+              : L("Not reconciled yet: the whole difference is explained by uncleared items above. Clear them to finish.", "ابھی ملان نامکمل: پورا فرق اوپر غیر کلیئر اشیا سے واضح ہے۔ انہیں کلیئر کر کے مکمل کریں۔")}
+        </p>
       </div>
       <p className="mt-2 text-sm text-ink-muted">
         {summary.unmatchedCount === 0 && lines.length
