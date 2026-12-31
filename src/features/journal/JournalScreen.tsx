@@ -34,7 +34,7 @@ import type { BankRule } from "../../core/bank-rules";
 
 import { type RecurringInvoice } from "../../core/recurring";
 
-import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
+import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines, demoDocuments } from "../../core/demo-seed";
 
 import { fxPaymentLines } from "../../core/fx";
 
@@ -150,16 +150,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setContacts(DEMO_CONTACTS); setContactDetails(DEMO_CONTACT_DETAILS);
       setItems(DEMO_ITEMS.map((i) => ({ id: uuidv7(), ...i })));
       setBankLines(demoBankLines(journalDate.toString(), uuidv7));
-      setDocuments([
-        { id: uuidv7(), number: "INV-0001", kind: "invoice", contact: "Acme Design Co",
-          date: journalDate.toString(), dueDate: journalDate.add({ days: 21 }).toString(),
-          lines: [{ description: "Bookkeeping services", account: "4000 Sales", amountMinor: 15000000n }],
-          status: "draft", paidMinor: 0n, entrySeq: null },
-        { id: uuidv7(), number: "BILL-0001", kind: "bill", contact: "City Supplies",
-          date: journalDate.toString(), dueDate: journalDate.add({ days: 14 }).toString(),
-          lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
-          status: "draft", paidMinor: 0n, entrySeq: null },
-      ]);
+      setDocuments(demoDocuments(journalDate.toString(), journalDate.add({ days: 21 }).toString(), journalDate.add({ days: 14 }).toString(), uuidv7));
       setAnnounce("Demo data loaded");
     })().catch((err: Error) => setAnnounce(err.message));
   }, []);

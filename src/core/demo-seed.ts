@@ -23,3 +23,15 @@ export const DEMO_ITEMS = [
   { sku: "DEMO-001", name: "Demo widget", quantity: 25, unitCostMinor: 150000n },
   { sku: "DEMO-002", name: "Demo spare part", quantity: 10, unitCostMinor: 500000n },
 ];
+export function demoDocuments(date: string, due21: string, due14: string, id: () => string) {
+  return [
+    { id: id(), number: "INV-0001", kind: "invoice" as const, contact: "Acme Design Co",
+      date, dueDate: due21,
+      lines: [{ description: "Bookkeeping services", account: "4000 Sales", amountMinor: 15000000n }],
+      status: "draft" as const, paidMinor: 0n, entrySeq: null },
+    { id: id(), number: "BILL-0001", kind: "bill" as const, contact: "City Supplies",
+      date, dueDate: due14,
+      lines: [{ description: "Office supplies", account: "5000 Rent", amountMinor: 2500000n }],
+      status: "draft" as const, paidMinor: 0n, entrySeq: null },
+  ];
+}
