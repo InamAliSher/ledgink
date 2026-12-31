@@ -62,3 +62,60 @@ export function mergeSyncLogs(a: SyncCommand[], b: SyncCommand[]) {
     (x, y) => x.clock - y.clock || x.device.localeCompare(y.device));
   return { merged, conflicts };
 }
+
+// Per-command merge review. Money commands are never auto-merged:
+// a conflicting money command can only be rejected or kept local,
+// never accepted over the local version from the review list.
+const MONEY_KINDS = new Set(["post", "pay", "payment", "transfer", "adjust"]);
+export function isMoneyCommand(command: SyncCommand): boolean {
+  return MONEY_KINDS.has(command.kind) || /amountMinor|amount_minor/.test(command.payload);
+}
+export type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
+export interface CommandReview { command: SyncCommand; status: CommandReviewStatus; canAccept: boolean }
+export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): CommandReview[] {
+  const byId = new Map(local.map((c) => [c.id, c]));
+  return incoming.map((command) => {
+    const existing = byId.get(command.id);
+    if (!existing) return { command, status: "new" as const, canAccept: true };
+    if (existing.payload === command.payload && existing.kind === command.kind) {
+      return { command, status: "duplicate" as const, canAccept: false };
+    }
+    const money = isMoneyCommand(command) || isMoneyCommand(existing);
+    return money
+      ? { command, status: "money-conflict" as const, canAccept: false }
+      : { command, status: "conflict" as const, canAccept: true };
+  });
+}
+/** Apply explicit per-command decisions. Only reviews the user
+ *  accepted AND that canAccept allows are merged; money conflicts
+ *  are refused here too, so no caller can auto-merge them. */
+export function applyCommandDecisions(
+  local: SyncCommand[], reviews: CommandReview[], acceptedIds: ReadonlySet<string>,
+): { merged: SyncCommand[]; applied: string[]; refused: string[] } {
+  const byId = new Map(local.map((c) => [c.id, c]));
+  const applied: string[] = [];
+  const refused: string[] = [];
+  for (const review of reviews) {
+    if (!acceptedIds.has(review.command.id)) continue;
+    if (!review.canAccept) { refused.push(review.command.id); continue; }
+    byId.set(review.command.id, review.command);
+    applied.push(review.command.id);
+  }
+  const merged = [...byId.values()].sort(
+    (x, y) => x.clock - y.clock || x.device.localeCompare(y.device));
+  return { merged, applied, refused };
+}
+export function parseCommandLog(text: string): SyncCommand[] {
+  const raw = JSON.parse(text) as unknown;
+  if (!Array.isArray(raw)) throw new Error("Command log must be a JSON array");
+  return raw.map((row, i) => {
+    const c = row as Record<string, unknown>;
+    if (typeof c.id !== "string" || typeof c.kind !== "string" || typeof c.payload !== "string") {
+      throw new Error(`Command ${i + 1} needs id, kind and payload`);
+    }
+    return {
+      id: c.id, device: typeof c.device === "string" ? c.device : "unknown",
+      clock: typeof c.clock === "number" ? c.clock : i, kind: c.kind, payload: c.payload,
+    };
+  });
+}

@@ -33,3 +33,31 @@ describe("encrypted books file", () => {
     await expect(decryptSyncText(envelope, "wrong")).rejects.toThrow();
   });
 });
+
+describe("per-command merge review", () => {
+  it("classifies new, duplicate, conflict and money conflict", async () => {
+    const { reviewCommands, applyCommandDecisions, parseCommandLog } = await import("./sync");
+    const local = [
+      { id: "1", device: "phone", clock: 1, kind: "post", payload: "rent 100" },
+      { id: "2", device: "phone", clock: 2, kind: "note", payload: "hello" },
+    ];
+    const incoming = parseCommandLog(JSON.stringify([
+      { id: "1", device: "laptop", clock: 3, kind: "post", payload: "rent 200" },
+      { id: "2", device: "laptop", clock: 4, kind: "note", payload: "hello" },
+      { id: "3", device: "laptop", clock: 5, kind: "note", payload: "new note" },
+      { id: "4", device: "laptop", clock: 6, kind: "note", payload: "changed" },
+    ]));
+    // id 4 is new here; make a non-money conflict by reviewing against itself
+    const reviews = reviewCommands([...local, { id: "4", device: "phone", clock: 0, kind: "note", payload: "old" }], incoming);
+    expect(reviews.map((r) => r.status)).toEqual(["money-conflict", "duplicate", "new", "conflict"]);
+    expect(reviews[0]?.canAccept).toBe(false);
+    const { merged, applied, refused } = applyCommandDecisions(
+      local, reviews, new Set(["1", "3", "4"]));
+    expect(refused).toEqual(["1"]); // money conflict never merges, even if accepted
+    expect(applied).toEqual(["3", "4"]);
+    expect(merged.find((c) => c.id === "1")?.payload).toBe("rent 100");
+    expect(merged.map((c) => c.id)).toEqual(["1", "2", "3", "4"]);
+    expect(() => parseCommandLog("{}")).toThrow();
+    expect(() => parseCommandLog('[{"id":"x"}]')).toThrow();
+  });
+});
