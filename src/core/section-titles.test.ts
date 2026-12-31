@@ -41,3 +41,13 @@ describe("palette and storage keys", () => {
     expect(STORAGE_KEY).toContain("ledgink");
   });
 });
+import { ACCOUNT_ROLE_LABELS } from "./accounts";
+import { urduLoanwords } from "../i18n/catalog";
+import { ease } from "../motion/tokens";
+describe("labels and tokens", () => {
+  it("exist", () => {
+    expect(ACCOUNT_ROLE_LABELS.cash).toBe("Cash");
+    expect(urduLoanwords.bank).toBe("بینک");
+    expect(ease.out).toHaveLength(4);
+  });
+});
