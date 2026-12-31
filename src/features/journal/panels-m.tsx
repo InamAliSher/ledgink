@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { TrapDialog } from "../../ui/TrapDialog";
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -185,7 +186,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           ))}
         </div>
         {ledgerAccount && (
-          <div role="dialog" aria-label={ur ? `کھاتہ تفصیل ${ledgerAccount}` : `Account drill ${ledgerAccount}`}
+          <TrapDialog label={ur ? `کھاتہ تفصیل ${ledgerAccount}` : `Account drill ${ledgerAccount}`} onClose={() => setLedgerAccount("")}
             className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
             <div className="flex items-center gap-3">
               <h3 className="font-semibold">{ledgerAccount}</h3>
@@ -207,7 +208,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               ))}
             </tbody>
           </table>
-          </div>
+          </TrapDialog>
         )}
       </div>
       </div>

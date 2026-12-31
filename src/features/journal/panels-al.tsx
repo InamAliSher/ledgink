@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { TrapDialog } from "../../ui/TrapDialog";
 
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -61,7 +62,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
         )}
       </div>
       {open && (
-        <div role="dialog" className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
+        <TrapDialog label="Report pack" onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs uppercase tracking-wide text-ink-muted">{L("Ledgink report pack", "Ledgink رپورٹ پیک")}</p>
             <button className="no-print rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setOpen(false)}>{L("Close pack", "پیک بند کریں")}</button>
@@ -86,7 +87,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
             {bs.balances ? L("Balance sheet balances.", "بیلنس شیٹ متوازن ہے۔") : L("Balance sheet does not balance. Investigate.", "بیلنس شیٹ متوازن نہیں۔ جانچ کریں۔")}
             {" "}{L("Generated locally by Ledgink.", "Ledgink نے مقامی طور پر تیار کیا۔")}
           </p>
-        </div>
+        </TrapDialog>
       )}
     </section>
   );
