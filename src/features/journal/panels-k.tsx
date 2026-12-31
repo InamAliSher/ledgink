@@ -94,7 +94,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
             [L("Difference (book − statement)", "فرق (کھاتہ − اسٹیٹمنٹ)"), report.differenceMinor],
             [L("Explained by uncleared items", "غیر کلیئر اشیا سے واضح"), report.explainedMinor],
             [L("Unexplained", "غیر واضح"), report.unexplainedMinor]] as [string, bigint][]).map(([label, value]) => (
-            <div key={label}><dt className="text-xs text-ink-muted">{label}</dt><dd className="money font-medium">{money(value)}</dd></div>
+            <div key={label} className="rounded-md bg-paper-sunken px-2 py-1.5"><dt className="text-xs text-ink-muted">{label}</dt><dd className="money font-medium">{money(value)}</dd></div>
           ))}
         </dl>
         <p className="mt-2 text-sm text-ink-muted" role="status">

@@ -5,8 +5,11 @@ services:
     ports:
       - "8080:8080"
     read_only: true
+    volumes:
+      - ledgink-data:/data
     tmpfs:
-      - /var/cache/nginx
-      - /var/run
+      - /tmp
     security_opt:
       - no-new-privileges:true
+volumes:
+  ledgink-data:

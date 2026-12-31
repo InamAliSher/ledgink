@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-const server = readFileSync(new URL("../../server/index.mjs", import.meta.url), "utf8");
+import server from "../../server/index.mjs?raw";
 describe("server hardening", () => {
   it("documents upsert is owner-scoped, never REPLACE", () => {
     expect(server).not.toContain("INSERT OR REPLACE INTO documents");
