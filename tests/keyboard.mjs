@@ -211,14 +211,14 @@ try {
   await page.screenshot({ path: "/tmp/ledgink-phase1-rtl.png" });
 
   // Period lock: lock to journal date, new entry cannot post that date.
-  await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period")).open = true; });
-  await page.getByText("Lock period to journal date").click();
+  await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period") || d.textContent.includes("مدت")).open = true; });
+  await page.getByText(/Lock period to journal date|مدت جرنل تاریخ تک بند کریں/).click();
   await page.getByText(/New entry|نیا اندراج/).click();
   await wait(300);
   
   await expectText("period lock blocks posting", "This journal");
-  await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period")).open = true; });
-  await page.getByText("Unlock period").click();
+  await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period") || d.textContent.includes("مدت")).open = true; });
+  await page.getByText(/Unlock period|مدت کھولیں/).click();
 
   // Invoice: create, post to AR, record receipt.
   await page.locator("nav").getByRole("button", { name: /Invoices|انوائس/ }).click();
