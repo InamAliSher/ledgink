@@ -23,8 +23,11 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
     if (!Detector) {
       try {
         setNote("Reading locally with on-device OCR…");
-        const { recognize } = await import("tesseract.js");
-        const { data } = await recognize(file, "eng");
+        const { createWorker, PSM } = await import("tesseract.js");
+        const worker = await createWorker("eng");
+        await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
+        const { data } = await worker.recognize(file);
+        await worker.terminate();
         setText(data.text);
         setNote(data.text.trim() ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
       } catch {

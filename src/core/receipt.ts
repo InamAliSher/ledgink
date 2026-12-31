@@ -10,7 +10,7 @@ export function parseReceiptText(text: string): ReceiptDraft {
   const vendor = labelled
     ? labelled.replace(/^[^:]+:\s*/, "").trim()
     : lines.find((l) => !/^(tax invoice|invoice|receipt|cash memo)$/i.test(l)) ?? "";
-  const dateMatch = text.match(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
+  const dateMatch = text.match(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
   let date = "";
   if (dateMatch?.[1]) {
     const [y, m, d] = [Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3])];
@@ -24,9 +24,15 @@ export function parseReceiptText(text: string): ReceiptDraft {
   let total = "";
   for (const line of lines) {
     if (/subtotal|sub-total/i.test(line)) continue;
-    if (/grand total|amount due|balance due|total/i.test(line)) {
-      const m = line.match(/([\d,]+\.\d{2})/);
-      if (m) total = m[1]!.replace(/,/g, "");
+    if (/grand t[0o]tal|amount due|balance due|t[0o]tal/i.test(line)) {
+      const m = line.match(/([\d,]+\.\d{2}|\d{1,3}(?:\.\d{3})+\.\d{2}|\d[\d,]*)(?:\s*\/-)?\s*$/)
+        ?? line.match(/([\d,]+\.\d{2})/);
+      if (m) {
+        const raw = m[1]!;
+        total = /^\d{1,3}(\.\d{3})+\.\d{2}$/.test(raw)
+          ? raw.replace(/\.(?=\d{3}\.)/g, "")
+          : raw.includes(".") ? raw.replace(/,/g, "") : `${raw.replace(/,/g, "")}.00`;
+      }
     }
   }
   if (!total) {
