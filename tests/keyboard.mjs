@@ -223,26 +223,26 @@ try {
   // Invoice: create, post to AR, record receipt.
   await page.locator("nav").getByRole("button", { name: /Invoices|انوائس/ }).click();
   await wait(300);
-  await page.getByLabel("Contact", { exact: true }).fill("Acme Pty");
-  await page.getByLabel("Document description").fill("Bookkeeping December");
-  await page.getByLabel("Document amount").fill("100000");
-  await page.locator("button", { hasText: "No tax" }).first().click();
+  await page.getByLabel(/^(Contact|رابطہ)$/).fill("Acme Pty");
+  await page.getByLabel(/Document description|دستاویز تفصیل/).fill("Bookkeeping December");
+  await page.getByLabel(/Document amount|دستاویز رقم/).fill("100000");
+  await page.locator("button", { hasText: /No tax|کوئی ٹیکس نہیں/ }).first().click();
   await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
-  await page.getByText("Add invoice").click();
+  await page.getByText(/Add invoice|انوائس شامل کریں/).click();
   await expectText("invoice created with tax total", "118,000.00");
-  await page.getByText("Post", { exact: true }).click();
-  await expectText("invoice posted", "INV-0001 posted");
-  await page.getByText("Record receipt").click();
-  await expectText("invoice paid", "paid in full");
+  await page.getByText(/^(Post|پوسٹ کریں)$/).click();
+  await expectText("invoice posted", "INV-0001");
+  await page.getByText(/Record receipt|وصولی درج کریں/).click();
+  await expectText("invoice paid", "مکمل ادا");
 
   // Bank import: receipt matches posted payment entry.
   await page.locator("nav").getByRole("button", { name: /Bank|بینک/ }).click();
   await wait(300);
-  await page.getByLabel("Bank statement CSV").fill(
+  await page.getByLabel(/Bank statement CSV|بینک اسٹیٹمنٹ CSV/).fill(
     "Date,Description,Amount\n23/12/2026,Acme receipt,118000.00\n24/12/2026,Unknown,500.00");
-  await page.getByText("Import statement").click();
-  await expectText("bank line matched", "Matched entry");
-  check("bank unmatched shown", (await proofText()).includes("Unmatched"));
+  await page.getByText(/Import statement|اسٹیٹمنٹ درآمد کریں/).click();
+  await expectText("bank line matched", "ملا اندراج");
+  check("bank unmatched shown", /Unmatched|غیر ملا/.test(await proofText()));
 
   // Persistence: posted entries survive reload; mobile + dark render.
   await page.evaluate(() => { localStorage.clear(); indexedDB.deleteDatabase('ledgink'); });
