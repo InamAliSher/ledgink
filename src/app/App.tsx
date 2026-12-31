@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
 import { t } from "../i18n/catalog";
@@ -47,6 +47,14 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [paletteIndex, setPaletteIndex] = useState(0);
+  const paletteWasOpen = useRef(false);
+  useEffect(() => {
+    if (paletteOpen) paletteWasOpen.current = true;
+    else if (paletteWasOpen.current) {
+      paletteWasOpen.current = false;
+      document.querySelector<HTMLElement>("[data-commands-trigger]")?.focus({ preventScroll: true });
+    }
+  }, [paletteOpen]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.code === "KeyK") {
@@ -151,7 +159,7 @@ export function App() {
         <main id="main" className="min-w-0 flex-1 pb-16 md:pb-0">
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
-              className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
+              data-commands-trigger className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
               <Search aria-hidden size={15} /> {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="text-xs">Ctrl K</kbd>
             </button>
             <details data-create-menu className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
@@ -177,7 +185,7 @@ export function App() {
                 onClick={async () => {
                   if (!window.confirm(locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں؟ یہ اس براؤزر میں Ledgink ڈیٹا صاف کر کے فرضی کھاتے دوبارہ لوڈ کرے گا۔" : "Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
                   Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
-                  indexedDB.deleteDatabase("ledgink");
+                  indexedDB.deleteDatabase("ledgink"); indexedDB.deleteDatabase("ledgink-attachments");
                   const keys = await caches?.keys() ?? [];
                   await Promise.all(keys.filter((k) => k.startsWith("ledgink-")).map((k) => caches.delete(k)));
                   location.href = `${location.pathname}?demo=1`;
@@ -189,7 +197,15 @@ export function App() {
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
           role="dialog" aria-modal="true" aria-label={locale === "ur-PK" ? "احکامات" : "Command palette"}
-          onClick={() => setPaletteOpen(false)}>
+          onClick={() => setPaletteOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key !== "Tab") return;
+            const focusables = e.currentTarget.querySelectorAll<HTMLElement>("input, button");
+            if (!focusables.length) return;
+            const first = focusables[0]!, last = focusables[focusables.length - 1]!;
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          }}>
           <div className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl"
             onClick={(e) => e.stopPropagation()}>
             <input autoFocus aria-label={locale === "ur-PK" ? "احکامات تلاش" : "Command search"} placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
