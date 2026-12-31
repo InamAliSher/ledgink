@@ -1,7 +1,12 @@
 # Release process
 
-Ledgink has not published a release yet. When the maintainer cuts
-the first one, the process is:
+Ledgink has not published a release yet. The proposed first version
+is **0.1.0**, matching the current technical-preview scope. Run
+`npm run release:dry-run` first: it generates a CycloneDX SBOM from
+the lockfile, SHA-256 checksums for the built `dist/`, and an
+unsigned provenance statement into `release-dry-run/` (gitignored),
+without tagging or publishing anything. Review those artefacts,
+then the maintainer cuts the release:
 
 1. Update [CHANGELOG.md](../CHANGELOG.md): move Unreleased entries
    under the new version with the release date.

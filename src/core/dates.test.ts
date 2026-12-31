@@ -15,9 +15,10 @@ import statementPanel from "../features/journal/panel-statement-panel.tsx?raw";
 import recurringPanel from "../features/journal/panel-recurring-panel.tsx?raw";
 import receiptPanel from "../features/journal/panel-receipt-panel.tsx?raw";
 import journalScreen from "../features/journal/JournalScreen.tsx?raw";
+import journalNotices from "../features/journal/panel-journal-notices.tsx?raw";
 describe("formatDate rollout", () => {
   it("remaining panels display via formatDate, no raw ISO date", () => {
-    for (const src of [postedPanel, bankRulesPanel, statementPanel, recurringPanel, receiptPanel, journalScreen]) {
+    for (const src of [postedPanel, bankRulesPanel, statementPanel, recurringPanel, receiptPanel, journalNotices]) {
       expect(src).toContain("formatDate(");
     }
     expect(postedPanel).not.toContain("{entry.date}");

@@ -35,7 +35,8 @@
     "check:readme": "node scripts/check-readme.mjs",
     "verify:ci": "npm test && npm run check && npm run check:links && npm run check:spdx && npm run check:readme && npm run check:notices && npm run lint && npm run build && npm run check:bundle",
     "test:keyboard20": "node tests/keyboard-20line-proxy.mjs",
-    "check:spdx": "node scripts/check-spdx.mjs"
+    "check:spdx": "node scripts/check-spdx.mjs",
+    "release:dry-run": "npm run build && node scripts/release-dry-run.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.1",

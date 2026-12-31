@@ -11,3 +11,5 @@ dist
 # Internal working notes never belong in the public repository.
 docs/internal/
 *.local.md
+
+release-dry-run/

@@ -2,17 +2,15 @@
 import { ScreenPanels } from "./ScreenPanels";
 import { JournalToolbar } from "./panel-journal-toolbar";
 import { JournalHeader } from "./panel-journal-header";
-import { AriaSelect } from "../../ui/AriaSelect";
+import { JournalNotices } from "./panel-journal-notices";
 import { Skeleton } from "../../ui/Skeleton";
-import { formatDate } from "../../core/dates";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
-import { backdateWarning, postEntry, postingProblems, reversalLines, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
-import { COUNTRY_PACKS, computeTaxLines, packFor } from "../../core/tax";
+import { postingProblems, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
+import { computeTaxLines, packFor } from "../../core/tax";
 import { applyPaste, parsePaste, type PastePreview } from "../../core/paste";
 import { deserializeState, newerSavedState, serializeState, type SavedState } from "../../core/storage";
 import { idbLoad } from "../../core/idb";
@@ -24,24 +22,23 @@ import { useCrossTab } from "./use-cross-tab";
 import { useFocusGlue } from "./use-focus-glue";
 import { useAttach } from "./use-attach";
 import { makeApplySyncCommands } from "./use-sync-apply";
-import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
-import { ModuleLocksMenu } from "./module-locks-menu";
+import { useDocumentActions } from "./use-document-actions";
+import { usePostActions } from "./use-post-actions";
+import { type ModuleLocks } from "../../core/module-locks";
 import { useBackupActions } from "./use-backup-actions";
 import { useDemoSeed } from "./use-demo-seed";
 import { useAutosave } from "./use-autosave";
 import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
-import { closingLines } from "../../core/reports";
-import { cogsLines, type InventoryItem } from "../../core/inventory";
+import { type InventoryItem } from "../../core/inventory";
 import { type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
-import { canManage, canPost, type Role } from "../../core/roles";
+import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
 import { type RecurringInvoice } from "../../core/recurring";
-import { fxPaymentLines } from "../../core/fx";
 import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
-import { docBalance, docPostingLines, nextDocNumber, paymentLines, type DocKind, type Document } from "../../core/documents";
-import { blank, COLS, seed, twentyLines, type Col } from "./fixtures";
+import { type Document } from "../../core/documents";
+import { blank, COLS, seed, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const panelsModule = usePanels(section);
@@ -176,142 +173,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
   };
   const attachFile = useAttach(setAttachments, setAnnounce);
-  const createDocument = (kind: DocKind, contact: string,
-    rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined; itemId?: string | undefined; qtyMilli?: number | undefined; amountMinor?: bigint | undefined }[],
-    docCurrency: string, rate: string, docDate?: string) => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
-    if (!contact.trim()) { setAnnounce("Contact is required"); return; }
-    const parsedLines = rawLines
-      .filter((l) => l.amount.trim())
-      .map((l) => ({ ...l, parsed: parseMoney(l.amount, (docCurrency.trim().toUpperCase() || currency) as CurrencyCode) }));
-    if (!parsedLines.length || parsedLines.some((l) => l.amountMinor === undefined && (!l.parsed.ok || l.parsed.amountMinor <= 0n))) {
-      setAnnounce("Enter a positive net amount on every line");
-      return;
-    }
-    let start = journalDate;
-    try { if (docDate) start = parseDate(docDate); } catch { /* keep journal date */ }
-    const due = start.add({ days: 30 }).toString();
-    const doc: Document = {
-      id: uuidv7(), number: nextDocNumber(documents, kind), kind,
-      contact: contact.trim(), date: start.toString(), dueDate: due,
-      lines: parsedLines.map((l) => ({
-        description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
-        account: l.account || (kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent"),
-        amountMinor: l.amountMinor ?? (l.parsed.ok ? l.parsed.amountMinor : 0n),
-        taxCode: l.taxCode || undefined, itemId: l.itemId, qtyMilli: l.qtyMilli,
-      })),
-      status: "draft", paidMinor: 0n, entrySeq: null,
-      currency: docCurrency.trim() || undefined,
-      rate: rate.trim() || undefined,
-    };
-    setDocuments((prev) => [...prev, doc]);
-    setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
-    setAnnounce(rtl ? `${doc.number} مسودہ بن گیا` : `${doc.number} created as draft`);
-  };
-  const postDocument = (doc: Document) => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
-    const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
-    if (refusal) { setAnnounce(refusal); return; }
-    let lines = docPostingLines(doc, pack, uuidv7);
-    if (doc.kind === "invoice") {
-      try {
-        for (const l of doc.lines) if (l.itemId) {
-          const item = items.find((i) => i.id === l.itemId);
-          if (!item) throw new Error("Invoice item no longer exists");
-          lines = [...lines, ...cogsLines(item, (l.qtyMilli ?? 1000) / 1000, uuidv7)];
-        }
-      } catch (err) { setAnnounce(err instanceof Error ? err.message : "Stock refused"); return; }
-    }
-    void postEntry(entries, {
-      id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate: effectiveLockDate("documents", lockDate, moduleLocks),
-      currency, lines,
-    }).then(({ entry, duplicate }) => {
-      if (duplicate) { setAnnounce(`${doc.number} already posted as entry #${entry.seq}`); return; }
-      if (doc.kind === "invoice") setItems((prev) => prev.map((i) => { const sold = doc.lines.filter((l) => l.itemId === i.id).reduce((n, l) => n + (l.qtyMilli ?? 1000) / 1000, 0); return sold ? { ...i, quantity: i.quantity - sold } : i; }));
-      setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
-      setDocuments((prev) => prev.map((d) => d.id === doc.id
-        ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
-      setAnnounce(rtl ? `${doc.number} اندراج #${entry.seq} کے طور پر پوسٹ ہوا` : `${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
-    }).catch((err: Error) => setAnnounce(err.message));
-  };
-  const payDocument = (doc: Document, amountText: string, payRate = "") => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to pay."); return; }
-    const refusal = moduleLockRefusal("documents", journalDate.toString(), lockDate, moduleLocks, locale);
-    if (refusal) { setAnnounce(refusal); return; }
-    if (doc.currency && doc.currency !== currency && !payRate.trim()) {
-      setAnnounce(rtl ? `${doc.number} غیر ملکی کرنسی میں ہے۔ ادائیگی کی شرح درج کریں، ورنہ رقم غلط کھاتے میں جائے گی۔` : `${doc.number} is in ${doc.currency}. Enter the payment exchange rate first, otherwise the receipt would post at the wrong amount.`);
-      return;
-    }
-    const balance = docBalance(doc, pack);
-    let amount = balance;
-    if (amountText.trim()) {
-      const parsed = parseMoney(amountText, currency);
-      if (!parsed.ok || parsed.amountMinor <= 0n || parsed.amountMinor > balance) {
-        setAnnounce("Payment must be positive and no more than the balance");
-        return;
-      }
-      amount = parsed.amountMinor;
-    }
-    void postEntry(entries, {
-      id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
-      date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
-      lines: doc.currency && doc.rate && payRate.trim()
-        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRate.trim(), uuidv7)
-        : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
-    }).then(({ entry, duplicate }) => {
-      if (duplicate) { setAnnounce(`${doc.number} payment already recorded as entry #${entry.seq}`); return; }
-      setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
-      setDocuments((prev) => prev.map((d) => d.id === doc.id
-        ? { ...d, paidMinor: d.paidMinor + amount,
-            status: d.paidMinor + amount >= docBalance(d, pack) + d.paidMinor ? "paid" as const : "part-paid" as const } : d));
-      setAnnounce(amount === balance ? (rtl ? `${doc.number} مکمل ادا، اندراج #${entry.seq}` : `${doc.number} paid in full, entry #${entry.seq}`) : (rtl ? `${doc.number} جزوی ادائیگی درج، اندراج #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`));
-    }).catch((err: Error) => setAnnounce(err.message));
-  };
-  const post = () => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
-    if (readOnly) return;
-    if (problems.length) { setAnnounce(`Cannot post: ${problems[0]}`); return; }
-    const refusal = moduleLockRefusal("journal", journalDate.toString(), lockDate, moduleLocks, locale);
-    if (refusal) { setAnnounce(refusal); return; }
-    void postEntry(entries, {
-        id: draftId, idempotencyKey: draftId, date: journalDate.toString(), lockDate: effectiveLockDate("journal", lockDate, moduleLocks), attachments, currency, lines, reversesSeq,
-      }).then(({ entry }) => {
-        setEntries((prev) => (prev.some((e) => e.idempotencyKey === entry.idempotencyKey) ? prev : [...prev, entry]));
-        if (reversesSeq !== null) {
-          const original = entries.find((e) => e.seq === reversesSeq);
-          if (original?.idempotencyKey.startsWith("pay-")) {
-            const docId = original.idempotencyKey.split("-").slice(1, -1).join("-");
-            setDocuments((prev) => prev.map((d) => d.id === docId ? { ...d, paidMinor: 0n, status: "posted" as const } : d));
-          } else if (original?.idempotencyKey.startsWith("doc-")) {
-            const docId = original.idempotencyKey.slice(4);
-            setDocuments((prev) => prev.map((d) => d.id === docId ? { ...d, status: "draft" as const, entrySeq: null, paidMinor: 0n } : d));
-          }
-        }
-        setStatus("posted");
-        void navigator.storage?.persist?.().catch(() => false);
-        setPendingSavedSeq(entry.seq);
-        setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}. Saving to this device…`);
-    }).catch((err: Error) => {
-      setStatus("draft");
-      setAnnounce(`Posting failed: ${err.message}`);
-    });
-  };
-  const newEntry = () => {
-    setErrors({});
-    setReversesSeq(null);
-    setDraftId(uuidv7());
-    setStatus("draft"); dispatch({ type: "replaceAll", lines: [blank(), blank()] }); setAttachments([]); focusCell(0, 0);
-  };
-  const reverseEntry = (entry: PostedEntry) => {
-    if (entries.some((e) => e.reversesSeq === entry.seq)) { setAnnounce(`Entry #${entry.seq} has already been reversed. An entry can be reversed only once.`); return; }
-    setErrors({});
-    setReversesSeq(entry.seq);
-    setDraftId(uuidv7());
-    setStatus("draft");
-    dispatch({ type: "replaceAll", lines: reversalLines(entry, uuidv7) });
-    setAnnounce(`Reversal draft for entry ${entry.seq}. Review, then post.`);
-    focusCell(0, 0);
-  };
+  const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
   const gridRef = useRef<HTMLDivElement>(null);
   const lines = state.lines;
   const totals = useMemo(() => proofTotals(lines), [lines]);
@@ -355,6 +217,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       gridRef.current?.querySelector<HTMLElement>(`[data-cell="${row}-${c}"]`)?.focus();
     });
   };
+
+  const { post, newEntry, reverseEntry } = usePostActions({ role, readOnly, problems, locale, journalDate, lockDate, moduleLocks, entries, draftId, attachments, currency, lines, reversesSeq, setEntries, setDocuments, setStatus, setPendingSavedSeq, setAnnounce, setErrors, setReversesSeq, setDraftId, setAttachments, dispatch, focusCell });
 
   const cellText = (line: JournalLine, c: Col): string => {
     if (c === 0) return line.account;
@@ -598,65 +462,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       {section === "journal" && (<>
       <JournalToolbar rtl={rtl} readOnly={readOnly} locale={locale} status={status} problems={problems} currentEntry={currentEntry ?? null} entries={entries} accounts={accounts} lines={lines} focus={focus} journalDate={journalDate} lockDate={lockDate} currency={currency} role={role} moduleLocks={moduleLocks} savedAt={savedAt} idbStatus={idbStatus} dispatch={dispatch} focusCell={focusCell} addTaxLines={addTaxLines} setHelp={setHelp} post={post} newEntry={newEntry} reverseEntry={reverseEntry} exportBackup={exportBackup} restoreSnapshot={restoreSnapshot} importBackup={importBackup} setEntries={setEntries} setAnnounce={setAnnounce} record={record} setTemplates={setTemplates} attachFile={attachFile} setLockDate={setLockDate} setModuleLocks={setModuleLocks} setErrors={setErrors} />
 
-      {entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
-        <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
-          {rtl ? (lastExportAt ? "آخری بیک اپ برآمد ایک ہفتے سے زیادہ پہلے تھی۔" : "ابھی کوئی بیک اپ برآمد نہیں ہوا۔") : lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
-          {rtl ? `کھاتے صرف اس براؤزر میں ہیں (${storageKb} KB)۔ مزید سے بیک اپ برآمد کریں۔` : `Books live only in this browser (${storageKb} KB). Export a backup from More.`}
-        </p>
-      )}
-
-      {templates.length > 0 && (
-        <div aria-label={rtl ? "دہرائے جانے والے ٹیمپلیٹ" : "Recurring templates"} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-xs text-ink-muted">{rtl ? "ٹیمپلیٹ" : "Templates"}</span>
-          {templates.map((t) => (
-            <span key={t.id} className="flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5">
-              <button className="underline" disabled={readOnly} onClick={() => {
-                dispatch({ type: "replaceAll", lines: [...t.lines.map((l) => ({ ...l, id: uuidv7() })), blank()] });
-                setAnnounce(`Template loaded: ${t.name}`);
-                focusCell(0, 0);
-              }}>{t.name}</button>
-              <button aria-label={`Delete template ${t.name}`} className="text-ink-muted hover:text-proof-bad"
-                onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {attachments.length > 0 && (
-        <ul aria-label={rtl ? "منسلکات" : "Attachments"} className="mt-3 flex flex-wrap gap-2 text-sm">
-          {attachments.map((a) => (
-            <li key={a.id} className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1">
-              <a href={a.dataUrl} download={a.name} className="underline">{a.name}</a>
-              <span className="text-xs text-ink-muted">{Math.max(1, Math.round(a.size / 1024))} KB</span>
-              {!readOnly && (
-                <button aria-label={rtl ? `ہٹائیں ${a.name}` : `Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
-                  onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {status === "draft" && backdateWarning(entries, journalDate.toString()) && (
-        <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
-          {backdateWarning(entries, journalDate.toString())}. Posting is allowed; the entry will sit before later journals.
-        </p>
-      )}
-      {status === "draft" && lockDate && journalDate.toString() <= lockDate && (
-        <p className="mt-3 rounded-md border border-proof-bad px-3 py-1 text-sm text-proof-bad">
-          {rtl ? `مدت ${formatDate(lockDate, locale)} تک بند ہے۔ یہ جرنل ${formatDate(journalDate.toString(), locale)} پر پوسٹ نہیں ہو سکتا۔` : `Period locked to ${formatDate(lockDate, locale)}. This journal cannot post on ${formatDate(journalDate.toString(), locale)}.`}
-        </p>
-      )}
-
-      {(issues.length > 0 || Object.keys(errors).length > 0) && (
-        <div role="alert" className="mt-3 rounded-lg border border-warning/50 bg-paper-raised px-4 py-2 text-sm">
-          {[...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4).map((msg, i) => (
-            <p key={i} className="text-proof-bad">{msg}</p>
-          ))}
-          <button className="mt-1 text-xs underline" onClick={jumpToError}>Jump to error (F8)</button>
-        </div>
-      )}
-
+      <JournalNotices rtl={rtl} locale={locale} entries={entries} lastExportAt={lastExportAt} storageKb={storageKb} templates={templates} attachments={attachments} readOnly={readOnly} status={status} journalDate={journalDate.toString()} lockDate={lockDate} issues={issues} errors={errors} dispatch={dispatch} setAnnounce={setAnnounce} setTemplates={setTemplates} setAttachments={setAttachments} focusCell={focusCell} jumpToError={jumpToError} />
       <div ref={gridRef} role="grid" aria-label={t(locale, "journalLines")} aria-rowcount={lines.length}
         className="journal-grid relative mt-4 overflow-x-auto rounded-lg border border-hairline bg-paper-raised"
         onKeyDown={onGridKeyDown}
