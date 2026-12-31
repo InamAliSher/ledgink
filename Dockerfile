@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
-FROM node:24-alpine
+FROM node:26-alpine
 LABEL org.opencontainers.image.title="Ledgink" \
       org.opencontainers.image.description="Double-entry books in permanent ink. Global local-first open-source accounting." \
       org.opencontainers.image.licenses="Apache-2.0" \
