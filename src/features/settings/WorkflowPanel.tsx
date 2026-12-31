@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatDate } from "../../core/dates";
 const companyKey = (name: string) => {
   try {
     const active = localStorage.getItem("ledgink.activeCompany");
@@ -12,7 +13,10 @@ import {
   type ApprovalItem, type InboxItem,
 } from "../../core/workflow";
 
-export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
+export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: CurrencyCode; locale?: string }) {
+  const ur = locale === "ur-PK";
+  const L = (en: string, urText: string) => ur ? urText : en;
+  const stateLabel = (s: string) => !ur ? s : ({ pending: "منتظر", approved: "منظور", rejected: "مسترد" } as Record<string, string>)[s] ?? s;
   const [approvals, setApprovals] = useState<ApprovalItem[]>(() => {
     try { return JSON.parse(localStorage.getItem(companyKey("ledgink.approvals")) ?? "[]")
       .map((a: ApprovalItem & { amountMinor: string }) => ({ ...a, amountMinor: BigInt(a.amountMinor) })); }
@@ -40,13 +44,13 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
     URL.revokeObjectURL(url);
   };
   return (
-    <section aria-label="Approvals and inbox" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">Approvals and document inbox</h2>
+    <section aria-label={L("Approvals and inbox", "منظوریاں اور ان باکس")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <h2 className="text-sm font-semibold">{L("Approvals and document inbox", "منظوریاں اور دستاویز ان باکس")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Queue bills and invoices for approval, and documents waiting to be entered. Local only.
+        {L("Queue bills and invoices for approval, and documents waiting to be entered. Local only.", "بل اور انوائس منظوری کے لیے قطار میں لگائیں، اور درج ہونے کی منتظر دستاویزات۔ صرف مقامی۔")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Approval <input aria-label="Approval label" placeholder="Bill or invoice label" value={label}
+        <label className="text-sm">{L("Approval", "منظوری")} <input aria-label={L("Approval label", "منظوری لیبل")} placeholder={L("Bill or invoice label", "بل یا انوائس لیبل")} value={label}
           onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!label.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
           onClick={() => {
@@ -56,8 +60,8 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
               state: "pending", decidedBy: "", decidedAt: "",
             }]);
             setLabel("");
-          }}>Queue for approval</button>
-        <label className="text-sm">Document <input aria-label="Inbox document name" placeholder="Document name" value={docName}
+          }}>{L("Queue for approval", "منظوری کے لیے قطار")}</button>
+        <label className="text-sm">{L("Document", "دستاویز")} <input aria-label={L("Inbox document name", "ان باکس دستاویز نام")} placeholder={L("Document name", "دستاویز نام")} value={docName}
           onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!docName.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:opacity-50"
           onClick={() => {
@@ -67,40 +71,40 @@ export function WorkflowPanel({ currency }: { currency: CurrencyCode }) {
               receivedAt: new Date().toISOString().slice(0, 10), done: false,
             }]);
             setDocName("");
-          }}>Add to inbox</button>
+          }}>{L("Add to inbox", "ان باکس میں شامل کریں")}</button>
       </div>
       <ul className="mt-2 text-sm">
         {approvals.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-2 py-1">
-            <span>{a.label} · {a.state}{a.decidedBy ? ` by ${a.decidedBy}` : ""}</span>
+            <span>{a.label} · {stateLabel(a.state)}{a.decidedBy ? (ur ? ` از ${a.decidedBy}` : ` by ${a.decidedBy}`) : ""}</span>
             {a.state === "pending" && (<>
-              <button aria-label={`Approve ${a.label}`} className="underline" onClick={() =>
-                save(decideApproval(approvals, a.id, "approved", "Owner", new Date().toISOString().slice(0, 10)))}>Approve</button>
-              <button aria-label={`Reject ${a.label}`} className="underline" onClick={() =>
-                save(decideApproval(approvals, a.id, "rejected", "Owner", new Date().toISOString().slice(0, 10)))}>Reject</button>
+              <button aria-label={ur ? `منظور کریں ${a.label}` : `Approve ${a.label}`} className="underline" onClick={() =>
+                save(decideApproval(approvals, a.id, "approved", "Owner", new Date().toISOString().slice(0, 10)))}>{L("Approve", "منظور کریں")}</button>
+              <button aria-label={ur ? `مسترد کریں ${a.label}` : `Reject ${a.label}`} className="underline" onClick={() =>
+                save(decideApproval(approvals, a.id, "rejected", "Owner", new Date().toISOString().slice(0, 10)))}>{L("Reject", "مسترد کریں")}</button>
             </>)}
           </li>
         ))}
         {inboxQueue(inbox).map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-2 py-1">
-            <span>Inbox: {i.name} · {i.receivedAt}</span>
-            <button aria-label={`Mark entered ${i.name}`} className="underline" onClick={() =>
-              saveInbox(inbox.map((x) => x.id === i.id ? { ...x, done: true } : x))}>Mark entered</button>
+            <span>{L("Inbox:", "ان باکس:")} {i.name} · {formatDate(i.receivedAt, locale)}</span>
+            <button aria-label={ur ? `درج شدہ نشان لگائیں ${i.name}` : `Mark entered ${i.name}`} className="underline" onClick={() =>
+              saveInbox(inbox.map((x) => x.id === i.id ? { ...x, done: true } : x))}>{L("Mark entered", "درج شدہ نشان لگائیں")}</button>
           </li>
         ))}
       </ul>
       <div className="mt-2 flex flex-wrap gap-2">
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("ledgink-api-schema.json", JSON.stringify(localApiSchema, null, 2), "application/json")}>
-          Local API schema</button>
+          {L("Local API schema", "مقامی API اسکیما")}</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("ledgink-webhook-log.csv", webhookLogCsv(approvals.map((a) => ({
             id: a.id, type: `approval.${a.state}`, at: a.decidedAt, payload: { label: a.label },
-          }))), "text/csv")}>Webhook event log</button>
+          }))), "text/csv")}>{L("Webhook event log", "ویب ہک ایونٹ لاگ")}</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("statement.html", statementPortalHtml("Client",
             approvals.map((a) => ({ date: a.decidedAt, label: a.label, amount: formatMoney(a.amountMinor, currency) }))),
-            "text/html")}>Client statement HTML</button>
+            "text/html")}>{L("Client statement HTML", "کلائنٹ اسٹیٹمنٹ HTML")}</button>
       </div>
     </section>
   );

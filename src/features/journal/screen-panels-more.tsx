@@ -219,7 +219,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       }} />
       )}
       {(section === "settings") && (
-      <OpeningBalances chart={accounts} onPost={(rows: { account: string; amount: string }[]) => {
+      <OpeningBalances chart={accounts} locale={locale} onPost={(rows: { account: string; amount: string }[]) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
           .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
         if (!parsed.length || parsed.some((r) => !r.parsed.ok)) {
