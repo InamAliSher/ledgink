@@ -33,3 +33,11 @@ describe("ledger hash helpers", () => {
     expect(await sha256Hex("ledgink")).toHaveLength(64);
   });
 });
+import { PALETTE_COMMANDS } from "./palette";
+import { STORAGE_KEY } from "./storage";
+describe("palette and storage keys", () => {
+  it("commands exist", () => {
+    expect(PALETTE_COMMANDS.length).toBeGreaterThan(10);
+    expect(STORAGE_KEY).toContain("ledgink");
+  });
+});
