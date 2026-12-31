@@ -9,11 +9,11 @@ describe("formatDate", () => {
   });
 });
 
-import postedPanel from "../features/journal/panels-a.tsx?raw";
-import bankRulesPanel from "../features/journal/panels-d.tsx?raw";
-import statementPanel from "../features/journal/panels-o.tsx?raw";
-import recurringPanel from "../features/journal/panels-ad.tsx?raw";
-import receiptPanel from "../features/journal/panels-aa.tsx?raw";
+import postedPanel from "../features/journal/panel-posted-entries.tsx?raw";
+import bankRulesPanel from "../features/journal/panel-bank-rules-panel.tsx?raw";
+import statementPanel from "../features/journal/panel-statement-panel.tsx?raw";
+import recurringPanel from "../features/journal/panel-recurring-panel.tsx?raw";
+import receiptPanel from "../features/journal/panel-receipt-panel.tsx?raw";
 import journalScreen from "../features/journal/JournalScreen.tsx?raw";
 describe("formatDate rollout", () => {
   it("remaining panels display via formatDate, no raw ISO date", () => {

@@ -31,8 +31,8 @@ describe("panel headings urdu", () => {
   });
 });
 
-import bankPanel from "../features/journal/panels-k.tsx?raw";
-import documentsPanel from "../features/journal/panels-b.tsx?raw";
+import bankPanel from "../features/journal/panel-bank-panel.tsx?raw";
+import documentsPanel from "../features/journal/panel-documents.tsx?raw";
 describe("urdu banking and documents surfaces", () => {
   it("core labels translated, no bare English headings", () => {
     for (const s of ["بینک ملان", "اسٹیٹمنٹ درآمد کریں", "کوڈ کر کے پوسٹ کریں", "غیر ملا"]) expect(bankPanel).toContain(s);
@@ -42,10 +42,10 @@ describe("urdu banking and documents surfaces", () => {
   });
 });
 
-import workQueuePanel from "../features/journal/panels-i.tsx?raw";
-import reportsPanel from "../features/journal/panels-m.tsx?raw";
-import reportPackPanel from "../features/journal/panels-al.tsx?raw";
-import cashflowPanel from "../features/journal/panels-ak.tsx?raw";
+import workQueuePanel from "../features/journal/panel-work-queue.tsx?raw";
+import reportsPanel from "../features/journal/panel-reports.tsx?raw";
+import reportPackPanel from "../features/journal/panel-report-pack-panel.tsx?raw";
+import cashflowPanel from "../features/journal/panel-cashflow-panel.tsx?raw";
 describe("urdu home and reports surfaces", () => {
   it("core labels translated, no bare English headings", () => {
     for (const s of ["کام کی قطار", "نقدی کی حرکت", "حالیہ سرگرمی", "جائزے کے لیے تیار"]) expect(workQueuePanel).toContain(s);
@@ -61,8 +61,8 @@ describe("urdu home and reports surfaces", () => {
 import syncPanel from "../features/settings/SyncPanel.tsx?raw";
 import workflowPanel from "../features/settings/WorkflowPanel.tsx?raw";
 import setupToolsPanel from "../features/settings/SetupToolsPanel.tsx?raw";
-import rolesPanel from "../features/journal/panels-w.tsx?raw";
-import companiesPanel from "../features/journal/panels-y.tsx?raw";
+import rolesPanel from "../features/journal/panel-roles-panel.tsx?raw";
+import companiesPanel from "../features/journal/panel-companies-panel.tsx?raw";
 describe("urdu settings surface", () => {
   it("core labels translated, no bare English headings", () => {
     for (const s of ["خفیہ سنک فائل", "خفیہ کھاتے برآمد کریں", "ریلے پر بھیجیں"]) expect(syncPanel).toContain(s);
@@ -76,11 +76,11 @@ describe("urdu settings surface", () => {
   });
 });
 
-import inventoryPanel from "../features/journal/panels-j.tsx?raw";
-import payrollPanel from "../features/journal/panels-c.tsx?raw";
-import assetsPanel from "../features/journal/panels-ao.tsx?raw";
-import taxPanel from "../features/journal/panels-u.tsx?raw";
-import contactsPanel from "../features/journal/panels-l.tsx?raw";
+import inventoryPanel from "../features/journal/panel-inventory-panel.tsx?raw";
+import payrollPanel from "../features/journal/panel-payroll-panel.tsx?raw";
+import assetsPanel from "../features/journal/panel-assets-panel.tsx?raw";
+import taxPanel from "../features/journal/panel-tax-worksheet-panel.tsx?raw";
+import contactsPanel from "../features/journal/panel-contacts-chart.tsx?raw";
 describe("urdu inventory payroll assets tax contacts panels", () => {
   it("core labels translated, no bare English headings", () => {
     for (const s of ["انوینٹری", "آئٹم شامل کریں", "کم اسٹاک", "ایڈجسٹمنٹ تاریخ"]) expect(inventoryPanel).toContain(s);

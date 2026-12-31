@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-export { BankPanel } from "./panels-k";
-export { BankRulesPanel } from "./panels-d";
-export { CategorisePanel } from "./panels-s";
-export { ReceiptPanel } from "./panels-aa";
-export { ImportJournalPanel } from "./panels-ae";
-export { ChartImportPanel } from "./panels-f";
+export { BankPanel } from "./panel-bank-panel";
+export { BankRulesPanel } from "./panel-bank-rules-panel";
+export { CategorisePanel } from "./panel-categorise-panel";
+export { ReceiptPanel } from "./panel-receipt-panel";
+export { ImportJournalPanel } from "./panel-import-journal-panel";
+export { ChartImportPanel } from "./panel-chart-import-panel";

@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 import trap from "./TrapDialog.tsx?raw";
 import app from "../app/App.tsx?raw";
-import paste from "../features/journal/panels-a.tsx?raw";
-import help from "../features/journal/panels-ah.tsx?raw";
-import reports from "../features/journal/panels-m.tsx?raw";
-import statement from "../features/journal/panels-o.tsx?raw";
-import documents from "../features/journal/panels-b.tsx?raw";
+import paste from "../features/journal/panel-posted-entries.tsx?raw";
+import help from "../features/journal/panel-help-dialog.tsx?raw";
+import reports from "../features/journal/panel-reports.tsx?raw";
+import statement from "../features/journal/panel-statement-panel.tsx?raw";
+import documents from "../features/journal/panel-documents.tsx?raw";
 
 describe("shared dialog trap", () => {
   it("TrapDialog traps Tab, Escape closes, focus returns to opener", () => {
