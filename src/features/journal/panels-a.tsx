@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
+import { formatDate } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
 import type { PastePreview } from "../../core/paste";
 import { useState } from "react";
@@ -35,7 +36,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
             {visible.map((entry) => (
               <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
                 <span className="font-mono">#{entry.seq}</span>
-                <span className="text-ink-muted">{entry.date}</span>
+                <span className="text-ink-muted">{formatDate(entry.date, locale)}</span>
                 <span>{entry.lines[0]?.account} · {entry.lines.length} lines</span>
                 {entry.reversesSeq && <span className="text-ink-muted">reverses #{entry.reversesSeq}</span>}
                 {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{entry.attachments.length} attachment{entry.attachments.length > 1 ? "s" : ""}</span>}

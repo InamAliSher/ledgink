@@ -6,11 +6,12 @@ import { useState } from "react";
 
 
 import { parseReceiptText } from "../../core/receipt";
+import { formatDate } from "../../core/dates";
 
 
 
-export function ReceiptPanel({ onDraft }: {
-  onDraft: (vendor: string, total: string, date: string) => void;
+export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
+  onDraft: (vendor: string, total: string, date: string) => void; locale?: string;
 }) {
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
@@ -53,7 +54,7 @@ export function ReceiptPanel({ onDraft }: {
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
       <p className="mt-1 text-sm">
-        Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date || "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
+        Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
       </p>
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:opacity-50"
         disabled={!draft.vendor || !draft.total}

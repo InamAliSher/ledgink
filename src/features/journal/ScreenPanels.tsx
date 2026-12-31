@@ -2,6 +2,7 @@
 
 
 import { parseMoney } from "../../core/money";
+import { formatDate } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
@@ -269,7 +270,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <AuditExportPanel entries={entries} activity={activity} locale={locale} />
       )}
       {(section === "bank") && (
-      <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts}
+      <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts} locale={locale}
         onAdd={(contains: string, account: string) => {
           if (!contains.trim() || !account) { setAnnounce("Rule needs text and an account"); return; }
           setBankRules((prev) => [...prev, { id: uuidv7(), contains: contains.trim(), account }]);
@@ -304,7 +305,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             return;
           }
           dispatch({ type: "replaceAll", lines: result.lines });
-          setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${result.date}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
+          setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${formatDate(result.date, locale)}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
         }} />
       )}
       {(section === "settings") && (

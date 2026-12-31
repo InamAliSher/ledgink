@@ -2,6 +2,7 @@
 
 import { panelTitle } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatDate } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -46,7 +47,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.contact} · {r.description}</span>
             <span className="money">{money(r.amountMinor)}</span>
-            <span className="text-ink-muted">every {r.intervalDays} days · next {r.nextDate}</span>
+            <span className="text-ink-muted">{locale === "ur-PK" ? `ہر ${r.intervalDays} دن · اگلا ${formatDate(r.nextDate, locale)}` : `every ${r.intervalDays} days · next ${formatDate(r.nextDate, locale)}`}</span>
             <button aria-label={`Remove recurring ${r.contact} ${r.description}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
           </li>
         ))}

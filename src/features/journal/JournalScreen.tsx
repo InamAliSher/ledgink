@@ -3,6 +3,7 @@ import { ScreenPanels } from "./ScreenPanels";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { Skeleton } from "../../ui/Skeleton";
 import { attachmentHash } from "../../core/attachments-idb";
+import { formatDate } from "../../core/dates";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
@@ -602,7 +603,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             </Dialog>
           </Popover>
         </DatePicker>
-        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${lockDate} تک بند` : `Period locked to ${lockDate}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
+        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${formatDate(lockDate, locale)} تک بند` : `Period locked to ${formatDate(lockDate, locale)}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
         <label className="text-xs text-ink-muted">
           <AriaSelect hideLabelMobile label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => setCurrency(value as CurrencyCode)} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
         </label>
@@ -683,7 +684,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             </label>
             <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "مدت" : "Period"}</p>
             <button className="rounded px-2 py-1 text-start hover:bg-accent-soft"
-              onClick={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); }}>
+              onClick={() => { setLockDate(journalDate.toString()); setAnnounce(rtl ? `مدت ${formatDate(journalDate.toString(), locale)} تک بند` : `Period locked to ${formatDate(journalDate.toString(), locale)}`); }}>
               {rtl ? "مدت جرنل تاریخ تک بند کریں" : "Lock period to journal date"}
             </button>
             {lockDate && (
@@ -751,7 +752,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       )}
       {status === "draft" && lockDate && journalDate.toString() <= lockDate && (
         <p className="mt-3 rounded-md border border-proof-bad px-3 py-1 text-sm text-proof-bad">
-          Period locked to {lockDate}. This journal cannot post on {journalDate.toString()}.
+          {rtl ? `مدت ${formatDate(lockDate, locale)} تک بند ہے۔ یہ جرنل ${formatDate(journalDate.toString(), locale)} پر پوسٹ نہیں ہو سکتا۔` : `Period locked to ${formatDate(lockDate, locale)}. This journal cannot post on ${formatDate(journalDate.toString(), locale)}.`}
         </p>
       )}
 
