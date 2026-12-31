@@ -65,7 +65,7 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-215 unit tests, keyboard contract, seeded screens, light/dark design
+230 unit tests, keyboard contract, seeded screens, light/dark design
 shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash
