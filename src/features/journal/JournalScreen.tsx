@@ -19,6 +19,7 @@ import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
 import { useCrossTab } from "./use-cross-tab";
+import { useFocusGlue } from "./use-focus-glue";
 import { useAttach } from "./use-attach";
 import { makeApplySyncCommands } from "./use-sync-apply";
 import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
@@ -305,14 +306,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const totals = useMemo(() => proofTotals(lines), [lines]);
   const issues = useMemo(() => validateLines(lines), [lines]);
   const valid = issues.length === 0 && Object.keys(errors).length === 0;
-  // Keep DOM focus glued to the logical focus after every render, so rapid
-  // key repeat and newly added rows never lose the caret.
-  useEffect(() => {
-    if (modeRef.current === "nav") {
-      const el = gridRef.current?.querySelector<HTMLElement>(`[data-cell="${focus.r}-${focus.c}"]`);
-      if (el && document.activeElement !== el && gridRef.current?.contains(document.activeElement)) el.focus();
-    }
-  }, [focus, mode, lines.length]);
+  useFocusGlue({ gridRef, focus, mode, modeRef, linesLength: lines.length });
 
   useEffect(() => {
     if (mode !== "edit") return;
@@ -491,6 +485,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (e.altKey && e.code === "KeyC") { e.preventDefault(); createAccount(); return; }
     if (e.altKey && e.code === "Enter" && line) {
       e.preventDefault();
+      if (modeRef.current === "edit" && !commit()) return;
       dispatch({ type: "addLine", line: blank(), afterId: line.id });
       focusCell(focus.r + 1, 0, true);
       return;
