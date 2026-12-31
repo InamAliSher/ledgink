@@ -266,7 +266,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <ClosablePanel /><SyncPanel onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} /></>
       )}
       {(section === "reports") && (
-      <AuditExportPanel entries={entries} activity={activity} />
+      <AuditExportPanel entries={entries} activity={activity} locale={locale} />
       )}
       {(section === "bank") && (
       <BankRulesPanel rules={bankRules} lines={bankLines} chart={accounts}
