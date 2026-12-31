@@ -24,6 +24,23 @@ try{
   if(overflow>1) throw new Error(`screen ${s} mobile overflow ${overflow}px`);
   console.log("OK mobile",s);
  }
+ await page.goto("http://localhost:4177/?demo=1#/settings",{waitUntil:"networkidle"}); await wait(600);
+ const reach=await page.evaluate(async()=>{
+   const els=[...document.querySelectorAll("main button, main input, main select, main a[href]")].filter(e=>{
+     const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+     return r.width>2&&r.height>2&&cs.visibility!=="hidden"&&cs.display!=="none"&&!e.closest("[hidden]")&&!e.closest("details:not([open])");
+   });
+   const bad=[];
+   for(const e of els){
+     e.scrollIntoView({block:"center"}); await new Promise(r=>setTimeout(r,20));
+     const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+     if(r.left<-1||r.right>361||!(hit===e||e.contains(hit)||hit?.contains(e)))
+       bad.push((e.getAttribute("aria-label")||e.textContent||e.tagName).trim().slice(0,40));
+   }
+   return {count:els.length,bad};
+ });
+ if(reach.bad.length) throw new Error(`mobile settings unreachable: ${reach.bad.join(", ")}`);
+ console.log("OK mobile settings reachability",reach.count);
  if(errors.length) throw new Error(errors.join("; "));
  console.log("ALL SCREENS PASS",screens.length);
  await browser.close();
