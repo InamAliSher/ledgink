@@ -71,7 +71,7 @@ export interface ScreenPanelsContext {
   ProjectsPanel: import("./use-panels").PanelsModule["ProjectsPanel"];
   RolesPanel: import("./use-panels").PanelsModule["RolesPanel"];
   WorkflowPanel: import("./use-panels").PanelsModule["WorkflowPanel"];
-  ClosablePanel: import("./use-panels").PanelsModule["ClosablePanel"];
+  SetupToolsPanel: import("./use-panels").PanelsModule["SetupToolsPanel"];
   SyncPanel: import("./use-panels").PanelsModule["SyncPanel"];
   AuditExportPanel: import("./use-panels").PanelsModule["AuditExportPanel"];
   BankRulesPanel: import("./use-panels").PanelsModule["BankRulesPanel"];

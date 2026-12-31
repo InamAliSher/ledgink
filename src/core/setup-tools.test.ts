@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES, mergeCommands,
   migrationPreview, payPagePayload, timingProxy,
-} from "./closable";
+} from "./setup-tools";
 
-describe("closable legs", () => {
+describe("setup tools", () => {
   it("chart templates and migration preview", () => {
     expect(CHART_TEMPLATES.retail!.length).toBeGreaterThan(2);
     expect(migrationPreview("xero", "Date,Description,Amount\n2026-01-01,Sale,10").ready).toBe(true);

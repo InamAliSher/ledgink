@@ -5,6 +5,9 @@ services:
     ports:
       - "8080:8080"
     read_only: true
+    user: node
+    cap_drop:
+      - ALL
     volumes:
       - ledgink-data:/data
     tmpfs:

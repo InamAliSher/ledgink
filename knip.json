@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["public/**", "server/**", "tests/audit-shots.mjs", "tests/roast-shots.mjs"],
+  "ignore": ["public/**", "server/**", "tests/audit-shots.mjs", "tests/screenshot-check.mjs"],
   "ignoreDependencies": ["hono", "@hono/node-server", "axe-core"]
 }

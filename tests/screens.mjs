@@ -1,7 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
-const exe=process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
-const preview=spawn("npm",["run","preview","--","--port","4177","--strictPort"],{cwd:`${process.env.HOME}/workspace/ledgink`,stdio:"ignore",detached:true});
+const exe=process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
+const preview=spawn("npm",["run","preview","--","--port","4177","--strictPort"],{cwd:new URL("..", import.meta.url).pathname,stdio:"ignore",detached:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  for(let i=0;i<30;i++){try{if((await fetch("http://localhost:4177/")).ok)break}catch{} await wait(500)}

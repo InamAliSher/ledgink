@@ -1,8 +1,9 @@
 <!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; worker-src 'self'; manifest-src 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; worker-src 'self'; manifest-src 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -11,9 +12,16 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171512" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
     <script src="./theme-init.js"></script>
     <meta name="description" content="Ledgink — double-entry books in permanent ink. Global local-first open-source accounting." />
+    <meta property="og:title" content="Ledgink" />
+    <meta property="og:description" content="Double-entry books in permanent ink. Global local-first open-source accounting." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="application-name" content="Ledgink" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <title>Ledgink</title>
   </head>
   <body>

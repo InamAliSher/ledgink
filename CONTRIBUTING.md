@@ -16,7 +16,7 @@ open-source accounting. The journal is the product.
 ## Running locally
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm test
 npm run test:keyboard

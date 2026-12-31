@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   customReport, fifoValuation, payrollStarter, recurringDrafts,
   TAX_STARTERS, validateUbl, virtualWindow,
-} from "./next-legs";
+} from "./starters";
 
-describe("next legs", () => {
+describe("starters", () => {
   it("report fifo payroll", () => {
     expect(customReport([{ account: "4000 Sales", amountMinor: 5n }], "4").totalMinor).toBe(5n);
     expect(fifoValuation([{ qty: 2, unitCostMinor: 100n }, { qty: 2, unitCostMinor: 200n }], 3)

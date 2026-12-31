@@ -1,8 +1,9 @@
 # Security policy
 
 Ledgink is local-first: books live in your browser (localStorage and
-IndexedDB) and in backup files you export. There is no Ledgink server
-holding your data.
+IndexedDB) and in backup files you export. There is no
+Ledgink-operated server holding your data; the optional self-host
+server stores books only on infrastructure you run.
 
 ## Reporting a vulnerability
 

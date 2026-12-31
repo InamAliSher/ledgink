@@ -27,7 +27,7 @@ import type { ScreenPanelsContext } from "./screen-panels-context";
 import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
 import { ScreenPanelsMore } from "./screen-panels-more";
 export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
-  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, ClosablePanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel, Documents, InventoryPanel, Reports, TrialBalance } = ctx;
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel, Documents, InventoryPanel, Reports, TrialBalance } = ctx;
   const postEntry: typeof postEntryCore = async (...args) => {
     if (!canPost(role)) throw new Error("Viewer role is read-only. Switch role to post.");
     return postEntryCore(...args);
@@ -267,7 +267,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "settings") && (
       <><WorkflowPanel currency={currency} locale={locale} />
-      <ClosablePanel locale={locale} /><SyncPanel locale={locale} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
+      <SetupToolsPanel locale={locale} /><SyncPanel locale={locale} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} locale={locale} />

@@ -1,5 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
 // Automated proxy for issue #2 (bookkeeper 20-line keyboard timing).
-// Owner waived the human run 31 Dec 2026; this is NOT a human timing.
+// Automated proxy only; this is not a human timing run.
 // Keyboard only: no mouse, no paste. Types a balanced 20-line journal
 // (10 debit expense lines, 10 matching bank credits, total 68,750.00),
 // posts with Ctrl+Enter, 3 fresh runs. Typing delay 30ms/char.
@@ -7,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 
-const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
+const exe = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const preview = spawn("npm", ["run", "preview", "--", "--port", "4179", "--strictPort"], { stdio: "ignore", detached: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const DEBITS = [

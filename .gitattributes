@@ -2,3 +2,6 @@
 *.png binary
 *.svg text
 package-lock.json linguist-generated=true
+tests/ export-ignore
+brand/ export-ignore
+.github/ export-ignore

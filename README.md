@@ -33,7 +33,7 @@ Technical preview. Live demo: https://ledgink-app-demo.pages.dev/ (auto-deploys 
 noindex, no analytics; books stay in your browser).
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -116,7 +116,10 @@ Third-party packages keep their own licences; see
 
 ## Docker
 
-`docker compose up --build`, then open http://localhost:8080. The image
-serves the static app only; your books stay in your browser.
+`docker compose up --build`, then open <http://localhost:8080>. The
+image runs the self-host server: it serves the app and stores books,
+documents and encrypted sync envelopes in SQLite on the `/data`
+volume, owner-scoped behind sign-in. Browser-only use without the
+server keeps books in your browser instead.
 
 Accessibility: see [ACCESSIBILITY.md](ACCESSIBILITY.md).

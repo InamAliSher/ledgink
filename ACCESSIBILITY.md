@@ -26,8 +26,9 @@ is local-first and works offline as a PWA after first load.
 
 ## Known limits, stated plainly
 
-- Urdu strings cover the shell, journal and proof bar. Deeper panel
-  strings are still English while native review runs. See
+- Urdu strings cover the shell, journal, banking, documents, home,
+  reports and settings surfaces. Some deeper panel strings are still
+  English while native review runs. See
   [docs/URDU-GLOSSARY.md](docs/URDU-GLOSSARY.md).
 - No real-phone or screen-reader pass by a native user yet. Emulator and
   automated checks are not a substitute, and we do not claim they are.

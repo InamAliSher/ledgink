@@ -5,3 +5,6 @@ dist
 brand
 docs
 *.md
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md

@@ -1,20 +1,14 @@
 # Local-first storage and sync design
 
-## Today (honest state)
-- Single device. Draft, posted entries, attachments, lock date and
-  settings persist in localStorage as one versioned JSON bundle.
-- The same bundle is the export/import backup. Import replaces.
-- Limits: localStorage is roughly 5MB per origin in most browsers.
-  Attachments are capped at 1.5MB each for this reason. Clearing site
-  data deletes the books; the export reminder exists because of this.
+## Today
 
-## Next storage step (no server needed)
-1. Move the bundle to IndexedDB (hundreds of MB, structured records):
-   entries, lines, attachments as separate stores, attachments as Blobs
-   instead of base64 data URLs (33% smaller, no JSON bloat).
-2. Keep localStorage only for tiny settings. Migrate once, verify hash
-   chain after migration, keep the old bundle until verified.
-3. Export stays one JSON file; attachments export as a zip later.
+- Books persist in the browser: IndexedDB is the primary store
+  (versioned bundle plus structured entry records and attachment
+  blobs), with a localStorage copy for resilience. The newer of the
+  two wins on load, and save failures are surfaced in the UI.
+- The same bundle is the export/import backup. Import replaces.
+- Clearing site data deletes the books; the export reminder exists
+  because of this. Attachments are capped at 1.5MB each.
 
 ## Sync design
 - Append-only entries make sync tractable: posted entries are immutable

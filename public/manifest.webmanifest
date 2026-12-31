@@ -48,5 +48,36 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "dir": "auto",
+  "screenshots": [
+    {
+      "src": "screenshots/dashboard-light.png",
+      "sizes": "1280x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ledgink dashboard, light theme"
+    },
+    {
+      "src": "screenshots/dashboard-dark.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ledgink dashboard, dark theme"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "New journal entry",
+      "url": "./#/journal"
+    },
+    {
+      "name": "Banking",
+      "url": "./#/bank"
+    },
+    {
+      "name": "Reports",
+      "url": "./#/reports"
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // CI gate: Motion only via `m` + LazyMotion strict; never Number() on money.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

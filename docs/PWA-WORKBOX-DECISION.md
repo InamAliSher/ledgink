@@ -9,7 +9,7 @@ not licence or cost.
 
 | | Hand SW (current) | Workbox route |
 |---|---|---|
-| Runtime code shipped | `public/sw.js`: 35 lines, 1,347 bytes | `workbox-precaching` 7.4.1 unpacked 366,366 bytes + `workbox-window` 7.4.1 unpacked 582,896 bytes (npm registry `dist.unpackedSize`) |
+| Runtime code shipped | `public/sw.js`: 35 lines, 1,383 bytes | `workbox-precaching` 7.4.1 unpacked 366,366 bytes + `workbox-window` 7.4.1 unpacked 582,896 bytes (npm registry `dist.unpackedSize`) |
 | Build tooling | none; Vite copies `public/` as-is | `vite-plugin-pwa` 2.0.0 unpacked 241,827 bytes, peers `workbox-build`, `workbox-window`, `@vite-pwa/assets-generator` |
 | Dependencies added | 0 | at least 3 packages plus their transitive tree; third-party notices grow |
 | Strategy needed | network-first navigation, cache-first same-origin GET, versioned cache cleanup | same three behaviours; Workbox precache manifest is the only extra |

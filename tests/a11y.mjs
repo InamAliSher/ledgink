@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
 // Accessibility audit with axe-core against the built app.
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 
-const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
+const exe = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const preview = spawn("npm", ["run", "preview", "--", "--port", "4174", "--strictPort"], { stdio: "ignore", detached: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;

@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 import { createHash } from "node:crypto"; import { readFileSync } from "node:fs";
-const exe=process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
-const preview=spawn("npm",["run","preview","--","--port","4175","--strictPort"],{cwd:`${process.env.HOME}/workspace/ledgink`,stdio:"ignore",detached:true});
+const exe=process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
+const preview=spawn("npm",["run","preview","--","--port","4175","--strictPort"],{cwd:new URL("..", import.meta.url).pathname,stdio:"ignore",detached:true});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  for(let i=0;i<30;i++){try{if((await fetch("http://localhost:4175/")).ok)break}catch{} await wait(500)}
@@ -17,7 +18,7 @@ try{
  const hashes=[];
  for(const s of screens){
   await page.goto(`http://localhost:4175/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(700);
-  const path=`${process.env.HOME}/workspace/your_files/ledgink-roast-${s}.png`;
+  const path=`${process.env.SHOT_DIR ?? "/tmp"}/ledgink-shot-${s}.png`;
   await page.screenshot({path});
   const h=createHash("sha256").update(readFileSync(path)).digest("hex"); hashes.push(h);
   console.log(s,h.slice(0,12), (await page.locator("body").innerText()).slice(0,60).replace(/\n/g," | "));

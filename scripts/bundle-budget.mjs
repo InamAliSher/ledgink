@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Bundle budget: shell JS under 350KB gzip (build-plan kill criterion).
 import { readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";

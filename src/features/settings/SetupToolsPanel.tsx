@@ -3,9 +3,9 @@ import { useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
   migrationPreview, type MigrationSource,
-} from "../../core/closable";
+} from "../../core/setup-tools";
 
-export function ClosablePanel({ locale = "en-AU" }: { locale?: string }) {
+export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
   const ur = locale === "ur-PK";
   const L = (en: string, urText: string) => ur ? urText : en;
   const templateLabel = (name: string) => !ur ? (name === "soleTrader" ? "Sole trader" : name) : ({ soleTrader: "واحد تاجر", retail: "خوردہ", services: "خدمات" } as Record<string, string>)[name] ?? name;

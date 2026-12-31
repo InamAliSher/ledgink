@@ -45,5 +45,5 @@ export { SaftPanel } from "./panels-aj";
 export { ReceiptPanel } from "./panels-aa";
 export { CategorisePanel } from "./panels-s";
 export { WorkflowPanel } from "../settings/WorkflowPanel";
-export { ClosablePanel } from "../settings/ClosablePanel";
+export { SetupToolsPanel } from "../settings/SetupToolsPanel";
 export { SyncPanel } from "../settings/SyncPanel";

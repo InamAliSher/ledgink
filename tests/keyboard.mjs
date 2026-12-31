@@ -1,9 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
 // Keyboard contract proof: drives the built app in headless Chrome.
 // Usage: npm run build && npm run test:keyboard
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
 
-const exe = process.env.CHROME_PATH ?? `${process.env.HOME}/workspace/.cft/chrome-linux64/chrome`;
+const exe = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const preview = spawn("npm", ["run", "preview", "--", "--port", "4173", "--strictPort"], { stdio: "ignore", detached: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms * 2));
 let failures = 0;
@@ -187,7 +188,7 @@ try {
   await page.getByText("Verify hash chain").click();
   await wait(300);
   check("hash chain verifies", (await proofText()).includes("Chain verified: 2 entries"));
-  await page.screenshot({ path: "/tmp/ledgink-phase2.png" });
+  await page.screenshot({ path: "/tmp/ledgink-keyboard.png" });
   await page.getByText("New entry").click();
   await wait(200);
 
@@ -199,7 +200,7 @@ try {
   for (let i = 0; i < 19; i++) await page.keyboard.press("ArrowDown");
   check("20-line example reachable by keyboard", (await focusedCell()) === "19-0");
   check("20-line example balanced", (await proofText()).includes("✓ Balanced"));
-  await page.screenshot({ path: "/tmp/ledgink-phase1.png" });
+  await page.screenshot({ path: "/tmp/ledgink-journal.png" });
 
   // RTL: ArrowRight moves logically backwards (to previous column).
   await page.goto("http://localhost:4173/?locale=ur-PK", { waitUntil: "networkidle" });
@@ -208,7 +209,7 @@ try {
   await page.click('[data-cell="0-1"]');
   await page.keyboard.press("ArrowRight");
   check("RTL ArrowRight moves to previous column", (await focusedCell()) === "0-0");
-  await page.screenshot({ path: "/tmp/ledgink-phase1-rtl.png" });
+  await page.screenshot({ path: "/tmp/ledgink-keyboard-rtl.png" });
 
   // Period lock: lock to journal date, new entry cannot post that date.
   await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period") || d.textContent.includes("مدت")).open = true; });
@@ -279,7 +280,7 @@ try {
     document.documentElement.dataset.theme === "dark" &&
     document.body.scrollWidth <= 400);
   check("mobile dark RTL renders without page overflow", mobileOk);
-  await mobile.screenshot({ path: "/tmp/ledgink-phase4-mobile.png" });
+  await mobile.screenshot({ path: "/tmp/ledgink-mobile.png" });
 
   await browser.close();
 } finally {

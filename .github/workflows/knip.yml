@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Unused code
 on:
   schedule:
@@ -13,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx -y knip --no-progress
+      - run: npx -y knip@6.59.0 --no-progress

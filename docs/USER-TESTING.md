@@ -6,8 +6,8 @@ Sample companies AU, PK and GB are synthetic.
 
 ## 20-line keyboard timing (issue #2, closed 31 December 2026)
 
-The maintainer closed this gate completely on 31 December 2026 and waived
-the human timing run. No human timing was done and none is claimed.
+Closed by maintainer decision on 31 December 2026. No human timing
+run was done and none is claimed.
 
 Automated proxy instead, reproducible with
 `npm run build && npm run test:keyboard20`
