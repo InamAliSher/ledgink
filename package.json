@@ -46,7 +46,8 @@
     "test:design": "node tests/design-shots.mjs",
     "check:notices": "node scripts/check-notices.mjs",
     "check:readme": "node scripts/check-readme.mjs",
-    "check:resources": "node scripts/check-resources.mjs"
+    "check:resources": "node scripts/check-resources.mjs",
+    "verify:ci": "npm test && npm run check && npm run check:links && npm run check:readme && npm run check:resources && npm run check:notices && npm run lint && npm run build && npm run check:bundle"
   },
   "type": "module",
   "version": "0.0.0",
