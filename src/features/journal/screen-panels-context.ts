@@ -55,7 +55,7 @@ export interface ScreenPanelsContext {
   setJournalDate: Dispatch<SetStateAction<CalendarDate>>;
   lockDate: string | null;
   setLockDate: Dispatch<SetStateAction<string | null>>;
-  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string, docDate?: string) => void;
+  createDocument: (kind: DocKind, contact: string, rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined }[], docCurrency: string, rate: string, docDate?: string) => void;
   postDocument: (doc: Document) => void;
   payDocument: (doc: Document, amountText: string, payRate?: string) => void;
   exportEncryptedBooks: (passphrase: string) => Promise<void>;

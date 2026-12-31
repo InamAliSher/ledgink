@@ -60,7 +60,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents key={section} initialKind={section === "bills" ? "bill" : section === "orders" ? "quote" : "invoice"} documents={documents} pack={pack} currency={currency} locale={locale}
-        contacts={contacts} company={companyState.active} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
+        contacts={contacts} accounts={accounts.map((a) => `${a.code} ${a.name}`)} company={companyState.active} onCreate={createDocument} onPost={postDocument} onPay={payDocument}
         onConvert={(doc: Document) => {
           const converted = convertDocument(doc, documents, uuidv7(),
             journalDate.toString(), journalDate.add({ days: 30 }).toString());

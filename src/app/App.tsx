@@ -95,7 +95,7 @@ export function App() {
     <>
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
-        <aside className="flex shrink-0 flex-col bg-[var(--sidebar)] p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
+        <aside className="flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen md:w-60 md:overflow-y-auto">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
             <path d="M6 3h4v18h16v3H6z" fill="currentColor" />
@@ -105,7 +105,7 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="text-xs text-[var(--sidebar-muted)]">{t(locale, "tagline")}</p>
+          <p className="hidden text-xs text-[var(--sidebar-muted)] sm:block">{t(locale, "tagline")}</p>
           <nav className="mt-5 hidden text-sm md:block" aria-label={locale === "ur-PK" ? "اہم" : "Primary"}>
             {([
               [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],

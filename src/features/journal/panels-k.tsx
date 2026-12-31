@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 
 import { bankSummary, type BankLine } from "../../core/bank";
+import { formatDate } from "../../core/dates";
 
 export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
   lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
@@ -83,7 +84,7 @@ export function BankPanel({ lines, accounts, ledgerBalance, cashBalances = [], c
       <ul className="mt-1 space-y-1 text-sm">
         {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
-            <span className="text-ink-muted">{line.date}</span>
+            <span className="text-ink-muted">{formatDate(line.date, locale)}</span>
             <span>{line.description}</span>
             <span className="money">{money(line.amountMinor)}</span>
             {line.matchedEntrySeq !== null

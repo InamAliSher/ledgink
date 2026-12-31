@@ -9,11 +9,12 @@ import { docBalance, docStatus, docTotal, previewTotals, type DocKind, type Docu
 import type { CountryPack } from "../../core/tax";
 
 import { documentMailto } from "../../core/email-draft";
+import { formatDate } from "../../core/dates";
 
-export function Documents({ documents, pack, currency, locale, contacts, company = "", initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
+export function Documents({ documents, pack, currency, locale, contacts, accounts = [], company = "", initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
-  contacts: string[]; company?: string; initialKind?: DocKind;
-  onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string }[], docCurrency: string, rate: string) => void;
+  contacts: string[]; accounts?: string[]; company?: string; initialKind?: DocKind;
+  onCreate: (kind: DocKind, contact: string, lines: { description: string; amount: string; taxCode: string; account?: string | undefined }[], docCurrency: string, rate: string) => void;
   onPost: (doc: Document) => void;
   onCreditNote: (doc: Document) => void;
   onConvert: (doc: Document) => void;
@@ -36,6 +37,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
     && (statusTab === "all" || docStatus(doc, pack) === statusTab)
     && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())));
   const [rate, setRate] = useState("");
+  const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const ur = locale === "ur-PK";
   const L = (en: string, urText: string) => ur ? urText : en;
@@ -53,6 +55,9 @@ export function Documents({ documents, pack, currency, locale, contacts, company
             { value: "quote", label: kindLabel("quote") }, { value: "so", label: kindLabel("so") },
             { value: "po", label: kindLabel("po") },
           ]} />
+        <AriaSelect label={L("Document account", "دستاویز کھاتہ")} value={account}
+          onChange={(value) => setAccount(value)}
+          options={[{ value: "", label: L("Default account", "طے شدہ کھاتہ") }, ...accounts.map((a) => ({ value: a, label: a }))]} />
         <label className="text-xs text-ink-muted">{L("Contact", "رابطہ")} <input aria-label={L("Contact", "رابطہ")} placeholder={L("Contact", "رابطہ")} value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
@@ -87,7 +92,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed disabled:opacity-50"
-          onClick={() => { onCreate(kind, contact, docLines, docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
+          onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
           {ur ? `${kindLabel(kind)} شامل کریں` : `Add ${kind}`}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
@@ -136,7 +141,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
             <span>{doc.contact}</span>
-            <span className="text-ink-muted">{doc.date} · {L("due", "آخری تاریخ")}{" "}{doc.dueDate}</span>
+            <span className="text-ink-muted">{formatDate(doc.date, locale)} · {L("due", "آخری تاریخ")}{" "}{formatDate(doc.dueDate, locale)}</span>
             <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
               {statusLabel(docStatus(doc, pack))}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
@@ -191,7 +196,7 @@ export function Documents({ documents, pack, currency, locale, contacts, company
             {{ invoice: L("Tax invoice", "ٹیکس انوائس"), bill: kindLabel("bill"), quote: kindLabel("quote"), po: kindLabel("po"), so: kindLabel("so") }[printing.kind]} {printing.number}
           </h3>
           <p className="mt-2 text-sm">{printing.contact}</p>
-          <p className="text-sm text-ink-muted">{L("Issued", "جاری")} {printing.date} · {L("Due", "آخری تاریخ")} {printing.dueDate}</p>
+          <p className="text-sm text-ink-muted">{L("Issued", "جاری")} {formatDate(printing.date, locale)} · {L("Due", "آخری تاریخ")} {formatDate(printing.dueDate, locale)}</p>
           <table className="mt-4 w-full text-sm">
             <tbody>
               {printing.lines.map((l, i) => (
