@@ -26,3 +26,10 @@ describe("chart roles", () => {
     expect(DEFAULT_COMPANY).toBe("My books");
   });
 });
+import { GENESIS_HASH, sha256Hex } from "./ledger";
+describe("ledger hash helpers", () => {
+  it("genesis and sha", async () => {
+    expect(GENESIS_HASH).toHaveLength(64);
+    expect(await sha256Hex("ledgink")).toHaveLength(64);
+  });
+});
