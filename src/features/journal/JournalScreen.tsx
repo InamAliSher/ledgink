@@ -20,6 +20,8 @@ import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
+import { useEditMode } from "./use-edit-mode";
+import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
 
 import { closingLines } from "../../core/reports";
@@ -64,15 +66,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     catch { return today(getLocalTimeZone()); }
   });
   const [focus, setFocus] = useState<{ r: number; c: Col }>({ r: 0, c: 0 });
-  const [mode, setModeState] = useState<"nav" | "edit">("nav");
-  // Synchronous mirror: a second keystroke can arrive before React renders
-  // EDIT mode, and it must append, never restart the edit and drop char one.
-  const modeRef = useRef<"nav" | "edit">("nav");
-  const setMode = (m: "nav" | "edit") => { modeRef.current = m; setModeState(m); };
-  const [editText, setEditTextState] = useState("");
-  const editTextRef = useRef("");
-  const editStartedAt = useRef(0);
-  const setEditText = (t: string) => { editTextRef.current = t; setEditTextState(t); };
+  const { mode, modeRef, setMode, editText, editTextRef, editStartedAt, setEditText } = useEditMode();
   const [highlight, setHighlight] = useState(-1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [help, setHelp] = useState(false);
@@ -105,16 +99,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const pack = packFor(country);
   useEffect(() => { setAnnounce(""); }, [section]);
 
-  const workflowKey = (name: string) =>
-    companyState.active && companyState.active !== "default" ? `${name}.${companyState.active}` : name;
-  const readWorkflow = () => {
-    try {
-      const approvals = JSON.parse(localStorage.getItem(workflowKey("ledgink.approvals")) ?? "[]")
-        .map((a: { amountMinor: string }) => ({ ...a, amountMinor: BigInt(a.amountMinor) }));
-      const inbox = JSON.parse(localStorage.getItem(workflowKey("ledgink.inbox")) ?? "[]");
-      return { approvals, inbox };
-    } catch { return { approvals: [], inbox: [] }; }
-  };
+  const workflowKey = (name: string) => workflowKeyFor(companyState.active, name);
+  const readWorkflowLocal = () => readWorkflow(companyState.active);
   const applyRestored = (restored: SavedState, message: string) => {
     setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
     setRecent(restored.recent); setCountry(restored.country);
@@ -233,7 +219,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       try {
         const json = serializeState({
           lines: state.lines, entries, accounts, recent, country, currency,
-          date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+          date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
         });
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
         localStorage.setItem(storageKey, json);
@@ -257,7 +243,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const exportBackup = () => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
     });
     const dryRun = deserializeState(json);
     if (!dryRun || dryRun.entries.length !== entries.length) {
@@ -314,7 +300,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const encryptedEnvelope = async (passphrase: string) => {
     const json = serializeState({
       lines: state.lines, entries, accounts, recent, country, currency,
-      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflow(),
+      date: journalDate.toString(), lockDate, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
     });
     return encryptSyncText(json, passphrase);
   };
