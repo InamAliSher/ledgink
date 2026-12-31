@@ -65,7 +65,7 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-190+ unit tests, keyboard contract, seeded screens, light/dark design
+197 unit tests, keyboard contract, seeded screens, light/dark design
 shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash
@@ -79,8 +79,8 @@ across tabs on the same device, and export/import as backup or
 encrypted sync file. The self-host server relay stores ciphertext only,
 owner-scoped, and the browser can push and pull encrypted books. Tax worksheets are starter
 summaries from coded lines, not filing advice or lodgement. Roles are
-local only. Urdu is in native review; panel headings are translated,
-deeper strings still English. Trademark and domain are not cleared. Demo is live on Cloudflare Pages with a synthetic-data banner.
+local only. Urdu is in native review; journal, banking, documents, home,
+reports and settings surfaces are translated, some deeper panel strings still English. Trademark and domain are not cleared. Demo is live on Cloudflare Pages with a synthetic-data banner.
 
 Phase notes live in [docs/PHASE0.md](docs/PHASE0.md) to
 [docs/PHASE5.md](docs/PHASE5.md); which research changed what is in
