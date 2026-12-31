@@ -43,3 +43,15 @@ encrypted envelopes only, no plaintext, no passphrase. Merge is
 union by command id; same-id different payload is a flagged
 conflict, never a silent winner. Two-device simulation tests in
 src/core/sync.test.ts.
+
+## Relay CSP decision, 31 December 2026
+
+Measured: shipped CSP was `connect-src 'self'`, so the advertised
+cross-origin self-host relay (user-entered https server) was blocked
+by the browser; only same-origin push/pull could work. Decision:
+`connect-src 'self' https:` in Pages headers and the index meta CSP.
+Trade-off accepted: an XSS bug could exfiltrate over https, but there
+are no XSS sinks, script-src stays self-only, and relay payloads are
+ciphertext with the passphrase never sent. Revisit trigger: any XSS
+sink or third-party script, or a relay allowlist setting shipping —
+then narrow connect-src back.

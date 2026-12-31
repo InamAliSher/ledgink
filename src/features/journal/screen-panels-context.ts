@@ -64,6 +64,7 @@ export interface ScreenPanelsContext {
   importEncryptedBooks: (file: File, passphrase: string) => Promise<void>;
   pushEncryptedRelay: (server: string, token: string, passphrase: string) => Promise<void>;
   pullEncryptedRelay: (server: string, token: string, passphrase: string) => Promise<void>;
+  applySyncCommands: (commands: import("../../core/sync").SyncCommand[]) => Promise<{ posted: number; skipped: number }>;
   AssetsPanel: import("./use-panels").PanelsModule["AssetsPanel"];
   BankPanel: import("./use-panels").PanelsModule["BankPanel"];
   BudgetsPanel: import("./use-panels").PanelsModule["BudgetsPanel"];
