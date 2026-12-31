@@ -164,7 +164,8 @@ export function App() {
                     onClick={(event) => {
                       setRoute("journal"); setSection(id);
                       event.currentTarget.closest("details")?.removeAttribute("open");
-                    }}>{label}</button>
+                    }}>{(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
+                      return <Icon aria-hidden size={15} strokeWidth={1.8} className="me-2 inline align-[-2px] text-[var(--brass)]" />; })()}{label}</button>
                 ))}
               </div>
             </details>
@@ -174,7 +175,7 @@ export function App() {
               <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو۔ فرضی ڈیٹا، اصل کھاتے کبھی نہیں۔" : "Demo only. Synthetic data, never real books."}</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
-                  if (!window.confirm("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
+                  if (!window.confirm(locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں؟ یہ اس براؤزر میں Ledgink ڈیٹا صاف کر کے فرضی کھاتے دوبارہ لوڈ کرے گا۔" : "Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
                   Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
                   indexedDB.deleteDatabase("ledgink");
                   const keys = await caches?.keys() ?? [];
