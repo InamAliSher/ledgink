@@ -21,10 +21,10 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
   };
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <section aria-label={L("Audit export", "آڈٹ برآمد")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Audit export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Audit export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("Every posted line with its hash chain, plus the activity log. For your accountant or auditor.", "ہر پوسٹ شدہ لائن اس کی ہیش چین کے ساتھ، اور سرگرمی لاگ۔ آپ کے اکاؤنٹنٹ یا آڈیٹر کے لیے۔")}
+        {L("Every posted line with its hash chain, plus the activity log. For your accountant or auditor.")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button disabled={entries.length === 0} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
@@ -36,8 +36,8 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
           {ur ? `سرگرمی CSV ڈاؤن لوڈ کریں (${activity.length} واقعات)` : `Download activity CSV (${activity.length} events)`}
         </button>
       </div>
-      {entries.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("Post an entry before downloading the audit CSV.", "آڈٹ CSV ڈاؤن لوڈ کرنے سے پہلے اندراج پوسٹ کریں۔")}</p>}
-      {activity.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("No activity yet to download.", "ڈاؤن لوڈ کے لیے ابھی کوئی سرگرمی نہیں۔")}</p>}
+      {entries.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("Post an entry before downloading the audit CSV.")}</p>}
+      {activity.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("No activity yet to download.")}</p>}
     </section>
   );
 }

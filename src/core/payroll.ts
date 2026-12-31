@@ -2,7 +2,7 @@
 // Payroll journal import: employee,gross,tax withheld,super,net.
 // Validates gross = tax + net per row; posts one balanced journal.
 import type { JournalLine } from "./journal";
-import { parseMoney, type CurrencyCode } from "./money";
+import { parseMoney } from "./money";
 
 export interface PayrollRow {
   employee: string;
@@ -12,7 +12,7 @@ export interface PayrollRow {
   netMinor: bigint;
 }
 
-export function parsePayrollCsv(text: string, currency: CurrencyCode): {
+export function parsePayrollCsv(text: string, currency: string): {
   rows: PayrollRow[]; errors: string[];
 } {
   const rows: PayrollRow[] = [];

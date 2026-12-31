@@ -20,7 +20,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
   const L = makeL(locale);
   const rows = overdueInvoices(documents, pack, new Date().toISOString().slice(0, 10));
   return (
-    <section aria-label={L("Invoice reminders", "انوائس یاد دہانیاں")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Invoice reminders")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Invoice reminders")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => (
@@ -29,11 +29,11 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
             <span className="text-proof-bad">{ur ? `${r.daysOverdue} دن زائد المیعاد` : `${r.daysOverdue} days overdue`}</span>
             <span className="money">{money(r.balanceMinor)}</span>
             <a aria-label={ur ? `یاد دہانی مسودہ بھیجیں ${r.doc.number}` : `Send reminder draft ${r.doc.number}`} className="ms-auto text-xs underline" href={reminderMailto(r, currency, locale)}>
-              {L("Send reminder draft", "یاد دہانی مسودہ بھیجیں")}
+              {L("Send reminder draft")}
             </a>
           </li>
         ))}
-        {rows.length === 0 && <li className="text-ink-muted">{L("Nothing overdue.", "کچھ زائد المیعاد نہیں۔")}</li>}
+        {rows.length === 0 && <li className="text-ink-muted">{L("Nothing overdue.")}</li>}
       </ul>
     </section>
   );

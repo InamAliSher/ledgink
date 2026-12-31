@@ -24,8 +24,18 @@ export async function idbSave(json: string, key: string = KEY, entriesChanged = 
       if (!entriesChanged) throw new Error("entries unchanged");
       const parsed = JSON.parse(json) as { entries?: { seq?: number }[] };
       const store = tx.objectStore(ENTRIES);
-      const range = IDBKeyRange.bound(`${key}:`, `${key}:\uffff`); store.delete(range);
-      for (const entry of parsed.entries ?? []) if (typeof entry.seq === "number") store.put(entry, `${key}:${entry.seq}`);
+      // Append-only: insert new sequence rows in the same transaction
+      // as the bundle; existing rows are never deleted or overwritten.
+      const range = IDBKeyRange.bound(`${key}:`, `${key}:\uffff`);
+      const keysReq = store.getAllKeys(range);
+      keysReq.onsuccess = () => {
+        const existing = new Set(keysReq.result.map(String));
+        for (const entry of parsed.entries ?? []) {
+          if (typeof entry.seq === "number" && !existing.has(`${key}:${entry.seq}`)) {
+            store.put(entry, `${key}:${entry.seq}`);
+          }
+        }
+      };
     } catch { /* bundle remains authoritative */ }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
@@ -44,3 +54,18 @@ export async function idbLoad(key: string = KEY): Promise<string | null> {
   return value;
 }
 
+
+/** Load append-only entry rows for a bundle key, sequence ordered.
+ *  Used to prove crash/reload recovery independent of the bundle. */
+export async function idbLoadEntryRows(key: string = KEY): Promise<Record<string, unknown>[]> {
+  const db = await openDb();
+  const rows = await new Promise<Record<string, unknown>[]>((resolve, reject) => {
+    const range = IDBKeyRange.bound(`${key}:`, `${key}:\uffff`);
+    const req = db.transaction(ENTRIES, "readonly").objectStore(ENTRIES).getAll(range);
+    req.onsuccess = () => resolve((req.result as Record<string, unknown>[])
+      .sort((a, b) => Number(a.seq) - Number(b.seq)));
+    req.onerror = () => reject(req.error);
+  });
+  db.close();
+  return rows;
+}

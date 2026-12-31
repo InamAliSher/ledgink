@@ -18,10 +18,10 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd, locale = "e
   const [name, setName] = useState("");
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
-    <section aria-label={L("Companies", "کمپنیاں")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Companies")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Companies")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("Separate books per company on this device. Active:", "اس ڈیوائس پر ہر کمپنی کے الگ کھاتے۔ فعال:")} <strong>{active}</strong>
+        {L("Separate books per company on this device. Active:")} <strong>{active}</strong>
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         {companies.map((c) => (
@@ -29,11 +29,11 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd, locale = "e
             className="rounded-md border border-hairline px-3 py-1 text-sm disabled:font-semibold"
             onClick={() => onSwitch(c)}>{c}</button>
         ))}
-        <label className="text-sm">{L("Company", "کمپنی")} <input aria-label={L("New company name", "نئی کمپنی کا نام")} placeholder={L("New company", "نئی کمپنی")} value={name}
+        <label className="text-sm">{L("Company")} <input aria-label={L("New company name")} placeholder={L("New company")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-        <button title={!name.trim() ? L("Enter a name first", "پہلے نام لکھیں") : undefined} disabled={!name.trim()}
+        <button title={!name.trim() ? L("Enter a name first") : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => onAdd(name)}>{L("Add company", "کمپنی شامل کریں")}</button>
+          onClick={() => onAdd(name)}>{L("Add company")}</button>
       </div>
     </section>
   );

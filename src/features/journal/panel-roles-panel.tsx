@@ -13,12 +13,12 @@ export function RolesPanel({ role, onChange, locale = "en-AU" }: { role: Role; o
   const L = makeL(locale);
   const label = (r: Role) => ur ? (r === "owner" ? "مالک" : r === "bookkeeper" ? "بک کیپر" : "ناظر (صرف پڑھیں)") : roleLabel(r);
   return (
-    <section aria-label={L("Local role", "مقامی کردار")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Local role")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Local role")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("One device, one role at a time. Viewer can read everything and post nothing.", "ایک ڈیوائس، ایک وقت میں ایک کردار۔ ناظر سب پڑھ سکتا ہے، کچھ پوسٹ نہیں کر سکتا۔")}
+        {L("One device, one role at a time. Viewer can read everything and post nothing.")}
       </p>
-      <AriaSelect label={L("Role", "کردار")} value={role}
+      <AriaSelect label={L("Role")} value={role}
         onChange={(value) => onChange(value as Role)}
         options={(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => ({ value: r, label: label(r) }))} />
     </section>

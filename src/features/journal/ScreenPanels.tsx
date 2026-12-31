@@ -39,21 +39,21 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
   return (<>
       {viewer && (
         <p className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3 text-sm" role="status">
-          {L("Viewer role is read-only. Panels are disabled; switch role in Settings to make changes.", "ناظر کردار صرف پڑھنے کے لیے ہے۔ پینلز بند ہیں؛ تبدیلی کے لیے ترتیبات میں کردار بدلیں۔")}
+          {L("Viewer role is read-only. Panels are disabled; switch role in Settings to make changes.")}
         </p>
       )}
       {(section === "settings") && (
-      <section aria-label={L("Settings overview", "ترتیبات جائزہ")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">{L("Settings", "ترتیبات")} · {companyState.active} · {currency} · {pack.country}</h2>
+      <section aria-label={L("Settings overview")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <h2 className="text-sm font-semibold">{L("Settings")} · {companyState.active} · {currency} · {pack.country}</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          {L("Role first, then companies, backup and encrypted sync, opening balances, and demo data last. Books stay in this browser unless you export or push an encrypted copy.", "پہلے کردار، پھر کمپنیاں، بیک اپ اور خفیہ سنک، ابتدائی بیلنس، اور آخر میں ڈیمو ڈیٹا۔ کھاتے اسی براؤزر میں رہتے ہیں جب تک آپ خفیہ کاپی برآمد یا بھیج نہ دیں۔")}
+          {L("Role first, then companies, backup and encrypted sync, opening balances, and demo data last. Books stay in this browser unless you export or push an encrypted copy.")}
         </p>
       </section>
       )}
       {(section === "settings") && (
       <RolesPanel role={role} locale={locale} onChange={(r: Role) => { setRole(r); setAnnounce(ur ? `کردار: ${r}` : `Role: ${r}`); }} />
       )}
-      <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? L("Read-only panels", "صرف پڑھنے کے پینلز") : undefined}>
+      <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? L("Read-only panels") : undefined}>
       {(section === "reports") && (
       <TrialBalance entries={entries} currency={currency} locale={locale} />
       )}
@@ -268,7 +268,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "settings") && (
       <><WorkflowPanel currency={currency} locale={locale} />
-      <SetupToolsPanel locale={locale} /><SyncPanel locale={locale} company={companyState.active} role={role} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
+      <SetupToolsPanel locale={locale} /><SyncPanel entries={entries} locale={locale} company={companyState.active} role={role} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} locale={locale} />

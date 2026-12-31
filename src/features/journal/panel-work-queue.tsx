@@ -43,29 +43,29 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
     .map((item) => ({ label: item.label, value: money(item.amountMinor), section: item.section }));
   if (empty) {
     return (
-      <section aria-label={L("Work queue", "کام کی قطار")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-6 py-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Ledger desk", "لیجر ڈیسک")}</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">{L("Your books, in permanent ink.", "آپ کے کھاتے، مستقل سیاہی میں۔")}</h2>
+      <section aria-label={L("Work queue")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-6 py-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Ledger desk")}</p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">{L("Your books, in permanent ink.")}</h2>
         <p className="mt-2 max-w-xl text-sm text-ink-muted">
-          {L("Start with demo data in Settings, post a journal entry, or create your first invoice. Everything stays in this browser.", "ترتیبات میں ڈیمو ڈیٹا سے شروع کریں، جرنل اندراج پوسٹ کریں، یا پہلی انوائس بنائیں۔ سب کچھ اسی براؤزر میں رہتا ہے۔")}
+          {L("Start with demo data in Settings, post a journal entry, or create your first invoice. Everything stays in this browser.")}
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <button className="rounded-md bg-accent px-3 py-1.5 font-medium text-on-accent"
-            onClick={() => { window.location.hash = "settings"; }}>{L("1 · Load demo data", "1 · ڈیمو ڈیٹا لوڈ کریں")}</button>
+            onClick={() => { window.location.hash = "settings"; }}>{L("1 · Load demo data")}</button>
           <button className="rounded-md border border-hairline px-3 py-1.5"
-            onClick={() => { window.location.hash = "invoices"; }}>{L("2 · Create an invoice", "2 · انوائس بنائیں")}</button>
+            onClick={() => { window.location.hash = "invoices"; }}>{L("2 · Create an invoice")}</button>
           <button className="rounded-md border border-hairline px-3 py-1.5"
-            onClick={() => { window.location.hash = "journal"; }}>{L("3 · Post with proof", "3 · ثبوت کے ساتھ پوسٹ کریں")}</button>
+            onClick={() => { window.location.hash = "journal"; }}>{L("3 · Post with proof")}</button>
         </div>
       </section>
     );
   }
   return (
-    <section aria-label={L("Work queue", "کام کی قطار")} className="mt-4">
+    <section aria-label={L("Work queue")} className="mt-4">
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
-        {([[`${L("Cash at bank", "بینک میں نقدی")} (${currency})`, money(cash)], [`${L("Net profit", "خالص نفع")} (${currency})`, money(profit)],
-          [L("Overdue invoices", "زائد المیعاد انوائس"), overdue.length ? String(overdue.length) : L("None", "کوئی نہیں")],
-          [L("Posted entries", "پوسٹ شدہ اندراجات"), String(entries.length)]] as [string, string][]).map(([label, value]) => (
+        {([[`${L("Cash at bank")} (${currency})`, money(cash)], [`${L("Net profit")} (${currency})`, money(profit)],
+          [L("Overdue invoices"), overdue.length ? String(overdue.length) : L("None")],
+          [L("Posted entries"), String(entries.length)]] as [string, string][]).map(([label, value]) => (
           <div key={label} className="bg-paper-raised px-4 py-3">
             <p className="text-xs text-ink-muted">{label}</p>
             <p className="money mt-1 text-xl font-semibold tracking-tight">{value}</p>
@@ -74,12 +74,12 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-semibold">{L("Cash movement", "نقدی کی حرکت")}</h2>
-          <p className="text-xs text-ink-muted">{L("Bank account, signed, latest first in activity below", "بینک کھاتہ، دستخط شدہ، تازہ ترین پہلے نیچے سرگرمی میں")}</p>
+          <h2 className="text-sm font-semibold">{L("Cash movement")}</h2>
+          <p className="text-xs text-ink-muted">{L("Bank account, signed, latest first in activity below")}</p>
         </div>
         {cashMovement(entries).length === 0
-          ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.", "ابھی کوئی بینک حرکت پوسٹ نہیں ہوئی۔")}</p>
-          : <div className="relative mt-3 flex h-28 items-stretch gap-2 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base", "نقدی حرکت چارٹ، دستخط شدہ رقوم، بنیاد پر صفر لائن")}>
+          ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
+          : <div className="relative mt-3 flex h-28 items-stretch gap-2 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base")}>
               {cashMovement(entries).map((move) => (
                 <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1">
                   <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
@@ -93,9 +93,9 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </div>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <Toolbar label={L("Work queue", "کام کی قطار")}><PageHeader title={L("Ready for review · overdue first", "جائزے کے لیے تیار · زائد المیعاد پہلے")} /></Toolbar>
+        <Toolbar label={L("Work queue")}><PageHeader title={L("Ready for review · overdue first")} /></Toolbar>
         {queue.length === 0
-          ? <EmptyState>{L("Nothing waiting. Books are clear.", "کچھ منتظر نہیں۔ کھاتے صاف ہیں۔")}</EmptyState>
+          ? <EmptyState>{L("Nothing waiting. Books are clear.")}</EmptyState>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
               {queue.map((q, i) => (
                 <li key={i} className="flex items-center gap-3 py-2">
@@ -107,9 +107,9 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </ul>}
       </div>
       <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <PageHeader title={L("Recent activity", "حالیہ سرگرمی")} />
+        <PageHeader title={L("Recent activity")} />
         <table className="mt-1 w-full text-sm">
-          <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry", "اندراج")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date", "تاریخ")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description", "تفصیل")}</th><th scope="col" className="py-1 text-end font-medium">{L("Amount", "رقم")}</th></tr></thead>
+          <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description")}</th><th scope="col" className="py-1 text-end font-medium">{L("Amount")}</th></tr></thead>
           <tbody className="divide-y divide-hairline">
           {entries.slice(-5).reverse().map((e) => (
             <tr key={e.seq}>

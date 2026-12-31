@@ -115,4 +115,8 @@ export const urduLoanwords = {
   cashflow: "کیش فلو", sync: "سنک", proposal: "تجویز",
 };
 
-export const makeL = (locale: string) => (en: string, ur: string) => locale === "ur-PK" ? ur : en;
+import { urduMessages } from "./messages";
+/** L("English source") — Urdu comes from the catalog in messages.ts.
+ *  A second argument is accepted only for interpolated strings. */
+export const makeL = (locale: string) => (en: string, ur?: string) =>
+  locale === "ur-PK" ? (urduMessages[en] ?? ur ?? en) : en;

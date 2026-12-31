@@ -117,7 +117,7 @@ class Parser {
  * Parse a money expression into exact minor units.
  * Excess precision is flagged, never rounded silently.
  */
-export function parseMoney(input: string, currency: CurrencyCode): ParseResult {
+export function parseMoney(input: string, currency: string): ParseResult {
   const text = normaliseDigits(input).trim();
   if (!text) return { ok: false, error: "Amount is empty" };
   let value: Rational;
@@ -126,7 +126,7 @@ export function parseMoney(input: string, currency: CurrencyCode): ParseResult {
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not parse amount" };
   }
-  const exp = CURRENCY_EXPONENTS[currency];
+  const exp = exponentFor(currency);
   const scaled = value.num * 10n ** BigInt(exp);
   if (scaled % value.den !== 0n) {
     return { ok: false, error: `Too precise for ${currency} (${exp} decimal places). Nothing was rounded.` };
@@ -134,8 +134,8 @@ export function parseMoney(input: string, currency: CurrencyCode): ParseResult {
   return { ok: true, amountMinor: scaled / value.den };
 }
 
-export function formatMoney(amountMinor: bigint, currency: CurrencyCode, locale = "en"): string {
-  const exp = CURRENCY_EXPONENTS[currency];
+export function formatMoney(amountMinor: bigint, currency: string, locale = "en"): string {
+  const exp = exponentFor(currency);
   const negative = amountMinor < 0n;
   const abs = negative ? -amountMinor : amountMinor;
   const scale = 10n ** BigInt(exp);
