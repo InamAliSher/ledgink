@@ -22,8 +22,8 @@ export function saftXml(
       </Account>`).join("\n");
   const txns = entries.map((e) => `      <Transaction>
         <TransactionID>${e.seq}</TransactionID>
-        <TransactionDate>${e.date}</TransactionDate>
-        <SystemEntryDate>${e.date}</SystemEntryDate>
+        <TransactionDate>${esc(e.date)}</TransactionDate>
+        <SystemEntryDate>${esc(e.date)}</SystemEntryDate>
 ${e.lines.map((l, i) => `        <Line>
           <RecordID>${e.seq}-${i + 1}</RecordID>
           <AccountID>${esc(l.account.split(" ")[0] ?? "")}</AccountID>

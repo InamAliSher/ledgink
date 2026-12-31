@@ -18,9 +18,9 @@ describe("server hardening", () => {
   });
 });
 describe("viewer role", () => {
-  it("owner can assign viewer and writes stay blocked", () => {
+  it("admin can assign viewer and writes stay blocked", () => {
     expect(server).toContain('"/api/auth/role"');
-    expect(server).toContain('["owner","viewer"].includes(role)');
+    expect(server).toContain('["owner","viewer","admin"].includes(role)');
     expect(server).toContain('session.role === "viewer"');
   });
 });

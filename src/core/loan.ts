@@ -53,5 +53,5 @@ export function loanPaymentLines(row: LoanRow, makeId: () => string): JournalLin
     { id: makeId(), account: "2200 Loans", description: `Loan principal month ${row.month}`, amountMinor: row.principalMinor },
     { id: makeId(), account: "5600 Interest expense", description: `Loan interest month ${row.month}`, amountMinor: row.interestMinor },
     { id: makeId(), account: "1010 Bank — Main", description: `Loan payment month ${row.month}`, amountMinor: -row.paymentMinor },
-  ];
+  ].filter((l) => l.amountMinor !== 0n);
 }

@@ -23,7 +23,7 @@ export function useAutosave(opts: {
       try {
         const json = currentJson();
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
-        localStorage.setItem(storageKey, json);
+        try { localStorage.setItem(storageKey, json); } catch { setAnnounce("Browser storage full; saved to IndexedDB only. Export a backup."); }
         try {
           const channel = new BroadcastChannel("ledgink-state");
           channel.postMessage({ company, tabId: tabIdRef.current });

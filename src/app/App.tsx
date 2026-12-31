@@ -122,7 +122,7 @@ export function App() {
           <p className="hidden text-xs text-[var(--sidebar-muted)] sm:block">{t(locale, "tagline")}</p>
           <nav className="mt-5 hidden text-sm md:block" aria-label={locale === "ur-PK" ? "اہم" : "Primary"}>
             {([
-              [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", "Dashboard"], ["journal", t(locale, "journal")]]],
+              [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", locale === "ur-PK" ? "ڈیش بورڈ" : "Dashboard"], ["journal", t(locale, "journal")]]],
               [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
               [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
               [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory (starter)"]]],

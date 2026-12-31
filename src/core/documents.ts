@@ -39,21 +39,39 @@ export function docNet(doc: Document): bigint {
   return doc.lines.reduce((n, l) => n + l.amountMinor, 0n);
 }
 
-export function docTax(doc: Document, pack: CountryPack): bigint {
+function taxDrafts(doc: Document, pack: CountryPack) {
   const fakeLines: JournalLine[] = doc.lines.map((l, i) => ({
     id: `doc-${i}`, account: l.account, description: l.description,
     amountMinor: doc.kind === "invoice" ? -l.amountMinor : l.amountMinor,
     taxCode: l.taxCode,
   }));
-  const { drafts } = computeTaxLines(fakeLines, pack);
-  const tax = drafts.reduce((n, d) => n + d.amountMinor, 0n);
-  return tax < 0n ? -tax : tax;
+  const { drafts, unknownCodes } = computeTaxLines(fakeLines, pack);
+  if (unknownCodes.length) throw new Error(`Unknown tax code: ${unknownCodes.join(", ")}`);
+  return drafts.map((d) => {
+    const code = pack.codes.find((c) => c.code === d.taxCode);
+    if (code?.kind === "withholding") {
+      return { ...d, amountMinor: -d.amountMinor,
+        account: doc.kind === "invoice" ? "2130 Withholding tax receivable" : "2120 Withholding tax payable" };
+    }
+    return d;
+  });
 }
-
+function inclusiveTax(doc: Document, pack: CountryPack): bigint {
+  return taxDrafts(doc, pack)
+    .filter((d) => pack.codes.find((c) => c.code === d.taxCode)?.inclusive)
+    .reduce((n, d) => n + (d.amountMinor < 0n ? -d.amountMinor : d.amountMinor), 0n);
+}
+export function docTax(doc: Document, pack: CountryPack): bigint {
+  const drafts = taxDrafts(doc, pack).filter((d) =>
+    pack.codes.find((c) => c.code === d.taxCode)?.kind !== "reverse_charge");
+  return drafts.reduce((n, d) => n + (d.amountMinor < 0n ? -d.amountMinor : d.amountMinor), 0n);
+}
 export function docTotal(doc: Document, pack: CountryPack): bigint {
-  return docNet(doc) + docTax(doc, pack);
+  const drafts = taxDrafts(doc, pack).filter((d) =>
+    !pack.codes.find((c) => c.code === d.taxCode)?.inclusive);
+  const signed = drafts.reduce((n, d) => n + d.amountMinor, 0n);
+  return docNet(doc) + (doc.kind === "invoice" ? -signed : signed);
 }
-
 export function docBalance(doc: Document, pack: CountryPack): bigint {
   return docTotal(doc, pack) - doc.paidMinor;
 }
@@ -70,40 +88,35 @@ export function docPostingLines(
   doc: Document, pack: CountryPack, newId: () => string,
 ): JournalLine[] {
   const total = docTotal(doc, pack);
-  const tax = docTax(doc, pack);
+  const drafts = taxDrafts(doc, pack);
+  const incl = inclusiveTax(doc, pack);
   const lines: JournalLine[] = [];
   if (doc.kind === "invoice") {
     lines.push({
       id: newId(), account: AR_ACCOUNT,
       description: `${doc.number} ${doc.contact}`, amountMinor: total,
     });
-    for (const l of doc.lines) {
+    doc.lines.forEach((l, i) => {
+      const share = i === 0 ? incl : 0n;
       lines.push({
         id: newId(), account: l.account || "4000 Sales",
-        description: l.description, amountMinor: -l.amountMinor, taxCode: l.taxCode,
+        description: l.description, amountMinor: -(l.amountMinor - share), taxCode: l.taxCode,
       });
-    }
-    if (tax > 0n) {
-      lines.push({
-        id: newId(), account: "2100 Tax payable",
-        description: `${doc.number} tax ${pack.country} ${pack.version}`,
-        amountMinor: -tax, isTaxLine: true,
-      });
-    }
+    });
+    for (const d of drafts) lines.push({ id: newId(), account: d.account,
+      description: `${doc.number} tax ${pack.country} ${pack.version}`,
+      amountMinor: d.amountMinor, isTaxLine: true, taxCode: d.taxCode });
   } else {
-    for (const l of doc.lines) {
+    doc.lines.forEach((l, i) => {
+      const share = i === 0 ? incl : 0n;
       lines.push({
         id: newId(), account: l.account || "5000 Rent",
-        description: l.description, amountMinor: l.amountMinor, taxCode: l.taxCode,
+        description: l.description, amountMinor: l.amountMinor - share, taxCode: l.taxCode,
       });
-    }
-    if (tax > 0n) {
-      lines.push({
-        id: newId(), account: "2100 Tax payable",
-        description: `${doc.number} input tax ${pack.country} ${pack.version}`,
-        amountMinor: tax, isTaxLine: true,
-      });
-    }
+    });
+    for (const d of drafts) lines.push({ id: newId(), account: d.account,
+      description: `${doc.number} input tax ${pack.country} ${pack.version}`,
+      amountMinor: d.amountMinor, isTaxLine: true, taxCode: d.taxCode });
     lines.push({
       id: newId(), account: AP_ACCOUNT,
       description: `${doc.number} ${doc.contact}`, amountMinor: -total,

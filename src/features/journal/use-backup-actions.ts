@@ -16,7 +16,7 @@ export function useBackupActions(opts: {
   setLastExportAt: (v: string) => void;
 }) {
   const { currentJson, entriesLength, role, storageKey, applyRestored, setAnnounce, setLastExportAt } = opts;
-  const exportBackup = () => {
+  const exportBackup = () => { if (!canManage(role)) { setAnnounce("Viewer role cannot export books."); return; }
     const json = currentJson();
     const dryRun = deserializeState(json);
     if (!dryRun || dryRun.entries.length !== entriesLength) {
