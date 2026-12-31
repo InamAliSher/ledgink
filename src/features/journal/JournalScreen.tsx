@@ -20,21 +20,19 @@ import { panelsOrEmpty, usePanels } from "./use-panels";
 import { useSaved } from "./use-saved";
 import { useEditMode } from "./use-edit-mode";
 import { useCrossTab } from "./use-cross-tab";
-import { LOCK_MODULES, MODULE_LABELS, effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
+import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
+import { ModuleLocksMenu } from "./module-locks-menu";
 import { useBackupActions } from "./use-backup-actions";
 import { useDemoSeed } from "./use-demo-seed";
 import { useAutosave } from "./use-autosave";
 import { readWorkflow, workflowKeyFor } from "../../core/workflow-storage";
 import { matchBankLines, type BankLine } from "../../core/bank";
-
 import { closingLines } from "../../core/reports";
 import { type InventoryItem } from "../../core/inventory";
-
 import { type FixedAsset } from "../../core/assets";
 import type { Budget } from "../../core/budgets";
 import { canPost, type Role } from "../../core/roles";
 import type { BankRule } from "../../core/bank-rules";
-
 import { type RecurringInvoice } from "../../core/recurring";
 
 
@@ -703,21 +701,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                 {rtl ? "مدت کھولیں" : "Unlock period"}
               </button>
             )}
-            <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "ماڈیول تالے" : "Module locks"}</p>
-            {LOCK_MODULES.map((module) => (
-              <button key={module} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
-                onClick={() => {
-                  const locked = moduleLocks[module];
-                  setModuleLocks((prev) => ({ ...prev, [module]: locked ? null : journalDate.toString() }));
-                  setAnnounce(locked
-                    ? (rtl ? `${MODULE_LABELS[module].ur} کھل گیا` : `${MODULE_LABELS[module].en} unlocked`)
-                    : (rtl ? `${MODULE_LABELS[module].ur} ${formatDate(journalDate.toString(), locale)} تک بند` : `${MODULE_LABELS[module].en} locked to ${formatDate(journalDate.toString(), locale)}`));
-                }}>
-                {moduleLocks[module]
-                  ? (rtl ? `${MODULE_LABELS[module].ur} کھولیں (${formatDate(moduleLocks[module]!, locale)} تک بند)` : `Unlock ${MODULE_LABELS[module].en} (locked to ${formatDate(moduleLocks[module]!, locale)})`)
-                  : (rtl ? `${MODULE_LABELS[module].ur} جرنل تاریخ تک بند کریں` : `Lock ${MODULE_LABELS[module].en} to journal date`)}
-              </button>
-            ))}
+            <ModuleLocksMenu rtl={rtl} locale={locale} journalDate={journalDate.toString()} moduleLocks={moduleLocks} setModuleLocks={setModuleLocks} setAnnounce={setAnnounce} />
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft disabled:opacity-40"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
               {rtl ? "20 لائن مثال جرنل لوڈ کریں" : "Load 20-line example journal"}

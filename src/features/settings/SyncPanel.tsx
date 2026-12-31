@@ -1,5 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { useState } from "react";
+import {
+  applyCommandDecisions, parseCommandLog, reviewCommands,
+  type CommandReview, type SyncCommand,
+} from "../../core/sync";
+
+const ACCEPTED_KEY = "ledgink.acceptedCommands";
+function loadAccepted(): SyncCommand[] {
+  try { return parseCommandLog(localStorage.getItem(ACCEPTED_KEY) ?? "[]"); }
+  catch { return []; }
+}
 
 export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale = "en-AU" }: {
   locale?: string;
@@ -13,6 +23,10 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
   const [server, setServer] = useState("");
   const [token, setToken] = useState("");
   const ready = passphrase.length >= 8;
+  const [accepted, setAccepted] = useState<SyncCommand[]>(loadAccepted);
+  const [incomingText, setIncomingText] = useState("");
+  const [reviews, setReviews] = useState<CommandReview[]>([]);
+  const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
   const ur = locale === "ur-PK";
   const L = (en: string, urText: string) => ur ? urText : en;
   return (
@@ -49,7 +63,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
       </div>
       <div className="mt-4 border-t border-hairline pt-3">
         <p className="text-sm font-medium">{L("Self-host relay", "خود میزبان ریلے")}</p>
-        <p className="mt-1 text-xs text-ink-muted">{L("Command log: whole encrypted bundle today; per-command merge is not live yet.", "کمانڈ لاگ: آج مکمل خفیہ بنڈل؛ فی کمانڈ مرج ابھی فعال نہیں۔")}</p>
+        <p className="mt-1 text-xs text-ink-muted">{L("Command log: whole encrypted bundle for books; per-command merge review below for command logs.", "کمانڈ لاگ: کھاتوں کے لیے مکمل خفیہ بنڈل؛ کمانڈ لاگز کے لیے نیچے فی کمانڈ مرج جائزہ۔")}</p>
         <p className="mt-1 text-sm text-ink-muted">{L("Ciphertext only. Session token is used once here and never stored.", "صرف خفیہ متن۔ سیشن ٹوکن یہاں ایک بار استعمال ہوتا ہے اور کبھی محفوظ نہیں ہوتا۔")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <label className="text-sm">{L("Server", "سرور")} <input aria-label={L("Relay server", "ریلے سرور")} placeholder="https://books.example" value={server}
@@ -67,6 +81,73 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, locale
       {ready && (!server.trim() || !token.trim()) && (
         <p className="mt-2 text-xs text-ink-muted">{L("Relay needs a server and a session token.", "ریلے کے لیے سرور اور سیشن ٹوکن چاہیے۔")}</p>
       )}
+      <div className="mt-4 border-t border-hairline pt-3">
+        <p className="text-sm font-medium">{L("Per-command merge review", "فی کمانڈ مرج جائزہ")}</p>
+        <p className="mt-1 text-xs text-ink-muted">
+          {L(`Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. ${accepted.length} commands accepted on this device so far.`,
+             `آنے والا کمانڈ لاگ چسپاں کریں (JSON array)۔ ہر کمانڈ الگ جانچی جاتی ہے؛ رقم کے تنازعے مقامی نسخے پر کبھی قبول نہیں ہوتے۔ اس ڈیوائس پر اب تک ${accepted.length} کمانڈز قبول ہوئیں۔`)}
+        </p>
+        <label className="mt-2 block text-xs text-ink-muted">{L("Incoming command log JSON", "آنے والا کمانڈ لاگ JSON")}
+          <textarea aria-label={L("Incoming command log JSON", "آنے والا کمانڈ لاگ JSON")} rows={3} value={incomingText}
+            onChange={(e) => setIncomingText(e.target.value)}
+            placeholder='[{"id":"1","device":"phone","clock":1,"kind":"note","payload":"hello"}]'
+            className="mt-1 w-full max-w-xl rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-xs" />
+        </label>
+        <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm disabled:opacity-50"
+          onClick={() => {
+            try {
+              setReviews(reviewCommands(accepted, parseCommandLog(incomingText)));
+              setDecisions({});
+              setStatus("");
+            } catch (err) { setStatus((err as Error).message); }
+          }}>
+          {L("Review commands", "کمانڈز جانچیں")}
+        </button>
+        {reviews.length > 0 && (
+          <ul aria-label={L("Incoming commands", "آنے والی کمانڈز")} className="mt-2 space-y-1 text-sm">
+            {reviews.map(({ command, status: reviewStatus, canAccept }) => (
+              <li key={command.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
+                <span className="font-mono text-xs">{command.id}</span>
+                <span>{command.kind}</span>
+                <span className="text-ink-muted">{command.device} · {command.clock}</span>
+                <span className={reviewStatus === "money-conflict" ? "text-xs text-proof-bad" : "text-xs text-ink-muted"}>
+                  {reviewStatus === "new" ? L("New", "نئی")
+                    : reviewStatus === "duplicate" ? L("Duplicate, already here", "نقل، پہلے سے موجود")
+                    : reviewStatus === "money-conflict" ? L("Money conflict — never auto-merged, keep local or reject", "رقم کا تنازعہ — کبھی خودکار مرج نہیں، مقامی رکھیں یا مسترد کریں")
+                    : L("Conflict with local version", "مقامی نسخے سے تنازعہ")}
+                </span>
+                <span className="ms-auto flex gap-2">
+                  <button className="text-xs underline disabled:opacity-40" disabled={!canAccept}
+                    title={!canAccept ? L("This command cannot be accepted over the local version", "یہ کمانڈ مقامی نسخے پر قبول نہیں ہو سکتی") : undefined}
+                    onClick={() => setDecisions((prev) => ({ ...prev, [command.id]: "accept" }))}>
+                    {decisions[command.id] === "accept" ? L("Accepted ✓", "قبول ✓") : L("Accept", "قبول کریں")}
+                  </button>
+                  <button className="text-xs underline"
+                    onClick={() => setDecisions((prev) => ({ ...prev, [command.id]: "reject" }))}>
+                    {decisions[command.id] === "reject" ? L("Rejected ✓", "مسترد ✓") : L("Reject", "مسترد کریں")}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {reviews.length > 0 && (
+          <button className="mt-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
+            onClick={() => {
+              const acceptedIds = new Set(Object.entries(decisions)
+                .filter(([, v]) => v === "accept").map(([k]) => k));
+              const { merged, applied, refused } = applyCommandDecisions(accepted, reviews, acceptedIds);
+              setAccepted(merged);
+              try { localStorage.setItem(ACCEPTED_KEY, JSON.stringify(merged)); } catch { /* storage unavailable */ }
+              setReviews([]);
+              setStatus(ur
+                ? `${applied.length} کمانڈز مرج ہوئیں${refused.length ? `، ${refused.length} رقم تنازعے مسترد` : ""}۔`
+                : `${applied.length} commands merged${refused.length ? `, ${refused.length} money conflicts refused` : ""}.`);
+            }}>
+            {L("Apply decisions", "فیصلے لاگو کریں")}
+          </button>
+        )}
+      </div>
       {status && <p role="status" className="mt-2 text-sm">{status}</p>}
     </section>
   );
