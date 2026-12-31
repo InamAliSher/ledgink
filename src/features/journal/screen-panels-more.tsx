@@ -195,7 +195,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }} />
       )}
       {(section === "bills") && (
-      <ReceiptPanel onDraft={(vendor: string, total: string, date: string) => {
+      <ReceiptPanel locale={locale} onDraft={(vendor: string, total: string, date: string) => {
           createDocument("bill", vendor,
             [{ description: "Receipt", amount: total, taxCode: "" }], "", "", date || undefined);
         }} />

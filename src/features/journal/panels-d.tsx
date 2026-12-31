@@ -8,11 +8,12 @@ import { AriaSelect } from "../../ui/AriaSelect";
 import type { BankLine } from "../../core/bank";
 
 import { categorisedCount, suggestAccount, type BankRule } from "../../core/bank-rules";
+import { formatDate } from "../../core/dates";
 
 
 
-export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateDraft }: {
-  rules: BankRule[]; lines: BankLine[]; chart: { code: string; name: string }[];
+export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateDraft, locale = "en-AU" }: {
+  rules: BankRule[]; lines: BankLine[]; chart: { code: string; name: string }[]; locale?: string;
   onAdd: (contains: string, account: string) => void;
   onRemove: (id: string) => void;
   onCreateDraft: (line: BankLine, account: string) => void;
@@ -49,7 +50,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           const suggested = suggestAccount(l, rules);
           return suggested ? (
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-              <span>{l.date} {l.description}</span>
+              <span>{formatDate(l.date, locale)} {l.description}</span>
               <span className="text-proof-ok">→ {suggested}</span>
               <button aria-label={`Create categorised draft ${l.description}`} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
                 Create categorised draft

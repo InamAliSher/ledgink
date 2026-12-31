@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatDate } from "../../core/dates";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -48,7 +49,7 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
           <ul className="mt-3 space-y-1 text-sm">
             {s.rows.map((r) => (
               <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-                <span>{r.doc.date} · {r.doc.number}</span>
+                <span>{formatDate(r.doc.date, locale)} · {r.doc.number}</span>
                 <span>total <span className="money">{money(r.totalMinor)}</span></span>
                 <span className="text-ink-muted">paid <span className="money">{money(r.paidMinor)}</span></span>
                 <span className="ms-auto">balance <span className="money">{money(r.balanceMinor)}</span></span>
