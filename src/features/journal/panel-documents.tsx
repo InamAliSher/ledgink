@@ -50,7 +50,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   return (
     <section aria-label={initialKind === "bill" ? L("Bills", "بل") : initialKind === "quote" ? L("Quotes and orders", "کوٹ اور آرڈر") : L("Invoices", "انوائس")} className="mt-4 flex flex-col rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{initialKind === "bill" ? L("Bills", "بل") : initialKind === "quote" ? L("Quotes and orders", "کوٹ اور آرڈر") : L("Invoices", "انوائس")} <span className="font-normal text-ink-muted">· {ur ? `فائل میں ${documents.length} · نیا نیچے` : `${documents.length} on file · new below`}</span></h2>
-      <div className="order-3 mt-2 flex flex-wrap gap-2">
+      <div className="order-3 mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
         <AriaSelect label={L("Document kind", "دستاویز قسم")} value={kind}
           onChange={(value) => setKind(value as DocKind)}
           options={[

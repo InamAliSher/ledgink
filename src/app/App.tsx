@@ -48,6 +48,7 @@ export function App() {
   const [motion, setMotion] = useState<"system" | "reduced" | "full">(savedPrefs.motion === "reduced" || savedPrefs.motion === "full" ? savedPrefs.motion : "system");
   const [privacy, setPrivacy] = useState(savedPrefs.privacy === true);
   const [folded, setFolded] = useState(savedPrefs.folded === true);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [paletteIndex, setPaletteIndex] = useState(0);
@@ -248,6 +249,11 @@ export function App() {
               </button>
             );
           })}
+          <button aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}
+            className="flex min-h-11 min-w-14 flex-col items-center gap-0.5 text-[11px]">
+            <Search aria-hidden size={19} strokeWidth={1.8} />
+            {locale === "ur-PK" ? "سب" : "All"}
+          </button>
           {!["dashboard", "journal", "invoices", "bank", "settings"].includes(section) && (
             <button aria-current="page" onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               className="flex min-h-11 min-w-14 flex-col items-center gap-0.5 text-[11px] font-semibold text-[var(--sidebar-text)]">
@@ -256,6 +262,17 @@ export function App() {
             </button>
           )}
         </nav>
+        {moreOpen && (
+          <nav aria-label={locale === "ur-PK" ? "تمام حصے" : "All sections"} className="fixed inset-x-3 bottom-20 z-50 grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-paper-raised p-3 shadow-xl md:hidden">
+            {["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","accounts","reports","tax","settings"].map((id) => (
+              <button key={id} aria-current={section === id ? "page" : undefined}
+                onClick={() => { setRoute("journal"); setSection(id); setMoreOpen(false); }}
+                className={`rounded-lg px-2 py-2 text-sm ${section === id ? "bg-accent-soft font-semibold" : ""}`}>
+                {sectionTitle(id, locale)}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
     </I18nProvider>
     </>

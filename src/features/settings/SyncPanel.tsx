@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
   type CommandReview, type SyncCommand,
+  encryptSyncText, decryptSyncText,
 } from "../../core/sync";
 
 function loadAccepted(company: string): SyncCommand[] {
@@ -62,6 +63,33 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
               e.target.value = "";
             }} />
         </label>
+      </div>
+      <div className="mt-4 border-t border-hairline pt-3">
+        <p className="text-sm font-medium">{L("Encryption at rest on this device (optional)", "اس ڈیوائس پر خفیہ ذخیرہ (اختیاری)")}</p>
+        <p className="mt-1 text-xs text-ink-muted">{L("Books are plain text in this browser by default. Lock creates a passphrase-encrypted copy on this device and removes the plain-text state keys; unlock restores them. If you forget the passphrase, the locked copy cannot be recovered — export a backup first.", "کھاتے بطور ڈیفالٹ اس براؤزر میں سادہ متن ہیں۔ لاک اس ڈیوائس پر پاس فریز سے خفیہ نقل بناتا ہے اور سادہ حالت کیز ہٹا دیتا ہے؛ ان لاک انہیں بحال کرتا ہے۔ پاس فریز بھول جائیں تو خفیہ نقل واپس نہیں مل سکتی — پہلے بیک اپ برآمد کریں۔")}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button disabled={!ready} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
+            onClick={() => void (async () => {
+              const state: Record<string, string> = {};
+              for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k === "ledgink.v1" || k.startsWith("ledgink.v1.")) state[k] = localStorage.getItem(k)!; }
+              if (!Object.keys(state).length) { setStatus(L("No plain-text books found to lock.", "لاک کرنے کے لیے سادہ کھاتے نہیں ملے۔")); return; }
+              if (!window.confirm(L("Lock these books? Plain-text state will be removed from this browser. Export a backup first if unsure.", "یہ کھاتے لاک کریں؟ سادہ حالت اس براؤزر سے ہٹ جائے گی۔ شک ہو تو پہلے بیک اپ برآمد کریں۔"))) return;
+              localStorage.setItem("ledgink.atRest", JSON.stringify(await encryptSyncText(JSON.stringify(state), passphrase)));
+              Object.keys(state).forEach((k) => localStorage.removeItem(k));
+              setStatus(L("Books locked on this device. Reload shows a fresh start until you unlock here.", "کھاتے اس ڈیوائس پر لاک ہو گئے۔ یہاں ان لاک کرنے تک ری لوڈ نئی شروعات دکھائے گا۔"));
+            })().catch((err: Error) => setStatus(err.message))}>
+            {L("Lock books on this device", "اس ڈیوائس پر کھاتے لاک کریں")}</button>
+          <button disabled={!ready} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
+            onClick={() => void (async () => {
+              const raw = localStorage.getItem("ledgink.atRest");
+              if (!raw) { setStatus(L("No locked books on this device.", "اس ڈیوائس پر لاک کھاتے نہیں۔")); return; }
+              const state = JSON.parse(await decryptSyncText(JSON.parse(raw), passphrase)) as Record<string, string>;
+              Object.entries(state).forEach(([k, v]) => localStorage.setItem(k, v));
+              localStorage.removeItem("ledgink.atRest");
+              setStatus(L("Books unlocked. Reload to see them.", "کھاتے ان لاک ہو گئے۔ دیکھنے کے لیے ری لوڈ کریں۔"));
+            })().catch(() => setStatus(L("Unlock refused: wrong passphrase.", "ان لاک مسترد: غلط پاس فریز۔")))}>
+            {L("Unlock books", "کھاتے ان لاک کریں")}</button>
+        </div>
       </div>
       <div className="mt-4 border-t border-hairline pt-3">
         <p className="text-sm font-medium">{L("Self-host relay", "خود میزبان ریلے")}</p>

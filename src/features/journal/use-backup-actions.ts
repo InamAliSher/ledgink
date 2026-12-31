@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { backupSummary, backupSummaryText, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
-import { pullRelay, pushRelay, relayRoom } from "../../core/relay";
+import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
@@ -114,7 +114,14 @@ export function useBackupActions(opts: {
     setAnnounce("Encrypted books pushed to relay");
   };
   const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
-    await applyEncryptedEnvelope(await pullRelay(server, token, fetch, relayRoom(company || "books")), passphrase);
+    const room = relayRoom(company || "books");
+    const cursorKey = `ledgink.relayCursor.${room}`;
+    const since = Number(localStorage.getItem(cursorKey) ?? 0) || 0;
+    const { cursor, envelopes } = await pullRelaySince(server, token, since, fetch, room);
+    const latest = envelopes.at(-1);
+    if (!latest) { setAnnounce("Relay is already up to date for this company."); return; }
+    await applyEncryptedEnvelope(latest, passphrase);
+    localStorage.setItem(cursorKey, String(cursor));
   };
   return { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay };
 }

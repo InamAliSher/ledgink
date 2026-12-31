@@ -279,7 +279,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           }
         }
         setStatus("posted");
-        setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}`);
+        void navigator.storage?.persist?.().catch(() => false);
+        setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}. Saving to this device…`);
     }).catch((err: Error) => {
       setStatus("draft");
       setAnnounce(`Posting failed: ${err.message}`);
