@@ -21,3 +21,12 @@ describe("file size guard", () => {
     expect(panels.split("\n").length).toBeLessThan(600);
   });
 });
+import pkg from "../../package.json";
+describe("Workbox decision guard", () => {
+  it("no workbox dependency; hand SW stays small", () => {
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+    expect(Object.keys(deps).filter((d) => d.includes("workbox") || d.includes("vite-plugin-pwa"))).toEqual([]);
+    expect(sw.length).toBeLessThan(3000);
+    expect(sw).toContain("caches.delete");
+  });
+});
