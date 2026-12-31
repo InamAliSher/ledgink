@@ -65,12 +65,12 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-198 unit tests, keyboard contract, seeded screens, light/dark design
+205 unit tests, keyboard contract, seeded screens, light/dark design
 shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash
 chain, hourly snapshot restore is in the journal More menu, and
-encrypted books export/import and relay push and pull are in Settings. Bank reconciliation summary with cash balances, period close checklist, report period/as-at dates, asset salvage value and acquisition date, inventory unit/category and low-stock list, contact email/phone/type and search, and loan lender totals are in the app.
+encrypted books export/import and relay push and pull are in Settings. Bank reconciliation report (statement vs book, cleared/uncleared, difference explained) with cash balances, per-module period locks, per-command merge review, period close checklist, report period/as-at dates, asset salvage value and acquisition date, inventory unit/category and low-stock list, contact email/phone/type and search, and loan lender totals are in the app.
 
 ## Honest limits
 
