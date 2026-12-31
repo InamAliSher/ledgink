@@ -165,7 +165,7 @@ try {
   await expectText("queued state shown honestly", "Queued");
   await wait(900);
   check("posted stamp and entry list", (await proofText()).includes("Posted #1"));
-  check("journal date stored on entry", /20\d\d-\d\d-\d\d/.test(await proofText()));
+  check("journal date stored on entry", /\d{1,2} [A-Z][a-z]{2} 20\d\d/.test(await proofText()));
   await page.locator("nav").getByRole("button", { name: /Reports/ }).click();
   await wait(300);
   check("trial balance shown", (await proofText()).includes("Trial balance"));
@@ -216,7 +216,7 @@ try {
   await page.getByText(/New entry|نیا اندراج/).click();
   await wait(300);
   
-  await expectText("period lock blocks posting", "This journal");
+  await expectText("period lock blocks posting", "پوسٹ نہیں ہو سکتا");
   await page.evaluate(() => { [...document.querySelectorAll("details")].find((d) => d.textContent.includes("Lock period") || d.textContent.includes("Unlock period") || d.textContent.includes("مدت")).open = true; });
   await page.getByText(/Unlock period|مدت کھولیں/).click();
 
