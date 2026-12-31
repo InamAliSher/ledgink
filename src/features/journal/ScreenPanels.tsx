@@ -7,7 +7,7 @@ import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
 import { parseDate } from "@internationalized/date";
-import { matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
+import { dedupeBankLines, matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { parseBankStatement } from "../../core/bank-formats";
 
 import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
@@ -91,7 +91,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         cashBalances={accounts.filter((a) => a.role === "cash").map((a) => ({ account: `${a.code} ${a.name}`, balanceMinor: balancesOf(entries).get(`${a.code} ${a.name}`) ?? 0n }))} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
-          setBankLines((prev) => matchBankLines([...prev, ...lines], entries, "1010 Bank — Main"));
+          setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, "1010 Bank — Main"));
           setAnnounce(errors.length
             ? `Imported ${lines.length} bank lines (${format}). ${errors.join("; ")}`
             : `Imported ${lines.length} bank lines (${format})`);
@@ -122,8 +122,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
               { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
               { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
             ],
-          }).then(({ entry }) => {
-            setEntries((prev) => [...prev, entry]);
+          }).then(({ entry, duplicate }) => {
+            if (!duplicate) setEntries((prev) => [...prev, entry]);
             setBankLines((prev) => prev.map((l) => l.id === line.id
               ? { ...l, matchedEntrySeq: entry.seq } : l));
             setAnnounce(`Coded bank line to ${account}, entry #${entry.seq}`);
@@ -213,8 +213,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             id: uuidv7(), idempotencyKey: `asset-${assetId}`,
             date: journalDate.toString(), lockDate, currency,
             lines: acquisitionLines(name.trim(), cost.amountMinor, "1010 Bank — Main", uuidv7),
-          }).then(({ entry }) => {
-            setEntries((prev) => [...prev, entry]);
+          }).then(({ entry, duplicate }) => {
+            if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAssets((prev) => [...prev, {
               id: assetId, name: name.trim(), costMinor: cost.amountMinor,
               lifeYears: life, monthsDepreciated: 0, salvageMinor: salvage?.ok ? salvage.amountMinor : undefined, acquiredOn: acquiredOn || journalDate.toString(),
@@ -355,8 +355,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
             lines: loanPaymentLines(row, uuidv7),
-          }).then(({ entry }) => {
-            setEntries((prev) => [...prev, entry]);
+          }).then(({ entry, duplicate }) => {
+            if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAnnounce(`Loan payment month ${row.month} posted, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
         }} />

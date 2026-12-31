@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { csvCell } from "./csv";
 import type { JournalLine } from "./journal";
 // Reports from posted entries only. Account role comes from the chart;
 // unknown accounts fall back to the leading code digit convention.
@@ -173,7 +174,7 @@ export function reportCsv(rows: readonly { account: string; amount: bigint }[], 
     return exponent === 0 ? sign + abs
       : `${sign}${abs.slice(0, -exponent)}.${abs.slice(-exponent)}`;
   };
-  return ["Account,Amount", ...rows.map((r) => `"${r.account.replaceAll('"', '""')}",${fmt(r.amount)}`)].join("\n");
+  return ["Account,Amount", ...rows.map((r) => `${csvCell(r.account)},${fmt(r.amount)}`)].join("\n");
 }
 
 /** Closing journal: zero every income and expense balance into

@@ -32,7 +32,6 @@ export function useCrossTab(opts: {
       };
     } catch { channel = null; }
     return () => { window.removeEventListener("storage", onStorage); channel?.close(); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return { tabIdRef, externalFingerprintRef };
 }

@@ -49,6 +49,5 @@ export function useDemoSeed(opts: {
       setDocuments(demoDocuments(journalDate.toString(), journalDate.add({ days: 21 }).toString(), journalDate.add({ days: 14 }).toString(), uuidv7));
       setAnnounce("Demo data loaded");
     })().catch((err: Error) => setAnnounce(err.message));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }
