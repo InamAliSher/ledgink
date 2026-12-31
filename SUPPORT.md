@@ -11,3 +11,7 @@ can take a while.
 - Security problems: report privately, see [SECURITY.md](SECURITY.md).
 - Accounting and tax questions: Ledgink is software, not an adviser.
   Tax packs are starter data, not filing advice.
+- Discussions are not enabled while the project is a technical
+  preview; issues are the support channel. There is no funding
+  file and no sponsorship is sought. Releases and tags will be
+  published when the first release is ready, not before.
