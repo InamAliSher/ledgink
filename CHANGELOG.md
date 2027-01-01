@@ -10,6 +10,11 @@ from its first release.
 ### Added
 
 - Deeper dictionary coverage again for Arabic, Hindi, Indonesian,
+  Malay, Spanish, French, German and Portuguese: 95 empty-state,
+  import, feedback and statement strings added to each language
+  (410+ strings per language), with the coverage guard raised to
+  match. Translations are in review, not native-reviewed.
+- Deeper dictionary coverage again for Arabic, Hindi, Indonesian,
   Malay, Spanish, French, German and Portuguese: 100 inventory,
   payroll, loans, mileage and relay strings added to each language
   (320+ strings per language), with the coverage guard raised to
