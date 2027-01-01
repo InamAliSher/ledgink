@@ -9,6 +9,11 @@ from its first release.
 
 ### Added
 
+- Deeper dictionary coverage again for Arabic, Hindi, Indonesian,
+  Malay, Spanish, French, German and Portuguese: 92 inventory,
+  payroll, assets, budgets and sync strings added to each language
+  (230+ strings per language), with the coverage guard raised to
+  match. Translations are in review, not native-reviewed.
 - Deeper dictionary coverage for Arabic, Hindi, Indonesian, Malay,
   Spanish, French, German and Portuguese: 91 journal, home,
   documents, bank, reports, tax and settings strings added to each
