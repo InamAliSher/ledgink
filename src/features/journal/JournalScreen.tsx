@@ -8,6 +8,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
+import { chartForCountry } from "../../core/country-chart";
 import { uuidv7 } from "../../core/id";
 import { postingProblems, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { computeTaxLines, packFor } from "../../core/tax";
@@ -50,7 +51,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const { companyState, storageKey, saved } = useSaved();
   const [state, dispatch] = useReducer(journalReducer, undefined,
     () => initialJournal(saved?.lines.length ? saved.lines : seed));
-  const [accounts, setAccounts] = useState<Account[]>((saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS).map((a) => a.code === "5400" && a.name === "نقدی اکاؤنٹ" ? { ...a, name: "Cash on hand" } : a));
+  const [accounts, setAccounts] = useState<Account[]>((saved?.accounts.length ? saved.accounts : chartForCountry(saved?.country ?? "PK")).map((a) => a.code === "5400" && a.name === "نقدی اکاؤنٹ" ? { ...a, name: "Cash on hand" } : a));
   const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
   const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
   const revRef = useRef(saved?.rev ?? 0);
