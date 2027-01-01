@@ -4,14 +4,13 @@ import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { AriaSelect } from "../../ui/AriaSelect";
 
-import { roleLabel, type Role } from "../../core/roles";
+import { type Role } from "../../core/roles";
 
 
 
 export function RolesPanel({ role, onChange, locale = "en-AU" }: { role: Role; onChange: (role: Role) => void; locale?: string }) {
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
-  const label = (r: Role) => ur ? (r === "owner" ? "مالک" : r === "bookkeeper" ? "بک کیپر" : "ناظر (صرف پڑھیں)") : roleLabel(r);
+  const label = (r: Role) => r === "owner" ? L("Owner") : r === "bookkeeper" ? L("Bookkeeper") : L("Viewer (read-only)");
   return (
     <section aria-label={L("Local role")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Local role")}</h2>

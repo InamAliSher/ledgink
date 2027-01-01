@@ -48,6 +48,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const EmptyPanel = () => <Skeleton />;
   const { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = panelsOrEmpty(panelsModule, EmptyPanel);
   const rtl = isRtlLocale(locale);
+  const L = makeL(locale);
   const { companyState, storageKey, saved } = useSaved();
   const [state, dispatch] = useReducer(journalReducer, undefined,
     () => initialJournal(saved?.lines.length ? saved.lines : seed));
@@ -465,7 +466,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
       <p aria-live="polite" className="sr-only">{announce}</p>
       {section === "journal" && (<>
-      <JournalToolbar rtl={rtl} readOnly={readOnly} locale={locale} status={status} problems={problems} currentEntry={currentEntry ?? null} entries={entries} accounts={accounts} lines={lines} focus={focus} journalDate={journalDate} lockDate={lockDate} currency={currency} role={role} moduleLocks={moduleLocks} savedAt={savedAt} idbStatus={idbStatus} dispatch={dispatch} focusCell={focusCell} addTaxLines={addTaxLines} setHelp={setHelp} post={post} newEntry={newEntry} reverseEntry={reverseEntry} exportBackup={exportBackup} restoreSnapshot={restoreSnapshot} importBackup={importBackup} setEntries={setEntries} setAnnounce={setAnnounce} record={record} setTemplates={setTemplates} attachFile={attachFile} setLockDate={setLockDate} setModuleLocks={setModuleLocks} setErrors={setErrors} />
+      <JournalToolbar readOnly={readOnly} locale={locale} status={status} problems={problems} currentEntry={currentEntry ?? null} entries={entries} accounts={accounts} lines={lines} focus={focus} journalDate={journalDate} lockDate={lockDate} currency={currency} role={role} moduleLocks={moduleLocks} savedAt={savedAt} idbStatus={idbStatus} dispatch={dispatch} focusCell={focusCell} addTaxLines={addTaxLines} setHelp={setHelp} post={post} newEntry={newEntry} reverseEntry={reverseEntry} exportBackup={exportBackup} restoreSnapshot={restoreSnapshot} importBackup={importBackup} setEntries={setEntries} setAnnounce={setAnnounce} record={record} setTemplates={setTemplates} attachFile={attachFile} setLockDate={setLockDate} setModuleLocks={setModuleLocks} setErrors={setErrors} />
 
       <JournalNotices rtl={rtl} locale={locale} entries={entries} lastExportAt={lastExportAt} storageKb={storageKb} templates={templates} attachments={attachments} readOnly={readOnly} status={status} journalDate={journalDate.toString()} lockDate={lockDate} issues={issues} errors={errors} dispatch={dispatch} setAnnounce={setAnnounce} setTemplates={setTemplates} setAttachments={setAttachments} focusCell={focusCell} jumpToError={jumpToError} />
       <div ref={gridRef} role="grid" aria-label={t(locale, "journalLines")} aria-rowcount={lines.length}
@@ -494,7 +495,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         </>
         <div role="row" className="journal-head grid min-w-[38rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_4.5rem] items-center gap-2 bg-paper-sunken px-3 text-xs font-medium text-ink-muted" style={{ height: "var(--row-height)" }}>
           {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{t(locale, c.toLowerCase() as MessageKey)}</span>)}
-          <span role="columnheader" aria-label={rtl ? "قطار اعمال" : "Row actions"} />
+          <span role="columnheader" aria-label={L("Row actions")} />
         </div>
         {lines.map((line, r) => (
           <div key={line.id} role="row" aria-rowindex={r + 1}
@@ -527,7 +528,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                         onBlur={(e) => { if (gridRef.current?.contains(e.relatedTarget as Node)) return; if (commit()) setMode("nav"); }}
                         className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 3 ? "money" : ""}`} />
                       {c === 0 && suggestions.length > 0 && (
-                        <ul role="listbox" aria-label={makeL(locale)("Account suggestions")}
+                        <ul role="listbox" aria-label={L("Account suggestions")}
                           className="absolute start-0 top-full z-20 mt-1 w-[min(18rem,calc(100vw-3rem))] rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
                           {suggestions.map((a, i) => (
                             <li key={accountLabel(a)} role="option" aria-selected={i === highlight}
@@ -558,12 +559,12 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             <span role="gridcell"><button aria-label={`${t(locale, "deleteRow")} ${r + 1}`} tabIndex={-1}
               className="text-ink-muted hover:text-proof-bad"
               onClick={() => { dispatch({ type: "removeLine", id: line.id }); focusCell(Math.min(r, lines.length - 2), focus.c); }}>
-              {rtl ? "ہٹائیں" : "Remove"}
+              {L("Remove")}
             </button></span>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-ink-muted">{rtl ? <>اظہار جیسے <code className="font-mono">120*1.1</code> بالکل درست پڑھے جاتے ہیں۔ اضافی درستگی نشان زد ہوتی ہے، کبھی گول نہیں۔ Enter کبھی خاموشی سے پہلی کھاتہ تجویز نہیں چنتا۔</> : <>Expressions like <code className="font-mono">120*1.1</code> parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.</>}</p>
+      <p className="mt-2 text-xs text-ink-muted"><>{L("Expressions like")} <code className="font-mono">120*1.1</code> {L("parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.")}</></p>
 
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}
         statusLabel={t(locale, status === "draft" ? "draftLocal" : status === "queued" ? "queued" : "postedLocal")} />

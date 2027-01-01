@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate, todayIso } from "../../core/dates";
@@ -15,9 +15,8 @@ import {
 } from "../../core/workflow";
 
 export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: CurrencyCode; locale?: string }) {
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
-  const stateLabel = (s: string) => !ur ? s : ({ pending: "منتظر", approved: "منظور", rejected: "مسترد" } as Record<string, string>)[s] ?? s;
+  const stateLabel = (s: string) => ({ pending: L("pending"), approved: L("approved"), rejected: L("rejected") } as Record<string, string>)[s] ?? s;
   const [approvals, setApprovals] = useState<ApprovalItem[]>(() => {
     try { return JSON.parse(localStorage.getItem(companyKey("ledgink.approvals")) ?? "[]")
       .map((a: ApprovalItem & { amountMinor: string }) => ({ ...a, amountMinor: BigInt(a.amountMinor) })); }
@@ -77,11 +76,11 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
       <ul className="mt-2 text-sm">
         {approvals.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-2 py-1">
-            <span>{a.label} · {stateLabel(a.state)}{a.decidedBy ? (ur ? ` از ${a.decidedBy}` : ` by ${a.decidedBy}`) : ""}</span>
+            <span>{a.label} · {stateLabel(a.state)}{a.decidedBy ? fill(L(" by {name}"), { name: a.decidedBy }) : ""}</span>
             {a.state === "pending" && (<>
-              <button aria-label={ur ? `منظور کریں ${a.label}` : `Approve ${a.label}`} className="underline" onClick={() =>
+              <button aria-label={fill(L("Approve {label}"), { label: a.label })} className="underline" onClick={() =>
                 save(decideApproval(approvals, a.id, "approved", "Owner", todayIso()))}>{L("Approve")}</button>
-              <button aria-label={ur ? `مسترد کریں ${a.label}` : `Reject ${a.label}`} className="underline" onClick={() =>
+              <button aria-label={fill(L("Reject {label}"), { label: a.label })} className="underline" onClick={() =>
                 save(decideApproval(approvals, a.id, "rejected", "Owner", todayIso()))}>{L("Reject")}</button>
             </>)}
           </li>
@@ -89,7 +88,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
         {inboxQueue(inbox).map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-2 py-1">
             <span>{L("Inbox:")} {i.name} · {formatDate(i.receivedAt, locale)}</span>
-            <button aria-label={ur ? `درج شدہ نشان لگائیں ${i.name}` : `Mark entered ${i.name}`} className="underline" onClick={() =>
+            <button aria-label={fill(L("Mark entered {name}"), { name: i.name })} className="underline" onClick={() =>
               saveInbox(inbox.map((x) => x.id === i.id ? { ...x, done: true } : x))}>{L("Mark entered")}</button>
           </li>
         ))}

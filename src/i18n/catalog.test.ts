@@ -121,7 +121,8 @@ describe("urdu catalog completeness", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (entry.name.endsWith(".tsx")) {
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
           const source = readFileSync(path, "utf8");
           for (const match of source.matchAll(/\bL\("((?:[^"\\]|\\.)*)"\)/g)) {
             const key = JSON.parse(`"${match[1]}"`) as string;
@@ -155,7 +156,8 @@ describe("dictionary coverage", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (entry.name.endsWith(".tsx")) {
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
           const source = readFileSync(path, "utf8");
           for (const match of source.matchAll(/\bL\("((?:[^"\\]|\\.)*)"\)/g)) {
             literals.add(JSON.parse(`"${match[1]}"`) as string);
@@ -172,6 +174,8 @@ describe("dictionary coverage", () => {
     // and command palette labels/hints.
     for (const value of Object.values(catalog["en-AU"])) literals.add(value);
     for (const heading of Object.keys(panelHeadings)) literals.add(heading);
+    // BYO-AI proposal reasons resolve dynamically through L().
+    for (const reason of ["word rent", "payroll word", "default, review required"]) literals.add(reason);
     const palette = readFileSync("src/core/palette.ts", "utf8");
     for (const match of palette.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
       literals.add(JSON.parse(`"${match[1]}"`) as string);
@@ -198,12 +202,28 @@ describe("dictionary coverage", () => {
   });
 });
 
-describe("app shell localisation", () => {
-  it("App.tsx has no Urdu-or-English string ternary", () => {
-    const app = readFileSync("src/app/App.tsx", "utf8");
-    // Genuine locale logic (toggle target, font loading) is allowed;
-    // choosing display text by Urdu-or-English is not.
-    expect(app).not.toMatch(/locale === "ur-PK" \? "/);
-    expect(app).not.toMatch(/\bur \? "/);
+describe("no Urdu-or-English string ternaries", () => {
+  it("no source file chooses display text by ur/rtl/locale ternary", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && path !== "src/i18n/catalog.ts"
+          // money.ts picks an Intl locale tag, not display text.
+          && path !== "src/core/money.ts") {
+          const source = readFileSync(path, "utf8");
+          // Genuine locale logic is allowed (toggle target, font
+          // loading, column direction rtl ? -1 : 1); choosing display
+          // text by Urdu-or-English is not.
+          if (/\b(?:ur|rtl) \?\s*["`]|!ur \?|locale === "ur-PK" \?\s*["`]/.test(source)) {
+            offenders.push(path);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
   });
 });

@@ -1,26 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 import { formatDate } from "../../core/dates";
 import { LOCK_MODULES, MODULE_LABELS, type ModuleLocks } from "../../core/module-locks";
+import { fill, makeL } from "../../i18n/catalog";
 
-export function ModuleLocksMenu({ rtl, locale, journalDate, moduleLocks, setModuleLocks, setAnnounce, canManageLocks = true }: {
-  rtl: boolean; locale: string; journalDate: string; moduleLocks: ModuleLocks;
+export function ModuleLocksMenu({ locale, journalDate, moduleLocks, setModuleLocks, setAnnounce, canManageLocks = true }: {
+  locale: string; journalDate: string; moduleLocks: ModuleLocks;
   setModuleLocks: (updater: (prev: ModuleLocks) => ModuleLocks) => void;
   setAnnounce: (message: string) => void; canManageLocks?: boolean;
 }) {
+  const L = makeL(locale);
+  const moduleName = (module: keyof typeof MODULE_LABELS) => L(MODULE_LABELS[module].en);
   return (<>
-    <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{rtl ? "ماڈیول تالے" : "Module locks"}</p>
+    <p className="px-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">{L("Module locks")}</p>
     {LOCK_MODULES.map((module) => (
       <button key={module} disabled={!canManageLocks} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
         onClick={() => {
           const locked = moduleLocks[module];
           setModuleLocks((prev) => ({ ...prev, [module]: locked ? null : journalDate }));
           setAnnounce(locked
-            ? (rtl ? `${MODULE_LABELS[module].ur} کھل گیا` : `${MODULE_LABELS[module].en} unlocked`)
-            : (rtl ? `${MODULE_LABELS[module].ur} ${formatDate(journalDate, locale)} تک بند` : `${MODULE_LABELS[module].en} locked to ${formatDate(journalDate, locale)}`));
+            ? fill(L("{module} unlocked"), { module: moduleName(module) })
+            : fill(L("{module} locked to {date}"), { module: moduleName(module), date: formatDate(journalDate, locale) }));
         }}>
         {moduleLocks[module]
-          ? (rtl ? `${MODULE_LABELS[module].ur} کھولیں (${formatDate(moduleLocks[module]!, locale)} تک بند)` : `Unlock ${MODULE_LABELS[module].en} (locked to ${formatDate(moduleLocks[module]!, locale)})`)
-          : (rtl ? `${MODULE_LABELS[module].ur} جرنل تاریخ تک بند کریں` : `Lock ${MODULE_LABELS[module].en} to journal date`)}
+          ? fill(L("Unlock {module} (locked to {date})"), { module: moduleName(module), date: formatDate(moduleLocks[module]!, locale) })
+          : fill(L("Lock {module} to journal date"), { module: moduleName(module) })}
       </button>
     ))}
   </>);

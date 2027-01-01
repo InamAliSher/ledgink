@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
@@ -21,13 +21,13 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
 }) {
   const [open, setOpen] = useState(false);
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
-  const agedLabel = (label: string) => !ur ? label : ({
-    "Current": "موجودہ", "1-30 days": "1-30 دن",
-    "31-60 days": "31-60 دن", "Over 60 days": "60 دن سے زیادہ",
-    "Net profit": "خالص نفع", "Retained earnings": "محفوظ آمدنی",
-  } as Record<string, string>)[label] ?? label.replace(/ tax$/, " ٹیکس");
+  const agedLabel = (label: string) => ({
+    "Current": L("Current"), "1-30 days": L("1-30 days"),
+    "31-60 days": L("31-60 days"), "Over 60 days": L("Over 60 days"),
+    "Net profit": L("Net profit"), "Retained earnings": L("Retained earnings"),
+  } as Record<string, string>)[label]
+    ?? (label.endsWith(" tax") ? fill(L("{name} tax"), { name: label.slice(0, -4) }) : label);
   const today = todayIso();
   const pl = profitLoss(entries, chart);
   const bs = balanceSheet(entries, chart);
@@ -67,7 +67,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
             <p className="text-xs uppercase tracking-wide text-ink-muted">{L("Ledgink report pack")}</p>
             <button className="no-print rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setOpen(false)}>{L("Close pack")}</button>
           </div>
-          <h3 className="mt-1 text-2xl font-semibold">{ur ? `${formatDate(today, locale)} کی رپورٹس` : `Reports at ${formatDate(today, locale)}`}</h3>
+          <h3 className="mt-1 text-2xl font-semibold">{fill(L("Reports at {date}"), { date: formatDate(today, locale) })}</h3>
           {section(L("Trial balance"), balances)}
           {section(L("Profit and loss"), [
             ...pl.income.map((l): [string, bigint] => [l.account, l.amount]),

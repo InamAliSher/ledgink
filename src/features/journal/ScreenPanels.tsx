@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
@@ -31,7 +31,6 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
     return postEntryCore(...args);
   };
   const viewer = !canPost(role);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   return (<>
       {viewer && (
@@ -53,7 +52,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         entriesLength={entries.length} locale={locale} setAnnounce={setAnnounce} />
       )}
       {(section === "settings") && (
-      <RolesPanel role={role} locale={locale} onChange={(r: Role) => { setRole(r); setAnnounce(ur ? `کردار: ${r}` : `Role: ${r}`); }} />
+      <RolesPanel role={role} locale={locale} onChange={(r: Role) => { setRole(r); setAnnounce(fill(L("Role: {role}"), { role: r })); }} />
       )}
       <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? L("Read-only panels") : undefined}>
       {(section === "reports") && (

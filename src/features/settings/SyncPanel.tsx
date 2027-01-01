@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -32,7 +32,6 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
   const [incomingText, setIncomingText] = useState("");
   const [reviews, setReviews] = useState<CommandReview[]>([]);
   const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   return (
     <section aria-label={L("Encrypted sync file")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
@@ -191,9 +190,9 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
               setAccepted(kept);
               try { localStorage.setItem(`ledgink.acceptedCommands.${company}`, JSON.stringify(kept)); } catch { /* storage unavailable */ }
               setReviews([]);
-              setStatus(ur
-                ? `${applied.length} کمانڈز مرج ہوئیں، ${result.posted} اندراجات پوسٹ ہوئے${refused.length ? `، ${refused.length} رقم تنازعے مسترد` : ""}۔`
-                : `${applied.length} commands merged, ${result.posted} entries posted to books${refused.length ? `, ${refused.length} money conflicts refused` : ""}.`);
+              setStatus(refused.length
+                ? fill(L("{merged} commands merged, {posted} entries posted to books, {refused} money conflicts refused."), { merged: applied.length, posted: result.posted, refused: refused.length })
+                : fill(L("{merged} commands merged, {posted} entries posted to books."), { merged: applied.length, posted: result.posted }));
             }}>
             {L("Apply decisions")}
           </button>

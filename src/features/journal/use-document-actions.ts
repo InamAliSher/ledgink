@@ -10,7 +10,7 @@ import { fxPaymentLines } from "../../core/fx";
 import { canPost, type Role } from "../../core/roles";
 import { uuidv7 } from "../../core/id";
 import type { CountryPack } from "../../core/tax";
-import type { Locale } from "../../i18n/catalog";
+import { fill, makeL, type Locale } from "../../i18n/catalog";
 import { roleAccountLabel, type Account } from "../../core/accounts";
 
 export function useDocumentActions(opts: {
@@ -24,17 +24,18 @@ export function useDocumentActions(opts: {
   setItems: Dispatch<SetStateAction<InventoryItem[]>>;
   setAnnounce: (text: string) => void; record: (text: string) => void;
 }) {
-  const { role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record } = opts;
+  const { role, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record } = opts;
+  const L = makeL(locale);
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined; itemId?: string | undefined; qtyMilli?: number | undefined; amountMinor?: bigint | undefined }[],
     docCurrency: string, rate: string, docDate?: string) => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to create documents."); return; }
-    if (!contact.trim()) { setAnnounce("Contact is required"); return; }
+    if (!canPost(role)) { setAnnounce(L("Viewer role is read-only. Switch role to create documents.")); return; }
+    if (!contact.trim()) { setAnnounce(L("Contact is required")); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
       .map((l) => ({ ...l, parsed: parseMoney(l.amount, (docCurrency.trim().toUpperCase() || currency) as CurrencyCode) }));
     if (!parsedLines.length || parsedLines.some((l) => l.amountMinor === undefined && (!l.parsed.ok || l.parsed.amountMinor <= 0n))) {
-      setAnnounce("Enter a positive net amount on every line");
+      setAnnounce(L("Enter a positive net amount on every line"));
       return;
     }
     let start = journalDate;
@@ -55,10 +56,10 @@ export function useDocumentActions(opts: {
     };
     setDocuments((prev) => [...prev, doc]);
     setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
-    setAnnounce(rtl ? `${doc.number} مسودہ بن گیا` : `${doc.number} created as draft`);
+    setAnnounce(fill(L("{number} created as draft"), { number: doc.number }));
   };
   const postDocument = (doc: Document) => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
+    if (!canPost(role)) { setAnnounce(L("Viewer role is read-only. Switch role to post.")); return; }
     const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
     let lines = docPostingLines(doc, pack, uuidv7, accounts);
@@ -80,15 +81,15 @@ export function useDocumentActions(opts: {
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
-      setAnnounce(rtl ? `${doc.number} اندراج #${entry.seq} کے طور پر پوسٹ ہوا` : `${doc.number} posted as entry #${entry.seq}`); record(`${doc.number} posted as entry #${entry.seq}`);
+      setAnnounce(fill(L("{number} posted as entry #{seq}"), { number: doc.number, seq: entry.seq })); record(`${doc.number} posted as entry #${entry.seq}`);
     }).catch((err: Error) => setAnnounce(err.message));
   };
   const payDocument = (doc: Document, amountText: string, payRate = "") => {
-    if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to pay."); return; }
+    if (!canPost(role)) { setAnnounce(L("Viewer role is read-only. Switch role to pay.")); return; }
     const refusal = moduleLockRefusal("documents", journalDate.toString(), lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
     if (doc.currency && doc.currency !== currency && !payRate.trim()) {
-      setAnnounce(rtl ? `${doc.number} غیر ملکی کرنسی میں ہے۔ ادائیگی کی شرح درج کریں، ورنہ رقم غلط کھاتے میں جائے گی۔` : `${doc.number} is in ${doc.currency}. Enter the payment exchange rate first, otherwise the receipt would post at the wrong amount.`);
+      setAnnounce(fill(L("{number} is in {currency}. Enter the payment exchange rate first, otherwise the receipt would post at the wrong amount."), { number: doc.number, currency: doc.currency }));
       return;
     }
     const balance = docBalance(doc, pack);
@@ -96,7 +97,7 @@ export function useDocumentActions(opts: {
     if (amountText.trim()) {
       const parsed = parseMoney(amountText, currency);
       if (!parsed.ok || parsed.amountMinor <= 0n || parsed.amountMinor > balance) {
-        setAnnounce("Payment must be positive and no more than the balance");
+        setAnnounce(L("Payment must be positive and no more than the balance"));
         return;
       }
       amount = parsed.amountMinor;
@@ -113,7 +114,7 @@ export function useDocumentActions(opts: {
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, paidMinor: d.paidMinor + amount,
             status: d.paidMinor + amount >= docBalance(d, pack) + d.paidMinor ? "paid" as const : "part-paid" as const } : d));
-      setAnnounce(amount === balance ? (rtl ? `${doc.number} مکمل ادا، اندراج #${entry.seq}` : `${doc.number} paid in full, entry #${entry.seq}`) : (rtl ? `${doc.number} جزوی ادائیگی درج، اندراج #${entry.seq}` : `${doc.number} part payment recorded, entry #${entry.seq}`));
+      setAnnounce(amount === balance ? fill(L("{number} paid in full, entry #{seq}"), { number: doc.number, seq: entry.seq }) : fill(L("{number} part payment recorded, entry #{seq}"), { number: doc.number, seq: entry.seq }));
     }).catch((err: Error) => setAnnounce(err.message));
   };
   return { createDocument, postDocument, payDocument };

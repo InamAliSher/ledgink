@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
@@ -20,7 +20,7 @@ import { formatDate } from "../../core/dates";
 function ReportRows({ lines, currency, locale }: {
   lines: ReportLine[]; currency: CurrencyCode; locale: string;
 }) {
-  const ur = locale === "ur-PK";
+  const L = makeL(locale);
   return (
     <ul className="mt-1 space-y-1 text-sm">
       {lines.map((l) => (
@@ -29,7 +29,7 @@ function ReportRows({ lines, currency, locale }: {
           <span className="money ms-auto">{formatMoney(l.amount, currency, locale)}</span>
         </li>
       ))}
-      {lines.length === 0 && <li className="text-ink-muted">{ur ? "کوئی نہیں" : "None"}</li>}
+      {lines.length === 0 && <li className="text-ink-muted">{L("None")}</li>}
     </ul>
   );
 }
@@ -48,30 +48,38 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   const pl = profitLoss(entries, chart, from, to);
   const bs = balanceSheet(entries, chart, to);
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
-  const checkLabel = (label: string) => !ur ? label : ({
-    "Trial balance ties out": "ٹرائل بیلنس ملتا ہے",
-    "Draft documents reviewed": "مسودہ دستاویزات دیکھیں",
-    "Bank lines matched": "بینک لائنز مل گئیں",
-    "Overdue documents followed up": "زائد المیعاد دستاویزات کی پیروی",
-    "Tax payable reviewed": "قابلِ ادائیگی ٹیکس دیکھا",
-    "Control accounts tie to subledgers": "کنٹرول کھاتے ذیلی کھاتوں سے ملتے ہیں",
+  const checkLabel = (label: string) => ({
+    "Trial balance ties out": L("Trial balance ties out"),
+    "Draft documents reviewed": L("Draft documents reviewed"),
+    "Bank lines matched": L("Bank lines matched"),
+    "Overdue documents followed up": L("Overdue documents followed up"),
+    "Tax payable reviewed": L("Tax payable reviewed"),
+    "Control accounts tie to subledgers": L("Control accounts tie to subledgers"),
   } as Record<string, string>)[label] ?? label;
-  const checkDetail = (detail: string) => !ur ? detail : detail
-    .replace(/^Debits equal credits$/, "ڈیبٹ اور کریڈٹ برابر ہیں")
-    .replace(/^Out of balance$/, "بیلنس سے باہر")
-    .replace(/^(\d+) drafts remain$/, "$1 مسودے باقی ہیں")
-    .replace(/^No drafts$/, "کوئی مسودہ نہیں")
-    .replace(/^(\d+) unmatched$/, "$1 غیر ملے")
-    .replace(/^All matched or none imported$/, "سب مل گئے یا کوئی درآمد نہیں")
-    .replace(/^(\d+) overdue$/, "$1 زائد المیعاد")
-    .replace(/^None overdue$/, "کوئی زائد المیعاد نہیں")
-    .replace(/^Tax payable balance remains$/, "قابلِ ادائیگی ٹیکس بیلنس باقی ہے")
-    .replace(/^No tax payable balance$/, "کوئی قابلِ ادائیگی ٹیکس بیلنس نہیں");
-  const agedLabel = (label: string) => !ur ? label : ({
-    "Current": "موجودہ", "1-30 days overdue": "1-30 دن زائد المیعاد",
-    "31-60 days overdue": "31-60 دن زائد المیعاد", "Over 60 days": "60 دن سے زیادہ",
+  const checkDetail = (detail: string) => {
+    const counted: [RegExp, string][] = [
+      [/^(\d+) drafts remain$/, L("{count} drafts remain")],
+      [/^(\d+) unmatched$/, L("{count} unmatched")],
+      [/^(\d+) overdue$/, L("{count} overdue")],
+    ];
+    for (const [pattern, template] of counted) {
+      const match = detail.match(pattern);
+      if (match) return fill(template, { count: match[1]! });
+    }
+    return ({
+      "Debits equal credits": L("Debits equal credits"),
+      "Out of balance": L("Out of balance"),
+      "No drafts": L("No drafts"),
+      "All matched or none imported": L("All matched or none imported"),
+      "None overdue": L("None overdue"),
+      "Tax payable balance remains": L("Tax payable balance remains"),
+      "No tax payable balance": L("No tax payable balance"),
+    } as Record<string, string>)[detail] ?? detail;
+  };
+  const agedLabel = (label: string) => ({
+    "Current": L("Current"), "1-30 days overdue": L("1-30 days overdue"),
+    "31-60 days overdue": L("31-60 days overdue"), "Over 60 days": L("Over 60 days"),
   } as Record<string, string>)[label] ?? label;
   return (
     <section aria-label={L("Reports")} className="mt-4">
@@ -79,7 +87,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         <label>{L("From")} <input type="date" aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <label>{L("To / as at")} <input type="date" aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
-        <span className="text-ink-muted">{ur ? `نفع و نقصان مدت استعمال کرتا ہے۔ بیلنس شیٹ آخری تاریخ تک ہے۔ مدت میں ${inPeriod.length} پوسٹ شدہ اندراجات۔` : `Profit and loss uses the period. Balance sheet is as at the end date. ${inPeriod.length} posted entries in period.`}</span>
+        <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {count} posted entries in period."), { count: inPeriod.length })}</span>
       </div>
       {invalidRange && <p className="mb-4 text-sm text-warning">{L("From date is after To date, so profit and loss matches no entries.")}</p>}
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -94,7 +102,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           ))}
         </ul>
         <p className="mt-2 text-sm text-ink-muted">
-          {lockDate ? (ur ? `مدت ${formatDate(lockDate, locale)} تک بند ہے۔` : `Period locked to ${formatDate(lockDate, locale)}.`)
+          {lockDate ? fill(L("Period locked to {date}."), { date: formatDate(lockDate, locale) })
             : closeReady(closeChecklist(entries, documents, bankLines, pack, today, items, chart))
               ? L("Ready to lock the period.")
               : L("Clear the open items, then lock the period.")}
@@ -103,8 +111,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         {!lockDate && (
           <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today, items, chart))}
             className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-            onClick={() => { if (window.confirm(ur ? `مدت ${formatDate(today, locale)} تک بند کریں؟ اس تاریخ یا اس سے پہلے کی پوسٹنگز مسترد ہوں گی۔` : `Lock period to ${formatDate(today, locale)}? Postings on or before that date will be refused.`)) onLockPeriod(); }}>
-            {ur ? `مدت ${formatDate(today, locale)} تک بند کریں` : `Lock period to ${formatDate(today, locale)}`}
+            onClick={() => { if (window.confirm(fill(L("Lock period to {date}? Postings on or before that date will be refused."), { date: formatDate(today, locale) }))) onLockPeriod(); }}>
+            {fill(L("Lock period to {date}"), { date: formatDate(today, locale) })}
           </button>
         )}
       </div>
@@ -136,7 +144,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Aged receivables")}</h2>
-        <p className="mt-1 text-sm text-ink-muted">{ur ? `صرف پوسٹ شدہ دستاویزات، ${formatDate(to || today, locale)} تک پرانی۔ مسودے پوسٹ ہونے تک کام کی قطار میں رہتے ہیں۔` : `Posted documents only, aged as at ${formatDate(to || today, locale)}. Drafts sit in the work queue until posted.`}</p>
+        <p className="mt-1 text-sm text-ink-muted">{fill(L("Posted documents only, aged as at {date}. Drafts sit in the work queue until posted."), { date: formatDate(to || today, locale) })}</p>
         {(() => { const a = agedReceivables(documents, pack, to || today); return (
           <ul className="mt-2 space-y-1 text-sm">
             {[["Current", a.current], ["1-30 days overdue", a.d30],
@@ -174,7 +182,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           const a = document.createElement("a");
           a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();
           URL.revokeObjectURL(url);
-        }}>{ur ? `ٹرائل بیلنس CSV ڈاؤن لوڈ کریں${to ? ` بتاریخ ${formatDate(to, locale)}` : ""}` : `Download trial balance CSV${to ? ` as at ${formatDate(to, locale)}` : ""}`}</button>
+        }}>{to ? fill(L("Download trial balance CSV as at {date}"), { date: formatDate(to, locale) }) : L("Download trial balance CSV")}</button>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
@@ -188,7 +196,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           ))}
         </div>
         {ledgerAccount && (
-          <TrapDialog label={ur ? `کھاتہ تفصیل ${ledgerAccount}` : `Account drill ${ledgerAccount}`} onClose={() => setLedgerAccount("")}
+          <TrapDialog label={fill(L("Account drill {account}"), { account: ledgerAccount })} onClose={() => setLedgerAccount("")}
             className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
             <div className="flex items-center gap-3">
               <h3 className="font-semibold">{ledgerAccount}</h3>

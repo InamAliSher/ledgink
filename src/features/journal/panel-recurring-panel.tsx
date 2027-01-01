@@ -49,7 +49,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
             <span>{r.contact} · {r.description}</span>
             <span className="money">{money(r.amountMinor)}</span>
             <span className="text-ink-muted">{fill(L("every {days} days · next {date}"), { days: r.intervalDays, date: formatDate(r.nextDate, locale) })}</span>
-            <button aria-label={`Remove recurring ${r.contact} ${r.description}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
+            <button aria-label={fill(L("Remove recurring {contact} {description}"), { contact: r.contact, description: r.description })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
       </ul>

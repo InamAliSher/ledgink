@@ -5,7 +5,7 @@ import { backdateWarning, type Attachment, type EntryStatus, type PostedEntry } 
 import type { JournalCommand, JournalLine } from "../../core/journal";
 import { uuidv7 } from "../../core/id";
 import { blank, type Col } from "./fixtures";
-import type { Locale } from "../../i18n/catalog";
+import { fill, makeL, type Locale } from "../../i18n/catalog";
 
 export interface JournalTemplate { id: string; name: string; lines: JournalLine[] }
 
@@ -21,18 +21,19 @@ export function JournalNotices(props: {
   focusCell: (r: number, c: Col, allowNewRow?: boolean) => void;
   jumpToError: () => void;
 }) {
-  const { rtl, locale, entries, lastExportAt, storageKb, templates, attachments, readOnly, status, journalDate, lockDate, issues, errors, dispatch, setAnnounce, setTemplates, setAttachments, focusCell, jumpToError } = props;
+  const { locale, entries, lastExportAt, storageKb, templates, attachments, readOnly, status, journalDate, lockDate, issues, errors, dispatch, setAnnounce, setTemplates, setAttachments, focusCell, jumpToError } = props;
+  const L = makeL(locale);
   return (<>
 {entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
   <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
-    {rtl ? (lastExportAt ? "آخری بیک اپ برآمد ایک ہفتے سے زیادہ پہلے تھی۔" : "ابھی کوئی بیک اپ برآمد نہیں ہوا۔") : lastExportAt ? "Last backup export was over a week ago." : "No backup exported yet."}{" "}
-    {rtl ? `کھاتے صرف اس براؤزر میں ہیں (${storageKb} KB)۔ مزید سے بیک اپ برآمد کریں۔` : `Books live only in this browser (${storageKb} KB). Export a backup from More.`}
+    {lastExportAt ? L("Last backup export was over a week ago.") : L("No backup exported yet.")}{" "}
+    {fill(L("Books live only in this browser ({kb} KB). Export a backup from More."), { kb: storageKb })}
   </p>
 )}
 
 {templates.length > 0 && (
-  <div aria-label={rtl ? "دہرائے جانے والے ٹیمپلیٹ" : "Recurring templates"} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-    <span className="text-xs text-ink-muted">{rtl ? "ٹیمپلیٹ" : "Templates"}</span>
+  <div aria-label={L("Recurring templates")} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+    <span className="text-xs text-ink-muted">{L("Templates")}</span>
     {templates.map((t) => (
       <span key={t.id} className="flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5">
         <button className="underline" disabled={readOnly} onClick={() => {
@@ -40,22 +41,22 @@ export function JournalNotices(props: {
           setAnnounce(`Template loaded: ${t.name}`);
           focusCell(0, 0);
         }}>{t.name}</button>
-        <button aria-label={`Delete template ${t.name}`} className="text-ink-muted hover:text-proof-bad"
-          onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
+        <button aria-label={fill(L("Delete template {name}"), { name: t.name })} className="text-ink-muted hover:text-proof-bad"
+          onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>{L("Remove")}</button>
       </span>
     ))}
   </div>
 )}
 
 {attachments.length > 0 && (
-  <ul aria-label={rtl ? "منسلکات" : "Attachments"} className="mt-3 flex flex-wrap gap-2 text-sm">
+  <ul aria-label={L("Attachments")} className="mt-3 flex flex-wrap gap-2 text-sm">
     {attachments.map((a) => (
       <li key={a.id} className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1">
         <a href={a.dataUrl} download={a.name} className="underline">{a.name}</a>
         <span className="text-xs text-ink-muted">{Math.max(1, Math.round(a.size / 1024))} KB</span>
         {!readOnly && (
-          <button aria-label={rtl ? `ہٹائیں ${a.name}` : `Remove ${a.name}`} className="text-ink-muted hover:text-proof-bad"
-            onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>{rtl ? "ہٹائیں" : "Remove"}</button>
+          <button aria-label={fill(L("Remove {name}"), { name: a.name })} className="text-ink-muted hover:text-proof-bad"
+            onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>{L("Remove")}</button>
         )}
       </li>
     ))}
@@ -69,7 +70,7 @@ export function JournalNotices(props: {
 )}
 {status === "draft" && lockDate && journalDate <= lockDate && (
   <p className="mt-3 rounded-md border border-proof-bad px-3 py-1 text-sm text-proof-bad">
-    {rtl ? `مدت ${formatDate(lockDate, locale)} تک بند ہے۔ یہ جرنل ${formatDate(journalDate, locale)} پر پوسٹ نہیں ہو سکتا۔` : `Period locked to ${formatDate(lockDate, locale)}. This journal cannot post on ${formatDate(journalDate, locale)}.`}
+    {fill(L("Period locked to {lockDate}. This journal cannot post on {journalDate}."), { lockDate: formatDate(lockDate, locale), journalDate: formatDate(journalDate, locale) })}
   </p>
 )}
 
@@ -78,7 +79,7 @@ export function JournalNotices(props: {
     {[...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4).map((msg, i) => (
       <p key={i} className="text-proof-bad">{msg}</p>
     ))}
-    <button className="mt-1 text-xs underline" onClick={jumpToError}>Jump to error (F8)</button>
+    <button className="mt-1 text-xs underline" onClick={jumpToError}>{L("Jump to error (F8)")}</button>
   </div>
 )}
 

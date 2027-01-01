@@ -3,6 +3,8 @@
 // effective lock for a module is the later of the global lock date
 // and that module's own lock date; posting on or before it is refused
 // with a message naming the module.
+import { fill, makeL } from "../i18n/catalog";
+
 export const LOCK_MODULES = ["journal", "documents", "bank", "payroll", "inventory"] as const;
 export type LockModule = typeof LOCK_MODULES[number];
 export type ModuleLocks = Partial<Record<LockModule, string | null>>;
@@ -30,10 +32,9 @@ export function moduleLockRefusal(
 ): string | null {
   const lock = effectiveLockDate(module, globalLock, locks);
   if (!lock || date > lock) return null;
-  const label = MODULE_LABELS[module];
-  return locale === "ur-PK"
-    ? `${label.ur} ${lock} تک بند ہے۔ ${date} پر پوسٹ نہیں ہو سکتا۔`
-    : `${label.en} is locked to ${lock}. Cannot post on ${date}.`;
+  const L = makeL(locale);
+  return fill(L("{module} is locked to {lock}. Cannot post on {date}."),
+    { module: L(MODULE_LABELS[module].en), lock, date });
 }
 
 export function sanitizeModuleLocks(raw: unknown): ModuleLocks {
