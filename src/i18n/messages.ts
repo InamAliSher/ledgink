@@ -645,4 +645,10 @@ export const urduMessages: Record<string, string> = {
   "UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.": "UBL 2.1 Peppol BIS شکل۔ بھیجنے سے پہلے اپنے ایکسس پوائنٹ سے جانچیں؛ پارٹی ID اور ٹیکس اسکیم فیلڈز درکار ہو سکتے ہیں۔",
   "Undo / redo": "واپس / دوبارہ",
   "Word matching against your own posted history. Nothing leaves this device, no model involved.": "آپ کی اپنی پوسٹ شدہ تاریخ سے الفاظ ملانا۔ کچھ اس ڈیوائس سے باہر نہیں جاتا، کوئی ماڈل شامل نہیں۔",
+  "Mobile": "موبائل",
+  "Tax overview": "ٹیکس جائزہ",
+  "Customer statements": "گاہک اسٹیٹمنٹس",
+  "Supplier statements": "سپلائر اسٹیٹمنٹس",
+  "Account suggestions": "اکاؤنٹ تجاویز",
+  "Activity log": "سرگرمی لاگ",
 };

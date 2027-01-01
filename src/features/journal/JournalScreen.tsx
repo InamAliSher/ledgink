@@ -41,7 +41,7 @@ import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
-import { t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const panelsModule = usePanels(section);
@@ -527,7 +527,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                         onBlur={(e) => { if (gridRef.current?.contains(e.relatedTarget as Node)) return; if (commit()) setMode("nav"); }}
                         className={`w-full bg-paper px-1 outline-none shadow-[inset_0_0_0_2px_var(--accent)] ${c >= 3 ? "money" : ""}`} />
                       {c === 0 && suggestions.length > 0 && (
-                        <ul role="listbox" aria-label="Account suggestions"
+                        <ul role="listbox" aria-label={makeL(locale)("Account suggestions")}
                           className="absolute start-0 top-full z-20 mt-1 w-[min(18rem,calc(100vw-3rem))] rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
                           {suggestions.map((a, i) => (
                             <li key={accountLabel(a)} role="option" aria-selected={i === highlight}

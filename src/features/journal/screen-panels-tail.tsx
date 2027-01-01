@@ -18,9 +18,11 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
+import { makeL } from "../../i18n/catalog";
 
 export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
   const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, activity, budgets, projects, role, companyState, setContactDetails, recurringInvoices, dispatch, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setBudgets, setProjects, setRecurringInvoices, lockDate, createDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, BudgetsPanel, ProjectsPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel } = ctx;
+  const L = makeL(locale);
   return (<>
       {(section === "reports") && (
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}
@@ -72,7 +74,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }} />
       )}
       {(section === "tax") && (
-      <section aria-label="Tax overview" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+      <section aria-label={L("Tax overview")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">Tax · {pack.country} · {currency}</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Worksheet first for your country pack, then e-invoice and export tools.
@@ -190,10 +192,10 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <PaymentLinkPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       )}
       {(section === "invoices") && (
-      <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="invoice" title="Customer statements" />
+      <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="invoice" title={L("Customer statements")} />
       )}
       {(section === "bills") && (
-      <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title="Supplier statements" />
+      <StatementPanel documents={documents} pack={pack} currency={currency} locale={locale} kind="bill" title={L("Supplier statements")} />
       )}
       {(section === "settings") && (
       <DemoSeedPanel hasEntries={entries.length > 0} locale={locale} onSeed={() => {

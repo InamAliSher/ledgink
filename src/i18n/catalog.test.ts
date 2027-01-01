@@ -135,3 +135,40 @@ describe("urdu catalog completeness", () => {
     expect(Object.keys(urduMessages).length).toBeGreaterThan(600);
   });
 });
+
+import { dictionaries } from "./dictionaries";
+describe("dictionary coverage", () => {
+  it("every locale meets the minimum and has no orphan keys", () => {
+    const literals = new Set<string>();
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (entry.name.endsWith(".tsx")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/\bL\("((?:[^"\\]|\\.)*)"\)/g)) {
+            literals.add(JSON.parse(`"${match[1]}"`) as string);
+          }
+          for (const match of source.matchAll(/\bmakeL\(locale\)\("((?:[^"\\]|\\.)*)"\)/g)) {
+            literals.add(JSON.parse(`"${match[1]}"`) as string);
+          }
+        }
+      }
+    };
+    walk("src");
+    // Section titles resolve through dictionaries by English title.
+    const titles = readFileSync("src/core/section-titles.ts", "utf8");
+    for (const match of titles.matchAll(/: "((?:[^"\\]|\\.)*)"/g)) {
+      literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
+    expect(Object.keys(dictionaries).sort()).toEqual(
+      ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
+    for (const [code, strings] of Object.entries(dictionaries)) {
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(140);
+      for (const [key, value] of Object.entries(strings)) {
+        expect(literals.has(key), `${code} orphan: ${key}`).toBe(true);
+        expect(value.trim(), `${code}: ${key}`).toBeTruthy();
+      }
+    }
+  });
+});

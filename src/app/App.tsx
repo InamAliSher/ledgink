@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
-import { t } from "../i18n/catalog";
+import { makeL, t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
 import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
@@ -244,7 +244,7 @@ export function App() {
         </div>
       )}
 </main>
-        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
+        <nav aria-label={makeL(locale)("Mobile")} className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
           {([["dashboard", locale === "ur-PK" ? "گھر" : "Home"], ["journal", locale === "ur-PK" ? "جرنل" : "Journal"], ["invoices", locale === "ur-PK" ? "انوائس" : "Invoices"], ["bank", locale === "ur-PK" ? "بینک" : "Bank"], ["settings", locale === "ur-PK" ? "ترتیبات" : "Settings"]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (

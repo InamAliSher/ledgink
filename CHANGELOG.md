@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- Deeper dictionary coverage for Arabic, Hindi, Indonesian, Malay,
+  Spanish, French, German and Portuguese: 91 journal, home,
+  documents, bank, reports, tax and settings strings added to each
+  language (140+ strings per language), remaining hardcoded
+  aria-labels routed through the catalog, and a test guards minimum
+  coverage with no orphan dictionary keys. Translations are in
+  review, not native-reviewed.
 - Deeper Urdu coverage: panel labels, placeholders and aria-labels
   across bank rules, budgets, categorise, chart import, expense
   claims, leave, mileage, payslips, Peppol, SAF-T, timesheets, UBL
