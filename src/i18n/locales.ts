@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Locale registry: adding a language is data, not code. Each entry
 // carries direction and the Intl locale used for number, date and
-// currency formatting. Dictionaries live in dictionaries.ts; strings
+// currency formatting. Dictionaries live one file per locale under dict/ and load on demand; strings
 // without a translation fall back to English, never to a blank.
 export interface LocaleMeta {
   code: string; label: string; englishName: string;

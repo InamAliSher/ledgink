@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { dictionaries } from "../i18n/dictionaries";
+import { loadedDictionaries } from "../i18n/dictionaries";
 export function sectionTitle(section: string, locale: string): string {
   const titles: Record<string, string> = locale === "ur-PK" ? {
     dashboard: "ڈیش بورڈ", journal: "جرنل", invoices: "انوائس",
@@ -21,5 +21,5 @@ export function sectionTitle(section: string, locale: string): string {
     assets: "Assets & loans", reports: "Reports",
     tax: "Tax & e-invoice", settings: "Settings", accounts: "Chart of accounts",
   };
-  return dictionaries[locale]?.[english[section] ?? ""] ?? titles[section] ?? section;
+  return loadedDictionaries[locale]?.[english[section] ?? ""] ?? titles[section] ?? section;
 }

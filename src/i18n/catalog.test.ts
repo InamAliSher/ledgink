@@ -136,7 +136,18 @@ describe("urdu catalog completeness", () => {
   });
 });
 
-import { dictionaries } from "./dictionaries";
+import arAE from "./dict/ar-AE";
+import hiIN from "./dict/hi-IN";
+import idID from "./dict/id-ID";
+import msMY from "./dict/ms-MY";
+import esES from "./dict/es-ES";
+import frFR from "./dict/fr-FR";
+import deDE from "./dict/de-DE";
+import ptBR from "./dict/pt-BR";
+const dictionaries: Record<string, Record<string, string>> = {
+  "ar-AE": arAE, "hi-IN": hiIN, "id-ID": idID, "ms-MY": msMY,
+  "es-ES": esES, "fr-FR": frFR, "de-DE": deDE, "pt-BR": ptBR,
+};
 describe("dictionary coverage", () => {
   it("every locale meets the minimum and has no orphan keys", () => {
     const literals = new Set<string>();
@@ -164,7 +175,7 @@ describe("dictionary coverage", () => {
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
-      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(410);
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(500);
       for (const [key, value] of Object.entries(strings)) {
         expect(literals.has(key), `${code} orphan: ${key}`).toBe(true);
         expect(value.trim(), `${code}: ${key}`).toBeTruthy();

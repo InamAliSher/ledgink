@@ -117,10 +117,10 @@ export const urduLoanwords = {
 };
 
 import { urduMessages } from "./messages";
-import { dictionaries } from "./dictionaries";
+import { loadedDictionaries } from "./dictionaries";
 import { localeMeta } from "./locales";
 /** L("English source") — Urdu comes from the catalog in messages.ts.
  *  A second argument is accepted only for interpolated strings. */
 export const makeL = (locale: string) => (en: string, ur?: string) =>
   locale === "ur-PK" ? (urduMessages[en] ?? ur ?? en)
-    : (dictionaries[locale]?.[en] ?? en);
+    : (loadedDictionaries[locale]?.[en] ?? en);
