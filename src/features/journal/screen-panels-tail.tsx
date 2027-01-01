@@ -93,7 +93,13 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             return;
           }
           dispatch({ type: "replaceAll", lines: result.lines });
-          setAnnounce(`${result.source} journal loaded as draft: ${result.lines.length} lines${result.date ? `, ${formatDate(result.date, locale)}` : ""}${result.errors.length ? `. Skipped: ${result.errors.join("; ")}` : ""}`);
+          setAnnounce(result.errors.length
+            ? (result.date
+              ? `${result.source} journal loaded as draft: ${result.lines.length} lines, ${formatDate(result.date, locale)}. Skipped: ${result.errors.join("; ")}`
+              : `${result.source} journal loaded as draft: ${result.lines.length} lines. Skipped: ${result.errors.join("; ")}`)
+            : (result.date
+              ? `${result.source} journal loaded as draft: ${result.lines.length} lines, ${formatDate(result.date, locale)}`
+              : `${result.source} journal loaded as draft: ${result.lines.length} lines`));
         }} />
       )}
       {(section === "settings") && (

@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Thrown-error and refusal localisation: every core thrown error,
+  validation message and announcement now resolves through the
+  message catalog, including compound refusals joined with
+  semicolons, import and payroll summaries with skipped-row detail,
+  and the payroll preview errors. A guard test catalogues every
+  thrown, validation and announcement literal. Each on-demand
+  dictionary grows to 1,226 strings.
+
 - JSX-text localisation: loan schedule rows, the contribution
   calculator note and labels, the activity heading, the queued
   stamp, categorised-draft and camera-scan actions now resolve

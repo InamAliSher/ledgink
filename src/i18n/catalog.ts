@@ -151,6 +151,14 @@ export function localiseMessage(locale: string, message: string): string {
   const L = makeL(locale);
   const exact = L(message);
   if (exact !== message) return exact;
+  // Compound refusals join independent problems with "; " (posting
+  // problems, import row errors). Localise each part on its own so
+  // a joined message never falls back to English as a whole; this
+  // runs before template matching so a generic template cannot
+  // swallow the whole joined string as one value.
+  if (message.includes("; ")) {
+    return message.split("; ").map((part) => localiseMessage(locale, part)).join("; ");
+  }
   for (const { template, pattern, names } of templatePatterns) {
     const match = pattern.exec(message);
     if (!match) continue;

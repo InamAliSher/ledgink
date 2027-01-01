@@ -225,7 +225,9 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           lines: payrollLines(rows, uuidv7, pack.country, accounts),
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
-          setAnnounce(`Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
+          setAnnounce(errors.length
+            ? `Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}. Skipped: ${errors.join("; ")}`
+            : `Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}`);
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
@@ -277,7 +279,9 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <ChartImportPanel locale={locale} onImport={(text: string) => {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
-          setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);
+          setAnnounce(errors.length
+            ? (added.length === 1 ? `${added.length} account imported. ${errors.join("; ")}` : `${added.length} accounts imported. ${errors.join("; ")}`)
+            : (added.length === 1 ? `${added.length} account imported` : `${added.length} accounts imported`));
         }} />
       )}
   </>);

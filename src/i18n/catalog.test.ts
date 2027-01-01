@@ -243,6 +243,70 @@ describe("localised announcements and core errors", () => {
       .toBe(urduMessages["Period locked to {value}"]!.replace("{value}", "2026-12-31"));
     expect(localiseMessage("ur-PK", "Acme Traders")).toBe("Acme Traders");
     expect(localiseMessage("en-AU", "Journal is unbalanced")).toBe("Journal is unbalanced");
+    // Compound refusals localise part by part, never as English whole.
+    expect(localiseMessage("ur-PK", "Posting failed: Journal is unbalanced; Amount is zero"))
+      .toBe(`${urduMessages["Posting failed: {value}"]!.replace("{value}",
+        `${urduMessages["Journal is unbalanced"]}; ${urduMessages["Amount is zero"]}`)}`);
+    expect(localiseMessage("ur-PK", "Row 2: unreadable amount; Row 3: missing account"))
+      .toContain(urduMessages["Row {value}: unreadable amount"]!.replace("{value}", "2"));
+  });
+  it("every thrown, validation and announcement message is catalogued", () => {
+    // Display text thrown or announced in English must resolve
+    // through localiseMessage(), so its normalised form (template
+    // holes as {value}/{value1}...) must be a message template.
+    const templates = new Set(messageTemplates);
+    // Internal control-flow signal, caught in idb.ts, never displayed.
+    const internal = new Set(["entries unchanged", "", "draft", "posted"]);
+    const normalise = (raw: string) => {
+      const parts = raw.split(/\$\{(?:[^{}]|\{[^{}]*\})*\}/);
+      return parts.map((part, i) => (i === 0 ? part
+        : `${parts.length === 2 ? "{value}" : `{value${i}}`}${part}`)).join("");
+    };
+    const offenders: string[] = [];
+    const check = (path: string, raw: string) => {
+      const text = normalise(raw.replace(/\\"/g, "\""));
+      // Proper-noun announcements (country · tax pack · currency)
+      // carry no translatable copy.
+      if (internal.has(text) || text === "{value1} · {value2} · {value3}") return;
+      if (!templates.has(text)) offenders.push(`${path}: ${text}`);
+    };
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(
+            /(?:throw new Error\(|\.push\(|error: )("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
+            check(path, match[1]!.slice(1, -1));
+          }
+          // Announcements: every literal inside the call, including
+          // ternary branches, must be catalogued.
+          for (const match of source.matchAll(/set(?:Announce|Status|Note)\(/g)) {
+            let depth = 1; let i = match.index + match[0].length;
+            const start = i;
+            while (i < source.length && depth > 0) {
+              if (source[i] === "(") depth++;
+              else if (source[i] === ")") depth--;
+              i++;
+            }
+            const call = source.slice(start, i - 1);
+            if (/^\s*(?:L\(|fill\(L\()/.test(call)) continue;
+            // Literals already routed through L()/fill(L()) inside
+            // the call are catalog keys, not bare display text.
+            const bare = call.replace(/\bL\(("(?:[^"\\]|\\.)*")\)/g, "L()");
+            for (const literal of bare.matchAll(/("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
+              const text = literal[1]!.slice(1, -1);
+              if (text === "; ") continue;
+              check(path, text);
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
   });
 });
 

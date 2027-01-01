@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { currentMonthIso } from "../../core/dates";
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -40,7 +40,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
         <p className="mt-2 text-sm" role="status">
           {L("Preview")} {period}: {summary.employees} {L("employees")} · {L("gross")} {money(summary.grossMinor)} ·
           {terms.tax} {money(summary.taxMinor)} · {terms.contribution} {money(summary.superMinor)} · {L("net")} {money(summary.netMinor)}
-          {preview.errors.length ? ` · ${preview.errors.join("; ")}` : ""}
+          {preview.errors.length ? ` · ${preview.errors.map((error) => localiseMessage(locale, error)).join("; ")}` : ""}
         </p>
       )}
     </section>
