@@ -20,6 +20,16 @@ describe("global locales and country packs", () => {
       expect(LOCALES.some((l) => l.code === code)).toBe(true);
     }
   });
+  it("new country packs compute standard tax", async () => {
+    const { packFor, computeTaxLines } = await import("../core/tax");
+    for (const country of ["AE", "SA", "DE", "FR", "ES", "CA"]) {
+      const pack = packFor(country);
+      const { drafts, unknownCodes } = computeTaxLines(
+        [{ account: "4000 Sales", description: "Sale", amountMinor: -100_000n, taxCode: "STD" } as never], pack);
+      expect(unknownCodes, country).toEqual([]);
+      expect(drafts[0]?.amountMinor, country).toBeLessThan(0n);
+    }
+  });
   it("every country meta has a matching tax pack", () => {
     for (const meta of COUNTRY_META) {
       expect(COUNTRY_PACKS.some((p) => p.country === meta.country), meta.country).toBe(true);
