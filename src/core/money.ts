@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Ledgink money core. Pure TypeScript, zero React/DOM imports.
 // Signed bigint amount_minor: debit +, credit -. Never Number() on money.
+import { localeMeta } from "../i18n/locales";
 export const CURRENCY_EXPONENTS = {
   JPY: 0,
   PKR: 2,
@@ -141,7 +142,7 @@ export function formatMoney(amountMinor: bigint, currency: string, locale = "en"
   const scale = 10n ** BigInt(exp);
   const whole = exp === 0 ? abs : abs / scale;
   const frac = exp === 0 ? 0n : abs % scale;
-  const intl = locale === "ur-PK" ? "ur-PK-u-nu-latn" : locale;
+  const intl = localeMeta(locale).intl;
   const wholeText = new Intl.NumberFormat(intl, { useGrouping: true }).format(whole);
   if (exp === 0) return `${negative ? "-" : ""}${wholeText}`;
   // Decimal separator from the locale, fraction digits kept Latin for the grid

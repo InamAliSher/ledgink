@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -28,15 +28,15 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
     <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <AriaSelect label={`${title} contact`} value={contact || "none"}
+        <AriaSelect label={fill(L("{title} contact"), { title })} value={contact || "none"}
           onChange={(value) => setContact(value === "none" ? "" : value)}
           options={[{ value: "none", label: L("Choose contact") },
             ...contacts.map((c) => ({ value: c, label: c }))]} />
         {s && (
           <>
-            <button aria-label={`${open ? "Hide" : "Preview"} ${title} ${contact}`} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-              onClick={() => setOpen((v) => !v)}>{open ? "Hide" : "Preview"}</button>
-            {open && <button aria-label={`Print ${title} ${contact}`} className="rounded-md border border-hairline px-3 py-1 text-sm"
+            <button aria-label={fill(L("{action} {title} {contact}"), { action: open ? L("Hide") : L("Preview"), title, contact })} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
+              onClick={() => setOpen((v) => !v)}>{open ? L("Hide") : L("Preview")}</button>
+            {open && <button aria-label={fill(L("Print {title} {contact}"), { title, contact })} className="rounded-md border border-hairline px-3 py-1 text-sm"
               onClick={() => window.print()}>{L("Print / save PDF")}</button>}
           </>
         )}
@@ -53,14 +53,14 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
             {s.rows.map((r) => (
               <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
                 <span>{formatDate(r.doc.date, locale)} · {r.doc.number}</span>
-                <span>total <span className="money">{money(r.totalMinor)}</span></span>
-                <span className="text-ink-muted">paid <span className="money">{money(r.paidMinor)}</span></span>
-                <span className="ms-auto">balance <span className="money">{money(r.balanceMinor)}</span></span>
+                <span>{L("total")} <span className="money">{money(r.totalMinor)}</span></span>
+                <span className="text-ink-muted">{L("paid")} <span className="money">{money(r.paidMinor)}</span></span>
+                <span className="ms-auto">{L("balance")} <span className="money">{money(r.balanceMinor)}</span></span>
               </li>
             ))}
           </ul>
           <p className="mt-3 flex border-t border-hairline pt-2 text-sm font-semibold">
-            Balance due <span className="money ms-auto">{money(s.balanceMinor)} {currency}</span>
+            {L("Balance due")} <span className="money ms-auto">{money(s.balanceMinor)} {currency}</span>
           </p>
         </TrapDialog>
       )}

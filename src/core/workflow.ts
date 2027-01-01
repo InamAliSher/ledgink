@@ -2,6 +2,10 @@
 // Approval workflow, document inbox queue, webhook event log and
 // local API export schema. All local, no network.
 import { csvCell } from "./csv";
+import { fill, makeL } from "../i18n/catalog";
+import { localeMeta } from "../i18n/locales";
+import { formatDate } from "./dates";
+import { formatMoney, type CurrencyCode } from "./money";
 type ApprovalState = "pending" | "approved" | "rejected";
 export interface ApprovalItem {
   id: string;
@@ -85,16 +89,24 @@ export const localApiSchema = {
   },
 } as const;
 
-export function statementPortalHtml(contact: string, rows: { date: string; label: string; amount: string }[]): string {
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+export function statementPortalHtml(
+  contact: string,
+  rows: { date: string; label: string; amountMinor: bigint }[],
+  locale = "en-AU",
+  currency: CurrencyCode = "PKR",
+): string {
+  const L = makeL(locale);
+  const meta = localeMeta(locale);
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const title = fill(L("Statement for {contact}"), { contact });
   const body = rows.map((r) =>
-    `<tr><td>${esc(r.date)}</td><td>${esc(r.label)}</td><td style="text-align:right">${esc(r.amount)}</td></tr>`).join("");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Statement for ${esc(contact)}</title>
+    `<tr><td>${esc(r.date ? formatDate(r.date, locale) : "")}</td><td>${esc(r.label)}</td><td style="text-align:end"><bdi>${esc(formatMoney(r.amountMinor, currency, locale))} ${esc(currency)}</bdi></td></tr>`).join("");
+  return `<!doctype html><html lang="${esc(meta.code)}" dir="${meta.dir}"><head><meta charset="utf-8">
+<title>${esc(title)}</title>
 <style>body{font-family:system-ui;margin:2rem;color:#171512}table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #ddd;padding:.5rem;text-align:left}</style></head>
-<body><h1>Statement for ${esc(contact)}</h1>
-<p>Generated locally by Ledgink. This file is yours to share; Ledgink hosts nothing.</p>
-<table><thead><tr><th>Date</th><th>Item</th><th style="text-align:right">Amount</th></tr></thead>
+td,th{border-bottom:1px solid #ddd;padding:.5rem;text-align:start}</style></head>
+<body><h1>${esc(title)}</h1>
+<p>${esc(L("Generated locally by Ledgink. This file is yours to share; Ledgink hosts nothing."))}</p>
+<table><thead><tr><th>${esc(L("Date"))}</th><th>${esc(L("Item"))}</th><th style="text-align:end">${esc(L("Amount"))}</th></tr></thead>
 <tbody>${body}</tbody></table></body></html>`;
 }

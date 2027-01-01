@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, makeL } from "../../i18n/catalog";
 import { useState } from "react";
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { type CurrencyCode } from "../../core/money";
 import { formatDate, todayIso } from "../../core/dates";
 const companyKey = (name: string) => {
   try {
@@ -102,8 +102,8 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
             id: a.id, type: `approval.${a.state}`, at: a.decidedAt, payload: { label: a.label },
           }))), "text/csv")}>{L("Webhook event log")}</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
-          onClick={() => download("statement.html", statementPortalHtml("Client",
-            approvals.map((a) => ({ date: a.decidedAt, label: a.label, amount: formatMoney(a.amountMinor, currency) }))),
+          onClick={() => download("statement.html", statementPortalHtml(L("Client"),
+            approvals.map((a) => ({ date: a.decidedAt, label: a.label, amountMinor: a.amountMinor })), locale, currency),
             "text/html")}>{L("Client statement HTML")}</button>
       </div>
     </section>

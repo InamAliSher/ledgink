@@ -25,8 +25,18 @@ describe("workflow", () => {
     expect(webhookLogCsv([{ id: "1", type: "invoice.posted", at: "2026-12-24", payload: { id: "9" } }]))
       .toContain("invoice.posted");
     expect(localApiSchema.properties.version.const).toBe(1);
-    const html = statementPortalHtml("A & B", [{ date: "2026-12-24", label: "INV-1", amount: "100.00" }]);
+    const html = statementPortalHtml("A & B", [{ date: "2026-12-24", label: "INV-1", amountMinor: 10000n }]);
     expect(html).toContain("A &amp; B");
     expect(html).toContain("INV-1");
+    expect(html).toContain('lang="en-AU" dir="ltr"');
+    expect(html).toContain("24 Dec 2026");
+    expect(html).toContain("100.00 PKR");
+  });
+  it("statement html follows locale language, direction, date and money", () => {
+    const urdu = statementPortalHtml("Acme", [{ date: "2026-12-24", label: "INV-1", amountMinor: 123456n }], "ur-PK", "PKR");
+    expect(urdu).toContain('lang="ur-PK" dir="rtl"');
+    expect(urdu).toContain("Acme کا اسٹیٹمنٹ");
+    expect(urdu).toContain("1,234.56 PKR");
+    expect(urdu).not.toContain("Statement for");
   });
 });

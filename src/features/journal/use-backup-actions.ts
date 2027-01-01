@@ -6,7 +6,7 @@ import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, intlLocale, makeL } from "../../i18n/catalog";
 
 export function useBackupActions(opts: {
   currentJson: () => string;
@@ -74,7 +74,7 @@ export function useBackupActions(opts: {
     const chain = await verifyChain(restored.entries);
     if (!chain.ok) { setAnnounce(`Snapshot refused: hash chain broken at entry ${chain.brokenAtSeq}`); return; }
     const summary = summaryText(restored);
-    const when = new Date(snapshot.at).toLocaleString(locale);
+    const when = new Date(snapshot.at).toLocaleString(intlLocale(locale));
     if (!window.confirm(fill(L("Replace current books with the hourly snapshot from {when}?\n{summary}\nHash chain verified."), { when, summary }))) {
       setAnnounce("Snapshot restore cancelled"); return;
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, intlLocale, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
@@ -45,7 +45,7 @@ export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
         className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
       <p className="text-sm">{fill(L("Preview: {rows} rows, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { rows: preview.rows, mapped: preview.mapped.join(", ") || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
       
-      <p className="text-sm">{L("13-week cashflow example:")} {scenarios.map((s) => `${scenarioLabel(s.name)} ${(Number(s.endingMinor) / 100).toLocaleString()}`).join(" · ")}</p>
+      <p className="text-sm">{L("13-week cashflow example:")} {scenarios.map((s) => `${scenarioLabel(s.name)} ${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(s.endingMinor) / 100)}`).join(" · ")}</p>
       <p className="text-sm">{fill(L("BYO-AI propose only: {account} ({reason}). Local key stays in this browser, never stored on a server, nothing posts."), { account: proposal.account, reason: L(proposal.reason) })}</p>
       <p className="text-sm">{L("Sync merge order is deterministic and conflicts stay visible; money never uses last-write-wins.")}</p>
       

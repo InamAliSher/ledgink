@@ -265,3 +265,26 @@ describe("localised confirm dialogs", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("generated surfaces and locale formatting", () => {
+  it("no locale-less number/date/time formatting or hardcoded html language", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/dict/")) {
+          const source = readFileSync(path, "utf8");
+          if (/\.toLocale(?:String|DateString|TimeString)\(\s*\)/.test(source)) offenders.push(`${path}: bare toLocale`);
+          if (/formatMoney\([^;\n]*,\s*(?:currency|"[A-Z]{3}")\s*\)/.test(source)) {
+            offenders.push(`${path}: formatMoney without locale`);
+          }
+          if (/<html lang=\\?"en\\?"/.test(source)) offenders.push(`${path}: hardcoded html lang`);
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+});
