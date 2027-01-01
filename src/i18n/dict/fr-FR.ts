@@ -666,5 +666,17 @@ const dictionary: Record<string, string> = {
   "My books": "Mes livres",
   "Download SAF-T XML": "Télécharger le XML SAF-T",
   "Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.": "Fichier d'audit avec plan comptable et {count} sur {total} écritures comptabilisées dans la période sélectionnée. Les variantes SAF-T par pays diffèrent ; validez-le avec le schéma de votre autorité avant de le déposer.",
+  "Month {month}": "Mois {month}",
+  "Payment": "Paiement",
+  "Interest": "Intérêts",
+  "{count} payments · total": "{count} paiements · total",
+  "Post {term} payable": "Comptabiliser {term} à payer",
+  "{term} calculator": "Calculateur {term}",
+  "{term} employee": "Employé {term}",
+  "{term} rate percent": "Pourcentage du taux {term}",
+  "Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.": "Par défaut, 12 % des gains admissibles. Vérifiez le taux en vigueur et le calendrier de paie dans votre pays ; ceci est un calculateur, pas un conseil en matière de déclaration.",
+  "Queued": "En file d’attente",
+  "Create categorised draft": "Créer un brouillon catégorisé",
+  "Scan with camera": "Scanner avec l’appareil photo",
 };
 export default dictionary;

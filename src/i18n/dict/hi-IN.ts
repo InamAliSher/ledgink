@@ -666,5 +666,17 @@ const dictionary: Record<string, string> = {
   "My books": "मेरी बहियां",
   "Download SAF-T XML": "SAF-T XML डाउनलोड करें",
   "Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.": "चयनित अवधि में चार्ट और {total} में से {count} पोस्ट की गई प्रविष्टियों वाली ऑडिट फ़ाइल। देश के SAF-T संस्करण भिन्न होते हैं; दाखिल करने से पहले अपने प्राधिकरण स्कीमा के विरुद्ध सत्यापित करें।",
+  "Month {month}": "महीना {month}",
+  "Payment": "भुगतान",
+  "Interest": "ब्याज",
+  "{count} payments · total": "{count} भुगतान · कुल",
+  "Post {term} payable": "{term} देय पोस्ट करें",
+  "{term} calculator": "{term} कैलकुलेटर",
+  "{term} employee": "{term} कर्मचारी",
+  "{term} rate percent": "{term} दर प्रतिशत",
+  "Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.": "योग्य आय का डिफ़ॉल्ट 12%। अपने देश के लिए वर्तमान दर और वेतन-दिवस का समय जाँचें; यह एक कैलकुलेटर है, फाइलिंग संबंधी सलाह नहीं।",
+  "Queued": "कतार में",
+  "Create categorised draft": "वर्गीकृत ड्राफ्ट बनाएं",
+  "Scan with camera": "कैमरे से स्कैन करें",
 };
 export default dictionary;

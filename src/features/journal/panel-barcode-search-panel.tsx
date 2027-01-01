@@ -50,7 +50,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
           autoComplete="off" onChange={(e) => setQuery(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-sm" /></label>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => void scan()}>
-          Scan with camera
+          {L("Scan with camera")}
         </button>
       </div>
       {scanNote && <p className="mt-1 text-sm text-ink-muted">{scanNote}</p>}

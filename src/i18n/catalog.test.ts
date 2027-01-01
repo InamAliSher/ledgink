@@ -309,4 +309,30 @@ describe("hardcoded display text", () => {
     walk("src");
     expect(offenders).toEqual([]);
   });
+
+  it("JSX text never carries bare English display copy", () => {
+    const offenders: string[] = [];
+    // Keyboard shortcuts are key names, not display copy.
+    const allowed = new Set(["Ctrl K", "Alt+Enter", "Alt+T", "Ledgink", "Promise"]);
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/>([^<>{}]+)</g)) {
+            const text = match[1]!.trim().replace(/\s+/g, " ");
+            // Code between angle brackets carries operators or member
+            // access; display copy is words, spaces and punctuation.
+            if (/[A-Za-z]{2,}/.test(text) && !/[=!&|().;?:]/.test(text)
+              && !allowed.has(text)) {
+              offenders.push(`${path}: ${text}`);
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
 });

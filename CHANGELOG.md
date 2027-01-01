@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- JSX-text localisation: loan schedule rows, the contribution
+  calculator note and labels, the activity heading, the queued
+  stamp, categorised-draft and camera-scan actions now resolve
+  through the message catalog in every interface language, with a
+  guard test against bare English JSX text. Each on-demand
+  dictionary grows to 1,200 strings.
+
 - Reminder, label and recovery localisation: invoice reminder
   drafts, interpolated aria-labels and titles, receipt field
   labels, the crash recovery screen and the default business-name

@@ -666,5 +666,17 @@ const dictionary: Record<string, string> = {
   "My books": "دفاتري",
   "Download SAF-T XML": "تنزيل SAF-T XML",
   "Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.": "ملف تدقيق يحتوي على المخطط و{count} من {total} قيد مرحّل في الفترة المحددة. تختلف إصدارات SAF-T حسب الدولة؛ تحقق من صحتها مقابل مخطط الجهة المختصة قبل الإيداع.",
+  "Month {month}": "الشهر {month}",
+  "Payment": "دفعة",
+  "Interest": "الفائدة",
+  "{count} payments · total": "{count} دفعات · الإجمالي",
+  "Post {term} payable": "ترحيل مستحقات {term}",
+  "{term} calculator": "حاسبة {term}",
+  "{term} employee": "موظف {term}",
+  "{term} rate percent": "معدل {term} بالنسبة المئوية",
+  "Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.": "الافتراضي 12٪ من الدخل المؤهل. تحقق من المعدل الحالي وتوقيت يوم الدفع في بلدك؛ هذه حاسبة، وليست نصيحة بشأن تقديم الإقرارات.",
+  "Queued": "في الانتظار",
+  "Create categorised draft": "إنشاء مسودة مصنفة",
+  "Scan with camera": "المسح بالكاميرا",
 };
 export default dictionary;

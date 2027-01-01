@@ -54,7 +54,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
               <span>{formatDate(l.date, locale)} {l.description}</span>
               <span className="text-proof-ok">→ {suggested}</span>
               <button aria-label={fill(L("Create categorised draft {description}"), { description: l.description })} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
-                Create categorised draft
+                {L("Create categorised draft")}
               </button>
             </li>
           ) : null;

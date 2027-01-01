@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -27,21 +27,21 @@ export function SuperPanel({ currency, locale, country, onPost }: {
   try { const parsed = parseMoney(earnings || "0", currency);
     amount = parsed.ok ? superGuarantee(parsed.amountMinor, Number(rate || 0)) : 0n; } catch { amount = 0n; }
   return (
-    <section aria-label={`${term} calculator`} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={fill(L("{term} calculator"), { term })} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle(`${term} calculator`)}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.
+        {L("Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Employee")} <input aria-label={`${term} employee`} placeholder={L("Employee")} value={employee}
+        <label className="text-sm">{L("Employee")} <input aria-label={fill(L("{term} employee"), { term })} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <label className="text-sm">{L("Earnings")} <input inputMode="decimal" autoComplete="off" aria-label={L("Qualifying earnings")} placeholder={L("Qualifying earnings")} value={earnings}
           onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} /></label>
-        <label className="text-sm">Rate % <input inputMode="decimal" autoComplete="off" aria-label={`${term} rate percent`} placeholder={L("Rate %")} value={rate}
+        <label className="text-sm">{L("Rate %")} <input inputMode="decimal" autoComplete="off" aria-label={fill(L("{term} rate percent"), { term })} placeholder={L("Rate %")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} /></label>
         <span className="self-center text-sm">{term}{" "}<span className="money font-medium">{money(amount)}</span></span>
         <button disabled={!employee.trim() || !earnings.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => onPost(employee, earnings, rate)}>Post {term} payable</button>
+          onClick={() => onPost(employee, earnings, rate)}>{fill(L("Post {term} payable"), { term })}</button>
       </div>
     </section>
   );

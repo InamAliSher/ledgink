@@ -40,19 +40,19 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
       </div>
       {rows.length > 0 && (
         <p className="mt-2 text-sm text-ink-muted">
-          {lender.trim() ? `${lender.trim()} · ` : ""}{rows.length} payments · total{" "}
+          {lender.trim() ? `${lender.trim()} · ` : ""}{fill(L("{count} payments · total"), { count: rows.length })}{" "}
           <span className="money">{money(rows.reduce((a, r) => a + r.paymentMinor, 0n))}</span>
-          {" · interest "}<span className="money">{money(rows.reduce((a, r) => a + r.interestMinor, 0n))}</span>
+          {" · "}{L("Interest")}{" "}<span className="money">{money(rows.reduce((a, r) => a + r.interestMinor, 0n))}</span>
         </p>
       )}
       <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
         {rows.map((r) => (
           <li key={r.month} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-            <span>Month {r.month}</span>
-            <span>payment <span className="money">{money(r.paymentMinor)}</span></span>
-            <span className="text-ink-muted">interest <span className="money">{money(r.interestMinor)}</span></span>
-            <span className="text-ink-muted">principal <span className="money">{money(r.principalMinor)}</span></span>
-            <span>balance <span className="money">{money(r.balanceMinor)}</span></span>
+            <span>{fill(L("Month {month}"), { month: r.month })}</span>
+            <span>{L("Payment")} <span className="money">{money(r.paymentMinor)}</span></span>
+            <span className="text-ink-muted">{L("Interest")} <span className="money">{money(r.interestMinor)}</span></span>
+            <span className="text-ink-muted">{L("Principal")} <span className="money">{money(r.principalMinor)}</span></span>
+            <span>{L("Balance")} <span className="money">{money(r.balanceMinor)}</span></span>
             <button aria-label={fill(L("Post loan payment month {month}"), { month: r.month })} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>{L("Post payment")}</button>
           </li>
         ))}

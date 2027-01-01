@@ -666,5 +666,17 @@ const dictionary: Record<string, string> = {
   "My books": "Buku saya",
   "Download SAF-T XML": "Muat turun XML SAF-T",
   "Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.": "Fail audit dengan carta akaun dan {count} daripada {total} entri yang telah dicatatkan dalam tempoh yang dipilih. Varian SAF-T setiap negara berbeza; sahkan mengikut skema pihak berkuasa anda sebelum memfailkan.",
+  "Month {month}": "Bulan {month}",
+  "Payment": "Pembayaran",
+  "Interest": "Faedah",
+  "{count} payments · total": "{count} pembayaran · jumlah",
+  "Post {term} payable": "Catat {term} perlu dibayar",
+  "{term} calculator": "Kalkulator {term}",
+  "{term} employee": "Pekerja {term}",
+  "{term} rate percent": "Peratus kadar {term}",
+  "Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.": "Lalai 12% daripada pendapatan yang layak. Semak kadar semasa dan masa pembayaran gaji untuk negara anda; ini ialah kalkulator, bukan nasihat pemfailan.",
+  "Queued": "Dalam baris gilir",
+  "Create categorised draft": "Cipta draf berkategori",
+  "Scan with camera": "Imbas dengan kamera",
 };
 export default dictionary;

@@ -489,7 +489,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           {status === "queued" && (
             <div key="queued" aria-hidden
               className="stamp-anim pointer-events-none absolute end-64 top-8 z-10 rounded border-2 border-warning px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-warning">
-              Queued
+              {L("Queued")}
             </div>
           )}
         </>
