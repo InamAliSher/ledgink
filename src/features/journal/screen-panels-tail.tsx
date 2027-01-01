@@ -2,6 +2,7 @@
 
 
 import { parseMoney } from "../../core/money";
+import { bankAccountLabel } from "../../core/accounts";
 import { formatDate } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
@@ -64,7 +65,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onRemove={(id: string) => setBankRules((prev) => prev.filter((r) => r.id !== id))}
         onCreateDraft={(line: BankLine, account: string) => {
           dispatch({ type: "replaceAll", lines: [
-            { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
+            { id: uuidv7(), account: bankAccountLabel(accounts), description: line.description, amountMinor: line.amountMinor },
             { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
           ] });
           setAnnounce(`Categorised draft created: ${account}`);
@@ -80,7 +81,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       </section>
       )}
       {(section === "dashboard" || section === "reports") && (
-      <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} openingMinor={balancesOf(entries).get("1010 Bank — Main") ?? 0n} />
+      <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} openingMinor={balancesOf(entries).get(bankAccountLabel(accounts)) ?? 0n} />
       )}
       {(section === "bank") && (
       <ImportJournalPanel onImport={(text: string) => {

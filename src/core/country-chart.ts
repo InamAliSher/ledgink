@@ -5,19 +5,19 @@
 import { SEED_ACCOUNTS, type Account } from "./accounts";
 
 const EXTRA: Record<string, Account[]> = {
-  AU: [{ code: "2130", name: "PAYG withholding payable", role: "tax_payable" },
+  AU: [{ code: "2130", name: "PAYG withholding payable", role: "withholding_tax_payable" },
     { code: "2140", name: "Superannuation payable", role: "liability" }],
-  PK: [{ code: "2130", name: "Withholding tax receivable", role: "tax_payable" }],
-  GB: [{ code: "2130", name: "PAYE payable", role: "tax_payable" }],
-  IN: [{ code: "2130", name: "TDS receivable", role: "tax_payable" },
+  PK: [{ code: "2130", name: "Withholding tax receivable", role: "withholding_tax_receivable" }],
+  GB: [{ code: "2130", name: "PAYE payable", role: "withholding_tax_payable" }],
+  IN: [{ code: "2130", name: "TDS receivable", role: "withholding_tax_receivable" },
     { code: "2140", name: "PF payable", role: "liability" }],
   AE: [{ code: "2130", name: "Corporate tax payable", role: "tax_payable" }],
   SA: [{ code: "2130", name: "Zakat payable", role: "tax_payable" }],
-  DE: [{ code: "2130", name: "Wages tax payable", role: "tax_payable" }],
+  DE: [{ code: "2130", name: "Wages tax payable", role: "withholding_tax_payable" }],
   FR: [{ code: "2130", name: "Social charges payable", role: "liability" }],
   ES: [{ code: "2130", name: "Social security payable", role: "liability" }],
-  CA: [{ code: "2130", name: "Payroll deductions payable", role: "tax_payable" }],
-  US: [{ code: "2130", name: "Payroll taxes payable", role: "tax_payable" }],
+  CA: [{ code: "2130", name: "Payroll deductions payable", role: "withholding_tax_payable" }],
+  US: [{ code: "2130", name: "Payroll taxes payable", role: "withholding_tax_payable" }],
   BR: [{ code: "2130", name: "INSS payable", role: "liability" }],
 };
 export function chartForCountry(country: string): Account[] {

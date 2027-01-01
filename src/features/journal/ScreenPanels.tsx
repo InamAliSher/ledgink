@@ -3,6 +3,7 @@ import { makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
+import { bankAccountLabel, roleAccountLabel } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
@@ -89,11 +90,11 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "bank") && (
-      <BankPanel entries={entries} lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get("1010 Bank — Main") ?? 0n}
+      <BankPanel bankAccount={bankAccountLabel(accounts)} entries={entries} lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get(bankAccountLabel(accounts)) ?? 0n}
         cashBalances={accounts.filter((a) => a.role === "cash").map((a) => ({ account: `${a.code} ${a.name}`, balanceMinor: balancesOf(entries).get(`${a.code} ${a.name}`) ?? 0n }))} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
-          setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, "1010 Bank — Main"));
+          setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, bankAccountLabel(accounts)));
           setAnnounce(errors.length
             ? `Imported ${lines.length} bank lines (${format}). ${errors.join("; ")}`
             : `Imported ${lines.length} bank lines (${format})`);
@@ -104,7 +105,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           setDraftId(uuidv7());
           try { setJournalDate(parseDate(line.date)); } catch { /* keep */ }
           dispatch({ type: "replaceAll", lines: [
-            { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
+            { id: uuidv7(), account: bankAccountLabel(accounts), description: line.description, amountMinor: line.amountMinor },
             { id: uuidv7(), account: "", description: "", amountMinor: -line.amountMinor },
             blank(),
           ] });
@@ -114,14 +115,14 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         onCode={(line: BankLine, account: string) => {
           const refusal = moduleLockRefusal("bank", line.date, lockDate, moduleLocks, locale);
           if (refusal) { setAnnounce(refusal); return; }
-          if (!account || account === "1010 Bank — Main") {
+          if (!account || account === bankAccountLabel(accounts)) {
             setAnnounce("Choose an account other than Bank to code this line."); return;
           }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `bank-code-${line.id}`,
             date: line.date, lockDate: effectiveLockDate("bank", lockDate, moduleLocks), currency,
             lines: [
-              { id: uuidv7(), account: "1010 Bank — Main", description: line.description, amountMinor: line.amountMinor },
+              { id: uuidv7(), account: bankAccountLabel(accounts), description: line.description, amountMinor: line.amountMinor },
               { id: uuidv7(), account, description: line.description, amountMinor: -line.amountMinor },
             ],
           }).then(({ entry, duplicate }) => {
@@ -214,7 +215,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `asset-${assetId}`,
             date: journalDate.toString(), lockDate, currency,
-            lines: acquisitionLines(name.trim(), cost.amountMinor, "1010 Bank — Main", uuidv7),
+            lines: acquisitionLines(name.trim(), cost.amountMinor, bankAccountLabel(accounts), uuidv7, accounts),
           }).then(({ entry, duplicate }) => {
             if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAssets((prev) => [...prev, {
@@ -226,7 +227,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }}
         onDepreciate={(asset: FixedAsset) => {
           try {
-            const lines = depreciationLines(asset, uuidv7);
+            const lines = depreciationLines(asset, uuidv7, accounts);
             void postEntry(entries, {
               id: uuidv7(), idempotencyKey: `dep-${asset.id}-${asset.monthsDepreciated}`,
               date: journalDate.toString(), lockDate, currency, lines,

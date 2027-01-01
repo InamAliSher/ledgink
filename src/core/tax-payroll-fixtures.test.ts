@@ -50,7 +50,7 @@ describe("payroll liabilities and payslips", () => {
     expect(lines.reduce((sum, l) => sum + l.amountMinor, 0n)).toBe(0n);
     const byAccount = new Map<string, bigint>();
     for (const l of lines) byAccount.set(l.account, (byAccount.get(l.account) ?? 0n) + l.amountMinor);
-    expect(byAccount.get("2100 Tax payable")).toBe(-40000n);
+    expect(byAccount.get("2120 Withholding tax payable")).toBe(-40000n);
     expect(byAccount.get("2250 Super payable")).toBe(-36000n);
     expect(byAccount.get("1010 Bank — Main")).toBe(-260000n);
     expect(payrollSummary(rows).grossMinor).toBe(300000n);

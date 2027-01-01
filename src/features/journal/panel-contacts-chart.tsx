@@ -32,6 +32,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
   const roleLabel = (role: string) => !ur ? accountRoleLabel(role) : ({
     cash: "نقد", ar_control: "وصول طلب کنٹرول", inventory: "انوینٹری", fixed_asset: "مقررہ اثاثہ",
     ap_control: "قابلِ ادائیگی کنٹرول", liability: "ذمہ داری", tax_payable: "قابلِ ادائیگی ٹیکس",
+    tax_receivable: "قابلِ وصول ٹیکس", withholding_tax_payable: "قابلِ ادائیگی کٹوتی ٹیکس",
+    withholding_tax_receivable: "قابلِ وصول کٹوتی ٹیکس",
     equity: "ایکویٹی", retained_earnings: "محفوظ کمائی", revenue: "آمدنی", expense: "خرچ",
   } as Record<string, string>)[role] ?? accountRoleLabel(role);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
@@ -83,7 +85,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
           <AriaSelect label={L("Account role")} value={role} onChange={setRole}
             options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
-              "tax_payable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: roleLabel(r) }))} />
+              "tax_payable", "tax_receivable", "withholding_tax_payable",
+              "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: roleLabel(r) }))} />
           <button disabled={!code.trim() || !name.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>{L("Add account")}</button>
         </div>

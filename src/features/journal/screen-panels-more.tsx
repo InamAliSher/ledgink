@@ -2,6 +2,7 @@
 
 
 import { parseMoney } from "../../core/money";
+import { roleAccountLabel } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import { postEntry as postEntryCore } from "../../core/ledger";
 
@@ -121,7 +122,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `payslip-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency,
               lines: payrollLines([{ employee: slip.employee, grossMinor: slip.grossMinor,
-                taxMinor: slip.taxMinor, superMinor: slip.superMinor, netMinor: slip.netMinor }], uuidv7) })
+                taxMinor: slip.taxMinor, superMinor: slip.superMinor, netMinor: slip.netMinor }], uuidv7, pack.country, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Payroll posted for ${slip.employee}, entry #${entry.seq}`); })
               .catch((err: Error) => setAnnounce(err.message));
@@ -219,7 +220,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         void postEntry(entries, {
           id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
           date: journalDate.toString(), lockDate: effectiveLockDate("payroll", lockDate, moduleLocks), currency,
-          lines: payrollLines(rows, uuidv7, pack.country),
+          lines: payrollLines(rows, uuidv7, pack.country, accounts),
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
           setAnnounce(`Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}${errors.length ? `. Skipped: ${errors.join("; ")}` : ""}`);
@@ -241,7 +242,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }));
         const difference = -lines.reduce((n, l) => n + l.amountMinor, 0n);
         if (difference !== 0n) {
-          lines.push({ id: uuidv7(), account: "3100 Retained earnings",
+          lines.push({ id: uuidv7(), account: roleAccountLabel(accounts, "retained_earnings", "3100 Retained earnings"),
             description: "Opening balance difference", amountMinor: difference });
         }
         void postEntry(entries, {

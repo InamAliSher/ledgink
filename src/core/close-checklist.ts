@@ -2,7 +2,8 @@
 import type { BankLine } from "./bank";
 import { docBalance, type Document } from "./documents";
 import { accountBalances, type PostedEntry } from "./ledger";
-import type { CountryPack } from "./tax";
+import { taxAccountLabel, type CountryPack } from "./tax";
+import { roleAccountLabel, type Account } from "./accounts";
 import { inventoryValue, type InventoryItem } from "./inventory";
 import { convertMinor } from "./fx";
 
@@ -10,7 +11,7 @@ export interface CloseCheck { label: string; ok: boolean; detail: string }
 export function closeChecklist(
   entries: readonly PostedEntry[], documents: readonly Document[],
   bankLines: readonly BankLine[], pack: CountryPack, today: string,
-  items: readonly InventoryItem[] = [],
+  items: readonly InventoryItem[] = [], accounts?: readonly Account[],
 ): CloseCheck[] {
   const drafts = documents.filter((d) => d.status === "draft").length;
   const unmatched = bankLines.filter((l) => l.matchedEntrySeq === null).length;
@@ -18,13 +19,13 @@ export function closeChecklist(
     && docBalance(d, pack) > 0n).length;
   const balances = accountBalances(entries);
   const trialTotal = [...balances.values()].reduce((n, v) => n + v, 0n);
-  const taxPayable = -(balances.get("2100 Tax payable") ?? 0n);
+  const taxPayable = -(balances.get(taxAccountLabel(accounts, "tax_payable")) ?? 0n);
   const baseBalance = (d: Document) => d.rate && d.rate !== "1" ? convertMinor(docBalance(d, pack), d.rate) : docBalance(d, pack);
   const arSub = documents.filter((d) => d.kind === "invoice" && d.status !== "draft").reduce((n, d) => n + baseBalance(d), 0n);
   const apSub = documents.filter((d) => d.kind === "bill" && d.status !== "draft").reduce((n, d) => n + baseBalance(d), 0n);
-  const arDiff = (balances.get("1100 Accounts receivable") ?? 0n) - arSub;
-  const apDiff = -(balances.get("2000 Accounts payable") ?? 0n) - apSub;
-  const invDiff = items.length ? (balances.get("1200 Inventory") ?? 0n) - inventoryValue(items) : 0n;
+  const arDiff = (balances.get(roleAccountLabel(accounts, "ar_control", "1100 Accounts receivable")) ?? 0n) - arSub;
+  const apDiff = -(balances.get(roleAccountLabel(accounts, "ap_control", "2000 Accounts payable")) ?? 0n) - apSub;
+  const invDiff = items.length ? (balances.get(roleAccountLabel(accounts, "inventory", "1200 Inventory")) ?? 0n) - inventoryValue(items) : 0n;
   const tieOk = arDiff === 0n && apDiff === 0n && invDiff === 0n;
   return [
     { label: "Trial balance ties out", ok: trialTotal === 0n, detail: trialTotal === 0n ? "Debits equal credits" : "Out of balance" },

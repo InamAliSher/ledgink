@@ -4,7 +4,7 @@ import { roleAccountLabel, type Account } from "./accounts";
 // Invoice: Dr Accounts receivable, Cr Sales, Cr Tax payable.
 // Bill: Dr Expense, Dr Tax receivable (same tax account), Cr Accounts payable.
 import type { JournalLine } from "./journal";
-import { computeTaxLines, type CountryPack } from "./tax";
+import { computeTaxLines, taxAccountLabel, type CountryPack } from "./tax";
 import { convertMinor } from "./fx";
 import { parseMoney, type CurrencyCode } from "./money";
 
@@ -44,19 +44,19 @@ export function docNet(doc: Document): bigint {
   return doc.lines.reduce((n, l) => n + l.amountMinor, 0n);
 }
 
-function taxDrafts(doc: Document, pack: CountryPack) {
+function taxDrafts(doc: Document, pack: CountryPack, accounts?: readonly Account[]) {
   const fakeLines: JournalLine[] = doc.lines.map((l, i) => ({
     id: `doc-${i}`, account: l.account, description: l.description,
     amountMinor: doc.kind === "invoice" ? -l.amountMinor : l.amountMinor,
     taxCode: l.taxCode,
   }));
-  const { drafts, unknownCodes } = computeTaxLines(fakeLines, pack);
+  const { drafts, unknownCodes } = computeTaxLines(fakeLines, pack, accounts);
   if (unknownCodes.length) throw new Error(`Unknown tax code: ${unknownCodes.join(", ")}`);
   return drafts.map((d) => {
     const code = pack.codes.find((c) => c.code === d.taxCode);
     if (code?.kind === "withholding") {
       return { ...d, amountMinor: -d.amountMinor,
-        account: doc.kind === "invoice" ? "2130 Withholding tax receivable" : "2120 Withholding tax payable" };
+        account: taxAccountLabel(accounts, doc.kind === "invoice" ? "withholding_tax_receivable" : "withholding_tax_payable") };
     }
     return d;
   });
@@ -103,7 +103,7 @@ export function docPostingLines(
   doc: Document, pack: CountryPack, newId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
   const total = docTotal(doc, pack);
-  const drafts = taxDrafts(doc, pack);
+  const drafts = taxDrafts(doc, pack, accounts);
   const lines: JournalLine[] = [];
   if (doc.kind === "invoice") {
     lines.push({

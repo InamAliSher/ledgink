@@ -11,7 +11,7 @@ import { formatDate } from "../../core/dates";
 import { type PostedEntry } from "../../core/ledger";
 
 
-import { type Account } from "../../core/accounts";
+import { bankAccountLabel, type Account } from "../../core/accounts";
 import { docBalance, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 import { type BankLine } from "../../core/bank";
@@ -36,10 +36,10 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
     .replace(/^Tax payable balance to review$/, "قابلِ ادائیگی ٹیکس بیلنس دیکھیں");
   const overdue = documents.filter((d) => d.kind === "invoice" && d.status !== "draft"
     && docBalance(d, pack) > 0n && d.dueDate < today);
-  const cash = balancesOf(entries).get("1010 Bank — Main") ?? 0n;
+  const cash = balancesOf(entries).get(bankAccountLabel(chart)) ?? 0n;
   const profit = plOf(entries, chart).netProfit;
   const empty = entries.length === 0 && documents.length === 0;
-  const queue = workQueue(entries, documents, bankLines, pack, today)
+  const queue = workQueue(entries, documents, bankLines, pack, today, chart)
     .map((item) => ({ label: item.label, value: money(item.amountMinor), section: item.section }));
   if (empty) {
     return (
@@ -92,10 +92,10 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           <h2 className="text-sm font-semibold">{L("Cash movement")}</h2>
           <p className="text-xs text-ink-muted">{L("Bank account, signed, latest first in activity below")}</p>
         </div>
-        {cashMovement(entries).length === 0
+        {cashMovement(entries, bankAccountLabel(chart)).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
           : <div className="relative mt-3 flex h-28 items-stretch gap-2 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base")}>
-              {cashMovement(entries).map((move) => (
+              {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
                 <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1">
                   <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
                     className="mx-auto w-full max-w-16 rounded-t"

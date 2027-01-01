@@ -7,7 +7,7 @@ import { Skeleton } from "../../ui/Skeleton";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
-import { accountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
+import { accountLabel, bankAccountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { chartForCountry } from "../../core/country-chart";
 import { uuidv7 } from "../../core/id";
 import { postingProblems, type Attachment, type EntryStatus, type PostedEntry } from "../../core/ledger";
@@ -131,10 +131,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   useDemoSeed({ saved, journalDate, currency, setEntries, setContacts, setContactDetails, setItems, setBankLines, setDocuments, setAnnounce });
   useEffect(() => {
     setBankLines((prev) => {
-      const next = matchBankLines(prev, entries, "1010 Bank — Main");
+      const next = matchBankLines(prev, entries, bankAccountLabel(accounts));
       return next.some((l, i) => l.matchedEntrySeq !== prev[i]?.matchedEntrySeq) ? next : prev;
     });
-  }, [entries]);
+  }, [entries, accounts]);
   useEffect(() => {
     let cancelled = false;
     void idbLoad(idbKeyFor(companyState.active)).then(async (json) => json ?? idbLoad(legacyIdbKeyFor(companyState.active))).then((json) => {
@@ -166,7 +166,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
   const addTaxLines = () => {
-    const { drafts, unknownCodes } = computeTaxLines(lines, pack);
+    const { drafts, unknownCodes } = computeTaxLines(lines, pack, accounts);
     if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
     if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
     // Replace, never stack: existing tax lines are regenerated.

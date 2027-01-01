@@ -9,6 +9,13 @@ from its first release.
 
 ### Fixed
 
+- Tax pack components carry chart roles instead of fixed account
+  codes, with distinct tax receivable and withholding roles, so
+  renumbered charts post output, input and withholding tax to their
+  own accounts. Payroll tax withheld posts to withholding payable,
+  and bank, asset, FX revaluation, work queue and close checklist
+  accounts resolve from the chart the same way.
+
 - System journal builders (documents, payments, FX, inventory,
   loans, expenses, mileage, super, receiving, year-end close)
   resolve accounts by chart role, so renumbered charts post to

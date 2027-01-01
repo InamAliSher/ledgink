@@ -8,7 +8,9 @@ export interface TaxBoxes {
 }
 export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from = "", to = "", accounts?: readonly Account[]): TaxBoxes {
   const wagesCode = roleAccountCode(accounts, "expense", "5100");
-  const withholdingCode = roleAccountCode(accounts?.filter((a) => /withholding/i.test(a.name)), "tax_payable", "2120");
+  const withholdingCode = accounts?.some((a) => a.role === "withholding_tax_payable" && !a.archived)
+    ? roleAccountCode(accounts, "withholding_tax_payable", "2120")
+    : roleAccountCode(accounts?.filter((a) => /withholding/i.test(a.name)), "tax_payable", "2120");
   let sales = 0n, purchases = 0n, output = 0n, input = 0n, wages = 0n, withholding = 0n;
   for (const entry of entries) {
     if ((from && entry.date < from) || (to && entry.date > to)) continue;

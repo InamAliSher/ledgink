@@ -19,7 +19,7 @@ export function revaluations(docs: Document[], pack: CountryPack, currency: stri
 export function revaluationLines(rows: Revaluation[], newRate: string, makeId: () => string, accounts?: readonly Account[]): JournalLine[] {
   const lines: JournalLine[] = [];
   for (const r of rows) {
-    const control = r.doc.kind === "invoice" ? "1100 Accounts receivable" : "2000 Accounts payable";
+    const control = r.doc.kind === "invoice" ? roleAccountLabel(accounts, "ar_control", "1100 Accounts receivable") : roleAccountLabel(accounts, "ap_control", "2000 Accounts payable");
     const controlAmount = r.diffMinor;
     lines.push({ id: makeId(), account: control,
       description: `FX revaluation ${r.doc.number} @ ${newRate}`, amountMinor: controlAmount });

@@ -3,6 +3,8 @@
 // Validates gross = tax + net per row; posts one balanced journal.
 import type { JournalLine } from "./journal";
 import { parseMoney } from "./money";
+import { roleAccountLabel, type Account } from "./accounts";
+import { taxAccountLabel } from "./tax";
 
 export interface PayrollRow {
   employee: string;
@@ -43,7 +45,7 @@ export function payrollTerms(country: string): { contribution: string; tax: stri
   if (country === "GB") return { contribution: "pension", tax: "PAYE tax withheld" };
   return { contribution: "retirement contribution", tax: "tax withheld" };
 }
-export function payrollLines(rows: readonly PayrollRow[], newId: () => string, country = ""): JournalLine[] {
+export function payrollLines(rows: readonly PayrollRow[], newId: () => string, country = "", accounts?: readonly Account[]): JournalLine[] {
   const terms = payrollTerms(country);
   const total = (pick: (r: PayrollRow) => bigint) => rows.reduce((n, r) => n + pick(r), 0n);
   const gross = total((r) => r.grossMinor);
@@ -51,16 +53,16 @@ export function payrollLines(rows: readonly PayrollRow[], newId: () => string, c
   const superAmt = total((r) => r.superMinor);
   const net = total((r) => r.netMinor);
   const lines: JournalLine[] = [
-    { id: newId(), account: "5100 Salaries", description: `Payroll gross ${rows.length} employees`, amountMinor: gross },
+    { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /salar/i.test(a.name)), "expense", "5100 Salaries"), description: `Payroll gross ${rows.length} employees`, amountMinor: gross },
   ];
   if (superAmt > 0n) {
-    lines.push({ id: newId(), account: "5100 Salaries", description: `${terms.contribution} expense`, amountMinor: superAmt });
-    lines.push({ id: newId(), account: "2250 Super payable", description: `${terms.contribution} payable`, amountMinor: -superAmt });
+    lines.push({ id: newId(), account: roleAccountLabel(accounts?.filter((a) => /salar/i.test(a.name)), "expense", "5100 Salaries"), description: `${terms.contribution} expense`, amountMinor: superAmt });
+    lines.push({ id: newId(), account: roleAccountLabel(accounts?.filter((a) => /super|pension|provident/i.test(a.name)), "liability", "2250 Super payable"), description: `${terms.contribution} payable`, amountMinor: -superAmt });
   }
   if (tax > 0n) {
-    lines.push({ id: newId(), account: "2100 Tax payable", description: `${terms.tax} payable`, amountMinor: -tax });
+    lines.push({ id: newId(), account: taxAccountLabel(accounts, "withholding_tax_payable"), description: `${terms.tax} payable`, amountMinor: -tax });
   }
-  lines.push({ id: newId(), account: "1010 Bank — Main", description: "Net pay", amountMinor: -net });
+  lines.push({ id: newId(), account: roleAccountLabel(accounts?.filter((a) => /bank/i.test(a.name)), "cash", "1010 Bank — Main"), description: "Net pay", amountMinor: -net });
   return lines;
 }
 

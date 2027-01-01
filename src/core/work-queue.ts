@@ -2,7 +2,8 @@
 import type { BankLine } from "./bank";
 import { docBalance, type Document } from "./documents";
 import { accountBalances, type PostedEntry } from "./ledger";
-import type { CountryPack } from "./tax";
+import { taxAccountLabel, type CountryPack } from "./tax";
+import type { Account } from "./accounts";
 
 export interface WorkItem { label: string; amountMinor: bigint; dueDate: string; section: string }
 
@@ -10,6 +11,7 @@ export interface WorkItem { label: string; amountMinor: bigint; dueDate: string;
 export function workQueue(
   entries: readonly PostedEntry[], documents: readonly Document[],
   bankLines: readonly BankLine[], pack: CountryPack, today: string,
+  accounts?: readonly Account[],
 ): WorkItem[] {
   const byDue = (a: Document, b: Document) => a.dueDate.localeCompare(b.dueDate);
   const overdue = documents
@@ -28,7 +30,7 @@ export function workQueue(
     .filter((l) => l.matchedEntrySeq === null)
     .slice(0, 5)
     .map((l) => ({ label: `Review bank line · ${l.description}`, amountMinor: l.amountMinor, dueDate: l.date, section: "bank" }));
-  const taxPayable = -(accountBalances(entries).get("2100 Tax payable") ?? 0n);
+  const taxPayable = -(accountBalances(entries).get(taxAccountLabel(accounts, "tax_payable")) ?? 0n);
   const tax = taxPayable > 0n
     ? [{ label: "Tax payable balance to review", amountMinor: taxPayable, dueDate: today, section: "tax" }]
     : [];

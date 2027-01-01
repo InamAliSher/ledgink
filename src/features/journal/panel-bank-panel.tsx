@@ -10,8 +10,8 @@ import { AriaSelect } from "../../ui/AriaSelect";
 import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
 import { formatDate } from "../../core/dates";
 
-export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
-  entries?: PostedEntry[]; lines: BankLine[]; accounts: string[]; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
+export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 Bank — Main", ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
+  entries?: PostedEntry[]; lines: BankLine[]; accounts: string[]; bankAccount?: string; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
   onImport: (text: string) => void;
   onCreateDraft: (line: BankLine) => void;
   onCode: (line: BankLine, account: string) => void;
@@ -25,7 +25,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
   const [openingText, setOpeningText] = useState("");
   const openingParsed = openingText.trim() ? parseMoney(openingText, currency) : null;
   const openingMinor = openingParsed?.ok ? openingParsed.amountMinor : 0n;
-  const report = reconciliationReport(lines, entries, "1010 Bank — Main", openingMinor);
+  const report = reconciliationReport(lines, entries, bankAccount, openingMinor);
   const matched = summary.matchedCount;
   return (
     <section aria-label={L("Bank reconciliation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

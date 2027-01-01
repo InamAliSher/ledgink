@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 const readme = readFileSync("README.md", "utf8");
 const stale = ["browser-to-server relay flow is not finished", "164 unit tests", "180 unit tests", "190+ unit tests"];
-const required = ["277 unit tests", "relay push and pull", "period close checklist",
+const required = ["282 unit tests", "relay push and pull", "period close checklist",
   "reconciliation report", "salvage value"];
 const problems = [
   ...stale.filter((text) => readme.includes(text)).map((text) => `stale: ${text}`),

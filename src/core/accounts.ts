@@ -17,6 +17,10 @@ export function roleAccountLabel(accounts: readonly Account[] | undefined, role:
   const hit = accounts?.find((a) => a.role === role && !a.archived);
   return hit ? accountLabel(hit) : fallback;
 }
+/** The main bank account: cash role narrowed by name, seed label last. */
+export function bankAccountLabel(accounts: readonly Account[] | undefined): string {
+  return roleAccountLabel(accounts?.filter((a) => /bank/i.test(a.name)), "cash", "1010 Bank — Main");
+}
 export function roleAccountCode(accounts: readonly Account[] | undefined, role: string, fallbackCode: string): string {
   return accounts?.find((a) => a.role === role && !a.archived)?.code ?? fallbackCode;
 }
@@ -91,8 +95,8 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "2000", name: "Accounts payable", role: "ap_control" },
   { code: "2010", name: "Goods received not invoiced", role: "liability" },
   { code: "2100", name: "Tax payable", role: "tax_payable" },
-  { code: "2110", name: "Tax receivable", role: "tax_payable" },
-  { code: "2120", name: "Withholding tax payable", role: "tax_payable" },
+  { code: "2110", name: "Tax receivable", role: "tax_receivable" },
+  { code: "2120", name: "Withholding tax payable", role: "withholding_tax_payable" },
   { code: "2200", name: "Loans", role: "liability" },
   { code: "2250", name: "Super payable", role: "liability" },
   { code: "3000", name: "Owner equity", role: "equity" },
@@ -125,7 +129,8 @@ export function generateAccounts(count = 10_000): Account[] {
 export const ACCOUNT_ROLE_LABELS: Record<string, string> = {
   cash: "Cash", ar_control: "Receivables control", inventory: "Inventory",
   fixed_asset: "Fixed asset", ap_control: "Payables control", liability: "Liability",
-  tax_payable: "Tax payable", equity: "Equity", retained_earnings: "Retained earnings",
+  tax_payable: "Tax payable", tax_receivable: "Tax receivable",
+  withholding_tax_payable: "Withholding tax payable", withholding_tax_receivable: "Withholding tax receivable", equity: "Equity", retained_earnings: "Retained earnings",
   revenue: "Revenue", expense: "Expense",
 };
 export const accountRoleLabel = (role: string) => ACCOUNT_ROLE_LABELS[role] ?? role;

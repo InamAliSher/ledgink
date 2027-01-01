@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Account } from "./accounts";
 const ROLES = ["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
-  "tax_payable", "equity", "retained_earnings", "revenue", "expense"];
+  "tax_payable", "tax_receivable", "withholding_tax_payable",
+  "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"];
 export function roleForCode(code: string): string {
   const first = code[0];
   return first === "1" ? "fixed_asset" : first === "2" ? "liability"

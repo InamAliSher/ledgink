@@ -15,6 +15,7 @@ export function roleOf(accountLabel: string, chart: readonly Account[]): Role {
     const map: Record<string, Role> = {
       cash: "asset", ar_control: "asset", inventory: "asset", fixed_asset: "asset",
       ap_control: "liability", liability: "liability", tax_payable: "liability",
+      tax_receivable: "asset", withholding_tax_payable: "liability", withholding_tax_receivable: "asset",
       equity: "equity", retained_earnings: "equity",
       revenue: "income", expense: "expense",
     };

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fixed assets: straight-line depreciation, posted as real journals.
 import type { JournalLine } from "./journal";
+import { roleAccountLabel, type Account } from "./accounts";
 
 export interface FixedAsset {
   id: string;
@@ -29,21 +30,21 @@ export function bookValue(asset: FixedAsset): bigint {
   return value > salvage(asset) ? value : salvage(asset);
 }
 
-export function depreciationLines(asset: FixedAsset, newId: () => string): JournalLine[] {
+export function depreciationLines(asset: FixedAsset, newId: () => string, accounts?: readonly Account[]): JournalLine[] {
   const remaining = bookValue(asset) - salvage(asset);
   if (remaining <= 0n) throw new Error("Asset is fully depreciated");
   const lastMonth = asset.monthsDepreciated >= totalMonths(asset) - 1;
   const amount = lastMonth ? remaining : monthlyDepreciation(asset);
   const capped = amount > remaining ? remaining : amount;
   return [
-    { id: newId(), account: "5500 Depreciation", description: `Depreciation ${asset.name}`, amountMinor: capped },
-    { id: newId(), account: "1510 Accumulated depreciation", description: `Depreciation ${asset.name}`, amountMinor: -capped },
+    { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /^depreciation/i.test(a.name)), "expense", "5500 Depreciation"), description: `Depreciation ${asset.name}`, amountMinor: capped },
+    { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /accumulated depreciation/i.test(a.name)), "fixed_asset", "1510 Accumulated depreciation"), description: `Depreciation ${asset.name}`, amountMinor: -capped },
   ];
 }
 
-export function acquisitionLines(name: string, costMinor: bigint, paidFrom: string, makeId: () => string): JournalLine[] {
+export function acquisitionLines(name: string, costMinor: bigint, paidFrom: string, makeId: () => string, accounts?: readonly Account[]): JournalLine[] {
   return [
-    { id: makeId(), account: "1500 Fixed assets", description: `Asset acquired ${name}`, amountMinor: costMinor },
+    { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /fixed assets/i.test(a.name)), "fixed_asset", "1500 Fixed assets"), description: `Asset acquired ${name}`, amountMinor: costMinor },
     { id: makeId(), account: paidFrom, description: `Asset acquired ${name}`, amountMinor: -costMinor },
   ];
 }
