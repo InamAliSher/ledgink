@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import {panelTitle, makeL, fill, localiseMessage } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
@@ -39,7 +39,8 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
               <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
                 <span className="font-mono">#{entry.seq}</span>
                 <span className="text-ink-muted">{formatDate(entry.date, locale)}</span>
-                <span>{entry.lines[0]?.account} · {fill(L("{count} lines"), { count: entry.lines.length })}</span>
+                <span>{localiseAccountLabel(locale, entry.lines[0]?.account ?? "")} · {fill(L("{count} lines"), { count: entry.lines.length })}</span>
+                {entry.lines[0]?.description && <span className="text-ink-muted">{localiseMessage(locale, entry.lines[0].description)}</span>}
                 {entry.reversesSeq && <span className="text-ink-muted">{fill(L("reverses #{seq}"), { seq: entry.reversesSeq })}</span>}
                 {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{fill(entry.attachments.length > 1 ? L("{count} attachments") : L("{count} attachment"), { count: entry.attachments.length })}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>

@@ -133,6 +133,17 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
     name in vars ? String(vars[name]) : match);
 
 import { messageTemplates } from "./message-templates";
+import { SEED_ACCOUNTS, accountLabel } from "../core/accounts";
+/** Display-localise a seed chart account label ("1010 Bank — Main").
+ *  Stored identity is never touched: only an exact seed label maps,
+ *  so a renamed or renumbered account passes through unchanged. */
+export function localiseAccountLabel(locale: string, label: string): string {
+  if (!label || locale === "en-AU") return label;
+  const hit = SEED_ACCOUNTS.find((a) => accountLabel(a) === label);
+  if (!hit) return label;
+  const name = makeL(locale)(hit.name);
+  return name === hit.name ? label : `${hit.code} ${name}`;
+}
 const templatePatterns = messageTemplates
   .filter((template) => template.includes("{value"))
   .map((template) => ({

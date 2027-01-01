@@ -143,8 +143,8 @@ export function App() {
           </svg>
           Ledgink
         </p>
-          <p className="hidden text-xs text-[var(--sidebar-muted)] sm:block">{t(locale, "tagline")}</p>
-          <button aria-label={folded ? L("Expand sidebar") : L("Fold sidebar")} aria-expanded={!folded} onClick={() => setFolded((v) => !v)} className="mt-2 hidden rounded px-2 py-1 text-xs text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">{folded ? "»" : `« ${L("Fold")}`}</button>
+          <p className="hidden max-w-44 text-xs leading-snug text-[var(--sidebar-muted)] [text-wrap:balance] sm:block">{t(locale, "tagline")}</p>
+          <button aria-label={folded ? L("Expand sidebar") : L("Fold sidebar")} aria-expanded={!folded} onClick={() => setFolded((v) => !v)} className="mt-2 hidden self-start rounded px-2 py-1 text-start text-xs text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">{folded ? "»" : `« ${L("Fold")}`}</button>
           <nav className="mt-5 hidden text-sm md:block" aria-label={L("Primary")}>
             {([
               [L("Home"), [["dashboard", L("Dashboard")], ["journal", t(locale, "journal")]]],

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, makeL, localiseMessage } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -116,7 +116,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <ul className="mt-2 divide-y divide-hairline text-sm">
           {docLines.map((line, i) => (
             <li key={i} className="flex py-1.5">
-              <span>{line.description || L("Line description")}</span>
+              <span>{line.description ? localiseMessage(locale, line.description) : L("Line description")}</span>
               <span className="money ms-auto">{line.amount || "0.00"}</span>
             </li>
           ))}
@@ -214,7 +214,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             <tbody>
               {printing.lines.map((l, i) => (
                 <tr key={i} className="border-t border-hairline">
-                  <td className="py-1">{l.description}{l.taxCode ? ` (${l.taxCode})` : ""}</td>
+                  <td className="py-1">{localiseMessage(locale, l.description)}{l.taxCode ? ` (${l.taxCode})` : ""}</td>
                   <td className="money py-1 text-end">{money(l.amountMinor)}</td>
                 </tr>
               ))}

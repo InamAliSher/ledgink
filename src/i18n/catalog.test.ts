@@ -536,3 +536,94 @@ describe("mixed JSX, ternary display text and core label lists", () => {
     expect(journal).toContain('L("Loading…")');
   });
 });
+
+describe("generated journal descriptions", () => {
+  it("every core/feature description literal is catalogued", () => {
+    const templates = new Set(messageTemplates);
+    const offenders: string[] = [];
+    const normalise = (raw: string) => {
+      const parts: string[] = [];
+      let depth = 0; let current = "";
+      for (let i = 0; i < raw.length; i++) {
+        if (raw.startsWith("${", i)) {
+          if (depth === 0) { parts.push(current); current = ""; }
+          depth++; i++;
+        } else if (raw[i] === "}" && depth > 0) depth--;
+        else if (depth === 0) current += raw[i];
+      }
+      parts.push(current);
+      return parts.map((part, i) => (i === 0 ? part
+        : `${parts.length === 2 ? "{value}" : `{value${i}}`}${part}`)).join("");
+    };
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/\bdescription:\s*("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)) {
+            const text = normalise(match[1]!.slice(1, -1).replace(/\\"/g, '"'));
+            // Pure name/number joins carry no English display text.
+            if (!/[A-Za-z]{2,}/.test(text.replace(/\{value\d*\}/g, ""))) continue;
+            // Tax component input/output and FX gain/loss choose the
+            // word inside the hole; both wordings are catalogued.
+            const variants = text.includes("{value} payable") || text.includes("{value} expense")
+              ? [text]
+              : [text,
+                "{value1} input on {value2} ({value3} pack {value4})",
+                "{value1} output on {value2} ({value3} pack {value4})",
+                "Reversal of #{value}", "Reversal of #{value1}: {value2}",
+                text.replace("FX {value1} {value2}", "FX gain {value}"),
+                text.replace("FX {value1} {value2}", "FX loss {value}")];
+            if (!variants.some((v) => templates.has(v))
+              && !templates.has(text.replace(/\{value\d+\}/g, "{value}"))) {
+              offenders.push(`${path}: ${text}`);
+            }
+          }
+          // Description render sites resolve, never raw stored text.
+          if (path.endsWith(".tsx") && /\{(?:row|e\.lines\[0\]\?)\.description\}/.test(source)
+            && !path.endsWith("panel-posted-entries.tsx")) {
+            offenders.push(`${path}: raw description render`);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+
+  it("generated descriptions localise, user-typed pass through", () => {
+    expect(localiseMessage("ur-PK", "Payment INV-0001 Acme Design Co"))
+      .toBe(urduMessages["Payment {value1} {value2}"]!
+        .replace("{value1}", "INV-0001").replace("{value2}", "Acme Design Co"));
+    expect(localiseMessage("ur-PK", "Owner capital introduced"))
+      .toBe(urduMessages["Owner capital introduced"]);
+    expect(localiseMessage("ur-PK", "Year-end close"))
+      .toBe(urduMessages["Year-end close"]);
+    expect(localiseMessage("ur-PK", "My own note about Acme"))
+      .toBe("My own note about Acme");
+    expect(localiseMessage("en-AU", "Payment INV-0001 Acme"))
+      .toBe("Payment INV-0001 Acme");
+  });
+
+  it("seed account labels display-localise, renames pass through", async () => {
+    const { localiseAccountLabel } = await import("./catalog");
+    expect(localiseAccountLabel("ur-PK", "1010 Bank — Main"))
+      .toBe(`1010 ${urduMessages["Bank — Main"]}`);
+    expect(localiseAccountLabel("ur-PK", "1010 Operating bank"))
+      .toBe("1010 Operating bank");
+    expect(localiseAccountLabel("en-AU", "1010 Bank — Main"))
+      .toBe("1010 Bank — Main");
+  });
+
+  it("cash chart bars sit in a plot area above separate labels", () => {
+    const source = readFileSync("src/features/journal/panel-work-queue.tsx", "utf8");
+    expect(source).toContain("data-cash-plot");
+    expect(source).toContain("data-cash-zero-line");
+    expect(source).toContain('"bottom-1/2 rounded-t"');
+    expect(source).toContain('"top-1/2 rounded-b"');
+    expect(source).not.toContain("translateY(-50%)");
+    expect(source).not.toContain("translateY(50%)");
+  });
+});

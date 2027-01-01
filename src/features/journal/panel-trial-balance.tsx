@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { makeL, localiseAccountLabel } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -70,7 +70,7 @@ export function TrialBalance({ entries, currency, locale }: {
         <tbody>
           {rows.map(([account, balance]) => (
             <tr key={account} className="border-t border-hairline">
-              <td className="truncate py-1 pe-4">{account}</td>
+              <td className="truncate py-1 pe-4">{localiseAccountLabel(locale, account)}</td>
               <td className="money py-1 ps-4 text-end">{balance > 0n ? money(balance) : ""}</td>
               <td className="money py-1 ps-4 text-end">{balance < 0n ? money(-balance) : ""}</td>
             </tr>

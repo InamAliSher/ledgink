@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, makeL, localiseMessage } from "../../i18n/catalog";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import type { PostedEntry } from "../../core/ledger";
@@ -123,7 +123,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="text-ink-muted">{formatDate(line.date, locale)}</span>
-            <span>{line.description}</span>
+            <span>{localiseMessage(locale, line.description)}</span>
             <span className="money">{money(line.amountMinor)}</span>
             {line.matchedEntrySeq !== null
               ? <span className="text-xs text-proof-ok">{fill(L("Matched entry #{seq}"), { seq: line.matchedEntrySeq })}</span>

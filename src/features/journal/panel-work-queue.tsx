@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader } from "../../ui/PageHeader";
@@ -37,7 +37,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
     for (const [prefix, template] of prefixes) {
       if (label.startsWith(prefix)) {
         const rest = label.slice(prefix.length);
-        return fill(template, { rest, description: rest });
+        return fill(template, { rest, description: localiseMessage(locale, rest) });
       }
     }
     return label === "Tax payable balance to review" ? L("Tax payable balance to review") : label;
@@ -102,17 +102,26 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </div>
         {cashMovement(entries, bankAccountLabel(chart)).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
-          : <div className="relative mt-3 flex h-28 items-stretch gap-2 before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-hairline" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base")}>
-              {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
-                <div key={move.seq} className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-1">
-                  <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
-                    className="mx-auto w-full max-w-16 rounded-t"
-                    style={{ height: `${move.heightPercent * 0.36}%`, minHeight: "8px", transform: move.amountMinor >= 0n ? "translateY(-50%)" : "translateY(50%)",
-                      background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
-                  <span className="text-[10px] text-ink-muted">#{move.seq} · {formatDate(move.date, locale)}</span>
-                  <span className="money text-[10px] text-ink-muted">{money(move.amountMinor)}</span>
-                </div>
-              ))}
+          : <div className="mt-3" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base")}>
+              <div data-cash-plot className="relative flex h-20 gap-2">
+                <div aria-hidden data-cash-zero-line className="absolute inset-x-0 top-1/2 border-t-2 border-ink-muted/60" />
+                {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
+                  <div key={move.seq} className="relative min-w-0 flex-1">
+                    <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
+                      className={`absolute inset-x-0 mx-auto w-full max-w-16 ${move.amountMinor >= 0n ? "bottom-1/2 rounded-t" : "top-1/2 rounded-b"}`}
+                      style={{ height: `${move.heightPercent / 2}%`, minHeight: "4px",
+                        background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-1 flex gap-2">
+                {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
+                  <div key={move.seq} className="flex min-w-0 flex-1 flex-col items-center">
+                    <span className="whitespace-nowrap text-[10px] text-ink-muted">#{move.seq} · {formatDate(move.date, locale)}</span>
+                    <span className="money whitespace-nowrap text-[10px] text-ink-muted">{money(move.amountMinor)}</span>
+                  </div>
+                ))}
+              </div>
             </div>}
       </div>
       <div className="rounded-xl border border-hairline bg-paper-raised px-4 py-3">
@@ -124,7 +133,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             <tr key={e.seq}>
               <td className="py-2 pe-3 text-ink-muted">#{e.seq}</td>
               <td className="whitespace-nowrap py-2 pe-3">{formatDate(e.date, locale)}</td>
-              <td className="max-w-0 truncate py-2 pe-3" title={e.lines[0]?.description || e.lines[0]?.account}>{e.lines[0]?.description || e.lines[0]?.account}</td>
+              <td className="max-w-0 truncate py-2 pe-3" title={e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}>{e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}</td>
               <td className="money py-2 text-end">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</td>
             </tr>
           ))}

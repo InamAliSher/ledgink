@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
@@ -25,7 +25,7 @@ function ReportRows({ lines, currency, locale }: {
     <ul className="mt-1 space-y-1 text-sm">
       {lines.map((l) => (
         <li key={l.account} className="flex items-center gap-3">
-          <span>{l.account}</span>
+          <span>{localiseAccountLabel(locale, l.account)}</span>
           <span className="money ms-auto">{formatMoney(l.amount, currency, locale)}</span>
         </li>
       ))}
@@ -195,15 +195,15 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             <button key={account} onClick={() => setLedgerAccount(account)}
               aria-pressed={ledgerAccount === account}
               className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>
-              {account}
+              {localiseAccountLabel(locale, account)}
             </button>
           ))}
         </div>
         {ledgerAccount && (
-          <TrapDialog label={fill(L("Account drill {account}"), { account: ledgerAccount })} onClose={() => setLedgerAccount("")}
+          <TrapDialog label={fill(L("Account drill {account}"), { account: localiseAccountLabel(locale, ledgerAccount) })} onClose={() => setLedgerAccount("")}
             className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
             <div className="flex items-center gap-3">
-              <h3 className="font-semibold">{ledgerAccount}</h3>
+              <h3 className="font-semibold">{localiseAccountLabel(locale, ledgerAccount)}</h3>
               <button className="ms-auto text-sm underline" onClick={() => setLedgerAccount("")}>{L("Close")}</button>
             </div>
           <table className="mt-3 w-full text-sm">
@@ -214,7 +214,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             <tbody>
               {accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount).map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
-                  <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td>{row.description}</td>
+                  <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td>{localiseMessage(locale, row.description)}</td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
                   <td className="money">{row.credit ? money(row.credit) : ""}</td>
                   <td className="money">{money(row.running)}</td>

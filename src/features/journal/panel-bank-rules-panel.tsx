@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL, fill } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, localiseMessage } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -51,9 +51,9 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           const suggested = suggestAccount(l, rules);
           return suggested ? (
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-              <span>{formatDate(l.date, locale)} {l.description}</span>
+              <span>{formatDate(l.date, locale)} {localiseMessage(locale, l.description)}</span>
               <span className="text-proof-ok">→ {suggested}</span>
-              <button aria-label={fill(L("Create categorised draft {description}"), { description: l.description })} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
+              <button aria-label={fill(L("Create categorised draft {description}"), { description: localiseMessage(locale, l.description) })} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
                 {L("Create categorised draft")}
               </button>
             </li>

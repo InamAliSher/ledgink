@@ -7,6 +7,22 @@ from its first release.
 
 ## [Unreleased]
 
+### Added
+
+- Generated journal descriptions now resolve through the message
+  catalog at every display site (posted entries, account ledger,
+  work queue, bank lines, document preview and email drafts):
+  document payments and tax lines, goods received, stock and COGS,
+  mileage, expense claims, assets, FX, payroll, loans, reversals,
+  year-end close and demo seed entries read in the interface
+  language, while stored English source and user-typed descriptions
+  stay unchanged. Seed chart account names display-localise only on
+  an exact seed label, so renamed accounts keep their name. The
+  cash movement chart draws bars from a visible zero line in a
+  separate plot area, with date and amount labels below it, and the
+  sidebar tagline and fold control align with the navigation. Each
+  on-demand dictionary grows to 1,374 strings.
+
 ### Fixed
 
 - Dashboard panels that never loaded: the cashflow forecast and
