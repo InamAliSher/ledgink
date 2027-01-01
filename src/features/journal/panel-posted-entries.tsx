@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
@@ -17,10 +17,11 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   const L = makeL(locale);
   const [query, setQuery] = useState("");
   if (!entries.length) return null;
-  const q = query.trim().toLowerCase();
+  const q = query.trim();
   const visible = q ? entries.filter((e) =>
     e.date.includes(q) || String(e.seq) === q ||
-    e.lines.some((l) => l.account.toLowerCase().includes(q) || l.description.toLowerCase().includes(q))) : entries;
+    e.lines.some((l) => matchesLocalisedText(locale, q,
+      [l.account, localiseAccountLabel(locale, l.account), l.description, localiseMessage(locale, l.description)]))) : entries;
   return (
         <section aria-label={L("Posted entries")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <div className="flex items-center gap-3">

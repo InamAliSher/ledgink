@@ -5,7 +5,7 @@ import { formatDate } from "../../core/dates";
 import type { CurrencyCode } from "../../core/money";
 import { countryMeta } from "../../core/company-profile";
 import type { EntryStatus, PostedEntry } from "../../core/ledger";
-import { fill, makeL, t, type Locale } from "../../i18n/catalog";
+import { fill, localiseCountryName, localiseTaxPackLabel, makeL, t, type Locale } from "../../i18n/catalog";
 import { COLS } from "./fixtures";
 import { sectionTitle } from "../../core/section-titles";
 
@@ -51,7 +51,7 @@ export function JournalHeader(props: JournalHeaderProps) {
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? fill(L("Period locked to {date}"), { date: formatDate(lockDate, locale) }) : L("Period: open")}</span>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs" title={L("Set in Company settings")}>
-          {countryMeta(country).name} · {countryMeta(country).taxPackLabel} · {currency}
+          {localiseCountryName(locale, country, countryMeta(country).name)} · {localiseTaxPackLabel(locale, countryMeta(country).taxPackLabel)} · {currency}
         </span>
         </>)}
       </div>

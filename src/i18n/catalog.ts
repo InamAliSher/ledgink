@@ -144,6 +144,52 @@ export function localiseAccountLabel(locale: string, label: string): string {
   const name = makeL(locale)(hit.name);
   return name === hit.name ? label : `${hit.code} ${name}`;
 }
+const regionNames = new Map<string, Intl.DisplayNames>();
+/** Localised country name from CLDR via Intl.DisplayNames, so the
+ *  15 country packs name themselves in every interface language
+ *  with no dictionary entries to maintain. Falls back to the
+ *  English pack name where DisplayNames is unavailable. */
+export function localiseCountryName(locale: string, country: string, fallback: string): string {
+  try {
+    let names = regionNames.get(locale);
+    if (!names) {
+      names = new Intl.DisplayNames([intlLocale(locale)], { type: "region" });
+      regionNames.set(locale, names);
+    }
+    const name = names.of(country);
+    // Unknown region codes echo back unchanged; the pack name wins.
+    return name && name !== country ? name : fallback;
+  } catch {
+    return fallback;
+  }
+}
+/** Tax-pack and tax-number labels ("PK sales tax", "VAT number")
+ *  resolve through the catalog like every other display string;
+ *  official acronyms (ABN, GST, VAT) stay unchanged by design. */
+export const localiseTaxPackLabel = (locale: string, label: string) => makeL(locale)(label);
+export const localiseTaxNumberLabel = (locale: string, label: string) => makeL(locale)(label);
+
+const collators = new Map<string, Intl.Collator>();
+/** Locale-aware name ordering (accents and script order follow the
+ *  interface language, numbers sort naturally), for contact,
+ *  account and country lists. Stored values are never rewritten. */
+export function compareDisplayNames(locale: string): (a: string, b: string) => number {
+  let collator = collators.get(locale);
+  if (!collator) {
+    collator = new Intl.Collator(intlLocale(locale), { numeric: true, sensitivity: "base" });
+    collators.set(locale, collator);
+  }
+  return (a, b) => collator.compare(a, b);
+}
+/** Search matches what the user sees: the stored English source and
+ *  its localised display text both count, case-insensitively in the
+ *  interface locale, so searching the translated account or
+ *  description on screen finds the row. */
+export function matchesLocalisedText(locale: string, query: string, texts: readonly string[]): boolean {
+  const q = query.trim().toLocaleLowerCase(intlLocale(locale));
+  if (!q) return true;
+  return texts.some((text) => text.toLocaleLowerCase(intlLocale(locale)).includes(q));
+}
 const templatePatterns = messageTemplates
   .filter((template) => template.includes("{value"))
   .map((template) => ({

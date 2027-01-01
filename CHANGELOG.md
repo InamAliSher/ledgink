@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Country, tax-pack and tax-number labels now read in the
+  interface language: country names come from CLDR region names
+  (`Intl.DisplayNames`), tax-pack and tax-number labels resolve
+  through the catalog (official acronyms such as ABN, GST and VAT
+  stay unchanged), and the journal jurisdiction chip, company
+  settings and tax overview all use them. Search and filters match
+  the localised text on screen as well as the stored English
+  source, and contact, account and country lists sort with a
+  locale collator. Each on-demand dictionary grows to 1,403
+  strings.
+
+### Added
+
 - Generated journal descriptions now resolve through the message
   catalog at every display site (posted entries, account ledger,
   work queue, bank lines, document preview and email drafts):

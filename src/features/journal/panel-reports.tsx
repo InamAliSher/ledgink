@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import { fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
+import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
@@ -191,7 +191,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
-          {[...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort().map((account) => (
+          {[...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b))).map((account) => (
             <button key={account} onClick={() => setLedgerAccount(account)}
               aria-pressed={ledgerAccount === account}
               className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>

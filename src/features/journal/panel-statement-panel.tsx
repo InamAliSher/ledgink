@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { compareDisplayNames, fill, makeL } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -19,7 +19,7 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
   kind: "invoice" | "bill"; title: string;
 }) {
   const L = makeL(locale);
-  const contacts = [...new Set(documents.filter((d) => d.kind === kind).map((d) => d.contact))].sort();
+  const contacts = [...new Set(documents.filter((d) => d.kind === kind).map((d) => d.contact))].sort(compareDisplayNames(locale));
   const [contact, setContact] = useState("");
   const [open, setOpen] = useState(false);
   const money = (n: bigint) => formatMoney(n, currency, locale);

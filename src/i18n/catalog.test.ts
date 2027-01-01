@@ -151,7 +151,7 @@ const dictionaries: Record<string, Record<string, string>> = {
   "es-ES": esES, "fr-FR": frFR, "de-DE": deDE, "pt-BR": ptBR,
 };
 describe("dictionary coverage", () => {
-  it("every locale covers every interface string, no orphan keys", () => {
+  it("every locale covers every interface string, no orphan keys", async () => {
     const literals = new Set<string>();
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -184,6 +184,13 @@ describe("dictionary coverage", () => {
     const peppol = readFileSync("src/core/peppol.ts", "utf8");
     for (const match of peppol.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
       literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
+    // Country tax-pack/tax-number labels resolve through
+    // localiseTaxPackLabel/localiseTaxNumberLabel by English source.
+    const { COUNTRY_META } = await import("../core/company-profile");
+    for (const meta of COUNTRY_META) {
+      literals.add(meta.taxPackLabel);
+      literals.add(meta.taxNumberLabel);
     }
     const palette = readFileSync("src/core/palette.ts", "utf8");
     for (const match of palette.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
@@ -625,5 +632,47 @@ describe("generated journal descriptions", () => {
     expect(source).toContain('"top-1/2 rounded-b"');
     expect(source).not.toContain("translateY(-50%)");
     expect(source).not.toContain("translateY(50%)");
+  });
+});
+
+describe("country labels, localised search and name sorting", () => {
+  it("country names localise via Intl.DisplayNames, labels via catalog", async () => {
+    const { localiseCountryName, localiseTaxPackLabel, localiseTaxNumberLabel,
+      compareDisplayNames, matchesLocalisedText } = await import("./catalog");
+    const { COUNTRY_META } = await import("../core/company-profile");
+    expect(localiseCountryName("en-AU", "AU", "Australia")).toBe("Australia");
+    expect(localiseCountryName("de-DE", "AU", "Australia")).toBe("Australien");
+    expect(localiseCountryName("ur-PK", "PK", "Pakistan")).toBe("پاکستان");
+    expect(localiseCountryName("en-AU", "XX", "Fallback")).toBe("Fallback");
+    for (const meta of COUNTRY_META) {
+      expect(urduMessages[meta.taxPackLabel]?.trim(), meta.taxPackLabel).toBeTruthy();
+      expect(urduMessages[meta.taxNumberLabel]?.trim(), meta.taxNumberLabel).toBeTruthy();
+    }
+    expect(localiseTaxPackLabel("ur-PK", "PK sales tax")).toBe(urduMessages["PK sales tax"]);
+    expect(localiseTaxNumberLabel("ur-PK", "VAT number")).toBe(urduMessages["VAT number"]);
+    expect(localiseTaxNumberLabel("ur-PK", "ABN")).toBe("ABN");
+    // Search matches the localised display text and the stored source.
+    expect(matchesLocalisedText("ur-PK", "بینک", ["1010 Bank — Main", "1010 بینک — مرکزی"])).toBe(true);
+    expect(matchesLocalisedText("ur-PK", "bank", ["1010 Bank — Main", "1010 بینک — مرکزی"])).toBe(true);
+    expect(matchesLocalisedText("ur-PK", "rent", ["1010 Bank — Main"])).toBe(false);
+    expect(matchesLocalisedText("de-DE", "", ["anything"])).toBe(true);
+    // Collator: accents fold, numbers sort naturally.
+    const de = compareDisplayNames("de-DE");
+    expect(["Zebra", "Äpfel", "Birne"].sort(de)).toEqual(["Äpfel", "Birne", "Zebra"]);
+    expect(["1010 Bank", "900 Cash", "10000 Equity"].sort(de))
+      .toEqual(["900 Cash", "1010 Bank", "10000 Equity"]);
+  });
+
+  it("country labels never render raw in the shell or settings", () => {
+    const header = readFileSync("src/features/journal/panel-journal-header.tsx", "utf8");
+    expect(header).toContain("localiseCountryName(locale, country");
+    expect(header).toContain("localiseTaxPackLabel(locale,");
+    expect(header).not.toContain("{countryMeta(country).name}");
+    const settings = readFileSync("src/features/journal/panel-company-settings.tsx", "utf8");
+    expect(settings).toContain("localiseTaxNumberLabel(locale, meta.taxNumberLabel)");
+    expect(settings).toContain("compareDisplayNames(locale)");
+    expect(settings).not.toContain("label: `${c.name}");
+    const tail = readFileSync("src/features/journal/screen-panels-tail.tsx", "utf8");
+    expect(tail).not.toContain("country: pack.country");
   });
 });

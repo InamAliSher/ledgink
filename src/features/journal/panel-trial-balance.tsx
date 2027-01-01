@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL, localiseAccountLabel } from "../../i18n/catalog";
+import { compareDisplayNames, makeL, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -20,8 +20,9 @@ export function TrialBalance({ entries, currency, locale }: {
   const [assertDate, setAssertDate] = useState("");
   const [assertAmount, setAssertAmount] = useState("");
   if (!entries.length) return null;
-  const rows = [...accountBalances(entries)].sort(([a], [b]) => a.localeCompare(b))
-    .filter(([account]) => !filter || account.toLowerCase().includes(filter.toLowerCase()));
+  const rows = [...accountBalances(entries)]
+    .sort(([a], [b]) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)))
+    .filter(([account]) => matchesLocalisedText(locale, filter, [account, localiseAccountLabel(locale, account)]));
   const debitTotal = rows.reduce((n, [, b]) => n + (b > 0n ? b : 0n), 0n);
   const creditTotal = rows.reduce((n, [, b]) => n + (b < 0n ? -b : 0n), 0n);
   const money = (n: bigint) => formatMoney(n, currency, locale);

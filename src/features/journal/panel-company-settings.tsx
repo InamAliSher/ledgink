@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { compareDisplayNames, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { COUNTRY_META, countryMeta, jurisdictionLocked, type CompanyProfile } from "../../core/company-profile";
 import type { CurrencyCode } from "../../core/money";
@@ -30,7 +30,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
     }
     setCountry(next);
     setCurrency(countryMeta(next).currency as CurrencyCode);
-    setAnnounce(`${countryMeta(next).name} · ${countryMeta(next).taxPackLabel} · ${countryMeta(next).currency}`);
+    setAnnounce(`${localiseCountryName(locale, next, countryMeta(next).name)} · ${localiseTaxPackLabel(locale, countryMeta(next).taxPackLabel)} · ${countryMeta(next).currency}`);
   };
   return (
     <section aria-label={L("Company settings")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -59,9 +59,9 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
         {field(L("Address"), "address", "street-address")}
         {field(L("Phone"), "phone", "tel")}
         {field(L("Email"), "email", "email")}
-        {field(`${meta.taxNumberLabel} (${meta.name})`, "taxNumber")}
+        {field(`${localiseTaxNumberLabel(locale, meta.taxNumberLabel)} (${localiseCountryName(locale, country, meta.name)})`, "taxNumber")}
         <AriaSelect label={L("Country")} value={country} onChange={changeCountry}
-          options={COUNTRY_META.map((c) => ({ value: c.country, label: `${c.name} · ${c.taxPackLabel}` }))} />
+          options={[...COUNTRY_META].sort((a, b) => compareDisplayNames(locale)(localiseCountryName(locale, a.country, a.name), localiseCountryName(locale, b.country, b.name))).map((c) => ({ value: c.country, label: `${localiseCountryName(locale, c.country, c.name)} · ${localiseTaxPackLabel(locale, c.taxPackLabel)}` }))} />
         <AriaSelect label={L("Base currency")} value={currency}
           onChange={(value) => {
             if (locked && value !== currency) {

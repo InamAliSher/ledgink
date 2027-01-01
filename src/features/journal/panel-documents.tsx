@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL, localiseMessage } from "../../i18n/catalog";
+import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -35,17 +35,18 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const [docSearch, setDocSearch] = useState("");
   const sectionKinds: DocKind[] = initialKind === "bill" ? ["bill"]
     : initialKind === "quote" ? ["quote", "so", "po"] : ["invoice"];
+  const L = makeL(locale);
+  const kindLabel = (k: DocKind) => ({ invoice: L("Invoice"), bill: L("Bill"), quote: L("Quote"), so: L("Sales order"), po: L("Purchase order") })[k];
+  const statusLabel = (st: string) => ({ all: L("all"), draft: L("draft"), open: L("open"), "part-paid": L("part-paid"), paid: L("paid"), overdue: L("overdue") } as Record<string,string>)[st] ?? st;
   const visibleDocs = documents.filter((doc) =>
     sectionKinds.includes(doc.kind)
     && (statusTab === "all" || docStatus(doc, pack) === statusTab)
-    && (!docSearch || `${doc.number} ${doc.contact}`.toLowerCase().includes(docSearch.toLowerCase())))
+    && matchesLocalisedText(locale, docSearch,
+      [doc.number, doc.contact, doc.kind, kindLabel(doc.kind), docStatus(doc, pack), statusLabel(docStatus(doc, pack))]))
     .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
   const [rate, setRate] = useState("");
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const L = makeL(locale);
-  const kindLabel = (k: DocKind) => ({ invoice: L("Invoice"), bill: L("Bill"), quote: L("Quote"), so: L("Sales order"), po: L("Purchase order") })[k];
-  const statusLabel = (st: string) => ({ all: L("all"), draft: L("draft"), open: L("open"), "part-paid": L("part-paid"), paid: L("paid"), overdue: L("overdue") } as Record<string,string>)[st] ?? st;
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={initialKind === "bill" ? L("Bills") : initialKind === "quote" ? L("Quotes and orders") : L("Invoices")} className="mt-4 flex flex-col rounded-lg border border-hairline bg-paper-raised px-4 py-3">

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { compareDisplayNames, fill, localiseAccountLabel, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
@@ -33,7 +33,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   const bs = balanceSheet(entries, chart);
   const ar = agedReceivables(documents, pack, today);
   const ap = agedPayables(documents, pack, today);
-  const balances = [...accountBalances(entries).entries()].sort();
+  const balances = [...accountBalances(entries).entries()].sort(([a], [b]) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)));
   const section = (title: string, rows: [string, bigint][]) => (
     <div className="mt-4">
       <h3 className="text-sm font-semibold">{title}</h3>
