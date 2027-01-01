@@ -136,7 +136,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
-            lines: loanPaymentLines(row, uuidv7),
+            lines: loanPaymentLines(row, uuidv7, accounts),
           }).then(({ entry, duplicate }) => {
             if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAnnounce(`Loan payment month ${row.month} posted, entry #${entry.seq}`);

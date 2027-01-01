@@ -178,7 +178,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
   };
   const attachFile = useAttach(setAttachments, setAnnounce);
-  const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
+  const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
   const gridRef = useRef<HTMLDivElement>(null);
   const lines = state.lines;
   const totals = useMemo(() => proofTotals(lines), [lines]);

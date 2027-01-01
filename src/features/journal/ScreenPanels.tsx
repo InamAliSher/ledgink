@@ -164,7 +164,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         onAdjust={(item: InventoryItem, deltaText: string) => {
           const delta = Number(deltaText);
           try {
-            const lines = stockAdjustmentLines(item, delta, uuidv7);
+            const lines = stockAdjustmentLines(item, delta, uuidv7, accounts);
             void postEntry(entries, {
               id: uuidv7(), idempotencyKey: `stock-${item.id}-${Date.now()}`,
               date: journalDate.toString(), lockDate: effectiveLockDate("inventory", lockDate, moduleLocks), currency, lines,
@@ -183,7 +183,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           try {
             const delta = stockCountDelta(item, Number(countedText));
             if (delta === 0) { setAnnounce(`Stock count matches for ${item.sku}`); return; }
-            const lines = stockAdjustmentLines(item, delta, uuidv7);
+            const lines = stockAdjustmentLines(item, delta, uuidv7, accounts);
             void postEntry(entries, {
               id: uuidv7(), idempotencyKey: `stock-count-${item.id}-${Date.now()}`,
               date: journalDate.toString(), lockDate: effectiveLockDate("inventory", lockDate, moduleLocks), currency, lines,

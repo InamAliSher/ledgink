@@ -59,3 +59,12 @@ describe("recurring due", () => {
     expect(isDue(r, "2026-12-30")).toBe(false);
   });
 });
+
+import screenPanels from "../features/journal/ScreenPanels.tsx?raw";
+import screenPanelsMore from "../features/journal/screen-panels-more.tsx?raw";
+describe("panel order", () => {
+  it("settings: company before roles; tax worksheet before e-invoice panels", () => {
+    expect(screenPanels.indexOf("CompanySettingsPanel")).toBeLessThan(screenPanels.indexOf("<RolesPanel"));
+    expect(screenPanelsMore.indexOf("<TaxWorksheetPanel")).toBeLessThan(screenPanelsMore.indexOf("<UblPanel"));
+  });
+});

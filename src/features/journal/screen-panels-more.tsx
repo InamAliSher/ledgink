@@ -29,7 +29,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           const parsed = parseMoney(amount, currency);
           try {
             if (!parsed.ok) throw new Error("Claim amount invalid");
-            const lines = expenseClaimLines(employee, description, parsed.amountMinor, account, uuidv7);
+            const lines = expenseClaimLines(employee, description, parsed.amountMinor, account, uuidv7, accounts);
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `claim-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency, lines })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
@@ -44,7 +44,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           }
           void postEntry(entries, { id: uuidv7(), idempotencyKey: `reimburse-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
-            lines: reimbursementLines(employee, parsed.amountMinor, uuidv7) })
+            lines: reimbursementLines(employee, parsed.amountMinor, uuidv7, accounts) })
             .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
               setAnnounce(`Reimbursed ${employee}, entry #${entry.seq}`); })
             .catch((err: Error) => setAnnounce(err.message));
@@ -58,7 +58,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             const amount = mileageAmountMinor(km, parsedRate.amountMinor);
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `mileage-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency,
-              lines: mileageLines(employee, trip, km, amount, uuidv7) })
+              lines: mileageLines(employee, trip, km, amount, uuidv7, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Mileage posted for ${employee}, entry #${entry.seq}`); })
               .catch((err: Error) => setAnnounce(err.message));
@@ -72,7 +72,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           if (refusal) { setAnnounce(refusal); return; }
           void postEntry(entries, { id: uuidv7(), idempotencyKey: `receive-${doc.id}`,
             date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
-            lines: receivingLines(doc, pack, uuidv7) })
+            lines: receivingLines(doc, pack, uuidv7, accounts) })
             .then(({ entry, duplicate }) => {
               if (duplicate) { setAnnounce(`${doc.number} already received as entry #${entry.seq}`); return; }
               setEntries((prev) => [...prev, entry]);
@@ -140,7 +140,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             const amount = superGuarantee(parsed.amountMinor, Number(rate));
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `super-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency,
-              lines: superLines(employee, amount, uuidv7) })
+              lines: superLines(employee, amount, uuidv7, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Super payable posted for ${employee}, entry #${entry.seq}`); })
               .catch((err: Error) => setAnnounce(err.message));
@@ -191,7 +191,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${journalDate.toString()}-${rows.map((r) => r.doc.id).join("-")}`,
             date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
-            lines: revaluationLines(rows, rate, uuidv7),
+            lines: revaluationLines(rows, rate, uuidv7, accounts),
           }).then(({ entry, duplicate }) => {
             if (duplicate) { setAnnounce(`FX revaluation already posted as entry #${entry.seq}`); return; }
             setEntries((prev) => [...prev, entry]);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { roleAccountLabel, type Account } from "./accounts";
 import type { JournalLine } from "./journal";
 export interface LoanRow { month: number; paymentMinor: bigint; interestMinor: bigint; principalMinor: bigint; balanceMinor: bigint }
 
@@ -48,10 +49,10 @@ export function amortisation(principalMinor: bigint, annualRatePercent: number, 
   }
   return rows;
 }
-export function loanPaymentLines(row: LoanRow, makeId: () => string): JournalLine[] {
+export function loanPaymentLines(row: LoanRow, makeId: () => string, accounts?: readonly Account[]): JournalLine[] {
   return [
-    { id: makeId(), account: "2200 Loans", description: `Loan principal month ${row.month}`, amountMinor: row.principalMinor },
-    { id: makeId(), account: "5600 Interest expense", description: `Loan interest month ${row.month}`, amountMinor: row.interestMinor },
-    { id: makeId(), account: "1010 Bank — Main", description: `Loan payment month ${row.month}`, amountMinor: -row.paymentMinor },
+    { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /loan/i.test(a.name)), "liability", "2200 Loans"), description: `Loan principal month ${row.month}`, amountMinor: row.principalMinor },
+    { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /interest/i.test(a.name)), "expense", "5600 Interest expense"), description: `Loan interest month ${row.month}`, amountMinor: row.interestMinor },
+    { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /bank/i.test(a.name)), "cash", "1010 Bank — Main"), description: `Loan payment month ${row.month}`, amountMinor: -row.paymentMinor },
   ].filter((l) => l.amountMinor !== 0n);
 }

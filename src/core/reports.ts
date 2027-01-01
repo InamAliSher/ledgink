@@ -4,7 +4,7 @@ import type { JournalLine } from "./journal";
 // Reports from posted entries only. Account role comes from the chart;
 // unknown accounts fall back to the leading code digit convention.
 import { accountBalances, type PostedEntry } from "./ledger";
-import type { Account } from "./accounts";
+import { roleAccountLabel, type Account } from "./accounts";
 
 export type Role = "asset" | "liability" | "equity" | "income" | "expense";
 
@@ -215,7 +215,7 @@ export function closingLines(
   }
   if (!lines.length) return [];
   lines.push({
-    id: newId(), account: "3100 Retained earnings",
+    id: newId(), account: roleAccountLabel(chart, "retained_earnings", "3100 Retained earnings"),
     description: "Year-end close", amountMinor: retained,
   });
   return lines;

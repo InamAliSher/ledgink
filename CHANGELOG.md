@@ -9,6 +9,11 @@ from its first release.
 
 ### Fixed
 
+- System journal builders (documents, payments, FX, inventory,
+  loans, expenses, mileage, super, receiving, year-end close)
+  resolve accounts by chart role, so renumbered charts post to
+  the right accounts.
+
 - Panels use the local calendar date instead of UTC, tax worksheet
   resolves wages/withholding accounts by role from the company chart
   and gains This month / This year period presets, and period/status

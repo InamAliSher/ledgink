@@ -11,10 +11,11 @@ import { canPost, type Role } from "../../core/roles";
 import { uuidv7 } from "../../core/id";
 import type { CountryPack } from "../../core/tax";
 import type { Locale } from "../../i18n/catalog";
+import { roleAccountLabel, type Account } from "../../core/accounts";
 
 export function useDocumentActions(opts: {
   role: Role; rtl: boolean; locale: Locale; currency: CurrencyCode;
-  documents: Document[]; entries: PostedEntry[]; items: InventoryItem[];
+  documents: Document[]; entries: PostedEntry[]; items: InventoryItem[]; accounts?: Account[];
   pack: CountryPack; journalDate: CalendarDate; lockDate: string | null;
   moduleLocks: ModuleLocks;
   setDocuments: Dispatch<SetStateAction<Document[]>>;
@@ -23,7 +24,7 @@ export function useDocumentActions(opts: {
   setItems: Dispatch<SetStateAction<InventoryItem[]>>;
   setAnnounce: (text: string) => void; record: (text: string) => void;
 }) {
-  const { role, rtl, locale, currency, documents, entries, items, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record } = opts;
+  const { role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record } = opts;
   const createDocument = (kind: DocKind, contact: string,
     rawLines: { description: string; amount: string; taxCode: string; account?: string | undefined; itemId?: string | undefined; qtyMilli?: number | undefined; amountMinor?: bigint | undefined }[],
     docCurrency: string, rate: string, docDate?: string) => {
@@ -44,7 +45,7 @@ export function useDocumentActions(opts: {
       contact: contact.trim(), date: start.toString(), dueDate: due,
       lines: parsedLines.map((l) => ({
         description: l.description.trim() || (kind === "invoice" ? "Services" : "Expense"),
-        account: l.account || (kind === "invoice" || kind === "quote" ? "4000 Sales" : "5000 Rent"),
+        account: l.account || (kind === "invoice" || kind === "quote" ? roleAccountLabel(accounts?.filter((a) => /sales/i.test(a.name)), "revenue", "4000 Sales") : roleAccountLabel(accounts, "expense", "5000 Rent")),
         amountMinor: l.amountMinor ?? (l.parsed.ok ? l.parsed.amountMinor : 0n),
         taxCode: l.taxCode || undefined, itemId: l.itemId, qtyMilli: l.qtyMilli,
       })),
@@ -60,13 +61,13 @@ export function useDocumentActions(opts: {
     if (!canPost(role)) { setAnnounce("Viewer role is read-only. Switch role to post."); return; }
     const refusal = moduleLockRefusal("documents", doc.date, lockDate, moduleLocks, locale);
     if (refusal) { setAnnounce(refusal); return; }
-    let lines = docPostingLines(doc, pack, uuidv7);
+    let lines = docPostingLines(doc, pack, uuidv7, accounts);
     if (doc.kind === "invoice") {
       try {
         for (const l of doc.lines) if (l.itemId) {
           const item = items.find((i) => i.id === l.itemId);
           if (!item) throw new Error("Invoice item no longer exists");
-          lines = [...lines, ...cogsLines(item, (l.qtyMilli ?? 1000) / 1000, uuidv7)];
+          lines = [...lines, ...cogsLines(item, (l.qtyMilli ?? 1000) / 1000, uuidv7, accounts)];
         }
       } catch (err) { setAnnounce(err instanceof Error ? err.message : "Stock refused"); return; }
     }
@@ -104,8 +105,8 @@ export function useDocumentActions(opts: {
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
       date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
       lines: doc.currency && doc.rate && payRate.trim()
-        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRate.trim(), uuidv7)
-        : paymentLines(doc, amount, "1010 Bank — Main", uuidv7),
+        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRate.trim(), uuidv7, accounts)
+        : paymentLines(doc, amount, roleAccountLabel(accounts?.filter((a) => /bank/i.test(a.name)), "cash", "1010 Bank — Main"), uuidv7, accounts),
     }).then(({ entry, duplicate }) => {
       if (duplicate) { setAnnounce(`${doc.number} payment already recorded as entry #${entry.seq}`); return; }
       setEntries((prev) => prev.some((e) => e.seq === entry.seq) ? prev : [...prev, entry]);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { roleAccountLabel, type Account } from "./accounts";
 // Inventory basics: items, quantity on hand, weighted value,
 // stock adjustments that post real journals.
 import type { JournalLine } from "./journal";
@@ -35,7 +36,7 @@ export function inventoryValue(items: readonly InventoryItem[]): bigint {
 /** Receive stock: Dr Inventory Cr GRNI clearing (bill credits AP once).
  *  Write off / use stock: Dr Cost of goods sold Cr Inventory. */
 export function stockAdjustmentLines(
-  item: InventoryItem, deltaQty: number, newId: () => string,
+  item: InventoryItem, deltaQty: number, newId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
   if (!Number.isFinite(deltaQty) || deltaQty === 0) {
     throw new Error("Quantity change must be non-zero");
@@ -47,13 +48,13 @@ export function stockAdjustmentLines(
   if (value === 0n) throw new Error("Quantity change is worth less than one minor unit");
   if (deltaQty > 0) {
     return [
-      { id: newId(), account: "1200 Inventory", description: `Stock received ${item.sku} ${item.name}`, amountMinor: value },
-      { id: newId(), account: "2010 Goods received not invoiced", description: `Stock received ${item.sku}`, amountMinor: -value },
+      { id: newId(), account: roleAccountLabel(accounts, "inventory", "1200 Inventory"), description: `Stock received ${item.sku} ${item.name}`, amountMinor: value },
+      { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /goods received/i.test(a.name)), "liability", "2010 Goods received not invoiced"), description: `Stock received ${item.sku}`, amountMinor: -value },
     ];
   }
   return [
-    { id: newId(), account: "5150 Cost of goods sold", description: `Stock used ${item.sku} ${item.name}`, amountMinor: value },
-    { id: newId(), account: "1200 Inventory", description: `Stock used ${item.sku}`, amountMinor: -value },
+    { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /cost of goods/i.test(a.name)), "expense", "5150 Cost of goods sold"), description: `Stock used ${item.sku} ${item.name}`, amountMinor: value },
+    { id: newId(), account: roleAccountLabel(accounts, "inventory", "1200 Inventory"), description: `Stock used ${item.sku}`, amountMinor: -value },
   ];
 }
 
@@ -76,14 +77,14 @@ export function lowStockItems(items: readonly InventoryItem[], threshold = 5): I
 }
 
 /** Cost of goods sold lines for selling qty units of an item. */
-export function cogsLines(item: InventoryItem, qty: number, newId: () => string): JournalLine[] {
+export function cogsLines(item: InventoryItem, qty: number, newId: () => string, accounts?: readonly Account[]): JournalLine[] {
   if (qty <= 0) throw new Error("Sale quantity must be positive");
   if (item.quantity < qty) throw new Error(`Insufficient stock for ${item.sku}`);
   const value = qty === item.quantity ? inventoryValue([item]) : valueFor(qty, item.unitCostMinor);
   if (value === 0n) return [];
   return [
-    { id: newId(), account: "5150 Cost of goods sold", description: `COGS ${item.sku} ${item.name}`, amountMinor: value },
-    { id: newId(), account: "1200 Inventory", description: `COGS ${item.sku}`, amountMinor: -value },
+    { id: newId(), account: roleAccountLabel(accounts?.filter((a) => /cost of goods/i.test(a.name)), "expense", "5150 Cost of goods sold"), description: `COGS ${item.sku} ${item.name}`, amountMinor: value },
+    { id: newId(), account: roleAccountLabel(accounts, "inventory", "1200 Inventory"), description: `COGS ${item.sku}`, amountMinor: -value },
   ];
 }
 /** Weighted-average unit cost after receiving qty at a new unit cost. */

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { roleAccountLabel, type Account } from "./accounts";
 // Invoices and bills: documents that post real journals.
 // Invoice: Dr Accounts receivable, Cr Sales, Cr Tax payable.
 // Bill: Dr Expense, Dr Tax receivable (same tax account), Cr Accounts payable.
@@ -99,20 +100,20 @@ export function docStatus(doc: Document, pack: CountryPack): DocStatus {
 
 /** Journal lines for posting a document. Balanced by construction. */
 export function docPostingLines(
-  doc: Document, pack: CountryPack, newId: () => string,
+  doc: Document, pack: CountryPack, newId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
   const total = docTotal(doc, pack);
   const drafts = taxDrafts(doc, pack);
   const lines: JournalLine[] = [];
   if (doc.kind === "invoice") {
     lines.push({
-      id: newId(), account: AR_ACCOUNT,
+      id: newId(), account: roleAccountLabel(accounts, "ar_control", AR_ACCOUNT),
       description: `${doc.number} ${doc.contact}`, amountMinor: total,
     });
     doc.lines.forEach((l, i) => {
       const share = inclusiveShare(doc, pack, i);
       lines.push({
-        id: newId(), account: l.account || "4000 Sales",
+        id: newId(), account: l.account || roleAccountLabel(accounts?.filter((a) => /sales/i.test(a.name)), "revenue", "4000 Sales"),
         description: l.description, amountMinor: -(l.amountMinor - share), taxCode: l.taxCode,
       });
     });
@@ -123,7 +124,7 @@ export function docPostingLines(
     doc.lines.forEach((l, i) => {
       const share = inclusiveShare(doc, pack, i);
       lines.push({
-        id: newId(), account: doc.received ? "2010 Goods received not invoiced" : l.account || "5000 Rent",
+        id: newId(), account: doc.received ? roleAccountLabel(accounts?.filter((a) => /goods received/i.test(a.name)), "liability", "2010 Goods received not invoiced") : l.account || roleAccountLabel(accounts, "expense", "5000 Rent"),
         description: l.description, amountMinor: l.amountMinor - share, taxCode: l.taxCode,
       });
     });
@@ -131,7 +132,7 @@ export function docPostingLines(
       description: `${doc.number} input tax ${pack.country} ${pack.version}`,
       amountMinor: d.amountMinor, isTaxLine: true, taxCode: d.taxCode });
     lines.push({
-      id: newId(), account: AP_ACCOUNT,
+      id: newId(), account: roleAccountLabel(accounts, "ap_control", AP_ACCOUNT),
       description: `${doc.number} ${doc.contact}`, amountMinor: -total,
     });
   }
@@ -159,17 +160,17 @@ export function docPostingLines(
 
 /** Payment journal: invoice receipt Dr Bank Cr AR; bill payment Dr AP Cr Bank. */
 export function paymentLines(
-  doc: Document, amountMinor: bigint, bankAccount: string, newId: () => string,
+  doc: Document, amountMinor: bigint, bankAccount: string, newId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
   if (amountMinor <= 0n) throw new Error("Payment amount must be positive");
   if (doc.kind === "invoice") {
     return [
       { id: newId(), account: bankAccount, description: `Payment ${doc.number} ${doc.contact}`, amountMinor },
-      { id: newId(), account: AR_ACCOUNT, description: `Payment ${doc.number}`, amountMinor: -amountMinor },
+      { id: newId(), account: roleAccountLabel(accounts, "ar_control", AR_ACCOUNT), description: `Payment ${doc.number}`, amountMinor: -amountMinor },
     ];
   }
   return [
-    { id: newId(), account: AP_ACCOUNT, description: `Payment ${doc.number} ${doc.contact}`, amountMinor },
+    { id: newId(), account: roleAccountLabel(accounts, "ap_control", AP_ACCOUNT), description: `Payment ${doc.number} ${doc.contact}`, amountMinor },
     { id: newId(), account: bankAccount, description: `Payment ${doc.number}`, amountMinor: -amountMinor },
   ];
 }
@@ -249,12 +250,12 @@ export function previewTotals(
 import { postEntry, type PostedEntry } from "./ledger";
 export async function postDocumentAtomic(
   entries: readonly PostedEntry[], doc: Document, pack: CountryPack,
-  makeId: () => string, currency: string,
+  makeId: () => string, currency: string, accounts?: readonly Account[],
 ): Promise<{ entry: PostedEntry; document: Document }> {
   if (doc.status !== "draft") throw new Error("Only draft documents can post");
   const { entry } = await postEntry(entries, {
     id: makeId(), idempotencyKey: `doc:${doc.id}`, date: doc.date,
-    currency, lines: docPostingLines(doc, pack, makeId),
+    currency, lines: docPostingLines(doc, pack, makeId, accounts),
   });
   return { entry, document: { ...doc, status: "posted", entrySeq: entry.seq } };
 }
