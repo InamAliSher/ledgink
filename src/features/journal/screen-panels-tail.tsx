@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
@@ -20,9 +19,7 @@ import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
 
 export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
-  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, setContactDetails, recurringInvoices, dispatch, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setBudgets, setProjects, setRecurringInvoices, lockDate, createDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, BudgetsPanel, ProjectsPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel } = ctx;
-  const ur = locale === "ur-PK";
-  const L = makeL(locale);
+  const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, activity, budgets, projects, role, companyState, setContactDetails, recurringInvoices, dispatch, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setBudgets, setProjects, setRecurringInvoices, lockDate, createDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, BudgetsPanel, ProjectsPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel } = ctx;
   return (<>
       {(section === "reports") && (
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}

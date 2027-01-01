@@ -25,6 +25,9 @@ from its first release.
   and settings (native review pending), dark mode, command palette.
 - Local-first storage (IndexedDB), encrypted backup and relay sync,
   per-command merge review, optional self-host server (Hono + SQLite).
+- Optional encryption at rest with passphrase lock, append-only entry
+  rows, per-command sync outbox with ancestry checks, balance
+  assertions, Urdu message catalog, release dry-run tooling.
 - Live synthetic demo auto-deploying from `main`.
 
 No release has been published yet; the first release will be tagged

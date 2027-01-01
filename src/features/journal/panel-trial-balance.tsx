@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -19,8 +18,6 @@ export function TrialBalance({ entries, currency, locale }: {
   const [assertDate, setAssertDate] = useState("");
   const [assertAmount, setAssertAmount] = useState("");
   if (!entries.length) return null;
-  const ur = locale === "ur-PK";
-  const L = makeL(locale);
   const rows = [...accountBalances(entries)].sort(([a], [b]) => a.localeCompare(b))
     .filter(([account]) => !filter || account.toLowerCase().includes(filter.toLowerCase()));
   const debitTotal = rows.reduce((n, [, b]) => n + (b > 0n ? b : 0n), 0n);

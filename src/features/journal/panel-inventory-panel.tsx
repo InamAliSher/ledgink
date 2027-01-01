@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
@@ -25,8 +24,6 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
   const [deltas, setDeltas] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
-  const L = makeL(locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={L("Inventory")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
