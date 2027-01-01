@@ -149,7 +149,7 @@ const dictionaries: Record<string, Record<string, string>> = {
   "es-ES": esES, "fr-FR": frFR, "de-DE": deDE, "pt-BR": ptBR,
 };
 describe("dictionary coverage", () => {
-  it("every locale meets the minimum and has no orphan keys", () => {
+  it("every locale covers every interface string, no orphan keys", () => {
     const literals = new Set<string>();
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -167,15 +167,20 @@ describe("dictionary coverage", () => {
       }
     };
     walk("src");
-    // Section titles resolve through dictionaries by English title.
+    // Section titles resolve through dictionaries by English title;
+    // the Urdu title map in the same file is not a dictionary key.
     const titles = readFileSync("src/core/section-titles.ts", "utf8");
     for (const match of titles.matchAll(/: "((?:[^"\\]|\\.)*)"/g)) {
-      literals.add(JSON.parse(`"${match[1]}"`) as string);
+      const title = JSON.parse(`"${match[1]}"`) as string;
+      if (!/[\u0600-\u06ff]/.test(title)) literals.add(title);
     }
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
-      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(500);
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(600);
+      for (const literal of literals) {
+        expect(literal in strings, `${code} missing: ${literal}`).toBe(true);
+      }
       for (const [key, value] of Object.entries(strings)) {
         expect(literals.has(key), `${code} orphan: ${key}`).toBe(true);
         expect(value.trim(), `${code}: ${key}`).toBeTruthy();

@@ -4,10 +4,10 @@ Now: local-first books, Hono SQLite server, demo at
 <https://ledgink-app-demo.pages.dev/> auto-deploying from main.
 284 unit tests, Urdu surfaces, reconciliation report, per-module
 period locks, per-command sync merge review, tesseract receipt OCR
-proven on synthetic receipts. Interface dictionaries cover 500+
-strings each, loaded on demand per language, in Arabic, Hindi, Indonesian, Malay, Spanish, French,
-German and Portuguese, in review and not yet native-reviewed;
-Urdu remains deepest.
+proven on synthetic receipts. Interface dictionaries cover every
+interface string (610 each), loaded on demand per language, in
+Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German
+and Portuguese, in review and not yet native-reviewed.
 
 Next: real-phone run, native Urdu review and a real receipt photo
 (issue #3), then the first release. The 20-line keyboard timing

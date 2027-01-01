@@ -9,6 +9,12 @@ from its first release.
 
 ### Added
 
+- Complete dictionary coverage for Arabic, Hindi, Indonesian,
+  Malay, Spanish, French, German and Portuguese: the final 70
+  strings added to each language (610 strings per language, every
+  interface string), with the coverage guard now requiring full
+  coverage and no orphan keys. Translations are in review, not
+  native-reviewed.
 - Deeper dictionary coverage again for Arabic, Hindi, Indonesian,
   Malay, Spanish, French, German and Portuguese: 96 viewer-role,
   reconciliation, company-settings, demo, document-status, inventory
