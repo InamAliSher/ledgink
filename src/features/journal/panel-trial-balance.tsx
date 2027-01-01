@@ -39,7 +39,7 @@ export function TrialBalance({ entries, currency, locale }: {
       <div className="mt-3 border-t border-hairline pt-2">
         <p className="text-xs font-medium">{L("Balance assertions")}</p>
         <div className="mt-1 flex flex-wrap gap-2 text-xs">
-          <input aria-label={L("Assertion account")} placeholder="1010 Bank — Main" value={assertAccount} onChange={(e) => setAssertAccount(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
+          <input aria-label={L("Assertion account")} placeholder={L("Example only: 1010 Bank — Main")} value={assertAccount} onChange={(e) => setAssertAccount(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <input aria-label={L("Assertion date")} type="date" value={assertDate} onChange={(e) => setAssertDate(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <input aria-label={L("Expected balance")} placeholder="0.00" value={assertAmount} onChange={(e) => setAssertAmount(e.target.value)} className="w-28 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <button className="rounded-md border border-hairline px-2 py-1" onClick={() => {

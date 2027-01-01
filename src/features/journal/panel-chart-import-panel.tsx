@@ -15,7 +15,7 @@ export function ChartImportPanel({ onImport, locale = "en-AU" }: { onImport: (te
       <h2 className="text-sm font-semibold">{panelTitle("Import chart of accounts")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("CSV rows: code, name, optional role. Existing codes are skipped, never overwritten.")}</p>
       <label className="mt-2 block text-sm">{L("Chart CSV")} <textarea aria-label={L("Chart CSV")} value={text} onChange={(e) => setText(e.target.value)}
-        rows={4} placeholder={"Example: 6100,Marketing,expense"}
+        rows={4} placeholder={L("Example only: 6100,Marketing,expense (role token in English)")}
         className="w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       <button title={!text.trim() ? L("Enter text first") : undefined} disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
         onClick={() => onImport(text)}>{L("Import accounts")}</button>

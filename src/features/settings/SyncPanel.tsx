@@ -134,7 +134,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <label className="mt-2 block text-xs text-ink-muted">{L("Incoming command log JSON")}
           <textarea aria-label={L("Incoming command log JSON")} rows={3} value={incomingText}
             onChange={(e) => setIncomingText(e.target.value)}
-            placeholder='[{"id":"1","device":"phone","clock":1,"kind":"note","payload":"hello"}]'
+            placeholder={L("Example only: [{\"id\":\"1\",\"device\":\"phone\",\"clock\":1,\"kind\":\"note\",\"payload\":\"hello\"}]")}
             className="mt-1 w-full max-w-xl rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-xs" />
         </label>
         <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -23,16 +23,16 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
     } }).TextDetector;
     if (!Detector) {
       try {
-        setNote(L("Reading locally with on-device OCR…"));
+        setNote("Reading locally with on-device OCR…");
         const { createWorker, PSM } = await import("tesseract.js");
         const worker = await createWorker("eng", undefined, { workerPath: "/ocr/worker.min.js", corePath: "/ocr", langPath: "/ocr", workerBlobURL: false, gzip: true });
         await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
         const { data } = await worker.recognize(file);
         await worker.terminate();
         setText(data.text);
-        setNote(data.text.trim() ? L("Text read locally. Check vendor, date and total before drafting.") : L("No text found in image."));
+        setNote(data.text.trim() ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
       } catch {
-        setNote(L("Could not read that image locally. Paste OCR text instead."));
+        setNote("Could not read that image locally. Paste OCR text instead.");
       }
       return;
     }
@@ -40,7 +40,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
       const bitmap = await createImageBitmap(file);
       const found = await new Detector().detect(bitmap);
       setText(found.map((f) => f.rawValue).join("\n"));
-      setNote(found.length ? L("Text read locally. Check vendor, date and total before drafting.") : L("No text found in image."));
+      setNote(found.length ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
     } catch {
       setNote(L("Could not read that image locally. Paste OCR text instead."));
     }
@@ -53,10 +53,10 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
         <input type="file" accept="image/*" aria-label={L("Receipt image")}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
       </div>
-      <label className="mt-2 block text-sm">{L("Receipt text")} <textarea aria-label={L("Receipt OCR text")} placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
+      <label className="mt-2 block text-sm">{L("Receipt text")} <textarea aria-label={L("Receipt OCR text")} placeholder={L("Example only:\nVendor name\nDate\nTOTAL 1,180.00")} value={text}
         onChange={(e) => setText(e.target.value)} rows={4}
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
-      {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+      {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <p className="mt-1 text-sm">
         {L("Vendor")} <strong>{draft.vendor || "?"}</strong> · {L("Date")} <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · {L("Total")} <strong>{draft.total || "?"}</strong>
       </p>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { currentMonthIso } from "../../core/dates";
 
-import { localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -26,7 +26,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
       <div className="mt-2 flex flex-wrap items-start gap-2">
         <label className="w-full max-w-xl text-sm">{L("Payroll CSV")} <textarea aria-label={L("Payroll CSV")} rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={`Employee,Gross,Tax,${terms.contribution},Net\nAyesha,200000,30000,22000,170000`}
+          placeholder={fill(L("Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000"), { contribution: terms.contribution })}
           className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <label className="text-sm">{L("Pay period")}
           <input type="month" aria-label={L("Pay period")} value={period} onChange={(e) => setPeriod(e.target.value)}

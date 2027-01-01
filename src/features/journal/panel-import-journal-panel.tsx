@@ -18,10 +18,10 @@ export function ImportJournalPanel({ onImport, locale = "en-AU" }: {
     <section aria-label={L("Import journal")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Import from Xero or QuickBooks")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Paste a journal CSV export. It loads as a draft for review; nothing posts silently.
+        {L("Paste a journal CSV export. It loads as a draft for review; nothing posts silently.")}
       </p>
       <label className="mt-2 block text-sm">{L("Journal CSV")} <textarea aria-label={L("Journal CSV")} value={text} onChange={(e) => setText(e.target.value)}
-        rows={4} placeholder="Date,Account,Description,Debit,Credit"
+        rows={4} placeholder={L("Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit")}
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       <button title={!text.trim() ? L("Enter text first") : undefined} disabled={!text.trim()} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
         onClick={() => onImport(text)}>{L("Load as draft")}</button>

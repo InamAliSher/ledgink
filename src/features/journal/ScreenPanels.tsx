@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
@@ -140,7 +140,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
             {[...activity].reverse().slice(0, 20).map((a, i) => (
               <li key={i} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
                 <span className="text-xs text-ink-muted">{a.at.slice(0, 16).replace("T", " ")}</span>
-                <span>{a.text}</span>
+                <span>{localiseMessage(locale, a.text)}</span>
               </li>
             ))}
           </ul>

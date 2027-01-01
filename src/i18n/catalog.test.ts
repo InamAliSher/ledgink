@@ -259,8 +259,16 @@ describe("localised announcements and core errors", () => {
     const internal = new Set(["entries unchanged", "", "draft", "posted"]);
     const normalise = (raw: string) => {
       const parts = raw.split(/\$\{(?:[^{}]|\{[^{}]*\})*\}/);
-      return parts.map((part, i) => (i === 0 ? part
+      const joined = parts.map((part, i) => (i === 0 ? part
         : `${parts.length === 2 ? "{value}" : `{value${i}}`}${part}`)).join("");
+      // Adjacent holes (stock sign + delta) are one displayed value;
+      // merge them and renumber the rest.
+      let merged = joined;
+      while (/\{value\d+\}\{value\d+\}/.test(merged)) {
+        merged = merged.replace(/\{value\d+\}\{value\d+\}/, "{value0}");
+      }
+      let n = 0;
+      return merged.replace(/\{value\d+\}/g, () => `{value${++n}}`);
     };
     const offenders: string[] = [];
     const check = (path: string, raw: string) => {
@@ -398,5 +406,77 @@ describe("hardcoded display text", () => {
     };
     walk("src");
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("localised placeholders and activity log", () => {
+  it("placeholder never carries bare English, numeric/date/URL formats aside", () => {
+    const offenders: string[] = [];
+    // Named format-only placeholders: month, money amount, URL.
+    const allowed = new Set(["2026-12", "0.00", "https://…", "https://books.example"]);
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/placeholder=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"((?:[^"\\]|\\.)*)"\})/g)) {
+            const text = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
+            if (!allowed.has(text)) offenders.push(`${path}: ${text}`);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+
+  it("every record() activity literal is catalogued and renders localised", () => {
+    const templates = new Set(messageTemplates);
+    const offenders: string[] = [];
+    const normalise = (raw: string) => {
+      // Nested template holes (stock sign ternary) count as one value.
+      const parts: string[] = [];
+      let depth = 0; let current = "";
+      for (let i = 0; i < raw.length; i++) {
+        if (raw.startsWith("${", i)) {
+          if (depth === 0) { parts.push(current); current = ""; }
+          depth++; i++;
+        } else if (raw[i] === "}" && depth > 0) depth--;
+        else if (depth === 0) current += raw[i];
+      }
+      parts.push(current);
+      const joined = parts.map((part, i) => (i === 0 ? part
+        : `${parts.length === 2 ? "{value}" : `{value${i}}`}${part}`)).join("");
+      // Adjacent holes (stock sign + delta) are one displayed value;
+      // merge them and renumber the rest.
+      let merged = joined;
+      while (/\{value\d+\}\{value\d+\}/.test(merged)) {
+        merged = merged.replace(/\{value\d+\}\{value\d+\}/, "{value0}");
+      }
+      let n = 0;
+      return merged.replace(/\{value\d+\}/g, () => `{value${++n}}`);
+    };
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/\brecord\(\s*("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)) {
+            const text = normalise(match[1]!.slice(1, -1).replace(/\\"/g, '"'));
+            if (!templates.has(text)) offenders.push(`${path}: ${text}`);
+          }
+          // Activity text renders through localiseMessage, never raw.
+          if (/\{a\.text\}/.test(source)) offenders.push(`${path}: raw activity text`);
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+    expect(localiseMessage("ur-PK", "Stock +5 SKU-1, entry #3"))
+      .toBe(urduMessages["Stock {value1} {value2}, entry #{value3}"]!
+        .replace("{value1}", "+5").replace("{value2}", "SKU-1").replace("{value3}", "3"));
   });
 });

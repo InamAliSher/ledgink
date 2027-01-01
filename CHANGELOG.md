@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- Placeholder and activity-log localisation: example and required-
+  format placeholders (receipt, journal and payroll import,
+  timesheet, chart import, balance assertion and command log) now
+  resolve through the message catalog in every interface language,
+  with CSV and JSON format tokens kept in English and labelled as
+  required or example-only. Activity-log entries render through
+  the same catalog at both display sites, and the receipt note
+  re-localises when the language changes. Guard tests cover bare
+  English placeholders and every recorded activity literal. Each
+  on-demand dictionary grows to 1,243 strings.
+
 - Thrown-error and refusal localisation: every core thrown error,
   validation message and announcement now resolves through the
   message catalog, including compound refusals joined with
