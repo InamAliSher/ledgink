@@ -3,6 +3,8 @@
 // use L("English") only; translations live here, not inline.
 // Urdu is in native review; see docs/URDU-GLOSSARY.md.
 export const urduMessages: Record<string, string> = {
+  "This month": "یہ مہینہ",
+  "This year": "یہ سال",
   "Statement import": "اسٹیٹمنٹ درآمد",
   "Company settings": "کمپنی کی ترتیبات",
   "Company name": "کمپنی کا نام",

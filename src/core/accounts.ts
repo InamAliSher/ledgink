@@ -10,6 +10,17 @@ export interface Account {
 
 export const accountLabel = (a: Account) => `${a.code} ${a.name}`;
 
+// Resolve a system account by role from the company chart so renamed or
+// renumbered charts keep working; fall back to the seed label only when
+// no account carries the role.
+export function roleAccountLabel(accounts: readonly Account[] | undefined, role: string, fallback: string): string {
+  const hit = accounts?.find((a) => a.role === role && !a.archived);
+  return hit ? accountLabel(hit) : fallback;
+}
+export function roleAccountCode(accounts: readonly Account[] | undefined, role: string, fallbackCode: string): string {
+  return accounts?.find((a) => a.role === role && !a.archived)?.code ?? fallbackCode;
+}
+
 function isSubsequence(needle: string, haystack: string): boolean {
   let i = 0;
   for (const ch of haystack) if (ch === needle[i]) i++;

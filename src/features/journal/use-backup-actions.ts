@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { todayIso } from "../../core/dates";
 import { backupSummary, backupSummaryText, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
@@ -30,7 +31,7 @@ export function useBackupActions(opts: {
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ledgink-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ledgink-backup-${todayIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     try {
@@ -85,7 +86,7 @@ export function useBackupActions(opts: {
     const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ledgink-sync-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ledgink-sync-${todayIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setAnnounce("Encrypted sync file downloaded");

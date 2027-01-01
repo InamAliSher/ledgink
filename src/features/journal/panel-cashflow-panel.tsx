@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { todayIso } from "../../core/dates";
 import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -21,7 +22,7 @@ export function CashflowPanel({ documents, pack, currency, locale, openingMinor 
   const weekLabel = (label: string) => !ur ? label
     : label === "Overdue + this week" ? "زائد المیعاد + یہ ہفتہ"
     : label.replace(/^Week /, "ہفتہ ");
-  const rows = cashflowForecast(documents, pack, new Date().toISOString().slice(0, 10));
+  const rows = cashflowForecast(documents, pack, todayIso());
   let running = openingMinor;
   return (
     <section aria-label={L("Cashflow forecast")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { formatDate } from "./dates";
+import { currentMonthIso, formatDate, todayIso } from "./dates";
 describe("formatDate", () => {
   it("one format, western digits in Urdu", () => {
     expect(formatDate("2026-12-31", "en-AU")).toBe("31 Dec 2026");
@@ -26,5 +26,12 @@ describe("formatDate rollout", () => {
     expect(statementPanel).not.toContain("{r.doc.date}");
     expect(recurringPanel).not.toContain("next {r.nextDate}");
     expect(journalScreen).not.toContain("Period locked to {lockDate}");
+  });
+});
+
+describe("todayIso", () => {
+  it("uses local calendar date, not UTC", () => {
+    expect(todayIso(new Date(2027, 0, 1, 0, 30))).toBe("2027-01-01");
+    expect(currentMonthIso(new Date(2027, 0, 1, 0, 30))).toBe("2027-01");
   });
 });

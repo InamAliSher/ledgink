@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { currentMonthIso } from "../../core/dates";
 
 import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -11,7 +12,7 @@ import { parsePayrollCsv, payrollSummary, payrollTerms } from "../../core/payrol
 export function PayrollPanel({ currency, locale, country, onImport }: { currency: CurrencyCode; locale: string; country: string; onImport: (text: string, period: string) => void }) {
   const L = makeL(locale);
   const [text, setText] = useState("");
-  const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
+  const [period, setPeriod] = useState(currentMonthIso());
   const preview = parsePayrollCsv(text, currency);
   const summary = payrollSummary(preview.rows);
   const terms = payrollTerms(country);

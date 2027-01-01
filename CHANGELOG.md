@@ -7,6 +7,13 @@ from its first release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Panels use the local calendar date instead of UTC, tax worksheet
+  resolves wages/withholding accounts by role from the company chart
+  and gains This month / This year period presets, and period/status
+  strings join every interface dictionary.
+
 ### Changed
 
 - Company settings now hold country, base currency, tax pack, language

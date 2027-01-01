@@ -9,3 +9,10 @@ export function formatDate(iso: string, locale: string): string {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(d);
 }
+
+/** Local calendar today as ISO date; toISOString is UTC and can be a day off. */
+export function todayIso(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+export function currentMonthIso(now = new Date()): string { return todayIso(now).slice(0, 7); }

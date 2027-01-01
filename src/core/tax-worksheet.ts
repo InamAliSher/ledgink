@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PostedEntry } from "./ledger";
+import { roleAccountCode, type Account } from "./accounts";
 export interface TaxBoxes {
   salesNetMinor: bigint; purchasesNetMinor: bigint;
   outputTaxMinor: bigint; inputTaxMinor: bigint; netTaxMinor: bigint;
   wagesMinor: bigint; withholdingMinor: bigint;
 }
-export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from = "", to = ""): TaxBoxes {
+export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from = "", to = "", accounts?: readonly Account[]): TaxBoxes {
+  const wagesCode = roleAccountCode(accounts, "expense", "5100");
+  const withholdingCode = roleAccountCode(accounts?.filter((a) => /withholding/i.test(a.name)), "tax_payable", "2120");
   let sales = 0n, purchases = 0n, output = 0n, input = 0n, wages = 0n, withholding = 0n;
   for (const entry of entries) {
     if ((from && entry.date < from) || (to && entry.date > to)) continue;
@@ -21,9 +24,9 @@ export function taxBoxes(entries: readonly PostedEntry[], codes: string[], from 
         if (line.amountMinor < 0n) output += -line.amountMinor;
         else input += line.amountMinor;
       }
-      if (line.account.startsWith("5100") && line.amountMinor > 0n
+      if (line.account.startsWith(wagesCode) && line.amountMinor > 0n
         && !/super/i.test(line.description)) wages += line.amountMinor;
-      if ((line.account.startsWith("2120") || /PAYG|withholding/i.test(line.description)) && line.amountMinor < 0n) {
+      if ((line.account.startsWith(withholdingCode) || /PAYG|withholding/i.test(line.description)) && line.amountMinor < 0n) {
         withholding += -line.amountMinor;
       }
     }

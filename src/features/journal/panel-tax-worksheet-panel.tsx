@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { todayIso } from "../../core/dates";
 import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -12,8 +13,8 @@ import { taxBoxes } from "../../core/tax-worksheet";
 
 
 
-export function TaxWorksheetPanel({ entries, currency, locale, title, codes, labels, note }: {
-  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+export function TaxWorksheetPanel({ entries, accounts, currency, locale, title, codes, labels, note }: {
+  entries: PostedEntry[]; accounts?: import("../../core/accounts").Account[]; currency: CurrencyCode; locale: string;
   title: string; codes: string[]; note: string;
   labels: { sales: string; purchases: string; output: string; input: string; net: string };
 }) {
@@ -24,7 +25,7 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
   const [to, setTo] = useState("");
   const invalidRange = Boolean(from && to && from > to);
   const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
-  const b = taxBoxes(entries, codes, from, to);
+  const b = taxBoxes(entries, codes, from, to, accounts);
   const rows: [string, bigint][] = [
     [labels.sales, b.salesNetMinor], [labels.purchases, b.purchasesNetMinor],
     [labels.output, b.outputTaxMinor], [labels.input, b.inputTaxMinor],
@@ -37,6 +38,8 @@ export function TaxWorksheetPanel({ entries, currency, locale, title, codes, lab
       <div className="mt-2 flex flex-wrap gap-2 text-sm">
         <label>{L("From")} <input type="date" aria-label={`${tr(title)} ${L("from date")}`} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <label>{L("To")} <input type="date" aria-label={`${tr(title)} ${L("to date")}`} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 7)}-01`); setTo(t); }}>{L("This month")}</button>
+        <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 4)}-01-01`); setTo(t); }}>{L("This year")}</button>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
         <span className="self-center text-ink-muted">{inPeriod.length} {L("posted entries in period")}</span>
       </div>

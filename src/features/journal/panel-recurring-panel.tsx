@@ -2,7 +2,7 @@
 
 import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, todayIso } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -21,7 +21,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   const [amount, setAmount] = useState("");
   const [interval, setInterval] = useState("30");
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const due = dueRecurring(list, today);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (

@@ -2,7 +2,7 @@
 import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, todayIso } from "../../core/dates";
 const companyKey = (name: string) => {
   try {
     const active = localStorage.getItem("ledgink.activeCompany");
@@ -69,7 +69,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
             if (!docName.trim()) return;
             saveInbox([...inbox, {
               id: crypto.randomUUID(), name: docName.trim(), kind: "other",
-              receivedAt: new Date().toISOString().slice(0, 10), done: false,
+              receivedAt: todayIso(), done: false,
             }]);
             setDocName("");
           }}>{L("Add to inbox")}</button>
@@ -80,9 +80,9 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
             <span>{a.label} · {stateLabel(a.state)}{a.decidedBy ? (ur ? ` از ${a.decidedBy}` : ` by ${a.decidedBy}`) : ""}</span>
             {a.state === "pending" && (<>
               <button aria-label={ur ? `منظور کریں ${a.label}` : `Approve ${a.label}`} className="underline" onClick={() =>
-                save(decideApproval(approvals, a.id, "approved", "Owner", new Date().toISOString().slice(0, 10)))}>{L("Approve")}</button>
+                save(decideApproval(approvals, a.id, "approved", "Owner", todayIso()))}>{L("Approve")}</button>
               <button aria-label={ur ? `مسترد کریں ${a.label}` : `Reject ${a.label}`} className="underline" onClick={() =>
-                save(decideApproval(approvals, a.id, "rejected", "Owner", new Date().toISOString().slice(0, 10)))}>{L("Reject")}</button>
+                save(decideApproval(approvals, a.id, "rejected", "Owner", todayIso()))}>{L("Reject")}</button>
             </>)}
           </li>
         ))}

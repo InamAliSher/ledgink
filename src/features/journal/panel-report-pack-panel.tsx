@@ -6,7 +6,7 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
-import { formatDate } from "../../core/dates";
+import { formatDate, todayIso } from "../../core/dates";
 import { agedPayables, agedReceivables, balanceSheet, profitLoss, taxSummary } from "../../core/reports";
 import type { Account } from "../../core/accounts";
 import { type Document } from "../../core/documents";
@@ -28,7 +28,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
     "31-60 days": "31-60 دن", "Over 60 days": "60 دن سے زیادہ",
     "Net profit": "خالص نفع", "Retained earnings": "محفوظ آمدنی",
   } as Record<string, string>)[label] ?? label.replace(/ tax$/, " ٹیکس");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const pl = profitLoss(entries, chart);
   const bs = balanceSheet(entries, chart);
   const ar = agedReceivables(documents, pack, today);

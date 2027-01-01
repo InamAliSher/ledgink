@@ -131,3 +131,18 @@ const actions: Record<string, Record<string, string>> = {
 for (const [code, strings] of Object.entries(actions)) {
   dictionaries[code] = { ...strings, ...dictionaries[code] };
 }
+
+// Period and status strings.
+const period: Record<string, Record<string, string>> = {
+  "ar-AE": { "This month": "هذا الشهر", "This year": "هذا العام", "All dates": "كل التواريخ", "To": "إلى", "posted entries in period": "قيود مرحلة في الفترة", "Balance sheet": "الميزانية العمومية", "Profit and loss": "الربح والخسارة", "Overdue": "متأخر", "Paid": "مدفوع", "Draft": "مسودة" },
+  "hi-IN": { "This month": "यह महीना", "This year": "यह वर्ष", "All dates": "सभी तारीखें", "To": "तक", "posted entries in period": "अवधि में पोस्ट प्रविष्टियाँ", "Balance sheet": "बैलेंस शीट", "Profit and loss": "लाभ और हानि", "Overdue": "अतिदेय", "Paid": "भुगतान किया", "Draft": "ड्राफ्ट" },
+  "id-ID": { "This month": "Bulan ini", "This year": "Tahun ini", "All dates": "Semua tanggal", "To": "Sampai", "posted entries in period": "entri terposting dalam periode", "Balance sheet": "Neraca", "Profit and loss": "Laba rugi", "Overdue": "Jatuh tempo lewat", "Paid": "Lunas", "Draft": "Draf" },
+  "ms-MY": { "This month": "Bulan ini", "This year": "Tahun ini", "All dates": "Semua tarikh", "To": "Hingga", "posted entries in period": "entri diposkan dalam tempoh", "Balance sheet": "Kunci kira-kira", "Profit and loss": "Untung rugi", "Overdue": "Tertunggak", "Paid": "Dibayar", "Draft": "Draf" },
+  "es-ES": { "This month": "Este mes", "This year": "Este año", "All dates": "Todas las fechas", "To": "Hasta", "posted entries in period": "asientos registrados en el periodo", "Balance sheet": "Balance general", "Profit and loss": "Pérdidas y ganancias", "Overdue": "Vencido", "Paid": "Pagado", "Draft": "Borrador" },
+  "fr-FR": { "This month": "Ce mois-ci", "This year": "Cette année", "All dates": "Toutes les dates", "To": "Au", "posted entries in period": "écritures comptabilisées sur la période", "Balance sheet": "Bilan", "Profit and loss": "Compte de résultat", "Overdue": "En retard", "Paid": "Payé", "Draft": "Brouillon" },
+  "de-DE": { "This month": "Dieser Monat", "This year": "Dieses Jahr", "All dates": "Alle Daten", "To": "Bis", "posted entries in period": "gebuchte Einträge im Zeitraum", "Balance sheet": "Bilanz", "Profit and loss": "Gewinn und Verlust", "Overdue": "Überfällig", "Paid": "Bezahlt", "Draft": "Entwurf" },
+  "pt-BR": { "This month": "Este mês", "This year": "Este ano", "All dates": "Todas as datas", "To": "Até", "posted entries in period": "lançamentos postados no período", "Balance sheet": "Balanço patrimonial", "Profit and loss": "Lucros e perdas", "Overdue": "Vencido", "Paid": "Pago", "Draft": "Rascunho" },
+};
+for (const [code, strings] of Object.entries(period)) {
+  dictionaries[code] = { ...strings, ...dictionaries[code] };
+}

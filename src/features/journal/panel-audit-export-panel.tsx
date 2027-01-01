@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { todayIso } from "../../core/dates";
 
 import { panelTitle, makeL } from "../../i18n/catalog";
 import { type PostedEntry } from "../../core/ledger";
@@ -19,7 +20,7 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
     a.href = url; a.download = name; a.click();
     URL.revokeObjectURL(url);
   };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   return (
     <section aria-label={L("Audit export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Audit export")}</h2>
