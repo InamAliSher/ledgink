@@ -77,7 +77,14 @@ export function balanceSheet(
   const totalAssets = assets.reduce((n, l) => n + l.amount, 0n);
   const totalLiabilities = liabilities.reduce((n, l) => n + l.amount, 0n);
   const totalEquity = equity.reduce((n, l) => n + l.amount, 0n);
-  const retainedEarnings = profitLoss(entries, chart).netProfit;
+  // Profit already closed into equity (3100) by a close- entry must not
+  // be counted again as retained earnings.
+  const closedIntoEquity = entries
+    .filter((e) => e.idempotencyKey.startsWith("close-"))
+    .flatMap((e) => e.lines)
+    .filter((l) => roleOf(l.account, chart) === "equity")
+    .reduce((n, l) => n - l.amountMinor, 0n);
+  const retainedEarnings = profitLoss(entries, chart).netProfit - closedIntoEquity;
   return {
     assets: sorted(assets), liabilities: sorted(liabilities), equity: sorted(equity),
     totalAssets, totalLiabilities, totalEquity, retainedEarnings,

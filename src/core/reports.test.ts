@@ -32,6 +32,13 @@ describe("reports", () => {
     expect(bs.retainedEarnings).toBe(70000n);
     expect(bs.balances).toBe(true);
   });
+  it("balance sheet still balances after year-end close", async () => {
+    const sale = await entry("sale2", [["1010 Bank — Main", 100000n], ["4000 Sales", -100000n]]);
+    const close = await entry("close-2026", [["4000 Sales", 100000n], ["3100 Retained earnings", -100000n]]);
+    const bs = balanceSheet([sale, close], SEED_ACCOUNTS);
+    expect(bs.retainedEarnings).toBe(0n);
+    expect(bs.balances).toBe(true);
+  });
   it("account ledger running balance", async () => {
     const sale = await entry("sale", [["1010 Bank — Main", 100000n], ["4000 Sales", -100000n]]);
     const rent = await entry("rent", [["5000 Rent", 30000n], ["1010 Bank — Main", -30000n]]);
