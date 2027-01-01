@@ -13,3 +13,6 @@ docs/internal/
 *.local.md
 
 release-dry-run/
+
+# Translator scratch output
+.i18n-tmp/
