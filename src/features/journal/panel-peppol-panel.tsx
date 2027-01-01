@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -30,12 +30,12 @@ export function PeppolPanel({ documents, locale = "en-AU" }: { documents: Docume
       </div>
       {doc ? (
         <>
-          <p className="mt-2 text-sm">Readiness for {doc.number}: <strong>{peppolScore(checks)}%</strong></p>
+          <p className="mt-2 text-sm">{fill(L("Readiness for {number}:"), { number: doc.number })} <strong>{peppolScore(checks)}%</strong></p>
           <ul className="mt-1 space-y-1 text-sm">
             {checks.map((c) => (
               <li key={c.label} className="flex gap-x-2 border-t border-hairline py-1">
-                <span className={c.ok ? "text-proof-ok" : "text-proof-bad"}>{c.ok ? "Ready" : "Missing"}</span>
-                <span>{c.label}</span><span className="ms-auto text-ink-muted">{c.hint}</span>
+                <span className={c.ok ? "text-proof-ok" : "text-proof-bad"}>{c.ok ? L("Ready") : L("Missing")}</span>
+                <span>{L(c.label)}</span><span className="ms-auto text-ink-muted">{L(c.hint)}</span>
               </li>
             ))}
           </ul>

@@ -7,6 +7,31 @@ from its first release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Dashboard panels that never loaded: the cashflow forecast and
+  invoice reminders on the dashboard, the timesheet panel on
+  invoices, the receipt panel on bills, price list and barcode
+  search on inventory, and chart import on accounts now load with
+  their section instead of leaving a loading placeholder on screen.
+  A panel that fails to load says so in the interface language
+  instead of loading for good, and the loading label itself is
+  localised. Screen and end-to-end checks now fail if any loading
+  placeholder remains after a section settles.
+
+### Added
+
+- Peppol, paste-preview and hash-chain localisation: the Peppol
+  readiness panel, the journal paste-preview dialog, the hash-chain
+  verification result, the report-pack tax label, payslip preview,
+  barcode search, bank-rule and payment-link notes, the tax
+  overview heading, project and budget labels now resolve through
+  the message catalog in every interface language. Guard tests
+  cover mixed JSX text beside expressions, ternary display text,
+  core label lists rendered through the catalog, and placeholder
+  parity in every dictionary. Each on-demand dictionary grows to
+  1,291 strings.
+
 ### Added
 
 - Placeholder and activity-log localisation: example and required-

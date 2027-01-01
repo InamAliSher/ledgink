@@ -9,6 +9,12 @@ try {
   for (let i = 0; i < 30; i++) { try { if ((await fetch("http://localhost:4179/")).ok) break; } catch {} await wait(500); }
   const browser = await chromium.launch({ executablePath: exe, args: ["--no-sandbox"] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto("http://localhost:4179/?demo=1#/dashboard", { waitUntil: "networkidle" });
+  await wait(1500);
+  const dashboard = await page.locator("body").innerText();
+  if (dashboard.includes("Loading…")) throw new Error("dashboard stuck on Loading");
+  if (!dashboard.includes("Cashflow forecast")) throw new Error("dashboard cashflow panel missing");
+  if (!dashboard.includes("Invoice reminders")) throw new Error("dashboard reminders panel missing");
   await page.goto("http://localhost:4179/?demo=1#/invoices", { waitUntil: "networkidle" });
   await wait(1500);
   const before = await page.locator("body").innerText();
@@ -26,7 +32,7 @@ try {
   const reports = await page.locator("body").innerText();
   if (!reports.includes("Tax summary")) throw new Error("reports tax summary missing");
   await browser.close();
-  console.log("E2E FLOW PASS invoice create + reports");
+  console.log("E2E FLOW PASS dashboard panels + invoice create + reports");
 } finally {
   try { process.kill(-preview.pid); } catch { preview.kill(); }
 }

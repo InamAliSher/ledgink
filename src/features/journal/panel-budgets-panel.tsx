@@ -44,8 +44,8 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.account} · {r.month}</span>
-            <span className="text-ink-muted">budget{" "}<span className="money">{money(r.amountMinor)}</span></span>
-            <span>actual{" "}<span className="money">{money(r.actualMinor)}</span></span>
+            <span className="text-ink-muted">{L("budget")}{" "}<span className="money">{money(r.amountMinor)}</span></span>
+            <span>{L("actual")}{" "}<span className="money">{money(r.actualMinor)}</span></span>
             <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
               variance{" "}<span className="money">{money(r.varianceMinor)}</span></span>
             <button aria-label={fill(L("Remove budget {account} {month}"), { account: r.account, month: r.month })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>

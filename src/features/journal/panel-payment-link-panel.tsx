@@ -31,7 +31,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
     <section aria-label={L("Payment links")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Payment link")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Paste your own https payment link from your provider. Ledgink never takes payments or a cut.
+        {L("Paste your own https payment link from your provider. Ledgink never takes payments or a cut.")}
       </p>
       <label className="mt-2 block text-sm">{L("Your payment link")} <input aria-label={L("Your payment link")} placeholder="https://…" value={link}
         onChange={(e) => { setLink(e.target.value); localStorage.setItem(companyKey("paymentLink"), e.target.value); }}

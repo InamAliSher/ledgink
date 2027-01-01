@@ -27,7 +27,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
     "31-60 days": L("31-60 days"), "Over 60 days": L("Over 60 days"),
     "Net profit": L("Net profit"), "Retained earnings": L("Retained earnings"),
   } as Record<string, string>)[label]
-    ?? (label.endsWith(" tax") ? fill(L("{name} tax"), { name: label.slice(0, -4) }) : label);
+    ?? label;
   const today = todayIso();
   const pl = profitLoss(entries, chart);
   const bs = balanceSheet(entries, chart);
@@ -82,7 +82,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
           ])}
           {section(L("Aged receivables"), [["Current", ar.current], ["1-30 days", ar.d30], ["31-60 days", ar.d60], ["Over 60 days", ar.d90plus]])}
           {section(L("Aged payables"), [["Current", ap.current], ["1-30 days", ap.d30], ["31-60 days", ap.d60], ["Over 60 days", ap.d90plus]])}
-          {section(L("Tax summary"), taxSummary(entries).map((r): [string, bigint] => [`${r.code} tax`, r.tax]))}
+          {section(L("Tax summary"), taxSummary(entries).map((r): [string, bigint] => [fill(L("{name} tax"), { name: r.code }), r.tax]))}
           <p className="mt-4 text-xs text-ink-muted">
             {bs.balances ? L("Balance sheet balances.") : L("Balance sheet does not balance. Investigate.")}
             {" "}{L("Generated locally by Ledgink.")}

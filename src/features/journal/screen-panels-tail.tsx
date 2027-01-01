@@ -18,7 +18,7 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 
 export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
   const { section, entries, accounts, draftLines, currency, locale, documents, pack, journalDate, bankLines, bankRules, activity, budgets, projects, role, companyState, setContactDetails, recurringInvoices, dispatch, setAnnounce, record, setEntries, setDocuments, setContacts, setBankLines, setBankRules, setItems, setBudgets, setProjects, setRecurringInvoices, lockDate, createDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands, BudgetsPanel, ProjectsPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, DemoSeedPanel } = ctx;
@@ -75,10 +75,9 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "tax") && (
       <section aria-label={L("Tax overview")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-        <h2 className="text-sm font-semibold">Tax · {pack.country} · {currency}</h2>
+        <h2 className="text-sm font-semibold">{fill(L("Tax · {country} · {currency}"), { country: pack.country, currency })}</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Worksheet first for your country pack, then e-invoice and export tools.
-          Starter summaries from coded posted lines, not filing or lodgement advice.
+          {L("Worksheet first for your country pack, then e-invoice and export tools. Starter summaries from coded posted lines, not filing or lodgement advice.")}
         </p>
       </section>
       )}

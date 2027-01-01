@@ -63,6 +63,9 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       [/^(\d+) unmatched$/, L("{count} unmatched")],
       [/^(\d+) overdue$/, L("{count} overdue")],
     ];
+    const differences = detail.match(/^Differences AR (-?\d+) AP (-?\d+) inventory (-?\d+) minor units$/);
+    if (differences) return fill(L("Differences AR {ar} AP {ap} inventory {inventory} minor units"),
+      { ar: differences[1]!, ap: differences[2]!, inventory: differences[3]! });
     for (const [pattern, template] of counted) {
       const match = detail.match(pattern);
       if (match) return fill(template, { count: match[1]! });
@@ -75,6 +78,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       "None overdue": L("None overdue"),
       "Tax payable balance remains": L("Tax payable balance remains"),
       "No tax payable balance": L("No tax payable balance"),
+      "Receivables, payables and inventory agree": L("Receivables, payables and inventory agree"),
     } as Record<string, string>)[detail] ?? detail;
   };
   const agedLabel = (label: string) => ({

@@ -232,4 +232,6 @@ export const messageTemplates: readonly string[] = [
   "Year-end close posted as entry #{value}",
   "Reading locally with on-device OCR…",
   "Could not read that image locally. Paste OCR text instead.",
+  "Chain verified: {value} entries, hashes link",
+  "Chain broken at entry {value}",
 ];

@@ -27,7 +27,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
     <section aria-label={L("Bank rules")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Bank rules")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
+        {fill(L("Auto-categorise unmatched bank lines. {matched} of {total} unmatched lines match a rule."), { matched: categorisedCount(lines, rules), total: unmatched.length })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Contains")} <input aria-label={L("Rule contains")} placeholder={L("Description contains")} value={contains}

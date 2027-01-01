@@ -179,6 +179,12 @@ describe("dictionary coverage", () => {
     for (const template of messageTemplates) literals.add(template);
     // BYO-AI proposal reasons resolve dynamically through L().
     for (const reason of ["word rent", "payroll word", "default, review required"]) literals.add(reason);
+    // Peppol readiness labels/hints are core label lists rendered
+    // through L(c.label) / L(c.hint), so they are dictionary keys too.
+    const peppol = readFileSync("src/core/peppol.ts", "utf8");
+    for (const match of peppol.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
+      literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
     const palette = readFileSync("src/core/palette.ts", "utf8");
     for (const match of palette.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
       literals.add(JSON.parse(`"${match[1]}"`) as string);
@@ -200,6 +206,8 @@ describe("dictionary coverage", () => {
       for (const [key, value] of Object.entries(strings)) {
         expect(literals.has(key), `${code} orphan: ${key}`).toBe(true);
         expect(value.trim(), `${code}: ${key}`).toBeTruthy();
+        const holes = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+        expect(holes(value), `${code} placeholders: ${key}`).toEqual(holes(key));
       }
     }
   });
@@ -396,7 +404,7 @@ describe("hardcoded display text", () => {
             const text = match[1]!.trim().replace(/\s+/g, " ");
             // Code between angle brackets carries operators or member
             // access; display copy is words, spaces and punctuation.
-            if (/[A-Za-z]{2,}/.test(text) && !/[=!&|().;?:]/.test(text)
+            if (/[A-Za-z]{2,}/.test(text) && !/[=!&|();?:]/.test(text)
               && !allowed.has(text)) {
               offenders.push(`${path}: ${text}`);
             }
@@ -478,5 +486,53 @@ describe("localised placeholders and activity log", () => {
     expect(localiseMessage("ur-PK", "Stock +5 SKU-1, entry #3"))
       .toBe(urduMessages["Stock {value1} {value2}, entry #{value3}"]!
         .replace("{value1}", "+5").replace("{value2}", "SKU-1").replace("{value3}", "3"));
+  });
+});
+
+describe("mixed JSX, ternary display text and core label lists", () => {
+  it("no JSX text sits beside an expression in English", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          for (const line of source.split("\n")) {
+            // Display copy belongs in one catalog template: English
+            // words directly before/after a JSX expression, or a
+            // ternary choosing between two English display strings,
+            // bypass every dictionary. Announcements routed through
+            // localiseMessage (setAnnounce/setNote/setChainResult)
+            // and class names are not display literals here.
+            if (/set(?:Announce|Note|ChainResult)\(/.test(line)) continue;
+            // JSX-anchored patterns only, so code lines never match:
+            // English text before an expression, English text after
+            // one, a bare lowercase label before {" "}, or a ternary
+            // choosing between two English display strings.
+            if (/>[A-Z][A-Za-z ]{2,}[:.]? \{/.test(line)
+              || /\} [a-z][a-z ]{2,}</.test(line)
+              || />[a-z]{2,}\{" "\}</.test(line)
+              || />\{[^}]*\? *"[A-Z][^"]*" *: *"[A-Z][^"]*"\}</.test(line)
+              || />\{[^}]*\? *`[^`]*[A-Za-z]{2,}[^`]*` *: *`[^`]*[A-Za-z]{2,}[^`]*`\}</.test(line)) {
+              offenders.push(`${path}: ${line.trim().slice(0, 120)}`);
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+
+  it("core label lists render through the catalog, skeleton label is explicit", () => {
+    const peppolPanel = readFileSync("src/features/journal/panel-peppol-panel.tsx", "utf8");
+    expect(peppolPanel).toContain("{L(c.label)}");
+    expect(peppolPanel).toContain("{L(c.hint)}");
+    const skeleton = readFileSync("src/ui/Skeleton.tsx", "utf8");
+    expect(skeleton).not.toContain('label = "Loading');
+    const journal = readFileSync("src/features/journal/JournalScreen.tsx", "utf8");
+    expect(journal).not.toContain("<Skeleton />");
+    expect(journal).toContain('L("Loading…")');
   });
 });

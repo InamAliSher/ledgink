@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -56,21 +56,21 @@ export function PayslipPanel({ currency, locale, onPost }: {
         <label className="text-sm">{L("Super")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder={L("Super")} value={superAmt}
           onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => setOpen((v) => !v)}>{open ? "Hide payslip" : "Preview payslip"}</button>
+          onClick={() => setOpen((v) => !v)}>{open ? L("Hide payslip") : L("Preview payslip")}</button>
         <button disabled={!employee.trim() || !gross.trim()}
           className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed"
           onClick={() => onPost(employee, gross, tax, superAmt)}>{L("Post payroll")}</button>
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => window.print()}>{L("Print / save PDF")}</button>}
       </div>
-      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees (this session only, names are not stored): {employees.join(", ")}</p>}
+      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">{fill(L("Employees (this session only, names are not stored): {names}"), { names: employees.join(", ") })}</p>}
       {open && (
         <TrapDialog label={L("Payslip")} onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs uppercase tracking-wide text-ink-muted">{L("Ledgink payslip")}</p>
             <button className="no-print rounded-md border border-hairline px-2 py-1 text-xs" onClick={() => setOpen(false)}>{L("Close payslip")}</button>
           </div>
-          <h3 className="mt-1 text-2xl font-semibold">{employee || "Employee"}</h3>
+          <h3 className="mt-1 text-2xl font-semibold">{employee || L("Employee")}</h3>
           <ul className="mt-3 space-y-1 text-sm">
             <li className="flex border-t border-hairline py-1">{L("Gross pay")}<span className="money ms-auto">{money(minor(gross))}</span></li>
             <li className="flex border-t border-hairline py-1">{L("Tax withheld")}<span className="money ms-auto">{money(minor(tax))}</span></li>

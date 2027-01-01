@@ -41,14 +41,15 @@ import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
-import { localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
-  const panelsModule = usePanels(section);
-  const EmptyPanel = () => <Skeleton />;
+  const { module: panelsModule, failed: panelsFailed } = usePanels(section);
+  const L = makeL(locale);
+  const EmptyPanel = () => <Skeleton label={panelsFailed
+    ? L("This panel could not load. Reload to try again.") : L("Loading…")} />;
   const { AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, WorkQueue, HelpDialog, PasteDialog, PostedEntries, ProofBar, Reports, TrialBalance } = panelsOrEmpty(panelsModule, EmptyPanel);
   const rtl = isRtlLocale(locale);
-  const L = makeL(locale);
   const { companyState, storageKey, saved } = useSaved();
   const [state, dispatch] = useReducer(journalReducer, undefined,
     () => initialJournal(saved?.lines.length ? saved.lines : seed));
@@ -483,7 +484,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           {status === "posted" && currentEntry && (
             <div key={`stamp-${currentEntry.seq}`} aria-hidden
               className="stamp-anim pointer-events-none absolute end-64 top-8 z-10 rounded border-2 border-proof-ok px-3 py-1 font-mono text-sm font-bold uppercase tracking-widest text-proof-ok">
-              Posted #{currentEntry.seq}
+              {fill(L("Posted #{seq}"), { seq: currentEntry.seq })}
             </div>
           )}
           {status === "queued" && (

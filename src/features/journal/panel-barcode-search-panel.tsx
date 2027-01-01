@@ -58,13 +58,13 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
         {results.map((item) => (
           <li key={item.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
-            <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} on hand</span>
+            <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} {L("on hand")}</span>
             {item.salePriceMinor && <span className="money">{money(item.salePriceMinor)}</span>}
             <button aria-label={fill(L("Invoice one {sku} {name}"), { sku: item.sku, name: item.name })} className="ms-auto text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : L("Set a sale price first")}
               onClick={() => onInvoice(item)}>{L("Invoice one")}</button>
           </li>
         ))}
-        {results.length === 0 && <li className="text-ink-muted">{query.trim() ? "No item matches that barcode or SKU." : "Type a barcode or SKU to search."}</li>}
+        {results.length === 0 && <li className="text-ink-muted">{query.trim() ? L("No item matches that barcode or SKU.") : L("Type a barcode or SKU to search.")}</li>}
       </ul>
     </section>
   );

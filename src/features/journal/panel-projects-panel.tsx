@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -30,16 +30,16 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
           onClick={() => { onAdd(name); setName(""); }}>{L("Add project")}</button>
         {projects.map((pr) => (
           <button key={pr} className="rounded-md border border-hairline px-3 py-1 text-sm"
-            onClick={() => onTagDraft(pr)}>Tag draft: {pr}</button>
+            onClick={() => onTagDraft(pr)}>{fill(L("Tag draft: {project}"), { project: pr })}</button>
         ))}
       </div>
       <ul className="mt-2 space-y-1 text-sm">
         {totals.map((t) => (
           <li key={t.project} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{t.project}</span>
-            <span className="text-ink-muted">income{" "}<span className="money">{money(t.incomeMinor)}</span></span>
-            <span className="text-ink-muted">expense{" "}<span className="money">{money(t.expenseMinor)}</span></span>
-            <span>net{" "}<span className="money">{money(t.netMinor)}</span></span>
+            <span className="text-ink-muted">{L("income")}{" "}<span className="money">{money(t.incomeMinor)}</span></span>
+            <span className="text-ink-muted">{L("expense")}{" "}<span className="money">{money(t.expenseMinor)}</span></span>
+            <span>{L("net")}{" "}<span className="money">{money(t.netMinor)}</span></span>
           </li>
         ))}
         {totals.length === 0 && <li className="text-ink-muted">{L("No tagged entries yet. Tag a draft, then post it.")}</li>}

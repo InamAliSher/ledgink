@@ -25,8 +25,8 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
-            <span className="text-ink-muted">cost{" "}<span className="money">{money(item.unitCostMinor)}</span></span>
-            <span>price{" "}<span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : "not set"}</span></span>
+            <span className="text-ink-muted">{L("cost")}{" "}<span className="money">{money(item.unitCostMinor)}</span></span>
+            <span>{L("price")}{" "}<span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : L("not set")}</span></span>
             {marginPercent(item) !== null && <span className="text-proof-ok">margin {marginPercent(item)}%</span>}
             <span className="ms-auto flex items-center gap-1">
               <label className="text-xs">{L("Sale price")} <input inputMode="decimal" autoComplete="off" aria-label={fill(L("Sale price {sku}"), { sku: item.sku })} placeholder={L("Sale price")}
