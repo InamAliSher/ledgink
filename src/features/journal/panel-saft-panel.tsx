@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { panelTitle, makeL, fill } from "../../i18n/catalog";
 import { type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -22,7 +22,7 @@ export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
   const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
   const invalidRange = Boolean(from && to && from > to);
   const download = () => {
-    const blob = new Blob([saftXml(accounts as never, entries, "My books", currency, from, to)], { type: "application/xml" });
+    const blob = new Blob([saftXml(accounts as never, entries, L("My books"), currency, from, to)], { type: "application/xml" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = "ledgink-saft.xml"; a.click();
@@ -32,7 +32,7 @@ export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
     <section aria-label={L("SAF-T export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("SAF-T export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        Audit file with chart and {inPeriod.length} of {entries.length} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.
+        {fill(L("Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing."), { count: inPeriod.length, total: entries.length })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("From")} <input type="date" aria-label={L("SAF-T from date")} value={from}
@@ -44,7 +44,7 @@ export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
       </div>
       {invalidRange && <p className="mt-1 text-sm text-warning">{L("From date is after To date.")}</p>}
       <button disabled={invalidRange} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed" onClick={download}>
-        Download SAF-T XML
+        {L("Download SAF-T XML")}
       </button>
     </section>
   );

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -44,7 +44,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
         {rules.map((r) => (
           <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>“{r.contains}” → {r.account}</span>
-            <button aria-label={`Remove rule ${r.contains}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
+            <button aria-label={fill(L("Remove rule {contains}"), { contains: r.contains })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
         {unmatched.map((l) => {
@@ -53,7 +53,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span>{formatDate(l.date, locale)} {l.description}</span>
               <span className="text-proof-ok">→ {suggested}</span>
-              <button aria-label={`Create categorised draft ${l.description}`} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
+              <button aria-label={fill(L("Create categorised draft {description}"), { description: l.description })} className="ms-auto text-xs underline" onClick={() => onCreateDraft(l, suggested)}>
                 Create categorised draft
               </button>
             </li>

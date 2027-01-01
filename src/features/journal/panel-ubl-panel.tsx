@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { panelTitle, makeL, fill } from "../../i18n/catalog";
 import { type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -23,7 +23,7 @@ export function UblPanel({ documents, pack, currency, locale = "en-AU" }: {
   const [buyerId, setBuyerId] = useState("");
   const invoices = documents.filter((d) => d.kind === "invoice");
   const download = (doc: Document) => {
-    const blob = new Blob([ublInvoice(doc, pack, supplier || "My books", currency, { supplierId: supplierId || undefined, buyerId: buyerId || undefined })], { type: "application/xml" });
+    const blob = new Blob([ublInvoice(doc, pack, supplier || L("My books"), currency, { supplierId: supplierId || undefined, buyerId: buyerId || undefined })], { type: "application/xml" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = `${doc.number}.xml`; a.click();
@@ -51,7 +51,7 @@ export function UblPanel({ documents, pack, currency, locale = "en-AU" }: {
         {invoices.map((d) => (
           <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
-            <button aria-label={`Download UBL XML ${d.number}`} className="ms-auto text-xs underline" onClick={() => download(d)}>{L("Download UBL XML")}</button>
+            <button aria-label={fill(L("Download UBL XML {number}"), { number: d.number })} className="ms-auto text-xs underline" onClick={() => download(d)}>{L("Download UBL XML")}</button>
           </li>
         ))}
         {invoices.length === 0 && <li className="text-ink-muted">{L("No invoices yet.")}</li>}

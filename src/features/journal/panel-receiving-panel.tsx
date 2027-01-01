@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 
@@ -26,7 +26,7 @@ export function ReceivingPanel({ documents, pack, currency, locale, onReceive }:
           <li key={d.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
             <span className="money">{money(docTotal(d, pack))}</span>
-            <button aria-label={`Receive goods ${d.number}`} className="ms-auto text-xs underline" onClick={() => onReceive(d)}>{L("Receive goods")}</button>
+            <button aria-label={fill(L("Receive goods {number}"), { number: d.number })} className="ms-auto text-xs underline" onClick={() => onReceive(d)}>{L("Receive goods")}</button>
           </li>
         ))}
         {pos.length === 0 && <li className="text-ink-muted">{L("No purchase orders yet. Add one above with a contact and amount.")}</li>}

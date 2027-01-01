@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
@@ -44,7 +44,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{entry.attachments.length} attachment{entry.attachments.length > 1 ? "s" : ""}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
                 <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
-                <button aria-label={`Reverse entry ${entry.seq}`} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>{L("Reverse")}</button>
+                <button aria-label={fill(L("Reverse entry {seq}"), { seq: entry.seq })} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>{L("Reverse")}</button>
               </li>
             ))}
           </ul>

@@ -58,7 +58,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
       <p className="mt-1 text-sm">
-        Vendor <strong>{draft.vendor || "?"}</strong> · Date <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · Total <strong>{draft.total || "?"}</strong>
+        {L("Vendor")} <strong>{draft.vendor || "?"}</strong> · {L("Date")} <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · {L("Total")} <strong>{draft.total || "?"}</strong>
       </p>
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         disabled={!draft.vendor || !draft.total}

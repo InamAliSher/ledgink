@@ -288,3 +288,25 @@ describe("generated surfaces and locale formatting", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("hardcoded display text", () => {
+  it("aria-label and title never carry a bare English template or string", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          // Display text belongs in the catalog: aria-label/title must
+          // resolve through L()/fill(L()), never a literal template.
+          if (/(?:aria-label|title)=\{`[A-Za-z]/.test(source)) offenders.push(`${path}: template label`);
+          if (/(?:aria-label|title)="[A-Za-z]/.test(source)) offenders.push(`${path}: literal label`);
+          if (/title=\{[^}]*\?\s*(?:undefined\s*:\s*)?"[A-Z]/.test(source)) offenders.push(`${path}: literal title`);
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+});

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -48,7 +48,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
             <span>actual{" "}<span className="money">{money(r.actualMinor)}</span></span>
             <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
               variance{" "}<span className="money">{money(r.varianceMinor)}</span></span>
-            <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
+            <button aria-label={fill(L("Remove budget {account} {month}"), { account: r.account, month: r.month })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("No budgets yet.")}</li>}

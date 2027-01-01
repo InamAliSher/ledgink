@@ -2,6 +2,8 @@
 import { docBalance, type Document } from "./documents";
 import { formatMoney, type CurrencyCode } from "./money";
 import type { CountryPack } from "./tax";
+import { fill, makeL } from "../i18n/catalog";
+import { formatDate } from "./dates";
 export interface Overdue { doc: Document; daysOverdue: number; balanceMinor: bigint }
 export function overdueInvoices(docs: Document[], pack: CountryPack, today: string): Overdue[] {
   const todayMs = Date.parse(today);
@@ -13,13 +15,16 @@ export function overdueInvoices(docs: Document[], pack: CountryPack, today: stri
     .sort((a, b) => b.daysOverdue - a.daysOverdue);
 }
 export function reminderMailto(row: Overdue, currency: CurrencyCode, locale: string): string {
-  const subject = `Reminder: invoice ${row.doc.number} overdue`;
+  const L = makeL(locale);
+  const subject = fill(L("Reminder: invoice {number} overdue"), { number: row.doc.number });
   const body = [
-    `Hi ${row.doc.contact},`, "",
-    `Invoice ${row.doc.number} was due ${row.doc.dueDate} and is ${row.daysOverdue} days overdue.`,
-    `Balance due: ${formatMoney(row.balanceMinor, currency, locale)} ${currency}.`, "",
-    "Please arrange payment, or let us know if something is wrong.",
-    "", "Sent from Ledgink.",
+    fill(L("Hi {contact},"), { contact: row.doc.contact }), "",
+    fill(L("Invoice {number} was due {date} and is {days} days overdue."),
+      { number: row.doc.number, date: formatDate(row.doc.dueDate, locale), days: row.daysOverdue }),
+    fill(L("Balance due: {amount} {currency}."),
+      { amount: formatMoney(row.balanceMinor, currency, locale), currency }), "",
+    L("Please arrange payment, or let us know if something is wrong."),
+    "", L("Sent from Ledgink."),
   ].join("\n");
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

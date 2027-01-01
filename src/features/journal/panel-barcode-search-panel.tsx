@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -60,7 +60,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
             <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} on hand</span>
             {item.salePriceMinor && <span className="money">{money(item.salePriceMinor)}</span>}
-            <button aria-label={`Invoice one ${item.sku} ${item.name}`} className="ms-auto text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
+            <button aria-label={fill(L("Invoice one {sku} {name}"), { sku: item.sku, name: item.name })} className="ms-auto text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : L("Set a sale price first")}
               onClick={() => onInvoice(item)}>{L("Invoice one")}</button>
           </li>
         ))}

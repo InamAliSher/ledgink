@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Reminder, label and recovery localisation: invoice reminder
+  drafts, interpolated aria-labels and titles, receipt field
+  labels, the crash recovery screen and the default business-name
+  fallback in SAF-T and UBL exports now resolve through the
+  message catalog in every interface language, with a guard test
+  against bare English aria-label and title text. Each on-demand
+  dictionary grows to 1,188 strings.
+
 - Generated-surface localisation: client statement HTML now carries
   the selected language and text direction, with translated headings
   and locale-formatted dates and money; document email drafts and

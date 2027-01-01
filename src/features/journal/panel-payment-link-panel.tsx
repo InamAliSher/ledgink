@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -47,7 +47,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
           <li key={d.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
             <span className="money">{money(docBalance(d, pack))}</span>
-            <button aria-label={`Copy payment request ${d.number}`} className="ms-auto text-xs underline" disabled={!isSafePaymentLink(link)}
+            <button aria-label={fill(L("Copy payment request {number}"), { number: d.number })} className="ms-auto text-xs underline" disabled={!isSafePaymentLink(link)}
               onClick={() => {
                 void navigator.clipboard.writeText(paymentRequestText(d, pack, currency, locale, link));
                 setCopied(d.number);
