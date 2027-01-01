@@ -21,8 +21,10 @@ import { superGuarantee, superLines } from "../../core/super";
 import { convertDocument, type Document } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
 import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
+import { makeL } from "../../i18n/catalog";
 export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
   const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, moduleLocks, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
+  const L = makeL(locale);
   return (<>
       {(section === "payroll") && (
       <ExpenseClaimsPanel locale={locale} chart={accounts}
@@ -150,31 +152,31 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "tax" && pack.country === "AU") && (
       <TaxWorksheetPanel entries={entries} accounts={accounts} currency={currency} locale={locale}
-        title="BAS worksheet (AU)" codes={["GST", "GST-INC", "FRE", "EXP"]}
-        note="Starter worksheet from GST-coded posted lines. G1 is net sales here, add GST for the inclusive label. Not lodgement advice."
-        labels={{ sales: "G1 Total sales (net)", purchases: "G11 Non-capital purchases (net)",
-          output: "1A GST on sales", input: "1B GST on purchases", net: "Net GST payable / (refund)" }} />
+        title={L("BAS worksheet (AU)")} codes={["GST", "GST-INC", "FRE", "EXP"]}
+        note={L("Starter worksheet from GST-coded posted lines. G1 is net sales here, add GST for the inclusive label. Not lodgement advice.")}
+        labels={{ sales: L("G1 Total sales (net)"), purchases: L("G11 Non-capital purchases (net)"),
+          output: L("1A GST on sales"), input: L("1B GST on purchases"), net: L("Net GST payable / (refund)") }} />
       )}
       {(section === "tax" && pack.country === "GB") && (
       <TaxWorksheetPanel entries={entries} accounts={accounts} currency={currency} locale={locale}
-        title="VAT return boxes (UK)" codes={["VAT20", "VAT5", "ZERO", "EXEMPT", "RC"]}
-        note="Starter boxes from VAT-coded posted lines. Box 6 and 7 are net values here. Not filing advice."
-        labels={{ sales: "Box 6 Total sales (net)", purchases: "Box 7 Total purchases (net)",
-          output: "Box 1 VAT due on sales", input: "Box 4 VAT reclaimed", net: "Box 5 Net VAT payable / (reclaim)" }} />
+        title={L("VAT return boxes (UK)")} codes={["VAT20", "VAT5", "ZERO", "EXEMPT", "RC"]}
+        note={L("Starter boxes from VAT-coded posted lines. Box 6 and 7 are net values here. Not filing advice.")}
+        labels={{ sales: L("Box 6 Total sales (net)"), purchases: L("Box 7 Total purchases (net)"),
+          output: L("Box 1 VAT due on sales"), input: L("Box 4 VAT reclaimed"), net: L("Box 5 Net VAT payable / (reclaim)") }} />
       )}
       {(section === "tax" && pack.country === "NZ") && (
       <TaxWorksheetPanel entries={entries} accounts={accounts} currency={currency} locale={locale}
-        title="GST return summary (NZ)" codes={["GST15", "GST15-INC", "ZERO", "EXEMPT"]}
-        note="Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice."
-        labels={{ sales: "Total sales (net)", purchases: "Total purchases (net)",
-          output: "GST collected", input: "GST credits", net: "Net GST payable / (refund)" }} />
+        title={L("GST return summary (NZ)")} codes={["GST15", "GST15-INC", "ZERO", "EXEMPT"]}
+        note={L("Starter summary from GST15-coded posted lines, NZ pack added. Not filing advice.")}
+        labels={{ sales: L("Total sales (net)"), purchases: L("Total purchases (net)"),
+          output: L("GST collected"), input: L("GST credits"), net: L("Net GST payable / (refund)") }} />
       )}
       {(section === "tax" && pack.country === "PK") && (
       <TaxWorksheetPanel entries={entries} accounts={accounts} currency={currency} locale={locale}
-        title="FBR sales tax summary (PK)" codes={["GST18", "GST18-INC", "ZERO", "EXEMPT"]}
-        note="Starter summary from sales-tax-coded posted lines for the FBR monthly return working papers. Annexure detail and filing stay with you or your tax adviser."
-        labels={{ sales: "Taxable sales (net)", purchases: "Taxable purchases (net)",
-          output: "Output sales tax", input: "Input sales tax", net: "Net sales tax payable / (adjustable)" }} />
+        title={L("FBR sales tax summary (PK)")} codes={["GST18", "GST18-INC", "ZERO", "EXEMPT"]}
+        note={L("Starter summary from sales-tax-coded posted lines for the FBR monthly return working papers. Annexure detail and filing stay with you or your tax adviser.")}
+        labels={{ sales: L("Taxable sales (net)"), purchases: L("Taxable purchases (net)"),
+          output: L("Output sales tax"), input: L("Input sales tax"), net: L("Net sales tax payable / (adjustable)") }} />
       )}
       {(section === "tax") && (
       <UblPanel locale={locale} documents={documents} pack={pack} currency={currency} />

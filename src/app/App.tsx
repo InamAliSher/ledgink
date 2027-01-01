@@ -216,7 +216,7 @@ export function App() {
                 }}>{L("Reset demo data")}</button>
             </div>
           )}
-          {route === "journal" ? <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><JournalScreen locale={locale} section={section} /></Suspense> : <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><Playground dir={dir} /></Suspense>}
+          {route === "journal" ? <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><JournalScreen locale={locale} section={section} /></Suspense> : <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><Playground dir={dir} locale={locale} /></Suspense>}
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"

@@ -4,6 +4,9 @@
 // them through localiseMessage() in catalog.ts; translations live
 // in messages.ts (Urdu) and dict/ (other languages), in review.
 export const messageTemplates: readonly string[] = [
+  "Encrypted books imported: {value}",
+  "Hourly snapshot restored: {value}",
+  "Backup imported: {value}",
   "A journal needs at least two lines",
   "Account created: {value}",
   "Account is missing on a line with an amount",

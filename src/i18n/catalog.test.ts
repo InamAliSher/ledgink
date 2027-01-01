@@ -245,3 +245,23 @@ describe("localised announcements and core errors", () => {
     expect(localiseMessage("en-AU", "Journal is unbalanced")).toBe("Journal is unbalanced");
   });
 });
+
+describe("localised confirm dialogs", () => {
+  it("every window.confirm resolves through L()", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/window\.confirm\((.{0,12})/g)) {
+            if (!/^(?:L\(|fill\(L\()/.test(match[1]!)) offenders.push(`${path}: ${match[1]}`);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
+  });
+});

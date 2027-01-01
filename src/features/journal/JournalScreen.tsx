@@ -162,7 +162,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   }, [idbStatus, pendingSavedSeq]);
   useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, profile, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
   const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
-    useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, company: companyState.active, applyRestored, setAnnounce, setLastExportAt });
+    useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, company: companyState.active, locale, applyRestored, setAnnounce, setLastExportAt });
   const readOnly = status !== "draft" || !canPost(role);
   const problems = useMemo(() => postingProblems(state.lines), [state.lines]);
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);

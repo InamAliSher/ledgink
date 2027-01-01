@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- Restore-confirm and playground localisation: destructive backup,
+  snapshot and encrypted-book restore confirmations, the backup
+  summary text, tax worksheet titles, notes and box labels, and the
+  motion playground now resolve through the message catalog in
+  every interface language, with a guard test over every confirm
+  dialog. Each on-demand dictionary grows to 1,146 strings.
+
 - Announcement and error localisation: action-handler status
   announcements and core error messages now resolve through the
   message catalog in every interface language, with a coverage

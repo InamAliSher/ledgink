@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { todayIso } from "../../core/dates";
-import { backupSummary, backupSummaryText, deserializeState, type SavedState } from "../../core/storage";
+import { backupSummary, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
+import { fill, makeL } from "../../i18n/catalog";
 
 export function useBackupActions(opts: {
   currentJson: () => string;
@@ -13,11 +14,14 @@ export function useBackupActions(opts: {
   role: Role;
   storageKey: string;
   company?: string;
+  locale?: string;
   applyRestored: (restored: SavedState, message: string) => void;
   setAnnounce: (m: string) => void;
   setLastExportAt: (v: string) => void;
 }) {
-  const { currentJson, entriesLength, role, storageKey, company = "", applyRestored, setAnnounce, setLastExportAt } = opts;
+  const { currentJson, entriesLength, role, storageKey, company = "", locale = "en-AU", applyRestored, setAnnounce, setLastExportAt } = opts;
+  const L = makeL(locale);
+  const summaryText = (restored: SavedState) => { const b = backupSummary(restored); return fill(L("{entries} posted entries, {documents} documents, {bankLines} bank lines, {contacts} contacts, {items} items, {accounts} accounts, {approvals} approvals, {inbox} inbox"), { ...b }) + (b.savedAt ? fill(L(", saved {value}"), { value: b.savedAt.slice(0, 16).replace("T", " ") }) : ""); };
   const guardCompany = (restored: SavedState) => !restored.company || !company || restored.company === company;
   const snapshotBeforeReplace = () => { try { localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() })); } catch { /* snapshot best effort */ } };
   const applyGuarded = (restored: SavedState, message: string) => { snapshotBeforeReplace(); applyRestored({ ...restored, role }, message); };
@@ -39,7 +43,7 @@ export function useBackupActions(opts: {
       localStorage.setItem("ledgink.lastExport", now);
       setLastExportAt(now);
     } catch { /* ignore */ }
-    setAnnounce(`Backup exported and dry-run verified: ${backupSummaryText(backupSummary(dryRun))}`);
+    setAnnounce(`Backup exported and dry-run verified: ${summaryText(dryRun)}`);
   };
 
   const importBackup = (file: File) => {
@@ -53,8 +57,8 @@ export function useBackupActions(opts: {
         return;
       }
       if (!guardCompany(restored)) { setAnnounce(`Backup refused: it belongs to company ${restored.company}, not ${company}.`); return; }
-      const summary = backupSummaryText(backupSummary(restored));
-      if (!window.confirm(`Replace current books (${company || "active company"}) with this backup${restored.company ? ` from ${restored.company}` : " (legacy backup, company unverified)"}?\n${summary}\nHash chain verified. A pre-replace snapshot is kept on this device.`)) {
+      const summary = summaryText(restored);
+      if (!window.confirm(fill(L("Replace current books ({company}) with this backup from {source}?\n{summary}\nHash chain verified. A pre-replace snapshot is kept on this device."), { company: company || L("active company"), source: restored.company || L("legacy backup, company unverified"), summary }))) {
         setAnnounce("Backup import cancelled");
         return;
       }
@@ -69,9 +73,9 @@ export function useBackupActions(opts: {
     if (!restored) { setAnnounce("Hourly snapshot is damaged. Nothing was restored."); return; }
     const chain = await verifyChain(restored.entries);
     if (!chain.ok) { setAnnounce(`Snapshot refused: hash chain broken at entry ${chain.brokenAtSeq}`); return; }
-    const summary = backupSummaryText(backupSummary(restored));
-    const when = new Date(snapshot.at).toLocaleString();
-    if (!window.confirm(`Replace current books with the hourly snapshot from ${when}?\n${summary}\nHash chain verified.`)) {
+    const summary = summaryText(restored);
+    const when = new Date(snapshot.at).toLocaleString(locale);
+    if (!window.confirm(fill(L("Replace current books with the hourly snapshot from {when}?\n{summary}\nHash chain verified."), { when, summary }))) {
       setAnnounce("Snapshot restore cancelled"); return;
     }
     applyGuarded(restored, `Hourly snapshot restored: ${summary}`);
@@ -102,8 +106,8 @@ export function useBackupActions(opts: {
     const chain = await verifyChain(restored.entries);
     if (!chain.ok) throw new Error(`Sync file refused: hash chain broken at entry ${chain.brokenAtSeq}`);
     if (!guardCompany(restored)) throw new Error(`Sync refused: books belong to company ${restored.company}, not ${company}.`);
-    const summary = backupSummaryText(backupSummary(restored));
-    if (!window.confirm(`Replace current books (${company || "active company"}) with these encrypted books${restored.company ? ` from ${restored.company}` : " (legacy bundle, company unverified)"}?\n${summary}\nHash chain verified. A pre-replace snapshot is kept on this device.`)) {
+    const summary = summaryText(restored);
+    if (!window.confirm(fill(L("Replace current books ({company}) with these encrypted books from {source}?\n{summary}\nHash chain verified. A pre-replace snapshot is kept on this device."), { company: company || L("active company"), source: restored.company || L("legacy bundle, company unverified"), summary }))) {
       throw new Error("Encrypted import cancelled");
     }
     applyGuarded(restored, `Encrypted books imported: ${summary}`);
