@@ -3,7 +3,7 @@ import { makeL } from "../../i18n/catalog";
 
 
 import { parseMoney } from "../../core/money";
-import { bankAccountLabel, roleAccountLabel } from "../../core/accounts";
+import { bankAccountLabel } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
