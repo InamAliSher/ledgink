@@ -164,7 +164,7 @@ describe("dictionary coverage", () => {
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
-      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(230);
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(320);
       for (const [key, value] of Object.entries(strings)) {
         expect(literals.has(key), `${code} orphan: ${key}`).toBe(true);
         expect(value.trim(), `${code}: ${key}`).toBeTruthy();
