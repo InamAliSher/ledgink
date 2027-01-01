@@ -66,7 +66,10 @@ export const catalog = {
 export type MessageKey = keyof (typeof catalog)["en-AU"];
 export function t(locale: Locale, key: MessageKey): string {
   const entry = (catalog as Record<string, Record<string, string>>)[locale];
-  return entry?.[key] ?? catalog["en-AU"][key];
+  if (entry?.[key]) return entry[key];
+  // Other locales resolve through their on-demand dictionary, keyed
+  // by the English source string like every L() string.
+  return loadedDictionaries[locale]?.[catalog["en-AU"][key]] ?? catalog["en-AU"][key];
 }
 /** Pin Western digits for ur-PK display; input normalisation lives in money. */
 export function intlLocale(locale: Locale): string {
@@ -103,10 +106,9 @@ export const panelHeadings: Record<string, string> = {
   "Bank reconciliation": "بینک ملان", "Work queue": "کام کی قطار",
 };
 export function panelTitle(title: string): string {
-  if (typeof document !== "undefined" && document.documentElement.lang === "ur-PK") {
-    return panelHeadings[title.trim()] ?? title;
-  }
-  return title;
+  const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
+  if (lang === "ur-PK") return panelHeadings[title.trim()] ?? title;
+  return loadedDictionaries[lang]?.[title.trim()] ?? title;
 }
 
 export const urduLoanwords = {
@@ -124,3 +126,8 @@ import { localeMeta } from "./locales";
 export const makeL = (locale: string) => (en: string, ur?: string) =>
   locale === "ur-PK" ? (urduMessages[en] ?? ur ?? en)
     : (loadedDictionaries[locale]?.[en] ?? en);
+
+/** Fill {name} placeholders in a translated template string. */
+export const fill = (template: string, vars: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match);

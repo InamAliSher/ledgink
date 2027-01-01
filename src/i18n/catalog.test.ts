@@ -167,6 +167,15 @@ describe("dictionary coverage", () => {
       }
     };
     walk("src");
+    // Shell strings that resolve dynamically by English source:
+    // catalog values behind t(), panel headings behind panelTitle(),
+    // and command palette labels/hints.
+    for (const value of Object.values(catalog["en-AU"])) literals.add(value);
+    for (const heading of Object.keys(panelHeadings)) literals.add(heading);
+    const palette = readFileSync("src/core/palette.ts", "utf8");
+    for (const match of palette.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
+      literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
     // Section titles resolve through dictionaries by English title;
     // the Urdu title map in the same file is not a dictionary key.
     const titles = readFileSync("src/core/section-titles.ts", "utf8");
@@ -177,7 +186,7 @@ describe("dictionary coverage", () => {
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
-      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(600);
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(700);
       for (const literal of literals) {
         expect(literal in strings, `${code} missing: ${literal}`).toBe(true);
       }
@@ -186,5 +195,15 @@ describe("dictionary coverage", () => {
         expect(value.trim(), `${code}: ${key}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("app shell localisation", () => {
+  it("App.tsx has no Urdu-or-English string ternary", () => {
+    const app = readFileSync("src/app/App.tsx", "utf8");
+    // Genuine locale logic (toggle target, font loading) is allowed;
+    // choosing display text by Urdu-or-English is not.
+    expect(app).not.toMatch(/locale === "ur-PK" \? "/);
+    expect(app).not.toMatch(/\bur \? "/);
   });
 });

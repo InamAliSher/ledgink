@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- Shell localisation: navigation groups and items, density and
+  motion options, Commands and Create menus, the demo banner and
+  reset, the command palette (labels, hints and search), mobile
+  navigation and the skip link now resolve through the message
+  catalog in every interface language instead of Urdu-or-English
+  only. Panel headings and catalog labels do the same. Each
+  on-demand dictionary grows to 712 strings, with the coverage
+  guard extended to palette, heading and catalog strings and a
+  guard against Urdu-or-English string ternaries in the shell.
+  A remaining set of panel strings is still Urdu-or-English only.
+
 - Complete dictionary coverage for Arabic, Hindi, Indonesian,
   Malay, Spanish, French, German and Portuguese: the final 70
   strings added to each language (610 strings per language, every

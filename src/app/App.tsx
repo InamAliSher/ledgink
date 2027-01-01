@@ -8,7 +8,7 @@ import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
-import { filterCommands } from "../core/palette";
+import { PALETTE_COMMANDS } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
   Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
@@ -105,6 +105,11 @@ export function App() {
     return () => window.removeEventListener("ledgink:locale", onLocale);
   }, []);
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
+  const L = makeL(locale);
+  const paletteCommands = PALETTE_COMMANDS.filter((c) => {
+    const q = paletteQuery.trim().toLowerCase();
+    return !q || [c.label, c.hint, L(c.label), L(c.hint)].some((v) => v.toLowerCase().includes(q));
+  });
 
   useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
   useEffect(() => {
@@ -127,7 +132,7 @@ export function App() {
     <I18nProvider locale={locale}>
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
-          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2">{locale === "ur-PK" ? "مواد پر جائیں" : "Skip to content"}</a>
+          className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2">{L("Skip to content")}</a>
         <aside className={`flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen ${folded ? "md:w-16" : "md:w-60"} md:overflow-y-auto`}>
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">
@@ -139,14 +144,14 @@ export function App() {
           Ledgink
         </p>
           <p className="hidden text-xs text-[var(--sidebar-muted)] sm:block">{t(locale, "tagline")}</p>
-          <button aria-label={folded ? "Expand sidebar" : "Fold sidebar"} aria-expanded={!folded} onClick={() => setFolded((v) => !v)} className="mt-2 hidden rounded px-2 py-1 text-xs text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">{folded ? "»" : "« Fold"}</button>
-          <nav className="mt-5 hidden text-sm md:block" aria-label={locale === "ur-PK" ? "اہم" : "Primary"}>
+          <button aria-label={folded ? L("Expand sidebar") : L("Fold sidebar")} aria-expanded={!folded} onClick={() => setFolded((v) => !v)} className="mt-2 hidden rounded px-2 py-1 text-xs text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] md:block">{folded ? "»" : `« ${L("Fold")}`}</button>
+          <nav className="mt-5 hidden text-sm md:block" aria-label={L("Primary")}>
             {([
-              [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", locale === "ur-PK" ? "ڈیش بورڈ" : "Dashboard"], ["journal", t(locale, "journal")]]],
-              [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
-              [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
-              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory"]]],
-              [locale === "ur-PK" ? "کھاتے" : "Books", [["accounts", "Chart of accounts"], ["reports", "Reports"], ["tax", "Tax & e-invoice"], ["payroll", "Payroll"], ["assets", "Assets & loans"], ["settings", "Settings"]]],
+              [L("Home"), [["dashboard", L("Dashboard")], ["journal", t(locale, "journal")]]],
+              [L("Banking"), [["bank", L("Bank")]]],
+              [L("Sales"), [["invoices", L("Invoices")], ["orders", L("Quotes & orders")], ["contacts", L("Contacts")]]],
+              [L("Purchases"), [["bills", L("Bills")], ["inventory", L("Inventory")]]],
+              [L("Books"), [["accounts", L("Chart of accounts")], ["reports", L("Reports")], ["tax", L("Tax & e-invoice")], ["payroll", L("Payroll")], ["assets", L("Assets & loans")], ["settings", L("Settings")]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
                 <p className={`${folded ? "sr-only" : "hidden md:block"} px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)]`}>{group}</p>
@@ -166,9 +171,9 @@ export function App() {
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
               <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
-              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: locale === "ur-PK" ? "کم جگہ" : "Compact" }, { value: "comfortable", label: locale === "ur-PK" ? "آرام دہ" : "Comfortable" }]} /></label>
+              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: L("Compact") }, { value: "comfortable", label: L("Comfortable") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
-              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: locale === "ur-PK" ? "کم" : "Reduced" }, { value: "full", label: locale === "ur-PK" ? "مکمل" : "Full" }]} /></label>
+              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: L("Reduced") }, { value: "full", label: L("Full") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
               <input type="checkbox" aria-label={t(locale, "privacy")} checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />
@@ -179,14 +184,14 @@ export function App() {
           <div className="sticky top-0 z-30 flex h-[52px] items-center gap-3 border-b border-hairline bg-paper/95 px-4 backdrop-blur">
             <button onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
               data-commands-trigger className="ms-auto flex min-w-0 items-center gap-2 rounded-md border border-hairline px-3 py-1.5 text-sm text-ink-muted hover:bg-paper-raised">
-              <Search aria-hidden size={15} /> {locale === "ur-PK" ? "احکامات" : "Commands"} <kbd className="text-xs">Ctrl K</kbd>
+              <Search aria-hidden size={15} /> {L("Commands")} <kbd className="text-xs">Ctrl K</kbd>
             </button>
             <details data-create-menu className="relative" onKeyDown={(e) => { if (e.key === "Escape") e.currentTarget.removeAttribute("open"); }}>
               <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">
-                <Plus aria-hidden size={15} /> {locale === "ur-PK" ? "بنائیں" : "Create"}
+                <Plus aria-hidden size={15} /> {L("Create")}
               </summary>
               <div className="absolute end-0 z-40 mt-1 flex w-44 flex-col gap-1 rounded-lg border border-hairline bg-paper-raised p-2 shadow-lg">
-                {(locale === "ur-PK" ? [["journal", "جرنل اندراج"], ["invoices", "انوائس"], ["bills", "بل"], ["orders", "کوٹ یا آرڈر"], ["contacts", "رابطہ"], ["bank", "بینک درآمد"], ["inventory", "انوینٹری"], ["payroll", "پے رول"], ["assets", "اثاثہ یا قرض"]] : [["journal", "Journal entry"], ["invoices", "Invoice"], ["bills", "Bill"], ["orders", "Quote or order"], ["contacts", "Contact"], ["bank", "Bank import"], ["inventory", "Inventory item"], ["payroll", "Payroll"], ["assets", "Asset or loan"]] as const).map(([id, label]) => (
+                {([["journal", L("Journal entry")], ["invoices", L("Invoice")], ["bills", L("Bill")], ["orders", L("Quote or order")], ["contacts", L("Contact")], ["bank", L("Bank import")], ["inventory", L("Inventory item")], ["payroll", L("Payroll")], ["assets", L("Asset or loan")]] as const).map(([id, label]) => (
                   <button key={id} className="rounded px-2 py-1.5 text-start text-sm hover:bg-accent-soft"
                     onClick={(event) => {
                       setRoute("journal"); setSection(id);
@@ -199,29 +204,29 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
-              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو، فرضی ڈیٹا۔ اصل کھاتوں کے لیے اپنی کاپی مقامی طور پر چلائیں یا خود ہوسٹ کریں۔" : "Demo only, synthetic data. Ledgink is local-first: run your own copy locally or self-host for real books."}{import.meta.env.VITE_COMMIT ? ` · ${String(import.meta.env.VITE_COMMIT).slice(0, 7)}` : ""}</span>
+              <span className="truncate">{L("Demo only, synthetic data. Ledgink is local-first: run your own copy locally or self-host for real books.")}{import.meta.env.VITE_COMMIT ? ` · ${String(import.meta.env.VITE_COMMIT).slice(0, 7)}` : ""}</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
-                  if (!window.confirm(locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں؟ یہ اس براؤزر میں Ledgink ڈیٹا صاف کر کے فرضی کھاتے دوبارہ لوڈ کرے گا۔" : "Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;
+                  if (!window.confirm(L("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books."))) return;
                   Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
                   indexedDB.deleteDatabase("ledgink"); indexedDB.deleteDatabase("ledgink-attachments");
                   const keys = await caches?.keys() ?? [];
                   await Promise.all(keys.filter((k) => k.startsWith("ledgink-")).map((k) => caches.delete(k)));
                   location.href = `${location.pathname}?demo=1`;
-                }}>{locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں" : "Reset demo data"}</button>
+                }}>{L("Reset demo data")}</button>
             </div>
           )}
-          {route === "journal" ? <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><JournalScreen locale={locale} section={section} /></Suspense> : <Suspense fallback={<p className="p-6 text-sm">Loading…</p>}><Playground dir={dir} /></Suspense>}
+          {route === "journal" ? <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><JournalScreen locale={locale} section={section} /></Suspense> : <Suspense fallback={<p className="p-6 text-sm">{L("Loading…")}</p>}><Playground dir={dir} /></Suspense>}
         
       {paletteOpen && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24"
           onClick={() => setPaletteOpen(false)}>
-          <TrapDialog label={locale === "ur-PK" ? "احکامات" : "Command palette"} onClose={() => setPaletteOpen(false)}
+          <TrapDialog label={L("Command palette")} onClose={() => setPaletteOpen(false)}
             className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl">
-            <input autoFocus aria-label={locale === "ur-PK" ? "احکامات تلاش" : "Command search"} placeholder={locale === "ur-PK" ? "احکامات… (Esc بند کرتا ہے)" : "Commands… (Esc closes)"}
+            <input autoFocus aria-label={L("Command search")} placeholder={L("Commands… (Esc closes)")}
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
-                const commands = filterCommands(paletteQuery);
+                const commands = paletteCommands;
                 if (e.key === "ArrowDown") { e.preventDefault(); setPaletteIndex((i) => Math.min(i + 1, commands.length - 1)); }
                 if (e.key === "ArrowUp") { e.preventDefault(); setPaletteIndex((i) => Math.max(i - 1, 0)); }
                 if (e.key === "Enter") {
@@ -230,29 +235,29 @@ export function App() {
                 }
               }}
               className="w-full rounded-md border border-hairline bg-paper-raised px-3 py-2 text-sm" />
-            <ul role="listbox" aria-label={locale === "ur-PK" ? "احکامات" : "Commands"} className="mt-2 max-h-72 overflow-auto">
-              {filterCommands(paletteQuery).map((c, index) => (
+            <ul role="listbox" aria-label={L("Commands")} className="mt-2 max-h-72 overflow-auto">
+              {paletteCommands.map((c, index) => (
                 <li key={c.id} role="option" aria-selected={index === paletteIndex}>
                   <button className={`flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper ${index === paletteIndex ? "bg-accent-soft font-medium" : ""}`}
                     onMouseEnter={() => setPaletteIndex(index)} onClick={() => runCommand(c.id)}>
-                    <span>{c.label}</span>
-                    <span className="ms-auto text-ink-muted">{c.hint}</span>
+                    <span>{L(c.label)}</span>
+                    <span className="ms-auto text-ink-muted">{L(c.hint)}</span>
                   </button>
                 </li>
               ))}
-              {filterCommands(paletteQuery).length === 0 && (
-                <li className="px-3 py-2 text-sm text-ink-muted">{locale === "ur-PK" ? "کوئی حکم نہیں ملا۔" : "No command matches."}</li>
+              {paletteCommands.length === 0 && (
+                <li className="px-3 py-2 text-sm text-ink-muted">{L("No command matches.")}</li>
               )}
             </ul>
             <p className="mt-1 px-3 text-xs text-ink-muted">
-              {filterCommands(paletteQuery).length} {locale === "ur-PK" ? "احکامات · تیر والی کلیدیں اور Enter" : "commands · arrow keys and Enter, scroll for more"}
+              {paletteCommands.length} {L("commands · arrow keys and Enter, scroll for more")}
             </p>
           </TrapDialog>
         </div>
       )}
 </main>
-        <nav aria-label={makeL(locale)("Mobile")} className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
-          {([["dashboard", locale === "ur-PK" ? "گھر" : "Home"], ["journal", locale === "ur-PK" ? "جرنل" : "Journal"], ["invoices", locale === "ur-PK" ? "انوائس" : "Invoices"], ["bank", locale === "ur-PK" ? "بینک" : "Bank"], ["settings", locale === "ur-PK" ? "ترتیبات" : "Settings"]] as const).map(([id, label]) => {
+        <nav aria-label={L("Mobile")} className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-[var(--hairline)] bg-[var(--sidebar)] pb-[env(safe-area-inset-bottom)] pt-2 text-[var(--sidebar-muted)] md:hidden">
+          {([["dashboard", L("Home")], ["journal", L("Journal")], ["invoices", L("Invoices")], ["bank", L("Bank")], ["settings", L("Settings")]] as const).map(([id, label]) => {
             const Icon = NAV_ICONS[id] ?? LayoutDashboard;
             return (
               <button key={id} aria-current={section === id ? "page" : undefined}
@@ -266,7 +271,7 @@ export function App() {
           <button aria-expanded={moreOpen} onClick={() => setMoreOpen((v) => !v)}
             className="flex min-h-11 min-w-14 flex-col items-center gap-0.5 text-[11px]">
             <Search aria-hidden size={19} strokeWidth={1.8} />
-            {locale === "ur-PK" ? "سب" : "All"}
+            {L("All")}
           </button>
           {!["dashboard", "journal", "invoices", "bank", "settings"].includes(section) && (
             <button aria-current="page" onClick={() => { document.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); setPaletteOpen(true); }}
@@ -277,7 +282,7 @@ export function App() {
           )}
         </nav>
         {moreOpen && (
-          <nav aria-label={locale === "ur-PK" ? "تمام حصے" : "All sections"} className="fixed inset-x-3 bottom-20 z-50 grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-paper-raised p-3 shadow-xl md:hidden">
+          <nav aria-label={L("All sections")} className="fixed inset-x-3 bottom-20 z-50 grid grid-cols-3 gap-2 rounded-2xl border border-hairline bg-paper-raised p-3 shadow-xl md:hidden">
             {["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","accounts","reports","tax","settings"].map((id) => (
               <button key={id} aria-current={section === id ? "page" : undefined}
                 onClick={() => { setRoute("journal"); setSection(id); setMoreOpen(false); }}
