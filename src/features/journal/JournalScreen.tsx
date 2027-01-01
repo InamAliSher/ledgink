@@ -41,7 +41,7 @@ import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
-import { makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const panelsModule = usePanels(section);
@@ -464,7 +464,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
         pack={pack} currency={currency} locale={locale} chart={accounts}
         today={journalDate.toString()} />)}
 
-      <p aria-live="polite" className="sr-only">{announce}</p>
+      <p aria-live="polite" className="sr-only">{localiseMessage(locale, announce)}</p>
       {section === "journal" && (<>
       <JournalToolbar readOnly={readOnly} locale={locale} status={status} problems={problems} currentEntry={currentEntry ?? null} entries={entries} accounts={accounts} lines={lines} focus={focus} journalDate={journalDate} lockDate={lockDate} currency={currency} role={role} moduleLocks={moduleLocks} savedAt={savedAt} idbStatus={idbStatus} dispatch={dispatch} focusCell={focusCell} addTaxLines={addTaxLines} setHelp={setHelp} post={post} newEntry={newEntry} reverseEntry={reverseEntry} exportBackup={exportBackup} restoreSnapshot={restoreSnapshot} importBackup={importBackup} setEntries={setEntries} setAnnounce={setAnnounce} record={record} setTemplates={setTemplates} attachFile={attachFile} setLockDate={setLockDate} setModuleLocks={setModuleLocks} setErrors={setErrors} />
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -198,7 +198,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           </button>
         )}
       </div>
-      {status && <p role="status" className="mt-2 text-sm">{status}</p>}
+      {status && <p role="status" className="mt-2 text-sm">{localiseMessage(locale, status)}</p>}
     </section>
   );
 }

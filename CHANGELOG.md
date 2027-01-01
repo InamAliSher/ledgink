@@ -9,14 +9,19 @@ from its first release.
 
 ### Added
 
+- Announcement and error localisation: action-handler status
+  announcements and core error messages now resolve through the
+  message catalog in every interface language, with a coverage
+  guard over every message template. Each on-demand dictionary
+  grows to 1,090 strings.
+
 - Reports, settings and journal-chrome localisation: report checks,
   aged labels, period and module locks, roles, workflow approvals,
   setup tools, sync merge status, journal toolbar, notices and
   header now resolve through the message catalog in every interface
   language. Each on-demand dictionary grows to 907 strings, and a
   guard test rejects Urdu-or-English or RTL-or-English display-text
-  ternaries anywhere in source. Some action-handler status
-  announcements and core error messages still read in English.
+  ternaries anywhere in source.
 
 - Documents and bank localisation: document actions, line labels,
   preview, bank reconciliation counts and report labels, proof bar,

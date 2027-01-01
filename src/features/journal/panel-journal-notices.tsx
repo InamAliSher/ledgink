@@ -5,7 +5,7 @@ import { backdateWarning, type Attachment, type EntryStatus, type PostedEntry } 
 import type { JournalCommand, JournalLine } from "../../core/journal";
 import { uuidv7 } from "../../core/id";
 import { blank, type Col } from "./fixtures";
-import { fill, makeL, type Locale } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL, type Locale } from "../../i18n/catalog";
 
 export interface JournalTemplate { id: string; name: string; lines: JournalLine[] }
 
@@ -77,7 +77,7 @@ export function JournalNotices(props: {
 {(issues.length > 0 || Object.keys(errors).length > 0) && (
   <div role="alert" className="mt-3 rounded-lg border border-warning/50 bg-paper-raised px-4 py-2 text-sm">
     {[...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4).map((msg, i) => (
-      <p key={i} className="text-proof-bad">{msg}</p>
+      <p key={i} className="text-proof-bad">{localiseMessage(locale, msg)}</p>
     ))}
     <button className="mt-1 text-xs underline" onClick={jumpToError}>{L("Jump to error (F8)")}</button>
   </div>

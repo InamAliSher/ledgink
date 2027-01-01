@@ -131,3 +131,32 @@ export const makeL = (locale: string) => (en: string, ur?: string) =>
 export const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (match, name: string) =>
     name in vars ? String(vars[name]) : match);
+
+import { messageTemplates } from "./message-templates";
+const templatePatterns = messageTemplates
+  .filter((template) => template.includes("{value"))
+  .map((template) => ({
+    template,
+    pattern: new RegExp("^" + template
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\\\{value\d*\\\}/g, "(.+?)") + "$"),
+    names: [...template.matchAll(/\{(value\d*)\}/g)].map((m) => m[1]!),
+  }))
+  .sort((a, b) => b.template.length - a.template.length);
+/** Resolve an English announcement or core error message into the
+ *  selected language. Exact catalog hit first, then {value} template
+ *  match; unknown text (names, numbers) passes through unchanged. */
+export function localiseMessage(locale: string, message: string): string {
+  if (!message || locale === "en-AU") return message;
+  const L = makeL(locale);
+  const exact = L(message);
+  if (exact !== message) return exact;
+  for (const { template, pattern, names } of templatePatterns) {
+    const match = pattern.exec(message);
+    if (!match) continue;
+    const vars: Record<string, string> = {};
+    names.forEach((name, i) => { vars[name] = localiseMessage(locale, match[i + 1]!); });
+    return fill(L(template), vars);
+  }
+  return message;
+}

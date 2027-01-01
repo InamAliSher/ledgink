@@ -2,17 +2,13 @@
 
 Now: local-first books, Hono SQLite server, demo at
 <https://ledgink-app-demo.pages.dev/> auto-deploying from main.
-285 unit tests, Urdu surfaces, reconciliation report, per-module
+287 unit tests, Urdu surfaces, reconciliation report, per-module
 period locks, per-command sync merge review, tesseract receipt OCR
-proven on synthetic receipts. Interface dictionaries (907 strings each for the eight on-demand
+proven on synthetic receipts. Interface dictionaries (1,090 strings each for the eight on-demand
 languages) cover the shell, navigation, demo banner, command
 palette and catalog-routed panel strings in Urdu, Arabic, Hindi,
 Indonesian, Malay, Spanish, French, German and Portuguese, loaded
-on demand per language, in review and not yet native-reviewed. No
-source file chooses display text by an Urdu-or-English or
-RTL-or-English ternary, enforced by a guard test. Some
-action-handler status announcements and core error messages still
-read in English.
+on demand per language, in review and not yet native-reviewed. No source file chooses display text by an Urdu-or-English or RTL-or-English ternary, enforced by a guard test. Action-handler status announcements and core error messages resolve through the same catalog.
 
 Next: real-phone run, native Urdu review and a real receipt photo
 (issue #3), then the first release. The 20-line keyboard timing

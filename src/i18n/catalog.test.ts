@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { catalog, intlLocale, t } from "./catalog";
+import { catalog, intlLocale, localiseMessage, t } from "./catalog";
+import { messageTemplates } from "./message-templates";
+import { urduMessages } from "./messages";
 
 describe("i18n catalog", () => {
   it("ur-PK covers every en-AU key, no empty strings", () => {
@@ -96,7 +98,6 @@ describe("urdu inventory payroll assets tax contacts panels", () => {
 });
 
 import { makeL } from "./catalog";
-import { urduMessages } from "./messages";
 describe("urdu catalog coverage", () => {
   it("makeL resolves catalog, falls back to source, no inline pairs needed", () => {
     expect(makeL("ur-PK")("Settings")).toBe(urduMessages["Settings"]);
@@ -174,6 +175,8 @@ describe("dictionary coverage", () => {
     // and command palette labels/hints.
     for (const value of Object.values(catalog["en-AU"])) literals.add(value);
     for (const heading of Object.keys(panelHeadings)) literals.add(heading);
+    // Announcements and core errors resolve through localiseMessage().
+    for (const template of messageTemplates) literals.add(template);
     // BYO-AI proposal reasons resolve dynamically through L().
     for (const reason of ["word rent", "payroll word", "default, review required"]) literals.add(reason);
     const palette = readFileSync("src/core/palette.ts", "utf8");
@@ -190,7 +193,7 @@ describe("dictionary coverage", () => {
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
-      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(700);
+      expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(1000);
       for (const literal of literals) {
         expect(literal in strings, `${code} missing: ${literal}`).toBe(true);
       }
@@ -225,5 +228,20 @@ describe("no Urdu-or-English string ternaries", () => {
     };
     walk("src");
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("localised announcements and core errors", () => {
+  it("every message template has an Urdu entry", () => {
+    for (const template of messageTemplates) {
+      expect(urduMessages[template]?.trim(), template).toBeTruthy();
+    }
+  });
+  it("resolves exact and templated messages, passes names through", () => {
+    expect(localiseMessage("ur-PK", "Journal is unbalanced")).toBe(urduMessages["Journal is unbalanced"]);
+    expect(localiseMessage("ur-PK", "Period locked to 2026-12-31"))
+      .toBe(urduMessages["Period locked to {value}"]!.replace("{value}", "2026-12-31"));
+    expect(localiseMessage("ur-PK", "Acme Traders")).toBe("Acme Traders");
+    expect(localiseMessage("en-AU", "Journal is unbalanced")).toBe("Journal is unbalanced");
   });
 });

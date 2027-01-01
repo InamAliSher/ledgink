@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -60,7 +60,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
           className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed"
           onClick={() => apply((b) => takeLeave(b, Number(hours)))}>{L("Take leave")}</button>
       </div>
-      {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
+      {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <ul className="mt-2 space-y-1 text-sm">
         {balances.map((b) => (
           <li key={`${b.employee}-${b.type}`} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
