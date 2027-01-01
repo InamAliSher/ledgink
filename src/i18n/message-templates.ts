@@ -327,4 +327,5 @@ export const messageTemplates: readonly string[] = [
   "Super payable {value}",
   "Line {value}",
   "Year-end close",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}",
 ];

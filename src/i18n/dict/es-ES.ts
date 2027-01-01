@@ -888,5 +888,10 @@ const dictionary: Record<string, string> = {
   "Long service": "Antigüedad",
   "accrued {accrued}h · taken {taken}h": "acumuladas {accrued}h · utilizadas {taken}h",
   "{hours}h remaining": "{hours}h restantes",
+  "Backdated: latest posted entry is {latest}, this journal is {date}. Posting is allowed; the entry will sit before later journals.": "Asiento con fecha anterior: el último asiento publicado es del {latest} y este diario es del {date}. Se permite publicar; el asiento quedará antes que los diarios posteriores.",
+  "{count} outbox commands built from posted entries. Copy them to the other device for merge review.": "Se crearon {count} comandos de salida a partir de asientos publicados. Cópielos al otro dispositivo para revisar la fusión.",
+  "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "Pegue un registro de comandos entrante (matriz JSON). Cada comando se revisa por separado; los conflictos de importes nunca pueden aceptarse sobre su versión local. Hasta ahora se han aceptado {count} comandos en este dispositivo.",
+  "{size} KB": "{size} KB",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}": "Asiento con fecha anterior: el último asiento publicado es del {value1} y este diario es del {value2}",
 };
 export default dictionary;

@@ -1280,4 +1280,9 @@ export const urduMessages: Record<string, string> = {
   "Long service": "طویل خدمت",
   "accrued {accrued}h · taken {taken}h": "جمع شدہ {accrued} گھنٹے · لی گئی {taken} گھنٹے",
   "{hours}h remaining": "{hours} گھنٹے باقی",
+  "Backdated: latest posted entry is {latest}, this journal is {date}. Posting is allowed; the entry will sit before later journals.": "پچھلی تاریخ کا اندراج: آخری پوسٹ شدہ اندراج {latest} ہے، یہ جرنل {date} ہے۔ پوسٹ کرنے کی اجازت ہے؛ اندراج بعد کے جرنلز سے پہلے رہے گا۔",
+  "{count} outbox commands built from posted entries. Copy them to the other device for merge review.": "{count} آؤٹ باکس کمانڈز پوسٹ شدہ اندراجات سے بنیں۔ مرج جائزے کے لیے دوسری ڈیوائس پر نقل کریں۔",
+  "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "آنے والا کمانڈ لاگ چسپاں کریں (JSON array)۔ ہر کمانڈ الگ جانچی جاتی ہے؛ رقم کے تنازعے مقامی نسخے پر کبھی قبول نہیں ہوتے۔ اس ڈیوائس پر اب تک {count} کمانڈز قبول ہوئیں۔",
+  "{size} KB": "{size} KB",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}": "پچھلی تاریخ کا اندراج: آخری پوسٹ شدہ اندراج {value1} ہے، یہ جرنل {value2} ہے",
 };

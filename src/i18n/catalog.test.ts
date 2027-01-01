@@ -706,3 +706,32 @@ describe("country labels, localised search and name sorting", () => {
     expect(tail).not.toContain("country: pack.country");
   });
 });
+
+describe("interpolated counts, backdate warning and unit suffixes", () => {
+  it("no interpolated two-argument L() or bare unit suffix in display code", () => {
+    const files = readdirSync("src", { recursive: true }) as string[];
+    for (const file of files.filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith("i18n"))) {
+      const source = readFileSync(`src/${file}`, "utf8");
+      // Interpolated English/Urdu pairs bypass the eight dictionaries;
+      // counts must go through fill(L(template)) like every other string.
+      expect(source, file).not.toMatch(/\bL\(`/);
+      expect(source, file).not.toMatch(/\}\s*KB</);
+    }
+    const notices = readFileSync("src/features/journal/panel-journal-notices.tsx", "utf8");
+    expect(notices).toContain('fill(L("Backdated: latest posted entry is {latest}');
+    expect(notices).toContain('fill(L("{size} KB")');
+    expect(notices).not.toContain("backdateWarning(entries");
+    const sync = readFileSync("src/features/settings/SyncPanel.tsx", "utf8");
+    expect(sync).toContain('fill(L("{count} outbox commands built');
+    expect(sync).toContain("{count} commands accepted on this device so far.");
+    // The core-generated backdate string is catalogued as a template too.
+    expect(messageTemplates).toContain(
+      "Backdated: latest posted entry is {value1}, this journal is {value2}");
+    expect(localiseMessage("ur-PK",
+      "Backdated: latest posted entry is 2026-12-23, this journal is 2026-12-01"))
+      .toContain("2026-12-23");
+    expect(localiseMessage("ur-PK",
+      "Backdated: latest posted entry is 2026-12-23, this journal is 2026-12-01"))
+      .not.toContain("Backdated");
+  });
+});

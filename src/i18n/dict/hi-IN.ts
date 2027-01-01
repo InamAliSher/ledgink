@@ -888,5 +888,10 @@ const dictionary: Record<string, string> = {
   "Long service": "लंबी सेवा",
   "accrued {accrued}h · taken {taken}h": "अर्जित {accrued} घंटे · लिया गया {taken} घंटे",
   "{hours}h remaining": "{hours} घंटे शेष",
+  "Backdated: latest posted entry is {latest}, this journal is {date}. Posting is allowed; the entry will sit before later journals.": "पिछली तारीख़ की प्रविष्टि: अंतिम पोस्ट की गई प्रविष्टि {latest} है, यह जर्नल {date} है। पोस्ट करना अनुमत है; प्रविष्टि बाद के जर्नल से पहले रहेगी।",
+  "{count} outbox commands built from posted entries. Copy them to the other device for merge review.": "पोस्ट की गई प्रविष्टियों से {count} आउटबॉक्स कमांड बने। मर्ज समीक्षा के लिए उन्हें दूसरे डिवाइस पर कॉपी करें।",
+  "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "आने वाला कमांड लॉग चिपकाएँ (JSON array)। हर कमांड की अलग समीक्षा होती है; राशि के टकराव आपके स्थानीय संस्करण पर कभी स्वीकार नहीं किए जा सकते। इस डिवाइस पर अब तक {count} कमांड स्वीकार किए गए हैं।",
+  "{size} KB": "{size} KB",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}": "पिछली तारीख़ की प्रविष्टि: अंतिम पोस्ट की गई प्रविष्टि {value1} है, यह जर्नल {value2} है",
 };
 export default dictionary;

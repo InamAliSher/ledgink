@@ -888,5 +888,10 @@ const dictionary: Record<string, string> = {
   "Long service": "Perkhidmatan lama",
   "accrued {accrued}h · taken {taken}h": "terkumpul {accrued}j · diambil {taken}j",
   "{hours}h remaining": "{hours}j berbaki",
+  "Backdated: latest posted entry is {latest}, this journal is {date}. Posting is allowed; the entry will sit before later journals.": "Entri bertarikh lampau: entri terakhir yang disiarkan ialah {latest}, jurnal ini {date}. Penyiaran dibenarkan; entri akan berada sebelum jurnal kemudian.",
+  "{count} outbox commands built from posted entries. Copy them to the other device for merge review.": "{count} arahan peti keluar dibina daripada entri yang disiarkan. Salin ke peranti lain untuk semakan gabungan.",
+  "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "Tampal log arahan masuk (tatasusunan JSON). Setiap arahan disemak sendiri; konflik wang tidak boleh diterima mengatasi versi setempat anda. {count} arahan telah diterima pada peranti ini setakat ini.",
+  "{size} KB": "{size} KB",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}": "Entri bertarikh lampau: entri terakhir yang disiarkan ialah {value1}, jurnal ini {value2}",
 };
 export default dictionary;

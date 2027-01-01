@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, intlLocale, localiseMessage, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -33,6 +33,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
   const [reviews, setReviews] = useState<CommandReview[]>([]);
   const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
   const L = makeL(locale);
+  const num = (n: number) => new Intl.NumberFormat(intlLocale(locale)).format(n);
   return (
     <section aria-label={L("Encrypted sync file")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{L("Encrypted sync file")}</h2>
@@ -123,13 +124,12 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
                 { id: `entry-${entry.seq}`, device: "this-device", clock: entry.seq, company, parentHash: outboxHead(outbox) }));
             }
             setIncomingText(JSON.stringify(outbox));
-            setStatus(L(`${outbox.length} outbox commands built from posted entries. Copy them to the other device for merge review.`, `${outbox.length} آؤٹ باکس کمانڈز پوسٹ شدہ اندراجات سے بنیں۔ مرج جائزے کے لیے دوسری ڈیوائس پر نقل کریں۔`));
+            setStatus(fill(L("{count} outbox commands built from posted entries. Copy them to the other device for merge review."), { count: num(outbox.length) }));
           }}>
           {L("Build command outbox from posted entries")}
         </button>
         <p className="mt-1 text-xs text-ink-muted">
-          {L(`Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. ${accepted.length} commands accepted on this device so far.`,
-             `آنے والا کمانڈ لاگ چسپاں کریں (JSON array)۔ ہر کمانڈ الگ جانچی جاتی ہے؛ رقم کے تنازعے مقامی نسخے پر کبھی قبول نہیں ہوتے۔ اس ڈیوائس پر اب تک ${accepted.length} کمانڈز قبول ہوئیں۔`)}
+          {fill(L("Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far."), { count: num(accepted.length) })}
         </p>
         <label className="mt-2 block text-xs text-ink-muted">{L("Incoming command log JSON")}
           <textarea aria-label={L("Incoming command log JSON")} rows={3} value={incomingText}

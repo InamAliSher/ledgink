@@ -888,5 +888,10 @@ const dictionary: Record<string, string> = {
   "Long service": "خدمة طويلة",
   "accrued {accrued}h · taken {taken}h": "المستحقة {accrued} ساعة · المأخوذة {taken} ساعة",
   "{hours}h remaining": "{hours} ساعة متبقية",
+  "Backdated: latest posted entry is {latest}, this journal is {date}. Posting is allowed; the entry will sit before later journals.": "قيد بتاريخ سابق: آخر قيد مرحّل بتاريخ {latest}، وهذا القيد بتاريخ {date}. الترحيل مسموح؛ وسيقع القيد قبل القيود اللاحقة.",
+  "{count} outbox commands built from posted entries. Copy them to the other device for merge review.": "تم إنشاء {count} أمرًا في صندوق الصادر من القيود المرحّلة. انسخها إلى الجهاز الآخر لمراجعة الدمج.",
+  "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "الصق سجل أوامر واردًا (مصفوفة JSON). تتم مراجعة كل أمر على حدة؛ ولا يمكن أبدًا قبول تعارضات المبالغ فوق نسختك المحلية. تم قبول {count} أمر على هذا الجهاز حتى الآن.",
+  "{size} KB": "{size} كيلوبايت",
+  "Backdated: latest posted entry is {value1}, this journal is {value2}": "قيد بتاريخ سابق: آخر قيد مرحّل بتاريخ {value1}، وهذا القيد بتاريخ {value2}",
 };
 export default dictionary;

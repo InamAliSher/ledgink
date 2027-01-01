@@ -9,6 +9,11 @@ from its first release.
 
 ### Fixed
 
+- The backdated-journal warning, sync outbox/accepted command
+  counts and attachment sizes now read in the interface language
+  with locale-formatted dates and numbers, instead of interpolated
+  English/Urdu pairs and a bare KB suffix. Each on-demand
+  dictionary grows to 1,415 strings.
 - Price-list margin, leave-balance rows and leave types, the
   retirement-contribution calculator heading, and payroll
   contribution/tax terms now read in the interface language
