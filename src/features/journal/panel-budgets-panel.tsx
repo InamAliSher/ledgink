@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -17,6 +17,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
   onAdd: (account: string, month: string, amount: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const L = makeL(locale);
   const [account, setAccount] = useState("");
   const [month, setMonth] = useState("");
   const [amount, setAmount] = useState("");
@@ -24,16 +25,16 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const rows = budgetRows(budgets, entries);
   return (
-    <section aria-label="Budgets" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Budgets")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
         <AriaSelect label="Budget account" value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: "Account" },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-        <label className="text-sm">Month <input aria-label="Budget month" placeholder="2026-12" value={month}
+        <label className="text-sm">Month <input aria-label={L("Budget month")} placeholder="2026-12" value={month}
           onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Budget amount" placeholder="Amount" value={amount}
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label={L("Budget amount")} placeholder="Amount" value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!account || !month.trim() || !amount.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

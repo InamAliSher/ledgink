@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -15,6 +15,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
   items: InventoryItem[]; currency: CurrencyCode; locale: string;
   onInvoice: (item: InventoryItem) => void;
 }) {
+  const L = makeL(locale);
   const [query, setQuery] = useState("");
   const [scanNote, setScanNote] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
@@ -42,10 +43,10 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
     }
   };
   return (
-    <section aria-label="Barcode SKU search" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Barcode SKU search")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Barcode / SKU search")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Barcode / SKU <input aria-label="Barcode or SKU" placeholder="Scan or type barcode / SKU" value={query}
+        <label className="text-sm">Barcode / SKU <input aria-label={L("Barcode or SKU")} placeholder="Scan or type barcode / SKU" value={query}
           autoComplete="off" onChange={(e) => setQuery(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-sm" /></label>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => void scan()}>

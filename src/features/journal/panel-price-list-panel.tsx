@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -15,10 +15,11 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
   onSetPrice: (item: InventoryItem, price: string) => void;
   onInvoice: (item: InventoryItem) => void;
 }) {
+  const L = makeL(locale);
   const [prices, setPrices] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   return (
-    <section aria-label="Price list" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Price list")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Price list")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {items.map((item) => (

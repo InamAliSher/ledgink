@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -18,18 +18,19 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
   onRemove: (id: string) => void;
   onCreateDraft: (line: BankLine, account: string) => void;
 }) {
+  const L = makeL(locale);
   const [contains, setContains] = useState("");
   const [account, setAccount] = useState("");
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const unmatched = lines.filter((l) => l.matchedEntrySeq === null);
   return (
-    <section aria-label="Bank rules" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Bank rules")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Bank rules")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Contains <input aria-label="Rule contains" placeholder="Description contains" value={contains}
+        <label className="text-sm">Contains <input aria-label={L("Rule contains")} placeholder="Description contains" value={contains}
           onChange={(e) => setContains(e.target.value)} className={inputCls} /></label>
         <AriaSelect label="Rule account" value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}

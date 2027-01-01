@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 
@@ -15,6 +15,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   onAdd: (contact: string, description: string, amount: string, intervalDays: string) => void;
   onGenerate: () => void; onRemove: (id: string) => void;
 }) {
+  const L = makeL(locale);
   const [contact, setContact] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
@@ -24,17 +25,17 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   const due = dueRecurring(list, today);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
-    <section aria-label="Recurring invoices" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Recurring invoices")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{due.length} due today. Generating creates drafts only. Add needs contact, amount and interval.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Contact <input aria-label="Recurring contact" placeholder="Contact" value={contact}
+        <label className="text-sm">Contact <input aria-label={L("Recurring contact")} placeholder="Contact" value={contact}
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Description <input aria-label="Recurring description" placeholder="Description" value={description}
+        <label className="text-sm">Description <input aria-label={L("Recurring description")} placeholder="Description" value={description}
           onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label="Recurring amount" placeholder="Amount" value={amount}
+        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label={L("Recurring amount")} placeholder="Amount" value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Every days <input inputMode="decimal" autoComplete="off" aria-label="Recurring interval days" placeholder="Every days" value={interval}
+        <label className="text-sm">Every days <input inputMode="decimal" autoComplete="off" aria-label={L("Recurring interval days")} placeholder="Every days" value={interval}
           onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onAdd(contact, description, amount, interval)}>Add recurring</button>

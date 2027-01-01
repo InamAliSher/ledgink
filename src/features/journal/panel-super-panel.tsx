@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -16,6 +16,7 @@ export function SuperPanel({ currency, locale, country, onPost }: {
   currency: CurrencyCode; locale: string; country: string;
   onPost: (employee: string, earnings: string, rate: string) => void;
 }) {
+  const L = makeL(locale);
   const [employee, setEmployee] = useState("");
   const [earnings, setEarnings] = useState("");
   const [rate, setRate] = useState("12");
@@ -34,7 +35,7 @@ export function SuperPanel({ currency, locale, country, onPost }: {
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">Employee <input aria-label={`${term} employee`} placeholder="Employee" value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Earnings <input inputMode="decimal" autoComplete="off" aria-label="Qualifying earnings" placeholder="Qualifying earnings" value={earnings}
+        <label className="text-sm">Earnings <input inputMode="decimal" autoComplete="off" aria-label={L("Qualifying earnings")} placeholder="Qualifying earnings" value={earnings}
           onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} /></label>
         <label className="text-sm">Rate % <input inputMode="decimal" autoComplete="off" aria-label={`${term} rate percent`} placeholder="Rate %" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} /></label>

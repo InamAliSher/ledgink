@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
@@ -14,6 +14,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   chainResult: string; setChainResult: (v: string) => void;
   onReverse: (entry: PostedEntry) => void;
 }) {
+  const L = makeL(locale);
   const [query, setQuery] = useState("");
   if (!entries.length) return null;
   const q = query.trim().toLowerCase();
@@ -21,7 +22,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
     e.date.includes(q) || String(e.seq) === q ||
     e.lines.some((l) => l.account.toLowerCase().includes(q) || l.description.toLowerCase().includes(q))) : entries;
   return (
-        <section aria-label="Posted entries" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+        <section aria-label={L("Posted entries")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <div className="flex items-center gap-3">
             <h2 className="text-sm font-semibold">{panelTitle("Posted entries")}</h2>
             <button className="text-xs underline" onClick={() => {
@@ -29,7 +30,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
             }}>Verify hash chain</button>
             {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
-            <label className="ms-auto text-sm">Search <input aria-label="Search posted entries" placeholder="Search account, description, date"
+            <label className="ms-auto text-sm">Search <input aria-label={L("Search posted entries")} placeholder="Search account, description, date"
               value={query} onChange={(e) => setQuery(e.target.value)}
               className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
           </div>

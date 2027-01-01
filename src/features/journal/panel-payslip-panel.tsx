@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -21,6 +21,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
   currency: CurrencyCode; locale: string;
   onPost: (employee: string, gross: string, tax: string, superAmt: string) => void;
 }) {
+  const L = makeL(locale);
   // Employee names are sensitive: memory only, never localStorage.
   // Purge any names stored by older versions.
   const [employees, setEmployees] = useState<string[]>(() => {
@@ -41,18 +42,18 @@ export function PayslipPanel({ currency, locale, onPost }: {
     setEmployees(next);
   };
   return (
-    <section aria-label="Employees and payslips" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Employees and payslips")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Employees and payslips")}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Employee <input aria-label="Employee name" placeholder="Employee" value={employee} list="ledgink-employees"
+        <label className="text-sm">Employee <input aria-label={L("Employee name")} placeholder="Employee" value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
         <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed" onClick={addEmployee}>Save employee</button>
-        <label className="text-sm">Gross <input inputMode="decimal" autoComplete="off" aria-label="Payslip gross" placeholder="Gross" value={gross}
+        <label className="text-sm">Gross <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder="Gross" value={gross}
           onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Tax <input inputMode="decimal" autoComplete="off" aria-label="Payslip tax withheld" placeholder="Tax withheld" value={tax}
+        <label className="text-sm">Tax <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip tax withheld")} placeholder="Tax withheld" value={tax}
           onChange={(e) => setTax(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">Super <input inputMode="decimal" autoComplete="off" aria-label="Payslip super" placeholder="Super" value={superAmt}
+        <label className="text-sm">Super <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder="Super" value={superAmt}
           onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => setOpen((v) => !v)}>{open ? "Hide payslip" : "Preview payslip"}</button>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -14,15 +14,16 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
   projects: string[]; entries: PostedEntry[]; currency: CurrencyCode; locale: string;
   onAdd: (name: string) => void; onTagDraft: (name: string) => void;
 }) {
+  const L = makeL(locale);
   const [name, setName] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const totals = projectTotals(entries);
   return (
-    <section aria-label="Projects" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Projects")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Projects")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Project <input aria-label="Project name" placeholder="Project name" value={name}
+        <label className="text-sm">Project <input aria-label={L("Project name")} placeholder="Project name" value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
         <button title={!name.trim() ? "Enter a name first" : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

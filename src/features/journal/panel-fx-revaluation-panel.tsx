@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -17,17 +17,18 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
   onPost: (rows: Revaluation[], rate: string) => void;
 }) {
+  const L = makeL(locale);
   const [code, setCode] = useState("USD");
   const [rate, setRate] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const rows = rate ? revaluations(documents, pack, code.toUpperCase(), rate) : [];
   return (
-    <section aria-label="FX revaluation" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("FX revaluation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("FX revaluation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Currency <input aria-label="Revaluation currency" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} /></label>
-        <label className="text-sm">New rate <input inputMode="decimal" autoComplete="off" aria-label="New exchange rate" placeholder="New rate" value={rate}
+        <label className="text-sm">Currency <input aria-label={L("Revaluation currency")} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} /></label>
+        <label className="text-sm">New rate <input inputMode="decimal" autoComplete="off" aria-label={L("New exchange rate")} placeholder="New rate" value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!rate.trim() || rows.length === 0}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import {panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -13,6 +13,7 @@ import { formatDate } from "../../core/dates";
 export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
   onDraft: (vendor: string, total: string, date: string) => void; locale?: string;
 }) {
+  const L = makeL(locale);
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
   const draft = parseReceiptText(text);
@@ -45,14 +46,14 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
     }
   };
   return (
-    <section aria-label="Receipt OCR draft" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Receipt OCR draft")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Receipt draft (local OCR)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">Image stays on this device. Review every field; OCR guesses are never posted silently.</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input type="file" accept="image/*" aria-label="Receipt image"
+        <input type="file" accept="image/*" aria-label={L("Receipt image")}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
       </div>
-      <label className="mt-2 block text-sm">Receipt text <textarea aria-label="Receipt OCR text" placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
+      <label className="mt-2 block text-sm">Receipt text <textarea aria-label={L("Receipt OCR text")} placeholder={"Vendor\nDate\nTOTAL 1,180.00"} value={text}
         onChange={(e) => setText(e.target.value)} rows={4}
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
