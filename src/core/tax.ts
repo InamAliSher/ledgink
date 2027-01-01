@@ -89,6 +89,40 @@ export const COUNTRY_PACKS: CountryPack[] = [
     ],
   },
 ];
+const vatPack = (country: string, name: string, rateBps: number, extraCodes: TaxCode[] = []): CountryPack => ({
+  country, version: "2026.1", rounding: "half_up",
+  codes: [
+    { code: "STD", label: `${name} ${rateBps / 100}%`, kind: "standard", inclusive: false,
+      components: [{ name, rateBps, account: "2100 Tax payable" }] },
+    { code: "STD-INC", label: `${name} ${rateBps / 100}% incl.`, kind: "standard", inclusive: true,
+      components: [{ name, rateBps, account: "2100 Tax payable" }] },
+    { code: "ZERO", label: "Zero-rated", kind: "zero", inclusive: false, components: [] },
+    { code: "EXEMPT", label: "Exempt", kind: "exempt", inclusive: false, components: [] },
+    ...extraCodes,
+  ],
+});
+COUNTRY_PACKS.push(
+  vatPack("AE", "VAT", 500),
+  vatPack("SA", "VAT", 1500),
+  vatPack("MY", "SST", 800),
+  vatPack("ID", "VAT", 1100),
+  vatPack("DE", "VAT", 1900, [{ code: "VAT7", label: "VAT 7%", kind: "standard", inclusive: false,
+    components: [{ name: "VAT", rateBps: 700, account: "2100 Tax payable" }] }]),
+  vatPack("FR", "VAT", 2000, [{ code: "VAT10", label: "VAT 10%", kind: "standard", inclusive: false,
+    components: [{ name: "VAT", rateBps: 1000, account: "2100 Tax payable" }] }]),
+  vatPack("ES", "VAT", 2100, [{ code: "VAT10", label: "VAT 10%", kind: "standard", inclusive: false,
+    components: [{ name: "VAT", rateBps: 1000, account: "2100 Tax payable" }] }]),
+  vatPack("CA", "GST", 500),
+  { country: "US", version: "2026.1", rounding: "half_up", codes: [
+    { code: "NONE", label: "No sales tax", kind: "out_of_scope", inclusive: false, components: [] },
+    { code: "SALES", label: "Sales tax (set local rate)", kind: "standard", inclusive: false,
+      components: [{ name: "Sales tax", rateBps: 0, account: "2100 Tax payable" }] },
+  ] },
+  { country: "BR", version: "2026.1", rounding: "half_up", codes: [
+    { code: "NONE", label: "No tax on this line", kind: "out_of_scope", inclusive: false, components: [] },
+  ] },
+);
+
 
 export const packFor = (country: string): CountryPack =>
   COUNTRY_PACKS.find((p) => p.country === country) ?? COUNTRY_PACKS[0]!;

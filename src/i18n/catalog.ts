@@ -2,7 +2,7 @@
 // Message catalog: en-AU source, ur-PK professional loanword register.
 // Urdu is in native review; see docs/URDU-GLOSSARY.md. Digits stay Western
 // (latn) per CLDR ur-PK; Eastern digits normalise on input in core/money.
-export type Locale = "en-AU" | "ur-PK";
+export type Locale = string;
 
 export const catalog = {
   "en-AU": {
@@ -65,11 +65,12 @@ export const catalog = {
 
 export type MessageKey = keyof (typeof catalog)["en-AU"];
 export function t(locale: Locale, key: MessageKey): string {
-  return catalog[locale][key] ?? catalog["en-AU"][key];
+  const entry = (catalog as Record<string, Record<string, string>>)[locale];
+  return entry?.[key] ?? catalog["en-AU"][key];
 }
 /** Pin Western digits for ur-PK display; input normalisation lives in money. */
 export function intlLocale(locale: Locale): string {
-  return locale === "ur-PK" ? "ur-PK-u-nu-latn" : locale;
+  return localeMeta(locale).intl;
 }
 
 export const panelHeadings: Record<string, string> = {
@@ -116,7 +117,10 @@ export const urduLoanwords = {
 };
 
 import { urduMessages } from "./messages";
+import { dictionaries } from "./dictionaries";
+import { localeMeta } from "./locales";
 /** L("English source") — Urdu comes from the catalog in messages.ts.
  *  A second argument is accepted only for interpolated strings. */
 export const makeL = (locale: string) => (en: string, ur?: string) =>
-  locale === "ur-PK" ? (urduMessages[en] ?? ur ?? en) : en;
+  locale === "ur-PK" ? (urduMessages[en] ?? ur ?? en)
+    : (dictionaries[locale]?.[en] ?? en);

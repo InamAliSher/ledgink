@@ -6,8 +6,8 @@ export const CURRENCY_EXPONENTS = {
   PKR: 2,
   USD: 2,
   EUR: 2,
-  KWD: 3,
-  CLF: 4,
+  KWD: 3, AED: 2, SAR: 2, MYR: 2, IDR: 2, CAD: 2, BRL: 2,
+  CLF: 4, AUD: 2, NZD: 2, GBP: 2, INR: 2,
 } as const;
 export type CurrencyCode = keyof typeof CURRENCY_EXPONENTS;
 export const exponentFor = (currency: string): number =>

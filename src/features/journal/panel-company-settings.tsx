@@ -3,8 +3,9 @@ import { makeL } from "../../i18n/catalog";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { COUNTRY_META, countryMeta, jurisdictionLocked, type CompanyProfile } from "../../core/company-profile";
 import type { CurrencyCode } from "../../core/money";
+import { LOCALES } from "../../i18n/locales";
 
-const CURRENCIES = ["PKR", "AUD", "NZD", "GBP", "INR", "USD", "EUR", "JPY", "KWD"] as CurrencyCode[];
+const CURRENCIES = ["PKR", "AUD", "NZD", "GBP", "INR", "USD", "EUR", "JPY", "KWD", "AED", "SAR", "MYR", "IDR", "CAD", "BRL"] as CurrencyCode[];
 
 export function CompanySettingsPanel({ profile, setProfile, country, setCountry, currency, setCurrency, entriesLength, locale, setAnnounce }: {
   profile: CompanyProfile; setProfile: (p: CompanyProfile) => void;
@@ -13,7 +14,6 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
   entriesLength: number; locale: string; setAnnounce: (m: string) => void;
 }) {
   const L = makeL(locale);
-  const ur = locale === "ur-PK";
   const meta = countryMeta(country);
   const locked = jurisdictionLocked(entriesLength);
   const inputCls = "w-full rounded-md border border-hairline bg-paper px-2 py-1.5 text-sm";
@@ -73,16 +73,13 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
           options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
         <AriaSelect label={L("Language")} value={locale}
           onChange={(value) => window.dispatchEvent(new CustomEvent("ledgink:locale", { detail: value }))}
-          options={[
-            { value: "en-AU", label: "English (AU)" },
-            { value: "ur-PK", label: ur ? "اردو (PK)" : "Urdu (PK)" },
-          ]} />
+          options={LOCALES.map((l) => ({ value: l.code, label: l.label }))} />
       </div>
       <p className="mt-2 text-xs text-ink-muted">
         {locked
           ? L("Country, tax pack and base currency are locked because entries are posted. Start a new company to change jurisdiction.")
           : L("Before the first posting you can still change country; currency and tax pack follow it.")}
-        {" "}{L("Languages today: English (AU) and Urdu (PK). More languages are not claimed until they ship.")}
+        {" "}{L("Interface languages include English, Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German and Portuguese; untranslated strings fall back to English while coverage grows.")}
       </p>
     </section>
   );

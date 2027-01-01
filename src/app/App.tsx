@@ -6,6 +6,7 @@ import { t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
 import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
+import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { filterCommands } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
@@ -25,7 +26,10 @@ export function App() {
   const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
   const params = new URLSearchParams(location.search);
   const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem("ledgink.prefs") ?? "{}") as Record<string, unknown>; } catch { return {}; } })();
-  const [locale, setLocale] = useState<"en-AU" | "ur-PK">(params.get("locale") === "ur-PK" || (!params.get("locale") && savedPrefs.locale === "ur-PK") ? "ur-PK" : "en-AU");
+  const [locale, setLocale] = useState<string>(() => {
+    const wanted = params.get("locale") ?? (typeof savedPrefs.locale === "string" ? savedPrefs.locale : "");
+    return isKnownLocale(wanted) ? wanted : "en-AU";
+  });
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
     document.title = `Ledgink · ${sectionTitle(section, locale)}`;
@@ -89,11 +93,11 @@ export function App() {
     setSection(map[id] ?? "dashboard");
   };
   useEffect(() => {
-    const onLocale = (e: Event) => setLocale((e as CustomEvent<string>).detail === "ur-PK" ? "ur-PK" : "en-AU");
+    const onLocale = (e: Event) => { const v = (e as CustomEvent<string>).detail; if (isKnownLocale(v)) setLocale(v); };
     window.addEventListener("ledgink:locale", onLocale);
     return () => window.removeEventListener("ledgink:locale", onLocale);
   }, []);
-  const dir = locale === "ur-PK" ? "rtl" : "ltr";
+  const dir = isRtlLocale(locale) ? "rtl" : "ltr";
 
   useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
   useEffect(() => {
@@ -145,7 +149,7 @@ export function App() {
                     className={`nav-item block w-full whitespace-nowrap rounded-lg px-3 py-2 text-start ${route === "journal" && section === id ? "nav-active bg-[var(--sidebar-active)] font-semibold text-[var(--sidebar-text)]" : "text-[var(--sidebar-muted)] hover:bg-[var(--sidebar-hover)] hover:text-[var(--sidebar-text)]"}`}>
                     {(() => { const Icon = NAV_ICONS[id] ?? LayoutDashboard;
                       return <Icon aria-hidden size={16} strokeWidth={1.8} className="me-2 inline align-[-3px] text-[var(--brass)]" />; })()}
-                    <span className={folded ? "sr-only" : ""}>{locale === "ur-PK" ? sectionTitle(id, locale) : label}</span>
+                    <span className={folded ? "sr-only" : ""}>{sectionTitle(id, locale) || label}</span>
                   </button>
                 ))}
               </div>

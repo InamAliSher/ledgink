@@ -10,7 +10,7 @@ address, phone, email and the country tax/business number (ABN in
 Australia, NTN in Pakistan, NZBN, UK VAT number, GSTIN in India) live
 here and apply on every page. Country, tax pack and base currency lock
 after the first posting, so past tax treatment can never drift.
-Interface languages today are English (AU) and Urdu (PK).
+Interface languages: English, Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German, Portuguese.
 
 ## Sections
 

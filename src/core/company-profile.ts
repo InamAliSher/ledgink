@@ -20,6 +20,16 @@ export const COUNTRY_META: CountryMeta[] = [
   { country: "NZ", name: "New Zealand", currency: "NZD", taxNumberLabel: "NZBN", taxPackLabel: "NZ GST" },
   { country: "GB", name: "United Kingdom", currency: "GBP", taxNumberLabel: "VAT number", taxPackLabel: "UK VAT" },
   { country: "IN", name: "India", currency: "INR", taxNumberLabel: "GSTIN", taxPackLabel: "IN GST" },
+  { country: "AE", name: "United Arab Emirates", currency: "AED", taxNumberLabel: "TRN", taxPackLabel: "AE VAT" },
+  { country: "SA", name: "Saudi Arabia", currency: "SAR", taxNumberLabel: "VAT number", taxPackLabel: "SA VAT" },
+  { country: "MY", name: "Malaysia", currency: "MYR", taxNumberLabel: "SST number", taxPackLabel: "MY SST" },
+  { country: "ID", name: "Indonesia", currency: "IDR", taxNumberLabel: "NPWP", taxPackLabel: "ID VAT" },
+  { country: "DE", name: "Germany", currency: "EUR", taxNumberLabel: "USt-IdNr", taxPackLabel: "DE VAT" },
+  { country: "FR", name: "France", currency: "EUR", taxNumberLabel: "TVA number", taxPackLabel: "FR VAT" },
+  { country: "ES", name: "Spain", currency: "EUR", taxNumberLabel: "NIF", taxPackLabel: "ES VAT" },
+  { country: "CA", name: "Canada", currency: "CAD", taxNumberLabel: "Business number", taxPackLabel: "CA GST" },
+  { country: "US", name: "United States", currency: "USD", taxNumberLabel: "EIN", taxPackLabel: "US sales tax" },
+  { country: "BR", name: "Brazil", currency: "BRL", taxNumberLabel: "CNPJ", taxPackLabel: "BR taxes" },
 ];
 export const countryMeta = (country: string): CountryMeta =>
   COUNTRY_META.find((c) => c.country === country) ?? COUNTRY_META[1]!;
