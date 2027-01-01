@@ -11,7 +11,7 @@ export function sectionTitle(section: string, locale: string): string {
     orders: "Quotes & orders", contacts: "Contacts", bills: "Bills",
     bank: "Bank", inventory: "Inventory", payroll: "Payroll",
     assets: "Assets & loans", reports: "Reports",
-    tax: "Tax & e-invoice", settings: "Settings & tools", accounts: "Chart of accounts",
+    tax: "Tax & e-invoice", settings: "Settings", accounts: "Chart of accounts",
   };
   return titles[section] ?? section;
 }

@@ -81,8 +81,8 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
           </div>
         ))}
       </div>
-      <div className="mt-3 rounded-lg border border-hairline px-3 py-2">
-        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Reconciliation report")}</p>
+      <details className="mt-3 rounded-lg border border-hairline px-3 py-2">
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Reconciliation report")}</summary>
         <label className="mt-2 block text-xs text-ink-muted">{L("Statement opening balance")}
           <input aria-label={L("Statement opening balance")} inputMode="decimal" value={openingText}
             onChange={(e) => setOpeningText(e.target.value)} placeholder="0.00"
@@ -108,7 +108,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
               ? L("Not reconciled: a matched pair has different amounts on each side. Check the matched entries.")
               : L("Not reconciled yet: the whole difference is explained by uncleared items above. Clear them to finish.")}
         </p>
-      </div>
+      </details>
       <p className="mt-2 text-sm text-ink-muted">
         {summary.unmatchedCount === 0 && lines.length
           ? L("All statement lines matched. Difference is ledger entries not on this statement, or opening balance.")

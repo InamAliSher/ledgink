@@ -133,7 +133,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
       )}
-      {activity.length > 0 && (
+      {section === "dashboard" && activity.length > 0 && (
         <section aria-label="Activity log" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <h2 className="text-sm font-semibold">Activity</h2>
           <ul className="mt-2 space-y-1 text-sm">

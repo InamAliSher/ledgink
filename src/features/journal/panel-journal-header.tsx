@@ -7,6 +7,7 @@ import { countryMeta } from "../../core/company-profile";
 import type { EntryStatus, PostedEntry } from "../../core/ledger";
 import { t, type Locale } from "../../i18n/catalog";
 import { COLS } from "./fixtures";
+import { sectionTitle } from "../../core/section-titles";
 
 export interface JournalHeaderProps {
   section: string; locale: Locale; rtl: boolean; status: EntryStatus;
@@ -22,7 +23,7 @@ export function JournalHeader(props: JournalHeaderProps) {
   return (
       <div className="flex flex-wrap items-end gap-2 sm:gap-4">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">{section === "journal" ? t(locale, "journalEntry") : ({ orders: "Quotes & orders", assets: "Assets & loans", tax: "Tax & e-invoice", settings: "Settings & tools" } as Record<string, string>)[section] ?? section.charAt(0).toUpperCase() + section.slice(1)}</h1>
+          <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">{section === "journal" ? t(locale, "journalEntry") : sectionTitle(section, locale)}</h1>
           <p className="hidden text-sm text-ink-muted sm:block">{section === "journal"
             ? rtl
               ? `${status === "draft" ? "مسودہ" : status === "queued" ? "مقامی قطار میں · ابھی پوسٹ نہیں" : `پوسٹ شدہ${currentEntry ? ` #${currentEntry.seq}` : ""} · صرف پڑھنے کے لیے`} · صرف مقامی · سرور سے تصدیق نہیں${reversesSeq ? ` · الٹ #${reversesSeq}` : ""} · ${mode === "edit" ? "ترمیم" : "نیویگیشن"} قطار ${focus.r + 1}`

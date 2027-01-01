@@ -134,8 +134,8 @@ export function App() {
               [locale === "ur-PK" ? "گھر" : "Home", [["dashboard", locale === "ur-PK" ? "ڈیش بورڈ" : "Dashboard"], ["journal", t(locale, "journal")]]],
               [locale === "ur-PK" ? "بینکنگ" : "Banking", [["bank", "Bank"]]],
               [locale === "ur-PK" ? "فروخت" : "Sales", [["invoices", "Invoices"], ["orders", "Quotes & orders"], ["contacts", "Contacts"]]],
-              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory (starter)"]]],
-              [locale === "ur-PK" ? "کھاتے" : "Books", [["accounts", "Chart of accounts"], ["reports", "Reports"], ["tax", "Tax & e-invoice (starter)"], ["payroll", "Payroll (starter)"], ["assets", "Assets & loans"], ["settings", "Settings & tools"]]],
+              [locale === "ur-PK" ? "خریداری" : "Purchases", [["bills", "Bills"], ["inventory", "Inventory"]]],
+              [locale === "ur-PK" ? "کھاتے" : "Books", [["accounts", "Chart of accounts"], ["reports", "Reports"], ["tax", "Tax & e-invoice"], ["payroll", "Payroll"], ["assets", "Assets & loans"], ["settings", "Settings"]]],
             ] as const).map(([group, items]) => (
               <div key={group} className="shrink-0 md:mb-3">
                 <p className={`${folded ? "sr-only" : "hidden md:block"} px-3 pb-1 text-[11px] font-semibold uppercase tracking-widest text-[var(--sidebar-muted)]`}>{group}</p>
@@ -154,8 +154,6 @@ export function App() {
           <div className={`mt-4 text-xs md:mt-auto md:space-y-2 ${section === "settings" ? "block space-y-2" : "hidden"}`}>
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
               <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
-            <label className="flex items-center justify-between gap-2">{t(locale, "locale")}
-              <AriaSelect dark label={t(locale, "locale")} value={locale} onChange={(value) => setLocale(value as typeof locale)} options={[{ value: "en-AU", label: "English (AU)" }, { value: "ur-PK", label: `اردو (ur-PK) · ${t(locale, "urduReview")}` }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
               <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: locale === "ur-PK" ? "کم جگہ" : "Compact" }, { value: "comfortable", label: locale === "ur-PK" ? "آرام دہ" : "Comfortable" }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
