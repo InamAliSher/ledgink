@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL, fill } from "../../i18n/catalog";
+import {makeL, fill } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -21,14 +21,14 @@ export function SuperPanel({ currency, locale, country, onPost }: {
   const [earnings, setEarnings] = useState("");
   const [rate, setRate] = useState("12");
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const term = payrollTerms(country).contribution;
+  const term = L(payrollTerms(country).contribution);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let amount = 0n;
   try { const parsed = parseMoney(earnings || "0", currency);
     amount = parsed.ok ? superGuarantee(parsed.amountMinor, Number(rate || 0)) : 0n; } catch { amount = 0n; }
   return (
     <section aria-label={fill(L("{term} calculator"), { term })} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{panelTitle(`${term} calculator`)}</h2>
+      <h2 className="text-sm font-semibold">{fill(L("{term} calculator"), { term })}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         {L("Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.")}
       </p>

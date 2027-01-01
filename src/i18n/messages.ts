@@ -1273,4 +1273,11 @@ export const urduMessages: Record<string, string> = {
   "SST number": "SST نمبر",
   "TVA number": "TVA نمبر",
   "Business number": "کاروباری نمبر",
+  "margin {percent}%": "مارجن {percent}%",
+  "Annual": "سالانہ",
+  "Personal": "ذاتی",
+  "Sick": "بیماری",
+  "Long service": "طویل خدمت",
+  "accrued {accrued}h · taken {taken}h": "جمع شدہ {accrued} گھنٹے · لی گئی {taken} گھنٹے",
+  "{hours}h remaining": "{hours} گھنٹے باقی",
 };

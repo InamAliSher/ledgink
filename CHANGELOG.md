@@ -7,6 +7,14 @@ from its first release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Price-list margin, leave-balance rows and leave types, the
+  retirement-contribution calculator heading, and payroll
+  contribution/tax terms now read in the interface language
+  instead of bare English fragments beside the values. Each
+  on-demand dictionary grows to 1,410 strings.
+
 ### Added
 
 - Country, tax-pack and tax-number labels now read in the

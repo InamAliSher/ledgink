@@ -192,6 +192,16 @@ describe("dictionary coverage", () => {
       literals.add(meta.taxPackLabel);
       literals.add(meta.taxNumberLabel);
     }
+    // Leave types render through L(t) / L(b.type) from the panel's
+    // option list, and payroll contribution/tax terms through
+    // L(terms.*) / L(payrollTerms(...).contribution) from core.
+    const leavePanel = readFileSync("src/features/journal/panel-leave-panel.tsx", "utf8");
+    expect(leavePanel).toContain('["Annual", "Personal", "Sick", "Long service"]');
+    for (const type of ["Annual", "Personal", "Sick", "Long service"]) literals.add(type);
+    const payroll = readFileSync("src/core/payroll.ts", "utf8");
+    for (const match of payroll.matchAll(/(?:contribution|tax): "((?:[^"\\]|\\.)*)"/g)) {
+      literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
     const palette = readFileSync("src/core/palette.ts", "utf8");
     for (const match of palette.matchAll(/(?:label|hint): "((?:[^"\\]|\\.)*)"/g)) {
       literals.add(JSON.parse(`"${match[1]}"`) as string);
@@ -520,6 +530,17 @@ describe("mixed JSX, ternary display text and core label lists", () => {
             if (/>[A-Z][A-Za-z ]{2,}[:.]? \{/.test(line)
               || /\} [a-z][a-z ]{2,}</.test(line)
               || />[a-z]{2,}\{" "\}</.test(line)
+              // Lowercase fragments beside an expression ("margin {x}%"
+              // in the price list, "accrued {x}h · taken {y}h" and
+              // "{x}h remaining" in leave balances) slipped past the
+              // capital-anchored patterns above.
+              || />[a-z]{2,} \{/.test(line)
+              || /\}[a-z] [a-z]{2,}</.test(line)
+              // Option labels and panel headings must resolve through
+              // the catalog, never a raw variable or interpolated title
+              // ("label: t" leave types, panelTitle(`${term} …`)).
+              || /label: t \}\)/.test(line)
+              || /panelTitle\(`/.test(line)
               || />\{[^}]*\? *"[A-Z][^"]*" *: *"[A-Z][^"]*"\}</.test(line)
               || />\{[^}]*\? *`[^`]*[A-Za-z]{2,}[^`]*` *: *`[^`]*[A-Za-z]{2,}[^`]*`\}</.test(line)) {
               offenders.push(`${path}: ${line.trim().slice(0, 120)}`);
@@ -541,6 +562,15 @@ describe("mixed JSX, ternary display text and core label lists", () => {
     const journal = readFileSync("src/features/journal/JournalScreen.tsx", "utf8");
     expect(journal).not.toContain("<Skeleton />");
     expect(journal).toContain('L("Loading…")');
+    // Payroll/super terms are catalogued labels, never raw core text.
+    const superPanel = readFileSync("src/features/journal/panel-super-panel.tsx", "utf8");
+    expect(superPanel).toContain("L(payrollTerms(country).contribution)");
+    const payrollPanel = readFileSync("src/features/journal/panel-payroll-panel.tsx", "utf8");
+    expect(payrollPanel).toContain("{L(terms.tax)}");
+    expect(payrollPanel).toContain("{L(terms.contribution)}");
+    const leavePanel = readFileSync("src/features/journal/panel-leave-panel.tsx", "utf8");
+    expect(leavePanel).toContain("label: L(t)");
+    expect(leavePanel).toContain("{L(b.type)}");
   });
 });
 

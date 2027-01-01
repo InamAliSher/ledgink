@@ -881,5 +881,12 @@ const dictionary: Record<string, string> = {
   "SST number": "SST नंबर",
   "TVA number": "TVA नंबर",
   "Business number": "व्यवसाय नंबर",
+  "margin {percent}%": "मार्जिन {percent}%",
+  "Annual": "वार्षिक",
+  "Personal": "व्यक्तिगत",
+  "Sick": "बीमारी",
+  "Long service": "लंबी सेवा",
+  "accrued {accrued}h · taken {taken}h": "अर्जित {accrued} घंटे · लिया गया {taken} घंटे",
+  "{hours}h remaining": "{hours} घंटे शेष",
 };
 export default dictionary;

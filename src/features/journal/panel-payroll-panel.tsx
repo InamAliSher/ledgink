@@ -21,7 +21,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
     <section aria-label={L("Payroll import")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Payroll journal import")}</h2>
       <p className="mt-1 text-xs text-ink-muted">
-        {L("CSV: employee, gross,")} {terms.tax}, {terms.contribution}, {L("net. Gross must equal tax + net; the contribution is on top.")}
+        {L("CSV: employee, gross,")} {L(terms.tax)}, {L(terms.contribution)}, {L("net. Gross must equal tax + net; the contribution is on top.")}
       </p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
         <label className="w-full max-w-xl text-sm">{L("Payroll CSV")} <textarea aria-label={L("Payroll CSV")} rows={3} value={text}
@@ -39,7 +39,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
       {text.trim() && (
         <p className="mt-2 text-sm" role="status">
           {L("Preview")} {period}: {summary.employees} {L("employees")} · {L("gross")} {money(summary.grossMinor)} ·
-          {terms.tax} {money(summary.taxMinor)} · {terms.contribution} {money(summary.superMinor)} · {L("net")} {money(summary.netMinor)}
+          {L(terms.tax)} {money(summary.taxMinor)} · {L(terms.contribution)} {money(summary.superMinor)} · {L("net")} {money(summary.netMinor)}
           {preview.errors.length ? ` · ${preview.errors.map((error) => localiseMessage(locale, error)).join("; ")}` : ""}
         </p>
       )}

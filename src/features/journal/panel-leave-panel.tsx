@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -50,7 +50,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
         <label className="text-sm">{L("Employee")} <input aria-label={L("Leave employee")} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <AriaSelect label={L("Leave type")} value={type} onChange={setType}
-          options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: t }))} />
+          options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: L(t) }))} />
         <label className="text-sm">{L("Hours")} <input inputMode="decimal" autoComplete="off" aria-label={L("Leave hours")} placeholder={L("Hours")} value={hours}
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!employee.trim() || !hours.trim()}
@@ -64,9 +64,9 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
       <ul className="mt-2 space-y-1 text-sm">
         {balances.map((b) => (
           <li key={`${b.employee}-${b.type}`} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-            <span>{b.employee} · {b.type}</span>
-            <span className="text-ink-muted">accrued {b.accruedHours}h · taken {b.takenHours}h</span>
-            <span className="ms-auto font-medium">{leaveRemaining(b)}h remaining</span>
+            <span>{b.employee} · {L(b.type)}</span>
+            <span className="text-ink-muted">{fill(L("accrued {accrued}h · taken {taken}h"), { accrued: b.accruedHours, taken: b.takenHours })}</span>
+            <span className="ms-auto font-medium">{fill(L("{hours}h remaining"), { hours: leaveRemaining(b) })}</span>
           </li>
         ))}
         {balances.length === 0 && <li className="text-ink-muted">{L("No leave balances yet.")}</li>}
