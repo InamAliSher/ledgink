@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import type { PostedEntry } from "../../core/ledger";
@@ -19,7 +19,6 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
   const [text, setText] = useState("");
   const [codeAccounts, setCodeAccounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   const summary = bankSummary(lines, ledgerBalance);
   const [openingText, setOpeningText] = useState("");
@@ -32,7 +31,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       <h2 className="text-sm font-semibold">
         {L("Bank reconciliation")}{" "}
         <span className="font-normal text-ink-muted">
-          {lines.length ? ur ? `${lines.length} میں سے ${matched} ملے` : `${matched} of ${lines.length} matched` : L("import CSV, CAMT.053, MT940 or OFX")}
+          {lines.length ? fill(L("{matched} of {total} matched"), { matched, total: lines.length }) : L("import CSV, CAMT.053, MT940 or OFX")}
         </span>
       </h2>
       {lines.length > 0 && <div className="mt-2 h-1.5 overflow-hidden rounded bg-paper" role="progressbar" aria-valuenow={Math.round(matched / lines.length * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={L("Matched percent")}><div className="h-full bg-[var(--brass)]" style={{ width: `${matched / lines.length * 100}%` }} /></div>}
@@ -43,7 +42,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         <label className="w-full max-w-xl text-xs text-ink-muted">{L("Paste statement (example format shown)")}
         <textarea aria-label={L("Bank statement CSV")} rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={ur ? "صرف مثال:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00" : "Example only:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00"}
+          placeholder={L("Example only:\nDate,Description,Amount\n23/12/2026,Client receipt,118000.00")}
           className="w-full max-w-xl rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           title={!text.trim() ? L("Enter text first") : undefined} disabled={!text.trim()}
@@ -92,9 +91,9 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         <dl className="mt-2 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
           {([[L("Statement balance"), report.statementBalanceMinor],
             [L("Book balance"), report.bookBalanceMinor],
-            [ur ? `کلیئر شدہ (${report.clearedCount})` : `Cleared (${report.clearedCount})`, report.clearedMinor],
-            [ur ? `غیر کلیئر اسٹیٹمنٹ (${report.unclearedStatementCount})` : `Uncleared statement (${report.unclearedStatementCount})`, report.unclearedStatementMinor],
-            [ur ? `غیر کلیئر کھاتہ اندراجات (${report.unclearedBookCount})` : `Uncleared book entries (${report.unclearedBookCount})`, report.unclearedBookMinor],
+            [fill(L("Cleared ({count})"), { count: report.clearedCount }), report.clearedMinor],
+            [fill(L("Uncleared statement ({count})"), { count: report.unclearedStatementCount }), report.unclearedStatementMinor],
+            [fill(L("Uncleared book entries ({count})"), { count: report.unclearedBookCount }), report.unclearedBookMinor],
             [L("Difference (book − statement)"), report.differenceMinor],
             [L("Explained by uncleared items"), report.explainedMinor],
             [L("Unexplained"), report.unexplainedMinor]] as [string, bigint][]).map(([label, value]) => (
@@ -112,7 +111,9 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       <p className="mt-2 text-sm text-ink-muted">
         {summary.unmatchedCount === 0 && lines.length
           ? L("All statement lines matched. Difference is ledger entries not on this statement, or opening balance.")
-          : ur ? `${summary.unmatchedCount} غیر ملی لائنز کو جائزہ چاہیے۔ فرق لیجر بینک منفی اس اسٹیٹمنٹ کل ہے، اس لیے ابتدائی بیلنس اور اسٹیٹمنٹ مدت سے باہر اندراجات اسی میں ہیں۔` : `${summary.unmatchedCount} unmatched ${summary.unmatchedCount === 1 ? "line needs" : "lines need"} review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it.`}
+          : summary.unmatchedCount === 1
+            ? fill(L("{count} unmatched line needs review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: summary.unmatchedCount })
+            : fill(L("{count} unmatched lines need review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: summary.unmatchedCount })}
       </p>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         {L("Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX")}
@@ -125,11 +126,11 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
             <span>{line.description}</span>
             <span className="money">{money(line.amountMinor)}</span>
             {line.matchedEntrySeq !== null
-              ? <span className="text-xs text-proof-ok">{ur ? `ملا اندراج #${line.matchedEntrySeq}` : `Matched entry #${line.matchedEntrySeq}`}</span>
+              ? <span className="text-xs text-proof-ok">{fill(L("Matched entry #{seq}"), { seq: line.matchedEntrySeq })}</span>
               : <span className="text-xs text-warning">{L("Unmatched")}</span>}
             {line.matchedEntrySeq === null && (
               <span className="ms-auto flex flex-wrap items-center gap-2">
-                <AriaSelect label={ur ? `کوڈ کھاتہ ${line.description}` : `Code account ${line.description}`}
+                <AriaSelect label={fill(L("Code account {description}"), { description: line.description })}
                   value={codeAccounts[line.id] ?? ""}
                   onChange={(value) => setCodeAccounts((prev) => ({ ...prev, [line.id]: value }))}
                   options={[{ value: "", label: L("Choose account") }, ...accounts.map((a) => ({ value: a, label: a }))]} />

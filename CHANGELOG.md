@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Documents and bank localisation: document actions, line labels,
+  preview, bank reconciliation counts and report labels, proof bar,
+  recurring, reminders, opening balances, audit export, work queue
+  and cashflow week labels now resolve through the message catalog
+  with translated templates in every interface language. Each
+  on-demand dictionary grows to 765 strings. Remaining
+  Urdu-or-English panel strings are in reports and settings.
+
 - Shell localisation: navigation groups and items, density and
   motion options, Commands and Create menus, the demo banner and
   reset, the command palette (labels, hints and search), mobile

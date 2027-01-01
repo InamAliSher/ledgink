@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { todayIso } from "../../core/dates";
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { type PostedEntry } from "../../core/ledger";
 
 
@@ -12,7 +12,6 @@ import { activityCsv, auditCsv } from "../../core/audit-export";
 export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
   entries: PostedEntry[]; activity: { at: string; text: string }[]; locale?: string;
 }) {
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   const download = (name: string, text: string) => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
@@ -30,11 +29,11 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
       <div className="mt-2 flex flex-wrap gap-2">
         <button disabled={entries.length === 0} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries))}>
-          {ur ? `آڈٹ CSV ڈاؤن لوڈ کریں (${entries.length} اندراجات)` : `Download audit CSV (${entries.length} entries)`}
+          {fill(L("Download audit CSV ({count} entries)"), { count: entries.length })}
         </button>
         <button disabled={activity.length === 0} className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
-          {ur ? `سرگرمی CSV ڈاؤن لوڈ کریں (${activity.length} واقعات)` : `Download activity CSV (${activity.length} events)`}
+          {fill(L("Download activity CSV ({count} events)"), { count: activity.length })}
         </button>
       </div>
       {entries.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("Post an entry before downloading the audit CSV.")}</p>}

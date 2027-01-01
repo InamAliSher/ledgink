@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -12,7 +12,6 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
   chart: Account[]; locale?: string;
   onPost: (rows: { account: string; amount: string }[]) => void;
 }) {
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   const [rows, setRows] = useState([{ account: "", amount: "" }]);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
@@ -25,11 +24,11 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
           <div key={i} className="flex flex-wrap gap-2">
-            <AriaSelect label={ur ? `ابتدائی کھاتہ ${i + 1}` : `Opening account ${i + 1}`} value={row.account || "none"}
+            <AriaSelect label={fill(L("Opening account {line}"), { line: i + 1 })} value={row.account || "none"}
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: L("Choose account") },
                 ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-            <label className="text-sm">{L("Amount")} <input aria-label={ur ? `ابتدائی رقم ${i + 1}` : `Opening amount ${i + 1}`} placeholder={L("Signed amount")} value={row.amount}
+            <label className="text-sm">{L("Amount")} <input aria-label={fill(L("Opening amount {line}"), { line: i + 1 })} placeholder={L("Signed amount")} value={row.amount}
               onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
               className={`${inputCls} w-36`} /></label>
           </div>

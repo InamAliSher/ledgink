@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -43,7 +43,6 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const [rate, setRate] = useState("");
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
   const kindLabel = (k: DocKind) => ({ invoice: L("Invoice"), bill: L("Bill"), quote: L("Quote"), so: L("Sales order"), po: L("Purchase order") })[k];
   const statusLabel = (st: string) => ({ all: L("all"), draft: L("draft"), open: L("open"), "part-paid": L("part-paid"), paid: L("paid"), overdue: L("overdue") } as Record<string,string>)[st] ?? st;
@@ -59,7 +58,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           </button>
           <button role="tab" aria-selected={view === "new"} onClick={() => setView("new")}
             className={`rounded-full px-3 py-1 text-xs ${view === "new" ? "bg-accent font-medium text-on-accent" : ""}`}>
-            {ur ? `نیا ${kindLabel(initialKind)}` : `New ${initialKind === "quote" ? "quote or order" : initialKind}`}
+            {fill(L("New {kind}"), { kind: initialKind === "quote" ? L("quote or order") : kindLabel(initialKind).toLowerCase() })}
           </button>
         </div>
       </div>
@@ -75,21 +74,21 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
-            <label className="text-xs text-ink-muted">{L("Description")} <input aria-label={i === 0 ? L("Document description") : ur ? `دستاویز تفصیل ${i + 1}` : `Document description ${i + 1}`}
+            <label className="text-xs text-ink-muted">{L("Description")} <input aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: i + 1 })}
               placeholder={L("Description")} value={line.description}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
               className={inputCls} /></label>
-            <label className="text-xs text-ink-muted">{L("Amount")} <input aria-label={i === 0 ? L("Document amount") : ur ? `دستاویز رقم ${i + 1}` : `Document amount ${i + 1}`}
+            <label className="text-xs text-ink-muted">{L("Amount")} <input aria-label={i === 0 ? L("Document amount") : fill(L("Document amount {line}"), { line: i + 1 })}
               placeholder={L("Amount (net)")} value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
               className={`${inputCls} w-32`} /></label>
-            <AriaSelect label={i === 0 ? L("Document tax code") : ur ? `دستاویز ٹیکس کوڈ ${i + 1}` : `Document tax code ${i + 1}`}
+            <AriaSelect label={i === 0 ? L("Document tax code") : fill(L("Document tax code {line}"), { line: i + 1 })}
               value={line.taxCode || "none"}
               onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
               options={[{ value: "none", label: L("No tax") }, ...pack.codes.map((c) => ({ value: c.code, label: c.code }))]} />
             {docLines.length > 1 && (
               <button className="rounded-md border border-hairline px-2 py-1 text-sm"
-                aria-label={ur ? `لائن ${i + 1} حذف کریں` : `Remove line ${i + 1}`}
+                aria-label={fill(L("Remove line {line}"), { line: i + 1 })}
                 onClick={() => setDocLines((prev) => prev.filter((_, j) => j !== i))}>{L("Remove line")}</button>
             )}
           </span>
@@ -105,14 +104,14 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); setView("existing"); }}>
-          {ur ? `${kindLabel(kind)} شامل کریں` : `Add ${kindLabel(kind).toLowerCase()}`}
+          {fill(L("Add {kind}"), { kind: kindLabel(kind).toLowerCase() })}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
           <span className="text-xs text-ink-muted">{L("Add a contact and an amount first.")}</span>
         )}
       </div>)}
       {view === "new" && (<div aria-label={L("Live preview")} className="mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{ur ? `${kindLabel(kind)} پیش نظارہ` : `${kind} preview`}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{fill(L("{kind} preview"), { kind: kindLabel(kind) })}</p>
         <p className="mt-2 text-lg font-semibold">{contact || L("Contact name")}</p>
         <ul className="mt-2 divide-y divide-hairline text-sm">
           {docLines.map((line, i) => (
@@ -130,7 +129,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               <span className="money float-end">{money(totals.totalMinor)}</span></p>
             {totals.invalid && <p className="text-warning">{L("Check amounts: one line is not a valid amount.")}</p>}
             <p className="text-xs text-ink-muted">
-              {company ? (ur ? `${company} سے · ` : `From ${company} · `) : ""}{L("Number assigned on save · due date shown below")}
+              {company ? fill(L("From {company} · "), { company }) : ""}{L("Number assigned on save · due date shown below")}
             </p>
           </div> ); })()}
       </div>)}
@@ -158,41 +157,41 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
               {statusLabel(docStatus(doc, pack))}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
-                ? ur ? ` · بیلنس ${money(docBalance(doc, pack))}` : ` · balance ${money(docBalance(doc, pack))}` : ""}
+                ? fill(L(" · balance {amount}"), { amount: money(docBalance(doc, pack)) }) : ""}
             </span>
             <span className="ms-auto flex gap-2">
               {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
-                <button aria-label={ur ? `${doc.number} کو ${doc.kind === "po" ? "بل" : "انوائس"} میں بدلیں` : `Convert ${doc.number} to ${doc.kind === "po" ? "bill" : "invoice"}`} className="text-xs underline" onClick={() => onConvert(doc)}>
-                  {ur ? `${doc.kind === "po" ? "بل" : "انوائس"} میں بدلیں` : `Convert to ${doc.kind === "po" ? "bill" : "invoice"}`}
+                <button aria-label={fill(L("Convert {number} to {kind}"), { number: doc.number, kind: doc.kind === "po" ? L("bill") : L("invoice") })} className="text-xs underline" onClick={() => onConvert(doc)}>
+                  {fill(L("Convert to {kind}"), { kind: doc.kind === "po" ? L("bill") : L("invoice") })}
                 </button>
               )}
               {doc.status === "draft" && doc.kind !== "quote" && doc.kind !== "po" && doc.kind !== "so" && (
                 <>
-                  <button aria-label={ur ? `${doc.number} پوسٹ کریں` : `Post ${doc.number}`} className="text-xs underline" onClick={() => onPost(doc)}>{L("Post")}</button>
-                  <button aria-label={ur ? `مسودہ ${doc.number} منسوخ کریں` : `Void draft ${doc.number}`} className="text-xs underline" onClick={() => onVoidDraft(doc)}>{L("Void draft")}</button>
+                  <button aria-label={fill(L("Post {number}"), { number: doc.number })} className="text-xs underline" onClick={() => onPost(doc)}>{L("Post")}</button>
+                  <button aria-label={fill(L("Void draft {number}"), { number: doc.number })} className="text-xs underline" onClick={() => onVoidDraft(doc)}>{L("Void draft")}</button>
                 </>
               )}
               {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
-                <button aria-label={ur ? `${doc.number} منسوخ کریں` : `Void ${doc.number}`} className="text-xs underline" onClick={() => onVoidDraft(doc)}>{L("Void")}</button>
+                <button aria-label={fill(L("Void {number}"), { number: doc.number })} className="text-xs underline" onClick={() => onVoidDraft(doc)}>{L("Void")}</button>
               )}
-              <button aria-label={ur ? `${doc.number} پرنٹ کریں` : `Print ${doc.number}`} className="text-xs underline" onClick={() => setPrinting(doc)}>{L("Print")}</button>
-              <a aria-label={ur ? `${doc.number} ای میل مسودہ` : `Email draft ${doc.number}`} className="text-xs underline" href={documentMailto(doc, pack, currency, locale)}>{L("Email draft")}</a>
+              <button aria-label={fill(L("Print {number}"), { number: doc.number })} className="text-xs underline" onClick={() => setPrinting(doc)}>{L("Print")}</button>
+              <a aria-label={fill(L("Email draft {number}"), { number: doc.number })} className="text-xs underline" href={documentMailto(doc, pack, currency, locale)}>{L("Email draft")}</a>
               {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
-                <button aria-label={ur ? `${doc.number} کے لیے کریڈٹ نوٹ` : `Credit note for ${doc.number}`} className="text-xs underline" onClick={() => onCreditNote(doc)}>{L("Credit note")}</button>
+                <button aria-label={fill(L("Credit note for {number}"), { number: doc.number })} className="text-xs underline" onClick={() => onCreditNote(doc)}>{L("Credit note")}</button>
               )}
               {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
                 <span className="flex items-center gap-1">
-                  <label className="text-xs">{L("Amount")} <input aria-label={ur ? `ادائیگی رقم ${doc.number}` : `Payment amount ${doc.number}`} placeholder={L("Full balance")}
+                  <label className="text-xs">{L("Amount")} <input aria-label={fill(L("Payment amount {number}"), { number: doc.number })} placeholder={L("Full balance")}
                     value={payAmounts[doc.id] ?? ""}
                     onChange={(e) => setPayAmounts((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                     className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
                   {doc.currency && (
-                    <label className="text-xs">{L("Rate")} <input aria-label={ur ? `ادائیگی شرح ${doc.number}` : `Payment rate ${doc.number}`} placeholder={L("Pay rate")}
+                    <label className="text-xs">{L("Rate")} <input aria-label={fill(L("Payment rate {number}"), { number: doc.number })} placeholder={L("Pay rate")}
                       value={payRates[doc.id] ?? ""}
                       onChange={(e) => setPayRates((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                       className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
                   )}
-                  <button aria-label={ur ? `${doc.kind === "invoice" ? "وصولی درج کریں" : "ادائیگی درج کریں"} ${doc.number}` : `${doc.kind === "invoice" ? L("Record receipt") : L("Record payment")} ${doc.number}`} className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "", payRates[doc.id] ?? "")}>
+                  <button aria-label={fill(L("{action} {number}"), { action: doc.kind === "invoice" ? L("Record receipt") : L("Record payment"), number: doc.number })} className="text-xs underline" onClick={() => onPay(doc, payAmounts[doc.id] ?? "", payRates[doc.id] ?? "")}>
                     {doc.kind === "invoice" ? L("Record receipt") : L("Record payment")}
                   </button>
                 </span>
@@ -203,8 +202,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
       </ul>
       </>)}
       {printing && (
-        <TrapDialog label={ur ? `${printing.number} پرنٹ کریں` : `Print ${printing.number}`} onClose={() => setPrinting(null)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
-          <button aria-label={ur ? `پرنٹ ${printing.number} بند کریں` : `Close print ${printing.number}`} className="no-print float-end text-sm underline" onClick={() => setPrinting(null)}>{L("Close")}</button>
+        <TrapDialog label={fill(L("Print {number}"), { number: printing.number })} onClose={() => setPrinting(null)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
+          <button aria-label={fill(L("Close print {number}"), { number: printing.number })} className="no-print float-end text-sm underline" onClick={() => setPrinting(null)}>{L("Close")}</button>
           <p className="text-xs uppercase tracking-wide text-ink-muted">{company || "Ledgink"}</p>
           <h3 className="mt-1 text-2xl font-semibold">
             {{ invoice: L("Tax invoice"), bill: kindLabel("bill"), quote: kindLabel("quote"), po: kindLabel("po"), so: kindLabel("so") }[printing.kind]} {printing.number}
@@ -232,7 +231,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           <div className="no-print mt-4 flex gap-2">
             <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
               onClick={() => window.print()}>{L("Print / save PDF")}</button>
-            <button aria-label={ur ? `پرنٹ ${printing.number} بند کریں` : `Close print ${printing.number}`} className="rounded-md border border-hairline px-3 py-1 text-sm"
+            <button aria-label={fill(L("Close print {number}"), { number: printing.number })} className="rounded-md border border-hairline px-3 py-1 text-sm"
               onClick={() => setPrinting(null)}>{L("Close")}</button>
           </div>
         </TrapDialog>

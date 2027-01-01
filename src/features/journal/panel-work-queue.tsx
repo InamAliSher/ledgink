@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 
 import { EmptyState } from "../../ui/EmptyState";
 import { PageHeader } from "../../ui/PageHeader";
@@ -23,17 +23,25 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
   pack: CountryPack; currency: CurrencyCode; locale: string; chart: Account[]; today: string;
 }) {
   const money = (n: bigint) => formatMoney(n, currency, locale);
-  const ur = locale === "ur-PK";
   const L = makeL(locale);
-  const queueLabel = (label: string) => !ur ? label : label
-    .replace(/^Chase overdue invoice /, "زائد المیعاد انوائس کا پیچھا کریں ")
-    .replace(/^Pay bill /, "بل ادا کریں ")
-    .replace(/^Review draft invoice /, "مسودہ انوائس دیکھیں ")
-    .replace(/^Review draft bill /, "مسودہ بل دیکھیں ")
-    .replace(/^Review draft quote /, "مسودہ کوٹ دیکھیں ")
-    .replace(/^Review draft order /, "مسودہ آرڈر دیکھیں ")
-    .replace(/^Review bank line · /, "بینک لائن دیکھیں · ")
-    .replace(/^Tax payable balance to review$/, "قابلِ ادائیگی ٹیکس بیلنس دیکھیں");
+  const queueLabel = (label: string) => {
+    const prefixes: [string, string][] = [
+      ["Chase overdue invoice ", L("Chase overdue invoice {rest}")],
+      ["Pay bill ", L("Pay bill {rest}")],
+      ["Review draft invoice ", L("Review draft invoice {rest}")],
+      ["Review draft bill ", L("Review draft bill {rest}")],
+      ["Review draft quote ", L("Review draft quote {rest}")],
+      ["Review draft order ", L("Review draft order {rest}")],
+      ["Review bank line · ", L("Review bank line · {description}")],
+    ];
+    for (const [prefix, template] of prefixes) {
+      if (label.startsWith(prefix)) {
+        const rest = label.slice(prefix.length);
+        return fill(template, { rest, description: rest });
+      }
+    }
+    return label === "Tax payable balance to review" ? L("Tax payable balance to review") : label;
+  };
   const overdue = documents.filter((d) => d.kind === "invoice" && d.status !== "draft"
     && docBalance(d, pack) > 0n && d.dueDate < today);
   const cash = balancesOf(entries).get(bankAccountLabel(chart)) ?? 0n;

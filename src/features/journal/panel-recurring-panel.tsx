@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL } from "../../i18n/catalog";
+import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate, todayIso } from "../../core/dates";
 
@@ -40,7 +40,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
         <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onAdd(contact, description, amount, interval)}>{L("Add recurring")}</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm" disabled={due.length === 0} title={due.length ? L("Generate due drafts") : L("Nothing due today")} onClick={onGenerate}>
-          Generate due drafts
+          {L("Generate due drafts")}
         </button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
@@ -48,7 +48,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.contact} · {r.description}</span>
             <span className="money">{money(r.amountMinor)}</span>
-            <span className="text-ink-muted">{locale === "ur-PK" ? `ہر ${r.intervalDays} دن · اگلا ${formatDate(r.nextDate, locale)}` : `every ${r.intervalDays} days · next ${formatDate(r.nextDate, locale)}`}</span>
+            <span className="text-ink-muted">{fill(L("every {days} days · next {date}"), { days: r.intervalDays, date: formatDate(r.nextDate, locale) })}</span>
             <button aria-label={`Remove recurring ${r.contact} ${r.description}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
