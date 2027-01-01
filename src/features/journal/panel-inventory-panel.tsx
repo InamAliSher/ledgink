@@ -59,7 +59,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         </button>
       </div>
       <div className="mt-2 flex flex-wrap gap-x-3 border-b border-hairline pb-1 text-xs font-semibold text-ink-muted">
-        <span>SKU</span><span>{L("Item")}</span><span>{L("On hand · unit cost")}</span><span>{L("Value")}</span>
+        <span>{L("SKU")}</span><span>{L("Item")}</span><span>{L("On hand · unit cost")}</span><span>{L("Value")}</span>
         <span className="ms-auto">{L("Adjust / count")}</span>
       </div>
       <ul className="mt-1 space-y-1 text-sm">

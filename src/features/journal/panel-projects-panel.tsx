@@ -23,11 +23,11 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
     <section aria-label={L("Projects")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Projects")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Project <input aria-label={L("Project name")} placeholder="Project name" value={name}
+        <label className="text-sm">{L("Project")} <input aria-label={L("Project name")} placeholder={L("Project name")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-        <button title={!name.trim() ? "Enter a name first" : undefined} disabled={!name.trim()}
+        <button title={!name.trim() ? L("Enter a name first") : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => { onAdd(name); setName(""); }}>Add project</button>
+          onClick={() => { onAdd(name); setName(""); }}>{L("Add project")}</button>
         {projects.map((pr) => (
           <button key={pr} className="rounded-md border border-hairline px-3 py-1 text-sm"
             onClick={() => onTagDraft(pr)}>Tag draft: {pr}</button>
@@ -42,7 +42,7 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
             <span>net{" "}<span className="money">{money(t.netMinor)}</span></span>
           </li>
         ))}
-        {totals.length === 0 && <li className="text-ink-muted">No tagged entries yet. Tag a draft, then post it.</li>}
+        {totals.length === 0 && <li className="text-ink-muted">{L("No tagged entries yet. Tag a draft, then post it.")}</li>}
       </ul>
     </section>
   );

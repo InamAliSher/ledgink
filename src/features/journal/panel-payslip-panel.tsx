@@ -45,37 +45,37 @@ export function PayslipPanel({ currency, locale, onPost }: {
     <section aria-label={L("Employees and payslips")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Employees and payslips")}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Employee <input aria-label={L("Employee name")} placeholder="Employee" value={employee} list="ledgink-employees"
+        <label className="text-sm">{L("Employee")} <input aria-label={L("Employee name")} placeholder={L("Employee")} value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
-        <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed" onClick={addEmployee}>Save employee</button>
-        <label className="text-sm">Gross <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder="Gross" value={gross}
+        <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed" onClick={addEmployee}>{L("Save employee")}</button>
+        <label className="text-sm">{L("Gross")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder={L("Gross")} value={gross}
           onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Tax <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip tax withheld")} placeholder="Tax withheld" value={tax}
+        <label className="text-sm">{L("Tax")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip tax withheld")} placeholder={L("Tax withheld")} value={tax}
           onChange={(e) => setTax(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">Super <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder="Super" value={superAmt}
+        <label className="text-sm">{L("Super")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder={L("Super")} value={superAmt}
           onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => setOpen((v) => !v)}>{open ? "Hide payslip" : "Preview payslip"}</button>
         <button disabled={!employee.trim() || !gross.trim()}
           className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed"
-          onClick={() => onPost(employee, gross, tax, superAmt)}>Post payroll</button>
+          onClick={() => onPost(employee, gross, tax, superAmt)}>{L("Post payroll")}</button>
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
-          onClick={() => window.print()}>Print / save PDF</button>}
+          onClick={() => window.print()}>{L("Print / save PDF")}</button>}
       </div>
       {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">Employees (this session only, names are not stored): {employees.join(", ")}</p>}
       {open && (
-        <TrapDialog label="Payslip" onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
+        <TrapDialog label={L("Payslip")} onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-xs uppercase tracking-wide text-ink-muted">Ledgink payslip</p>
-            <button className="no-print rounded-md border border-hairline px-2 py-1 text-xs" onClick={() => setOpen(false)}>Close payslip</button>
+            <p className="text-xs uppercase tracking-wide text-ink-muted">{L("Ledgink payslip")}</p>
+            <button className="no-print rounded-md border border-hairline px-2 py-1 text-xs" onClick={() => setOpen(false)}>{L("Close payslip")}</button>
           </div>
           <h3 className="mt-1 text-2xl font-semibold">{employee || "Employee"}</h3>
           <ul className="mt-3 space-y-1 text-sm">
-            <li className="flex border-t border-hairline py-1">Gross pay <span className="money ms-auto">{money(minor(gross))}</span></li>
-            <li className="flex border-t border-hairline py-1">Tax withheld <span className="money ms-auto">{money(minor(tax))}</span></li>
-            <li className="flex border-t border-hairline py-1">Superannuation <span className="money ms-auto">{money(minor(superAmt))}</span></li>
-            <li className="flex border-t border-hairline py-1 font-semibold">Net pay <span className="money ms-auto">{money(minor(gross) - minor(tax))} {currency}</span></li>
+            <li className="flex border-t border-hairline py-1">{L("Gross pay")}<span className="money ms-auto">{money(minor(gross))}</span></li>
+            <li className="flex border-t border-hairline py-1">{L("Tax withheld")}<span className="money ms-auto">{money(minor(tax))}</span></li>
+            <li className="flex border-t border-hairline py-1">{L("Superannuation")}<span className="money ms-auto">{money(minor(superAmt))}</span></li>
+            <li className="flex border-t border-hairline py-1 font-semibold">{L("Net pay")}<span className="money ms-auto">{money(minor(gross) - minor(tax))} {currency}</span></li>
           </ul>
         </TrapDialog>
       )}

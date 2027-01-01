@@ -25,7 +25,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
       detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]>;
     } }).BarcodeDetector;
     if (!Detector || !navigator.mediaDevices?.getUserMedia) {
-      setScanNote("Camera barcode scanning is not supported in this browser. Type or paste the barcode, most scanners type it like a keyboard.");
+      setScanNote(L("Camera barcode scanning is not supported in this browser. Type or paste the barcode, most scanners type it like a keyboard."));
       return;
     }
     try {
@@ -37,16 +37,16 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
       const codes = await detector.detect(video);
       stream.getTracks().forEach((t) => t.stop());
       if (codes[0]) setQuery(codes[0].rawValue);
-      else setScanNote("No barcode seen. Try again closer, or type it.");
+      else setScanNote(L("No barcode seen. Try again closer, or type it."));
     } catch {
-      setScanNote("Camera unavailable or permission denied. Type or paste the barcode.");
+      setScanNote(L("Camera unavailable or permission denied. Type or paste the barcode."));
     }
   };
   return (
     <section aria-label={L("Barcode SKU search")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Barcode / SKU search")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Barcode / SKU <input aria-label={L("Barcode or SKU")} placeholder="Scan or type barcode / SKU" value={query}
+        <label className="text-sm">{L("Barcode / SKU")} <input aria-label={L("Barcode or SKU")} placeholder={L("Scan or type barcode / SKU")} value={query}
           autoComplete="off" onChange={(e) => setQuery(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-sm" /></label>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => void scan()}>
@@ -61,7 +61,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
             <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} on hand</span>
             {item.salePriceMinor && <span className="money">{money(item.salePriceMinor)}</span>}
             <button aria-label={`Invoice one ${item.sku} ${item.name}`} className="ms-auto text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
-              onClick={() => onInvoice(item)}>Invoice one</button>
+              onClick={() => onInvoice(item)}>{L("Invoice one")}</button>
           </li>
         ))}
         {results.length === 0 && <li className="text-ink-muted">{query.trim() ? "No item matches that barcode or SKU." : "Type a barcode or SKU to search."}</li>}

@@ -29,17 +29,17 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
             <span>price{" "}<span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : "not set"}</span></span>
             {marginPercent(item) !== null && <span className="text-proof-ok">margin {marginPercent(item)}%</span>}
             <span className="ms-auto flex items-center gap-1">
-              <label className="text-xs">Sale price <input inputMode="decimal" autoComplete="off" aria-label={`Sale price ${item.sku}`} placeholder="Sale price"
+              <label className="text-xs">{L("Sale price")} <input inputMode="decimal" autoComplete="off" aria-label={`Sale price ${item.sku}`} placeholder={L("Sale price")}
                 value={prices[item.id] ?? ""}
                 onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
-              <button aria-label={`Set price ${item.sku}`} className="text-xs underline" disabled={!prices[item.id]?.trim()} onClick={() => onSetPrice(item, prices[item.id] ?? "")}>Set price</button>
+              <button aria-label={`Set price ${item.sku}`} className="text-xs underline" disabled={!prices[item.id]?.trim()} onClick={() => onSetPrice(item, prices[item.id] ?? "")}>{L("Set price")}</button>
               <button aria-label={`Invoice one ${item.sku} ${item.name}`} className="text-xs underline" disabled={!item.salePriceMinor} title={item.salePriceMinor ? undefined : "Set a sale price first"}
-                onClick={() => onInvoice(item)}>Invoice one</button>
+                onClick={() => onInvoice(item)}>{L("Invoice one")}</button>
             </span>
           </li>
         ))}
-        {items.length === 0 && <li className="text-ink-muted">Add inventory items first.</li>}
+        {items.length === 0 && <li className="text-ink-muted">{L("Add inventory items first.")}</li>}
       </ul>
     </section>
   );

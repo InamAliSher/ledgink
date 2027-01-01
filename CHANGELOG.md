@@ -7,6 +7,15 @@ from its first release.
 
 ## [Unreleased]
 
+### Added
+
+- Deeper Urdu coverage: panel labels, placeholders and aria-labels
+  across bank rules, budgets, categorise, chart import, expense
+  claims, leave, mileage, payslips, Peppol, SAF-T, timesheets, UBL
+  and other panels now route through the message catalog with Urdu
+  translations, and a test guards that every catalogued string has
+  an Urdu entry. Urdu remains in native review.
+
 ### Fixed
 
 - Tax pack components carry chart roles instead of fixed account

@@ -25,7 +25,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
   const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, moduleLocks, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
   return (<>
       {(section === "payroll") && (
-      <ExpenseClaimsPanel chart={accounts}
+      <ExpenseClaimsPanel locale={locale} chart={accounts}
         onClaim={(employee: string, description: string, amount: string, account: string) => {
           const parsed = parseMoney(amount, currency);
           try {
@@ -52,7 +52,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }} />
       )}
       {(section === "payroll") && (
-      <MileagePanel onPost={(employee: string, trip: string, km: string, rate: string) => {
+      <MileagePanel locale={locale} onPost={(employee: string, trip: string, km: string, rate: string) => {
           const parsedRate = parseMoney(rate, currency);
           try {
             if (!parsedRate.ok || !employee.trim()) throw new Error("Mileage needs employee, km and rate");
@@ -130,7 +130,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }} />
       )}
       {(section === "payroll") && (
-      <LeavePanel />
+      <LeavePanel locale={locale} />
       )}
       {(section === "payroll") && (
       <SuperPanel currency={currency} locale={locale} country={pack.country}
@@ -177,13 +177,13 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           output: "Output sales tax", input: "Input sales tax", net: "Net sales tax payable / (adjustable)" }} />
       )}
       {(section === "tax") && (
-      <UblPanel documents={documents} pack={pack} currency={currency} />
+      <UblPanel locale={locale} documents={documents} pack={pack} currency={currency} />
       )}
       {(section === "tax") && (
-      <PeppolPanel documents={documents} />
+      <PeppolPanel locale={locale} documents={documents} />
       )}
       {(section === "tax") && (
-      <SaftPanel accounts={accounts} entries={entries} currency={currency} />
+      <SaftPanel locale={locale} accounts={accounts} entries={entries} currency={currency} />
       )}
       {(section === "tax") && (
       <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
@@ -209,7 +209,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }} />
       )}
       {(section === "bank") && (
-      <CategorisePanel entries={entries} />
+      <CategorisePanel locale={locale} entries={entries} />
       )}
       {(section === "payroll") && (
       <PayrollPanel currency={currency} locale={locale} country={pack.country} onImport={(text: string, period: string) => {
@@ -272,7 +272,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           a.code === code ? { ...a, archived: !a.archived } : a))} />
       )}
       {(section === "accounts") && (
-      <ChartImportPanel onImport={(text: string) => {
+      <ChartImportPanel locale={locale} onImport={(text: string) => {
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(`${added.length} account${added.length === 1 ? "" : "s"} imported${errors.length ? `. ${errors.join("; ")}` : ""}`);

@@ -84,7 +84,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <CashflowPanel documents={documents} pack={pack} currency={currency} locale={locale} openingMinor={balancesOf(entries).get(bankAccountLabel(accounts)) ?? 0n} />
       )}
       {(section === "bank") && (
-      <ImportJournalPanel onImport={(text: string) => {
+      <ImportJournalPanel locale={locale} onImport={(text: string) => {
           const result = parseJournalCsv(text, currency, uuidv7);
           if (!result.lines.length) {
             setAnnounce(result.errors.join("; ") || "No journal lines found");
@@ -115,7 +115,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <RemindersPanel documents={documents} pack={pack} currency={currency} locale={locale} />
       )}
       {(section === "invoices") && (
-      <TimesheetPanel onCreate={(contact: string, text: string) => {
+      <TimesheetPanel locale={locale} onCreate={(contact: string, text: string) => {
           const { rows, errors } = parseTimesheet(text);
           if (!contact.trim() || !rows.length) {
             setAnnounce(errors.join("; ") || "Timesheet needs contact and rows");

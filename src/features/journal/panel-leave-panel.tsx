@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -17,7 +17,8 @@ const companyKey = (name: string) => {
 };
 
 
-export function LeavePanel() {
+export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
+  const L = makeL(locale);
   // Leave balances carry employee names: memory only, never stored.
   const [balances, setBalances] = useState<LeaveBalance[]>(() => {
     try { localStorage.removeItem(companyKey("leave")); } catch { /* ignore */ }
@@ -42,22 +43,22 @@ export function LeavePanel() {
     }
   };
   return (
-    <section aria-label="Leave balances" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Leave balances")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Leave balances")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">This session only. Employee names are not stored.</p>
+      <p className="mt-1 text-sm text-ink-muted">{L("This session only. Employee names are not stored.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Employee <input aria-label="Leave employee" placeholder="Employee" value={employee}
+        <label className="text-sm">{L("Employee")} <input aria-label={L("Leave employee")} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <AriaSelect label="Leave type" value={type} onChange={setType}
+        <AriaSelect label={L("Leave type")} value={type} onChange={setType}
           options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: t }))} />
-        <label className="text-sm">Hours <input inputMode="decimal" autoComplete="off" aria-label="Leave hours" placeholder="Hours" value={hours}
+        <label className="text-sm">{L("Hours")} <input inputMode="decimal" autoComplete="off" aria-label={L("Leave hours")} placeholder={L("Hours")} value={hours}
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!employee.trim() || !hours.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => apply((b) => accrue(b, Number(hours)))}>Accrue</button>
+          onClick={() => apply((b) => accrue(b, Number(hours)))}>{L("Accrue")}</button>
         <button disabled={!employee.trim() || !hours.trim()}
           className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed"
-          onClick={() => apply((b) => takeLeave(b, Number(hours)))}>Take leave</button>
+          onClick={() => apply((b) => takeLeave(b, Number(hours)))}>{L("Take leave")}</button>
       </div>
       {note && <p className="mt-1 text-sm text-ink-muted">{note}</p>}
       <ul className="mt-2 space-y-1 text-sm">
@@ -68,7 +69,7 @@ export function LeavePanel() {
             <span className="ms-auto font-medium">{leaveRemaining(b)}h remaining</span>
           </li>
         ))}
-        {balances.length === 0 && <li className="text-ink-muted">No leave balances yet.</li>}
+        {balances.length === 0 && <li className="text-ink-muted">{L("No leave balances yet.")}</li>}
       </ul>
     </section>
   );

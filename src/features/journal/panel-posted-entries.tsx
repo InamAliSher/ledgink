@@ -28,9 +28,9 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
             <button className="text-xs underline" onClick={() => {
               void verifyChain(entries).then((r) =>
                 setChainResult(r.ok ? `Chain verified: ${entries.length} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
-            }}>Verify hash chain</button>
+            }}>{L("Verify hash chain")}</button>
             {chainResult && <span className="text-xs text-proof-ok">{chainResult}</span>}
-            <label className="ms-auto text-sm">Search <input aria-label={L("Search posted entries")} placeholder="Search account, description, date"
+            <label className="ms-auto text-sm">{L("Search")} <input aria-label={L("Search posted entries")} placeholder={L("Search account, description, date")}
               value={query} onChange={(e) => setQuery(e.target.value)}
               className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
           </div>
@@ -44,12 +44,12 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{entry.attachments.length} attachment{entry.attachments.length > 1 ? "s" : ""}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
                 <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
-                <button aria-label={`Reverse entry ${entry.seq}`} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>Reverse</button>
+                <button aria-label={`Reverse entry ${entry.seq}`} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>{L("Reverse")}</button>
               </li>
             ))}
           </ul>
-          {visible.length === 0 && <p className="mt-2 text-sm text-ink-muted">No entries match.</p>}
-          <p className="mt-2 text-xs text-ink-muted">Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.</p>
+          {visible.length === 0 && <p className="mt-2 text-sm text-ink-muted">{L("No entries match.")}</p>}
+          <p className="mt-2 text-xs text-ink-muted">{L("Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.")}</p>
         </section>
   );
 }
@@ -58,20 +58,21 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
   preview: PastePreview; startRow: number; currency: CurrencyCode; locale: string;
   confirmErrors: boolean; onApply: () => void; onCancel: () => void;
 }) {
+  const L = makeL(locale);
   const pastePreview = preview;
   const pasteConfirmErrors = confirmErrors;
   const focus = { r: startRow };
   return (
       
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={onCancel}>
-          <TrapDialog label="Paste preview" onClose={onCancel} className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl">
-            <h2 className="font-semibold">Paste preview</h2>
+          <TrapDialog label={L("Paste preview")} onClose={onCancel} className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl">
+            <h2 className="font-semibold">{L("Paste preview")}</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {pastePreview.rows.length} rows from row {focus.r + 1}.
               {pastePreview.errorCount ? ` ${pastePreview.errorCount} cell errors, shown below. Nothing applies until you confirm.` : " No errors."}
             </p>
             <table className="mt-3 w-full text-sm">
-              <thead><tr className="text-start text-xs text-ink-muted"><th>Account</th><th>Description</th><th>Tax</th><th className="text-end">Debit</th><th className="text-end">Credit</th></tr></thead>
+              <thead><tr className="text-start text-xs text-ink-muted"><th>{L("Account")}</th><th>{L("Description")}</th><th>{L("Tax")}</th><th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th></tr></thead>
               <tbody>
                 {pastePreview.rows.map((row, i) => (
                   <tr key={i} className="border-t border-hairline">
@@ -88,7 +89,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
             <div className="mt-4 flex gap-2">
               <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
 onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? `Apply with ${pastePreview.errorCount} errors?` : "Apply paste"}</button>
-              <button className="rounded-md border border-hairline px-3 py-1" onClick={onCancel}>Cancel</button>
+              <button className="rounded-md border border-hairline px-3 py-1" onClick={onCancel}>{L("Cancel")}</button>
             </div>
           </TrapDialog>
         </div>

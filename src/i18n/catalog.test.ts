@@ -111,3 +111,27 @@ describe("urdu catalog coverage", () => {
     }
   });
 });
+
+// @ts-expect-error node types are not bundled; vitest runs this in node
+import { readdirSync, readFileSync } from "node:fs";
+describe("urdu catalog completeness", () => {
+  it("every L() literal in src has an Urdu catalog entry", () => {
+    const missing: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (entry.name.endsWith(".tsx")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/\bL\("((?:[^"\\]|\\.)*)"\)/g)) {
+            const key = JSON.parse(`"${match[1]}"`) as string;
+            if (!(key in urduMessages)) missing.push(`${path}: ${key}`);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(missing).toEqual([]);
+    expect(Object.keys(urduMessages).length).toBeGreaterThan(600);
+  });
+});

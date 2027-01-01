@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -9,7 +9,8 @@ import { type Document } from "../../core/documents";
 import { peppolReadiness, peppolScore } from "../../core/peppol";
 
 
-export function PeppolPanel({ documents }: { documents: Document[] }) {
+export function PeppolPanel({ documents, locale = "en-AU" }: { documents: Document[]; locale?: string }) {
+  const L = makeL(locale);
   const [supplier, setSupplier] = useState("");
   const [supplierId, setSupplierId] = useState("");
   const [buyerId, setBuyerId] = useState("");
@@ -17,14 +18,14 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const checks = doc ? peppolReadiness(doc, supplier, supplierId, buyerId) : [];
   return (
-    <section aria-label="Peppol readiness" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("Peppol readiness")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Peppol readiness check")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Supplier <input aria-label="Peppol supplier name" placeholder="Supplier name" value={supplier}
+        <label className="text-sm">{L("Supplier")} <input aria-label={L("Peppol supplier name")} placeholder={L("Supplier name")} value={supplier}
           onChange={(e) => setSupplier(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Supplier ID <input aria-label="Supplier Peppol ID" placeholder="Supplier ID scheme:value" value={supplierId}
+        <label className="text-sm">{L("Supplier ID")} <input aria-label={L("Supplier Peppol ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Buyer ID <input aria-label="Buyer Peppol ID" placeholder="Buyer ID scheme:value" value={buyerId}
+        <label className="text-sm">{L("Buyer ID")} <input aria-label={L("Buyer Peppol ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)} className={inputCls} /></label>
       </div>
       {doc ? (
@@ -39,7 +40,7 @@ export function PeppolPanel({ documents }: { documents: Document[] }) {
             ))}
           </ul>
         </>
-      ) : <p className="mt-2 text-sm text-ink-muted">Create an invoice first.</p>}
+      ) : <p className="mt-2 text-sm text-ink-muted">{L("Create an invoice first.")}</p>}
     </section>
   );
 }

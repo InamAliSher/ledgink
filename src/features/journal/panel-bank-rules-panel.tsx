@@ -30,21 +30,21 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
         Auto-categorise unmatched bank lines. {categorisedCount(lines, rules)} of {unmatched.length} unmatched lines match a rule.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Contains <input aria-label={L("Rule contains")} placeholder="Description contains" value={contains}
+        <label className="text-sm">{L("Contains")} <input aria-label={L("Rule contains")} placeholder={L("Description contains")} value={contains}
           onChange={(e) => setContains(e.target.value)} className={inputCls} /></label>
-        <AriaSelect label="Rule account" value={account || "none"}
+        <AriaSelect label={L("Rule account")} value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
-          options={[{ value: "none", label: "Account" },
+          options={[{ value: "none", label: L("Account") },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
         <button disabled={!contains.trim() || !account}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => { onAdd(contains, account); setContains(""); }}>Add rule</button>
+          onClick={() => { onAdd(contains, account); setContains(""); }}>{L("Add rule")}</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
         {rules.map((r) => (
           <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>“{r.contains}” → {r.account}</span>
-            <button aria-label={`Remove rule ${r.contains}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+            <button aria-label={`Remove rule ${r.contains}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
         {unmatched.map((l) => {

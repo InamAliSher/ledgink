@@ -62,7 +62,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
         )}
       </div>
       {open && (
-        <TrapDialog label="Report pack" onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
+        <TrapDialog label={L("Report pack")} onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs uppercase tracking-wide text-ink-muted">{L("Ledgink report pack")}</p>
             <button className="no-print rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => setOpen(false)}>{L("Close pack")}</button>

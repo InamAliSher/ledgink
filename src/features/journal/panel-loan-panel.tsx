@@ -29,13 +29,13 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     <section aria-label={L("Loan amortisation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Loan amortisation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Lender <input aria-label={L("Loan lender")} placeholder="Lender" value={lender}
+        <label className="text-sm">{L("Lender")} <input aria-label={L("Loan lender")} placeholder={L("Lender")} value={lender}
           onChange={(e) => setLender(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">Principal <input inputMode="decimal" autoComplete="off" aria-label={L("Loan principal")} placeholder="Principal" value={principal}
+        <label className="text-sm">{L("Principal")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan principal")} placeholder={L("Principal")} value={principal}
           onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">Rate <input inputMode="decimal" autoComplete="off" aria-label={L("Loan annual rate percent")} placeholder="Rate % p.a." value={rate}
+        <label className="text-sm">{L("Rate")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan annual rate percent")} placeholder={L("Rate % p.a.")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Months <input inputMode="decimal" autoComplete="off" aria-label={L("Loan months")} placeholder="Months" value={months}
+        <label className="text-sm">{L("Months")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan months")} placeholder={L("Months")} value={months}
           onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} /></label>
       </div>
       {rows.length > 0 && (
@@ -53,10 +53,10 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
             <span className="text-ink-muted">interest <span className="money">{money(r.interestMinor)}</span></span>
             <span className="text-ink-muted">principal <span className="money">{money(r.principalMinor)}</span></span>
             <span>balance <span className="money">{money(r.balanceMinor)}</span></span>
-            <button aria-label={`Post loan payment month ${r.month}`} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>Post payment</button>
+            <button aria-label={`Post loan payment month ${r.month}`} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>{L("Post payment")}</button>
           </li>
         ))}
-        {rows.length === 0 && <li className="text-ink-muted">Enter principal, rate and months for the schedule.</li>}
+        {rows.length === 0 && <li className="text-ink-muted">{L("Enter principal, rate and months for the schedule.")}</li>}
       </ul>
     </section>
   );

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -13,9 +13,11 @@ import { ublInvoice } from "../../core/ubl";
 
 
 
-export function UblPanel({ documents, pack, currency }: {
+export function UblPanel({ documents, pack, currency, locale = "en-AU" }: {
+  locale?: string;
   documents: Document[]; pack: CountryPack; currency: CurrencyCode;
 }) {
+  const L = makeL(locale);
   const [supplier, setSupplier] = useState("");
   const [supplierId, setSupplierId] = useState("");
   const [buyerId, setBuyerId] = useState("");
@@ -28,31 +30,31 @@ export function UblPanel({ documents, pack, currency }: {
     URL.revokeObjectURL(url);
   };
   return (
-    <section aria-label="E-invoice UBL export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("E-invoice UBL export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("E-invoice UBL export")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.</p>
+      <p className="mt-1 text-sm text-ink-muted">{L("UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">Business <input aria-label="Supplier name" placeholder="Your business name" value={supplier}
+        <label className="text-sm">{L("Business")} <input aria-label={L("Supplier name")} placeholder={L("Your business name")} value={supplier}
           onChange={(e) => setSupplier(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">Supplier ID <input aria-label="Supplier party ID" placeholder="Supplier ID scheme:value" value={supplierId}
+        <label className="text-sm">{L("Supplier ID")} <input aria-label={L("Supplier party ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">Buyer ID <input aria-label="Buyer party ID" placeholder="Buyer ID scheme:value" value={buyerId}
+        <label className="text-sm">{L("Buyer ID")} <input aria-label={L("Buyer party ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>
       {(!supplierId.trim() || !buyerId.trim()) && (
-        <p className="mt-2 text-sm text-ink-muted">Party IDs are blank. The XML will omit endpoint IDs until you add scheme:value IDs above.</p>
+        <p className="mt-2 text-sm text-ink-muted">{L("Party IDs are blank. The XML will omit endpoint IDs until you add scheme:value IDs above.")}</p>
       )}
       <ul className="mt-2 space-y-1 text-sm">
         {invoices.map((d) => (
           <li key={d.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
-            <button aria-label={`Download UBL XML ${d.number}`} className="ms-auto text-xs underline" onClick={() => download(d)}>Download UBL XML</button>
+            <button aria-label={`Download UBL XML ${d.number}`} className="ms-auto text-xs underline" onClick={() => download(d)}>{L("Download UBL XML")}</button>
           </li>
         ))}
-        {invoices.length === 0 && <li className="text-ink-muted">No invoices yet.</li>}
+        {invoices.length === 0 && <li className="text-ink-muted">{L("No invoices yet.")}</li>}
       </ul>
     </section>
   );

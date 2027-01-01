@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -11,10 +11,12 @@ import { saftXml } from "../../core/saft";
 
 
 
-export function SaftPanel({ accounts, entries, currency }: {
+export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
+  locale?: string;
   accounts: { code: string; name: string; role: string }[];
   entries: PostedEntry[]; currency: CurrencyCode;
 }) {
+  const L = makeL(locale);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
@@ -27,20 +29,20 @@ export function SaftPanel({ accounts, entries, currency }: {
     URL.revokeObjectURL(url);
   };
   return (
-    <section aria-label="SAF-T export" className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
+    <section aria-label={L("SAF-T export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("SAF-T export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
         Audit file with chart and {inPeriod.length} of {entries.length} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">From <input type="date" aria-label="SAF-T from date" value={from}
+        <label className="text-sm">{L("From")} <input type="date" aria-label={L("SAF-T from date")} value={from}
           onChange={(e) => setFrom(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">To <input type="date" aria-label="SAF-T to date" value={to}
+        <label className="text-sm">{L("To")} <input type="date" aria-label={L("SAF-T to date")} value={to}
           onChange={(e) => setTo(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>
-      {invalidRange && <p className="mt-1 text-sm text-warning">From date is after To date.</p>}
+      {invalidRange && <p className="mt-1 text-sm text-warning">{L("From date is after To date.")}</p>}
       <button disabled={invalidRange} className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed" onClick={download}>
         Download SAF-T XML
       </button>

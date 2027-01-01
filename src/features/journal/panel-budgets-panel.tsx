@@ -28,17 +28,17 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
     <section aria-label={L("Budgets")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <AriaSelect label="Budget account" value={account || "none"}
+        <AriaSelect label={L("Budget account")} value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
-          options={[{ value: "none", label: "Account" },
+          options={[{ value: "none", label: L("Account") },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-        <label className="text-sm">Month <input aria-label={L("Budget month")} placeholder="2026-12" value={month}
+        <label className="text-sm">{L("Month")} <input aria-label={L("Budget month")} placeholder="2026-12" value={month}
           onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">Amount <input inputMode="decimal" autoComplete="off" aria-label={L("Budget amount")} placeholder="Amount" value={amount}
+        <label className="text-sm">{L("Amount")} <input inputMode="decimal" autoComplete="off" aria-label={L("Budget amount")} placeholder={L("Amount")} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!account || !month.trim() || !amount.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => { onAdd(account, month, amount); setAmount(""); }}>Add budget</button>
+          onClick={() => { onAdd(account, month, amount); setAmount(""); }}>{L("Add budget")}</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => (
@@ -48,10 +48,10 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
             <span>actual{" "}<span className="money">{money(r.actualMinor)}</span></span>
             <span className={r.varianceMinor < 0n ? "text-proof-bad" : "text-proof-ok"}>
               variance{" "}<span className="money">{money(r.varianceMinor)}</span></span>
-            <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>Remove</button>
+            <button aria-label={`Remove budget ${r.account} ${r.month}`} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
-        {rows.length === 0 && <li className="text-ink-muted">No budgets yet.</li>}
+        {rows.length === 0 && <li className="text-ink-muted">{L("No budgets yet.")}</li>}
       </ul>
     </section>
   );

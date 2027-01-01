@@ -33,14 +33,14 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
       <p className="mt-1 text-sm text-ink-muted">
         Paste your own https payment link from your provider. Ledgink never takes payments or a cut.
       </p>
-      <label className="mt-2 block text-sm">Your payment link <input aria-label={L("Your payment link")} placeholder="https://…" value={link}
+      <label className="mt-2 block text-sm">{L("Your payment link")} <input aria-label={L("Your payment link")} placeholder="https://…" value={link}
         onChange={(e) => { setLink(e.target.value); localStorage.setItem(companyKey("paymentLink"), e.target.value); }}
         className={`${inputCls} w-full`} /></label>
       {link && !isSafePaymentLink(link) && (
-        <p className="mt-1 text-sm text-proof-bad">Link must start with https://</p>
+        <p className="mt-1 text-sm text-proof-bad">{L("Link must start with https://")}</p>
       )}
       {!link && open.length > 0 && (
-        <p className="mt-1 text-xs text-ink-muted">Add your https payment link to enable copying.</p>
+        <p className="mt-1 text-xs text-ink-muted">{L("Add your https payment link to enable copying.")}</p>
       )}
       <ul className="mt-2 space-y-1 text-sm">
         {open.map((d) => (
@@ -52,11 +52,11 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
                 void navigator.clipboard.writeText(paymentRequestText(d, pack, currency, locale, link));
                 setCopied(d.number);
               }}>
-              {copied === d.number ? "Copied" : "Copy payment request"}
+              {copied === d.number ? L("Copied") : L("Copy payment request")}
             </button>
           </li>
         ))}
-        {open.length === 0 && <li className="text-ink-muted">No posted unpaid invoices. Draft invoices appear here after posting.</li>}
+        {open.length === 0 && <li className="text-ink-muted">{L("No posted unpaid invoices. Draft invoices appear here after posting.")}</li>}
       </ul>
     </section>
   );
