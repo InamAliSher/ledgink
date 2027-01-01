@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
@@ -14,6 +15,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
   onAdjust: (item: InventoryItem, delta: string) => void;
   onCount: (item: InventoryItem, counted: string) => void;
 }) {
+  const L = makeL(locale);
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("");

@@ -7,6 +7,14 @@ from its first release.
 
 ## [Unreleased]
 
+### Changed
+
+- Company settings now hold country, base currency, tax pack, language
+  and company profile (name, logo, address, phone, tax/business
+  number); journal header shows jurisdiction instead of offering it
+  per entry. Document pages separate Existing from New, home leads
+  with the work queue, and demo/local-first wording is explicit.
+
 ### Added
 
 - Keyboard-first double-entry journal: exact bigint money, proof bar,

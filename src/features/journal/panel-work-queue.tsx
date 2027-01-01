@@ -51,17 +51,31 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </p>
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           <button className="rounded-md bg-accent px-3 py-1.5 font-medium text-on-accent"
-            onClick={() => { window.location.hash = "settings"; }}>{L("1 · Load demo data")}</button>
+            onClick={() => { window.location.hash = "/settings"; }}>{L("1 · Load demo data")}</button>
           <button className="rounded-md border border-hairline px-3 py-1.5"
-            onClick={() => { window.location.hash = "invoices"; }}>{L("2 · Create an invoice")}</button>
+            onClick={() => { window.location.hash = "/invoices"; }}>{L("2 · Create an invoice")}</button>
           <button className="rounded-md border border-hairline px-3 py-1.5"
-            onClick={() => { window.location.hash = "journal"; }}>{L("3 · Post with proof")}</button>
+            onClick={() => { window.location.hash = "/journal"; }}>{L("3 · Post with proof")}</button>
         </div>
       </section>
     );
   }
   return (
     <section aria-label={L("Work queue")} className="mt-4">
+      <div className="rounded-xl border border-hairline bg-paper-raised px-4 py-3">
+        <Toolbar label={L("Work queue")}><PageHeader title={L("Ready for review · overdue first")} /></Toolbar>
+        {queue.length === 0
+          ? <EmptyState>{L("Nothing waiting. Books are clear.")}</EmptyState>
+          : <ul className="mt-1 divide-y divide-hairline text-sm">
+              {queue.map((q, i) => (
+                <li key={i} className="flex items-center gap-3 py-2">
+                  <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
+                  <a className="underline-offset-2 hover:underline" href={`#/${q.section}`}>{queueLabel(q.label)}</a>
+                  <span className="money ms-auto font-medium">{q.value}</span>
+                </li>
+              ))}
+            </ul>}
+      </div>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
         {([[`${L("Cash at bank")} (${currency})`, money(cash)], [`${L("Net profit")} (${currency})`, money(profit)],
           [L("Overdue invoices"), overdue.length ? String(overdue.length) : L("None")],
@@ -72,7 +86,8 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           </div>
         ))}
       </div>
-      <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="rounded-xl border border-hairline bg-paper-raised px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-sm font-semibold">{L("Cash movement")}</h2>
           <p className="text-xs text-ink-muted">{L("Bank account, signed, latest first in activity below")}</p>
@@ -92,21 +107,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
               ))}
             </div>}
       </div>
-      <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
-        <Toolbar label={L("Work queue")}><PageHeader title={L("Ready for review · overdue first")} /></Toolbar>
-        {queue.length === 0
-          ? <EmptyState>{L("Nothing waiting. Books are clear.")}</EmptyState>
-          : <ul className="mt-1 divide-y divide-hairline text-sm">
-              {queue.map((q, i) => (
-                <li key={i} className="flex items-center gap-3 py-2">
-                  <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
-                  <a className="underline-offset-2 hover:underline" href={`#/${q.section}`}>{queueLabel(q.label)}</a>
-                  <span className="money ms-auto font-medium">{q.value}</span>
-                </li>
-              ))}
-            </ul>}
-      </div>
-      <div className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
+      <div className="rounded-xl border border-hairline bg-paper-raised px-4 py-3">
         <PageHeader title={L("Recent activity")} />
         <table className="mt-1 w-full text-sm">
           <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description")}</th><th scope="col" className="py-1 text-end font-medium">{L("Amount")}</th></tr></thead>
@@ -121,6 +122,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           ))}
           </tbody>
         </table>
+      </div>
       </div>
     </section>
   );

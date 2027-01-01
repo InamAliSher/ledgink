@@ -31,6 +31,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const [printing, setPrinting] = useState<Document | null>(null);
   const [docCurrency, setDocCurrency] = useState("");
   const [statusTab, setStatusTab] = useState("all");
+  const [view, setView] = useState<"existing" | "new">("existing");
   const [docSearch, setDocSearch] = useState("");
   const sectionKinds: DocKind[] = initialKind === "bill" ? ["bill"]
     : initialKind === "quote" ? ["quote", "so", "po"] : ["invoice"];
@@ -49,15 +50,23 @@ export function Documents({ documents, pack, currency, locale, contacts, account
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={initialKind === "bill" ? L("Bills") : initialKind === "quote" ? L("Quotes and orders") : L("Invoices")} className="mt-4 flex flex-col rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{initialKind === "bill" ? L("Bills") : initialKind === "quote" ? L("Quotes and orders") : L("Invoices")} <span className="font-normal text-ink-muted">· {ur ? `فائل میں ${documents.length} · نیا نیچے` : `${documents.length} on file · new below`}</span></h2>
-      <div className="order-3 mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-sm font-semibold">{initialKind === "bill" ? L("Bills") : initialKind === "quote" ? L("Quotes and orders") : L("Invoices")}</h2>
+        <div role="tablist" aria-label={L("Documents view")} className="ms-auto flex rounded-full border border-hairline p-0.5">
+          <button role="tab" aria-selected={view === "existing"} onClick={() => setView("existing")}
+            className={`rounded-full px-3 py-1 text-xs ${view === "existing" ? "bg-accent font-medium text-on-accent" : ""}`}>
+            {L("Existing")} ({documents.filter((d) => sectionKinds.includes(d.kind)).length})
+          </button>
+          <button role="tab" aria-selected={view === "new"} onClick={() => setView("new")}
+            className={`rounded-full px-3 py-1 text-xs ${view === "new" ? "bg-accent font-medium text-on-accent" : ""}`}>
+            {ur ? `نیا ${kindLabel(initialKind)}` : `New ${initialKind === "quote" ? "quote or order" : initialKind}`}
+          </button>
+        </div>
+      </div>
+      {view === "new" && (<div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
         <AriaSelect label={L("Document kind")} value={kind}
           onChange={(value) => setKind(value as DocKind)}
-          options={[
-            { value: "invoice", label: kindLabel("invoice") }, { value: "bill", label: kindLabel("bill") },
-            { value: "quote", label: kindLabel("quote") }, { value: "so", label: kindLabel("so") },
-            { value: "po", label: kindLabel("po") },
-          ]} />
+          options={sectionKinds.map((k) => ({ value: k, label: kindLabel(k) }))} />
         <AriaSelect label={L("Document account")} value={account}
           onChange={(value) => setAccount(value)}
           options={[{ value: "", label: L("Default account") }, ...accounts.map((a) => ({ value: a, label: a }))]} />
@@ -95,14 +104,14 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); }}>
-          {ur ? `${kindLabel(kind)} شامل کریں` : `Add ${kind}`}
+          onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); setView("existing"); }}>
+          {ur ? `${kindLabel(kind)} شامل کریں` : `Add ${kindLabel(kind).toLowerCase()}`}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
           <span className="text-xs text-ink-muted">{L("Add a contact and an amount first.")}</span>
         )}
-      </div>
-      <div aria-label={L("Live preview")} className="order-4 mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
+      </div>)}
+      {view === "new" && (<div aria-label={L("Live preview")} className="mt-4 max-w-md rounded-lg border border-hairline bg-paper px-5 py-4 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{ur ? `${kindLabel(kind)} پیش نظارہ` : `${kind} preview`}</p>
         <p className="mt-2 text-lg font-semibold">{contact || L("Contact name")}</p>
         <ul className="mt-2 divide-y divide-hairline text-sm">
@@ -124,8 +133,9 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               {company ? (ur ? `${company} سے · ` : `From ${company} · `) : ""}{L("Number assigned on save · due date shown below")}
             </p>
           </div> ); })()}
-      </div>
-      <div className="order-1 mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+      </div>)}
+      {view === "existing" && (<>
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
         {(["all", "draft", "open", "part-paid", "paid", "overdue"] as const).map((tab) => (
           <button key={tab} aria-pressed={statusTab === tab} onClick={() => setStatusTab(tab)}
             className={`rounded-full border border-hairline px-3 py-1 text-xs capitalize ${statusTab === tab ? "bg-accent font-medium text-on-accent" : ""}`}>
@@ -138,8 +148,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             className="ms-1 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
         </label>
       </div>
-      {visibleDocs.length === 0 && <p className="order-2 mt-2 text-sm text-ink-muted">{L("No documents match. Create one below.")}</p>}
-      <ul className="order-2 mt-2 space-y-1 text-sm">
+      {visibleDocs.length === 0 && <p className="mt-2 text-sm text-ink-muted">{L("No documents match. Use the New tab to create one.")}</p>}
+      <ul className="mt-2 space-y-1 text-sm">
         {visibleDocs.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
@@ -191,6 +201,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           </li>
         ))}
       </ul>
+      </>)}
       {printing && (
         <TrapDialog label={ur ? `${printing.number} پرنٹ کریں` : `Print ${printing.number}`} onClose={() => setPrinting(null)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <button aria-label={ur ? `پرنٹ ${printing.number} بند کریں` : `Close print ${printing.number}`} className="no-print float-end text-sm underline" onClick={() => setPrinting(null)}>{L("Close")}</button>

@@ -38,6 +38,7 @@ import type { BankRule } from "../../core/bank-rules";
 import { type RecurringInvoice } from "../../core/recurring";
 import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
+import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
 import { t, type Locale, type MessageKey } from "../../i18n/catalog";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
@@ -48,7 +49,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const { companyState, storageKey, saved } = useSaved();
   const [state, dispatch] = useReducer(journalReducer, undefined,
     () => initialJournal(saved?.lines.length ? saved.lines : seed));
-  const [accounts, setAccounts] = useState<Account[]>(saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS);
+  const [accounts, setAccounts] = useState<Account[]>((saved?.accounts.length ? saved.accounts : SEED_ACCOUNTS).map((a) => a.code === "5400" && a.name === "نقدی اکاؤنٹ" ? { ...a, name: "Cash on hand" } : a));
   const [recent, setRecent] = useState<string[]>(saved?.recent ?? []);
   const [savedAt, setSavedAt] = useState(saved?.savedAt ?? "");
   const revRef = useRef(saved?.rev ?? 0);
@@ -76,6 +77,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const [reversesSeq, setReversesSeq] = useState<number | null>(saved?.reversesSeq ?? null);
   const [chainResult, setChainResult] = useState("");
   const [country, setCountry] = useState(saved?.country ?? "PK");
+  const [profile, setProfile] = useState<CompanyProfile>(() => sanitizeProfile(saved?.profile, companyState.active));
   const [lockDate, setLockDate] = useState<string | null>(saved?.lockDate ?? null);
   const [moduleLocks, setModuleLocks] = useState<ModuleLocks>(saved?.moduleLocks ?? {});
   const [attachments, setAttachments] = useState<Attachment[]>(saved?.attachments ?? []);
@@ -99,7 +101,8 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   useEffect(() => { setAnnounce(""); }, [section]);
   const workflowKey = (name: string) => workflowKeyFor(companyState.active, name); const readWorkflowLocal = () => readWorkflow(companyState.active);
   const applyRestored = (restored: SavedState, message: string) => {
-    setAccounts(restored.accounts.length ? restored.accounts : SEED_ACCOUNTS);
+    setAccounts((restored.accounts.length ? restored.accounts : SEED_ACCOUNTS).map((a) => a.code === "5400" && a.name === "نقدی اکاؤنٹ" ? { ...a, name: "Cash on hand" } : a));
+    setProfile(sanitizeProfile(restored.profile, companyState.active));
     setRecent(restored.recent); setCountry(restored.country);
     setLockDate(restored.lockDate); setModuleLocks(restored.moduleLocks ?? {}); setAttachments(restored.attachments);
     setDocuments(restored.documents); setContacts(restored.contacts); setContactDetails(restored.contactDetails ?? {});
@@ -145,7 +148,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const { tabIdRef, externalFingerprintRef } = useCrossTab({ savedAt, savedSavedAt: saved?.savedAt ?? "", storageKey, company: companyState.active, applyRestored });
   const currentJson = () => serializeState({
     company: companyState.active, rev: ++revRef.current, writer: tabIdRef.current,
-    lines: state.lines, entries, accounts, recent, country, currency,
+    lines: state.lines, entries, accounts, recent, country, currency, profile,
     date: journalDate.toString(), lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq, ...readWorkflowLocal(),
   });
   useEffect(() => {
@@ -154,7 +157,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setPendingSavedSeq(null);
     }
   }, [idbStatus, pendingSavedSeq]);
-  useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
+  useAutosave({ currentJson, deps: [state.lines, entries, accounts, recent, country, currency, profile, journalDate, lockDate, moduleLocks, attachments, documents, contacts, contactDetails, bankLines, templates, activity, items, assets, budgets, projects, role, bankRules, recurringInvoices, status, draftId, reversesSeq], storageKey, company: companyState.active, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt });
   const { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay } =
     useBackupActions({ currentJson, entriesLength: entries.length, role, storageKey, company: companyState.active, applyRestored, setAnnounce, setLastExportAt });
   const readOnly = status !== "draft" || !canPost(role);
@@ -452,7 +455,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   return (
     <section aria-label={section === "journal" ? t(locale, "journalEntry") : section} className={`app-screen screen-${section} mx-auto max-w-7xl p-2 sm:p-6`}>
-      <JournalHeader section={section} locale={locale} rtl={rtl} status={status} currentEntry={currentEntry ?? null} reversesSeq={reversesSeq} mode={mode} focus={focus} journalDate={journalDate} setJournalDate={setJournalDate} readOnly={readOnly} lockDate={lockDate} currency={currency} entriesLength={entries.length} setAnnounce={setAnnounce} setCurrency={setCurrency} country={country} setCountry={setCountry} />
+      <JournalHeader section={section} locale={locale} rtl={rtl} status={status} currentEntry={currentEntry ?? null} reversesSeq={reversesSeq} mode={mode} focus={focus} journalDate={journalDate} setJournalDate={setJournalDate} readOnly={readOnly} lockDate={lockDate} currency={currency} entriesLength={entries.length} country={country} />
 
       {section === "dashboard" && (<WorkQueue entries={entries} documents={documents} bankLines={bankLines}
         pack={pack} currency={currency} locale={locale} chart={accounts}
@@ -579,7 +582,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
             focusCell(focus.r, 0);
           }} />
       )}
-      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands: makeApplySyncCommands(entries, setEntries, lockDate, record), AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
+      <ScreenPanels ctx={{ section, entries, accounts, draftLines: state.lines, currency, locale, documents, pack, profile, setProfile, country, setCountry, setCurrency, journalDate, bankLines, bankRules, items, activity, assets, budgets, projects, role, companyState, contacts, contactDetails, setContactDetails, recurringInvoices, dispatch, focusCell, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setBankLines, setBankRules, setItems, setAssets, setBudgets, setProjects, setRecurringInvoices, setRole, setStatus, setDraftId, setReversesSeq, setJournalDate, lockDate, setLockDate, moduleLocks, createDocument, postDocument, payDocument, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay, applySyncCommands: makeApplySyncCommands(entries, setEntries, lockDate, record), AssetsPanel, BankPanel, BudgetsPanel, ProjectsPanel, RolesPanel, WorkflowPanel, SetupToolsPanel, SyncPanel, AuditExportPanel, BankRulesPanel, FxRevaluationPanel, CashflowPanel, ImportJournalPanel, CompaniesPanel, RemindersPanel, TimesheetPanel, LoanPanel, ReportPackPanel, RecurringPanel, PaymentLinkPanel, StatementPanel, ChartImportPanel, DemoSeedPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, Documents, InventoryPanel, OpeningBalances, PayrollPanel, Reports, TrialBalance }} />
       {help && <HelpDialog onClose={() => setHelp(false)} />}
     </section>
   );

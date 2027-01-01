@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
 
@@ -15,6 +15,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
   onAdd: (name: string, cost: string, lifeYears: string, salvage: string, acquiredOn: string) => void;
   onDepreciate: (asset: FixedAsset) => void;
 }) {
+  const L = makeL(locale);
   const [name, setName] = useState("");
   const [cost, setCost] = useState("");
   const [life, setLife] = useState("");

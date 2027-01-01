@@ -2,7 +2,7 @@
   "name": "ledgink",
   "version": "0.0.0",
   "private": true,
-  "description": "Double-entry books in permanent ink. Global local-first open-source accounting.",
+  "description": "Double-entry books in permanent ink. Local-first open-source accounting for small books.",
   "license": "Apache-2.0",
   "author": "InamAliSher",
   "homepage": "https://ledgink-app-demo.pages.dev/",

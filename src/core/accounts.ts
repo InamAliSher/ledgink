@@ -98,7 +98,7 @@ export const SEED_ACCOUNTS: Account[] = [
   { code: "5600", name: "Interest expense", role: "expense" },
   { code: "2150", name: "Employee reimbursements", role: "liability" },
   { code: "5700", name: "Travel and mileage", role: "expense" },
-  { code: "5400", name: "نقدی اکاؤنٹ", role: "cash" },
+  { code: "5400", name: "Cash on hand", role: "cash" },
 ];
 
 /** Deterministic 10,000-account fixture for ranking/performance proof. */

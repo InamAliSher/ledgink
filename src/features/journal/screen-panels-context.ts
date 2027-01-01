@@ -23,10 +23,14 @@ import { type DocKind, type Document } from "../../core/documents";
 import { type Col } from "./fixtures";
 import { type Locale } from "../../i18n/catalog";
 import { type ModuleLocks } from "../../core/module-locks";
+import { type CompanyProfile } from "../../core/company-profile";
 
 export interface ScreenPanelsContext {
   section: string; entries: PostedEntry[]; accounts: Account[]; draftLines: JournalLine[];
   currency: CurrencyCode; locale: Locale; documents: Document[];
+  profile: CompanyProfile; setProfile: Dispatch<SetStateAction<CompanyProfile>>;
+  country: string; setCountry: Dispatch<SetStateAction<string>>;
+  setCurrency: Dispatch<SetStateAction<CurrencyCode>>;
   pack: CountryPack; journalDate: CalendarDate; bankLines: BankLine[];
   bankRules: BankRule[]; items: InventoryItem[]; activity: { at: string; text: string }[];
   assets: FixedAsset[]; budgets: Budget[]; projects: string[]; role: Role;

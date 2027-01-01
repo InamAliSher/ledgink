@@ -36,6 +36,8 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
         </span>
       </h2>
       {lines.length > 0 && <div className="mt-2 h-1.5 overflow-hidden rounded bg-paper" role="progressbar" aria-valuenow={Math.round(matched / lines.length * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={L("Matched percent")}><div className="h-full bg-[var(--brass)]" style={{ width: `${matched / lines.length * 100}%` }} /></div>}
+      <details open={lines.length === 0} className="mt-2">
+        <summary className="cursor-pointer text-sm font-medium">{L("Statement import")}</summary>
       <div className="mt-2 grid gap-4 md:grid-cols-[55%_45%]">
         <div className="flex flex-wrap items-start gap-2">
         <label className="w-full max-w-xl text-xs text-ink-muted">{L("Paste statement (example format shown)")}
@@ -60,6 +62,7 @@ export function BankPanel({ entries = [], lines, accounts, ledgerBalance, cashBa
           </p>
         </div>
       </div>
+      </details>
       {cashBalances.length > 0 && (
         <ul aria-label={L("Cash and bank balances")} className="mt-2 flex flex-wrap gap-2 text-sm">
           {cashBalances.map((c) => (

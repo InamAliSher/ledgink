@@ -13,6 +13,7 @@ try {
   await wait(1500);
   const before = await page.locator("body").innerText();
   if (!before.includes("INV-0001")) throw new Error("demo invoice missing");
+  await page.getByRole("tab", { name: /New invoice/ }).click();
   await page.getByLabel("Contact", { exact: true }).first().fill("Flow Test Co");
   await page.getByLabel("Document description").fill("Consulting");
   await page.getByLabel("Document amount").fill("1000");

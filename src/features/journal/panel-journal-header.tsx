@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import type { CalendarDate } from "@internationalized/date";
-import { AriaSelect } from "../../ui/AriaSelect";
 import { formatDate } from "../../core/dates";
 import type { CurrencyCode } from "../../core/money";
-import { COUNTRY_PACKS } from "../../core/tax";
+import { countryMeta } from "../../core/company-profile";
 import type { EntryStatus, PostedEntry } from "../../core/ledger";
 import { t, type Locale } from "../../i18n/catalog";
 import { COLS } from "./fixtures";
@@ -15,14 +14,11 @@ export interface JournalHeaderProps {
   mode: string; focus: { r: number; c: number };
   journalDate: CalendarDate; setJournalDate: (d: CalendarDate) => void;
   readOnly: boolean; lockDate: string | null; currency: CurrencyCode;
-  entriesLength: number; setAnnounce: (m: string) => void;
-  setCurrency: (c: CurrencyCode) => void; country: string; setCountry: (c: string) => void;
+  entriesLength: number; country: string;
 }
 export function JournalHeader(props: JournalHeaderProps) {
   const { section, locale, rtl, status, currentEntry, reversesSeq, mode, focus, journalDate,
-    setJournalDate, readOnly, lockDate, currency, entriesLength, setAnnounce, setCurrency,
-    country, setCountry } = props;
-  const entries = { length: entriesLength };
+    setJournalDate, readOnly, lockDate, currency, country } = props;
   return (
       <div className="flex flex-wrap items-end gap-2 sm:gap-4">
         <div>
@@ -54,12 +50,9 @@ export function JournalHeader(props: JournalHeaderProps) {
           </Popover>
         </DatePicker>
         <span className="rounded-full border border-hairline px-2 py-0.5 text-xs">{lockDate ? (rtl ? `مدت ${formatDate(lockDate, locale)} تک بند` : `Period locked to ${formatDate(lockDate, locale)}`) : rtl ? "مدت: کھلی" : "Period: open"}</span>
-        <label className="text-xs text-ink-muted">
-          <AriaSelect hideLabelMobile label={rtl ? "کرنسی" : "Currency"} value={currency} onChange={(value) => { if (entries.length > 0 && value !== currency) { setAnnounce(rtl ? "پہلے اندراج کے بعد بنیادی کرنسی تبدیل نہیں ہو سکتی، ورنہ سارے کھاتے دوبارہ لیبل ہو جائیں گے۔" : "Base currency is locked after the first posting, otherwise every balance would be relabelled and rescaled."); return; } setCurrency(value as CurrencyCode); }} options={(["PKR", "AUD", "USD", "EUR", "GBP", "INR", "JPY", "KWD"] as CurrencyCode[]).map((c) => ({ value: c, label: c }))} />
-        </label>
-        <label className="text-xs text-ink-muted">
-          <AriaSelect hideLabelMobile label={rtl ? "ٹیکس پیک" : "Tax pack"} value={country} onChange={setCountry} options={COUNTRY_PACKS.map((p) => ({ value: p.country, label: `${p.country} ${p.version}` }))} />
-        </label>
+        <span className="rounded-full border border-hairline px-2 py-0.5 text-xs" title={rtl ? "کمپنی ترتیبات میں مقرر" : "Set in Company settings"}>
+          {countryMeta(country).name} · {countryMeta(country).taxPackLabel} · {currency}
+        </span>
         </>)}
       </div>
   );

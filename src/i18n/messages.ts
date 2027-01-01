@@ -3,6 +3,16 @@
 // use L("English") only; translations live here, not inline.
 // Urdu is in native review; see docs/URDU-GLOSSARY.md.
 export const urduMessages: Record<string, string> = {
+  "Statement import": "اسٹیٹمنٹ درآمد",
+  "Company settings": "کمپنی کی ترتیبات",
+  "Company name": "کمپنی کا نام",
+  "Logo": "لوگو",
+  "No logo": "کوئی لوگو نہیں",
+  "Country": "ملک",
+  "Base currency": "بنیادی کرنسی",
+  "Language": "زبان",
+  "Existing": "موجودہ",
+  "Documents view": "دستاویزات کا منظر",
   " Your books already have entries, so seeding is disabled to protect them. Add a new company first for a clean demo.": " آپ کے کھاتوں میں پہلے سے اندراجات ہیں، اس لیے حفاظت کے لیے سیڈنگ بند ہے۔ صاف ڈیمو کے لیے پہلے نئی کمپنی شامل کریں۔",
   "+5 or -3": "+5 یا -3",
   "1 · Load demo data": "1 · ڈیمو ڈیٹا لوڈ کریں",

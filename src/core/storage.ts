@@ -14,6 +14,7 @@ import type { RecurringInvoice } from "./recurring";
 import type { Account } from "./accounts";
 import type { ApprovalItem, InboxItem } from "./workflow";
 import { sanitizeModuleLocks, type ModuleLocks } from "./module-locks";
+import { sanitizeProfile, type CompanyProfile } from "./company-profile";
 
 export interface SavedState {
   v: 1;
@@ -48,6 +49,7 @@ export interface SavedState {
   reversesSeq: number | null;
   approvals?: ApprovalItem[];
   inbox?: InboxItem[];
+  profile?: CompanyProfile;
   contactDetails?: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
 }
 
@@ -112,6 +114,7 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
     approvals: (state.approvals ?? []).map((a) => ({ ...a, amountMinor: a.amountMinor.toString() })),
     inbox: state.inbox ?? [],
     contactDetails: state.contactDetails ?? {},
+    profile: state.profile ?? null,
   });
 }
 
@@ -261,6 +264,7 @@ export function deserializeState(json: string): SavedState | null {
             receivedAt: String(i.receivedAt ?? ""), done: i.done === true,
           }))
         : [],
+      profile: sanitizeProfile(raw.profile, typeof raw.company === "string" ? raw.company : ""),
       contactDetails: raw.contactDetails && typeof raw.contactDetails === "object"
         ? Object.fromEntries(Object.entries(raw.contactDetails as Record<string, unknown>).map(([name, v]) => {
             const d = (v ?? {}) as Record<string, unknown>;

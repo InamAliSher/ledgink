@@ -224,6 +224,7 @@ try {
   // Invoice: create, post to AR, record receipt.
   await page.locator("nav").getByRole("button", { name: /Invoices|انوائس/ }).click();
   await wait(300);
+  await page.getByRole("tab", { name: /New invoice|نیا/ }).click();
   await page.getByLabel(/^(Contact|رابطہ)$/).fill("Acme Pty");
   await page.getByLabel(/Document description|دستاویز تفصیل/).fill("Bookkeeping December");
   await page.getByLabel(/Document amount|دستاویز رقم/).fill("100000");

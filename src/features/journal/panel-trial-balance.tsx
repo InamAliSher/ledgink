@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -9,6 +10,7 @@ import { parseMoney } from "../../core/money";
 export function TrialBalance({ entries, currency, locale }: {
   entries: PostedEntry[]; currency: CurrencyCode; locale: string;
 }) {
+  const L = makeL(locale);
   const [filter, setFilter] = useState("");
   const [assertions, setAssertions] = useState<BalanceAssertion[]>(() => {
     try { return (JSON.parse(localStorage.getItem("ledgink.assertions") ?? "[]") as { account: string; date: string; expectedMinor: string }[])

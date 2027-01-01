@@ -88,6 +88,11 @@ export function App() {
     };
     setSection(map[id] ?? "dashboard");
   };
+  useEffect(() => {
+    const onLocale = (e: Event) => setLocale((e as CustomEvent<string>).detail === "ur-PK" ? "ur-PK" : "en-AU");
+    window.addEventListener("ledgink:locale", onLocale);
+    return () => window.removeEventListener("ledgink:locale", onLocale);
+  }, []);
   const dir = locale === "ur-PK" ? "rtl" : "ltr";
 
   useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
@@ -185,7 +190,7 @@ export function App() {
           </div>
           {(location.hostname.endsWith(".pages.dev") || params.get("demo") === "1") && (
             <div role="note" className="flex flex-wrap items-center gap-3 bg-[var(--demo)] px-4 py-2 text-sm font-medium text-[var(--on-demo)]">
-              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو۔ فرضی ڈیٹا، اصل کھاتے کبھی نہیں۔" : "Demo only. Synthetic data, never real books."}{import.meta.env.VITE_COMMIT ? ` · ${String(import.meta.env.VITE_COMMIT).slice(0, 7)}` : ""}</span>
+              <span className="truncate">{locale === "ur-PK" ? "صرف ڈیمو، فرضی ڈیٹا۔ اصل کھاتوں کے لیے اپنی کاپی مقامی طور پر چلائیں یا خود ہوسٹ کریں۔" : "Demo only, synthetic data. Ledgink is local-first: run your own copy locally or self-host for real books."}{import.meta.env.VITE_COMMIT ? ` · ${String(import.meta.env.VITE_COMMIT).slice(0, 7)}` : ""}</span>
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   if (!window.confirm(locale === "ur-PK" ? "ڈیمو ڈیٹا دوبارہ ترتیب دیں؟ یہ اس براؤزر میں Ledgink ڈیٹا صاف کر کے فرضی کھاتے دوبارہ لوڈ کرے گا۔" : "Reset demo data? This clears Ledgink data in this browser and reloads synthetic books.")) return;

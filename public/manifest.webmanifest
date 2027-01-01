@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Ledgink",
   "short_name": "Ledgink",
-  "description": "Double-entry books in permanent ink. Global local-first open-source accounting.",
+  "description": "Double-entry books in permanent ink. Local-first open-source accounting for small books.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

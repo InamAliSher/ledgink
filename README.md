@@ -18,7 +18,7 @@ Double-entry books in permanent ink.
 
 </details>
 
-Local-first, open-source accounting for small books (global claim is a goal, not proven). Keyboard-first journal entry,
+Local-first, open-source accounting for small books. Country tax packs ship for Australia, Pakistan, New Zealand, the United Kingdom and India; interface languages today are English (AU) and Urdu (PK), chosen in Company settings. Wider country and language coverage is a goal, not a claim. Keyboard-first journal entry,
 exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
 and dark mode from day one. Browser books live locally by default and export as one JSON backup.
 Optional self-host server (Hono + SQLite, scrypt auth, 30-day sessions,
@@ -27,10 +27,16 @@ file sync (AES-GCM, PBKDF2) is in [src/core/sync.ts](src/core/sync.ts).
 Prototype boundaries: tax/payroll are starter data, not filing advice;
 Urdu deeper strings await native review; trademark not cleared.
 
+How the pages are organised, and why jurisdiction lives in Company
+settings: [docs/STRUCTURE.md](docs/STRUCTURE.md).
+
 ## Try it
 
-Technical preview. Live demo: https://ledgink-app-demo.pages.dev/ (auto-deploys from main; synthetic data only,
-noindex, no analytics; books stay in your browser).
+Technical preview. The live demo at https://ledgink-app-demo.pages.dev/ is a demo only:
+synthetic data, noindex, no analytics, and it resets. For real books, run your own
+copy locally (`npm ci && npm run dev`, then build and serve `dist/`) or self-host
+the optional server. Your books stay on your device unless you export them or push
+an encrypted copy to a relay you choose.
 
 ```sh
 npm ci
@@ -79,7 +85,7 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-265 unit tests, keyboard contract, seeded screens, light/dark design
+268 unit tests, keyboard contract, seeded screens, light/dark design
 shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash
