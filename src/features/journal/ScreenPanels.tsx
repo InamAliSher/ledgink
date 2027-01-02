@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, localiseMessage, makeL } from "../../i18n/catalog";
-import { formatNumber } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 
 import { parseMoney } from "../../core/money";
@@ -53,7 +53,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         entriesLength={entries.length} locale={locale} setAnnounce={setAnnounce} />
       )}
       {(section === "settings") && (
-      <RolesPanel role={role} locale={locale} onChange={(r: Role) => { setRole(r); setAnnounce(fill(L("Role: {role}"), { role: r })); }} />
+      <RolesPanel role={role} locale={locale} onChange={(r: Role) => { setRole(r); setAnnounce(fill(L("Role: {role}"), { role: r === "owner" ? L("Owner") : r === "bookkeeper" ? L("Bookkeeper") : L("Viewer (read-only)") })); }} />
       )}
       <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? L("Read-only panels") : undefined}>
       {(section === "reports") && (
@@ -61,7 +61,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       {(section === "reports") && (
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale}
-        documents={documents} bankLines={bankLines} pack={pack} lockDate={lockDate} onLockPeriod={() => { setLockDate(journalDate.toString()); setAnnounce(`Period locked to ${journalDate.toString()}`); record(`Period locked to ${journalDate.toString()}`); }} today={journalDate.toString()} items={items} />
+        documents={documents} bankLines={bankLines} pack={pack} lockDate={lockDate} onLockPeriod={() => { setLockDate(journalDate.toString()); setAnnounce(fill(L("Period locked to {date}"), { date: formatDate(journalDate.toString(), locale) })); record(`Period locked to ${journalDate.toString()}`); }} today={journalDate.toString()} items={items} />
       )}
       {(section === "invoices" || section === "bills" || section === "orders") && (
       <Documents key={section} initialKind={section === "bills" ? "bill" : section === "orders" ? "quote" : "invoice"} documents={documents} pack={pack} currency={currency} locale={locale}

@@ -220,7 +220,7 @@ export function localiseMessage(locale: string, message: string): string {
     const match = pattern.exec(message);
     if (!match) continue;
     const vars: Record<string, string> = {};
-    names.forEach((name, i) => { vars[name] = localiseMessage(locale, match[i + 1]!); });
+    names.forEach((name, i) => { vars[name] = localiseAccountLabel(locale, localiseMessage(locale, match[i + 1]!)); });
     return fill(L(template), vars);
   }
   return message;

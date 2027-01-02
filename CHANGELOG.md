@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Every status announcement now resolves through the message
+  catalog: a guard test audits all announcement call sites so a
+  raw English announcement cannot ship, and announcement values
+  that carried raw English now localise too — seed account
+  labels inside message templates, the role name, country names
+  in tax announcements, budget and loan months, the period-lock
+  date, and backup summary counts and saved date.
+
 - The timesheet-to-invoice handler now announces in the interface
   language (row errors localised individually, skipped rows through
   the catalog) and formats line amounts with the currency exponent,

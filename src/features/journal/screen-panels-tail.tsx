@@ -3,7 +3,7 @@
 
 import { minorToDecimal, parseMoney } from "../../core/money";
 import { bankAccountLabel } from "../../core/accounts";
-import { formatDate, formatNumber } from "../../core/dates";
+import { formatDate, formatMonth, formatNumber } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
@@ -35,7 +35,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           }
           setBudgets((prev) => [...prev.filter((b) => !(b.account === account && b.month === month)),
             { id: uuidv7(), account, month, amountMinor: amount.amountMinor }]);
-          setAnnounce(`Budget set for ${account} ${month}`);
+          setAnnounce(`Budget set for ${account} ${formatMonth(month, locale)}`);
         }}
         onRemove={(id: string) => setBudgets((prev) => prev.filter((b) => b.id !== id))} />
       )}
@@ -149,7 +149,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             lines: loanPaymentLines(row, uuidv7, accounts),
           }).then(({ entry, duplicate }) => {
             if (!duplicate) setEntries((prev) => [...prev, entry]);
-            setAnnounce(`Loan payment month ${row.month} posted, entry #${entry.seq}`);
+            setAnnounce(`Loan payment month ${formatNumber(row.month, locale)} posted, entry #${entry.seq}`);
           }).catch((err: Error) => setAnnounce(err.message));
         }} />
       )}

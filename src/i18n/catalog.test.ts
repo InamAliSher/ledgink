@@ -747,3 +747,105 @@ describe("timesheet handler localisation", () => {
     expect(handler).toContain("minorToDecimal(amount, currency)");
   });
 });
+
+describe("announcement localisation audit", () => {
+  it("every setAnnounce literal resolves through the catalog", () => {
+    const templates = new Set(messageTemplates);
+    const normalise = (raw: string) => {
+      const parts: string[] = [];
+      let depth = 0; let current = "";
+      for (let i = 0; i < raw.length; i++) {
+        if (raw.startsWith("${", i)) {
+          if (depth === 0) { parts.push(current); current = ""; }
+          depth++; i++;
+        } else if (raw[i] === "}" && depth > 0) depth--;
+        else if (depth === 0) current += raw[i];
+      }
+      parts.push(current);
+      return parts.map((part, i) => (i === 0 ? part
+        : `${parts.length === 2 ? "{value}" : `{value${i}}`}${part}`)).join("");
+    };
+    // Balanced extraction of the setAnnounce(...) argument, so
+    // multi-line ternaries and nested template holes are audited,
+    // not just the first line. Literals already wrapped in L()
+    // are localised at the call site; every other English literal
+    // must normalise to a catalogued message template (rendered
+    // through localiseMessage in JournalScreen) or an exact
+    // catalog string. Variable arguments (err.message, refusal,
+    // joined row errors) are covered by the throw/push guard.
+    const extractArg = (source: string, open: number) => {
+      let depth = 0; let quote = "";
+      for (let i = open; i < source.length; i++) {
+        const c = source[i]!;
+        if (quote) {
+          if (c === "\\") { i++; continue; }
+          if (quote === "`" && source.startsWith("${", i)) {
+            let braces = 1; i += 2;
+            while (i < source.length && braces > 0) {
+              if (source[i] === "{") braces++;
+              else if (source[i] === "}") braces--;
+              i++;
+            }
+            i--; continue;
+          }
+          if (c === quote) quote = "";
+          continue;
+        }
+        if (c === '"' || c === "'" || c === "`") quote = c;
+        else if (c === "(") depth++;
+        else if (c === ")") { depth--; if (depth === 0) return source.slice(open + 1, i); }
+      }
+      return source.slice(open + 1);
+    };
+    const offenders: string[] = [];
+    let sites = 0;
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/\bsetAnnounce\(/g)) {
+            sites++;
+            const arg = extractArg(source, match.index + match[0].length - 1);
+            for (const lit of arg.matchAll(/("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)) {
+              const before = arg.slice(Math.max(0, lit.index - 6), lit.index);
+              if (before.endsWith("L(") || before.endsWith("fill(L(")) continue;
+              // Comparison operands (role enums) are not display text.
+              if (/[!=]==\s*$/.test(before)) continue;
+              const text = normalise(lit[1]!.slice(1, -1).replace(/\\"/g, '"'));
+              if (!/[A-Za-z]{2,}/.test(text.replace(/\{value\d*\}/g, ""))) continue;
+              const generic = text.replace(/\{value\d+\}/g, "{value}");
+              if (!templates.has(text) && !(text in urduMessages)
+                && !templates.has(generic) && !(generic in urduMessages)) {
+                offenders.push(`${path}: ${text}`);
+              }
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(sites).toBeGreaterThan(150);
+    expect(offenders).toEqual([]);
+    // Holes carrying seed account labels, role enums, country
+    // names and months/dates localise too, never raw English.
+    expect(localiseMessage("ur-PK", "Coded bank line to 1010 Bank — Main, entry #3"))
+      .toContain(urduMessages["Bank — Main"]);
+    expect(localiseMessage("ur-PK", "Coded bank line to 1010 Bank — Main, entry #3"))
+      .not.toContain("Bank — Main");
+    const panels = readFileSync("src/features/journal/ScreenPanels.tsx", "utf8");
+    expect(panels).toContain('L("Viewer (read-only)")');
+    expect(panels).not.toContain("{ role: r }");
+    expect(panels).toContain('fill(L("Period locked to {date}")');
+    const tail = readFileSync("src/features/journal/screen-panels-tail.tsx", "utf8");
+    expect(tail).toContain("formatMonth(month, locale)");
+    expect(tail).toContain("formatNumber(row.month, locale)");
+    const journal = readFileSync("src/features/journal/JournalScreen.tsx", "utf8");
+    expect(journal).toContain("localiseCountryName(locale, country");
+    const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
+    expect(backup).toContain("formatNumber(b.entries, locale)");
+    expect(backup).toContain("formatDate(b.savedAt.slice(0, 10), locale)");
+  });
+});

@@ -42,7 +42,8 @@ import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
-import { fill, localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { fill, localiseCountryName, localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { countryMeta } from "../../core/company-profile";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
   const { module: panelsModule, failed: panelsFailed } = usePanels(section);
@@ -178,7 +179,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       id: uuidv7(), account: d.account, description: d.description,
       amountMinor: d.amountMinor, taxCode: d.taxCode, isTaxLine: true,
     })), blank()] });
-    setAnnounce(`Tax lines set from ${country} pack ${pack.version}`);
+    setAnnounce(`Tax lines set from ${localiseCountryName(locale, country, countryMeta(country).name)} pack ${pack.version}`);
   };
   const attachFile = useAttach(setAttachments, setAnnounce);
   const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
@@ -265,7 +266,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       const code = editTextRef.current.trim().toUpperCase();
       if (code && !pack.codes.some((t) => t.code === code)) {
         setErrors((e) => ({ ...e, [line.id]: `Unknown ${country} tax code: ${code}` }));
-        setAnnounce(`Unknown ${country} tax code ${code}. Codes: ${pack.codes.map((t) => t.code).join(", ")}`);
+        setAnnounce(`Unknown ${localiseCountryName(locale, country, countryMeta(country).name)} tax code ${code}. Codes: ${pack.codes.map((t) => t.code).join(", ")}`);
         return false;
       }
       setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });

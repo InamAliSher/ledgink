@@ -2,7 +2,7 @@
 
 Now: local-first books, Hono SQLite server, demo at
 <https://ledgink-app-demo.pages.dev/> auto-deploying from main.
-310 unit tests, Urdu surfaces, reconciliation report, per-module
+311 unit tests, Urdu surfaces, reconciliation report, per-module
 period locks, per-command sync merge review, tesseract receipt OCR
 proven on synthetic receipts. Interface dictionaries (1,416 strings each for the eight on-demand
 languages) cover the shell, navigation, demo banner, command
