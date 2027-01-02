@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
-import {panelTitle, makeL, fill } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, matchesLocalisedText } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -25,7 +26,9 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
   const [amount, setAmount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const [search, setSearch] = useState("");
   const rows = budgetRows(budgets, entries);
+  const cappedRows = capList(rows.filter((r) => matchesLocalisedText(locale, search, [r.account, r.month])));
   return (
     <section aria-label={L("Budgets")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
@@ -42,8 +45,9 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(account, month, amount); setAmount(""); }}>{L("Add budget")}</button>
       </div>
+      {rows.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={`${L("Search")} — ${L("Budgets")}`} value={search} onChange={setSearch} />}
       <ul className="mt-2 space-y-1 text-sm">
-        {capList(rows).visible.map((r) => (
+        {cappedRows.visible.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.account} · {r.month}</span>
             <span className="text-ink-muted">{fill(L("budget {amount}"), { amount: money(r.amountMinor) })}</span>
@@ -55,7 +59,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("No budgets yet.")}</li>}
       </ul>
-      <ListCapNote capped={capList(rows)} locale={locale} />
+      <ListCapNote capped={cappedRows} locale={locale} />
     </section>
   );
 }

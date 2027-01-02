@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { compareDisplayNames, fill, matchesLocalisedText, panelTitle, makeL } from "../../i18n/catalog";
 
@@ -26,6 +27,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
 }) {
   const [contact, setContact] = useState("");
   const [search, setSearch] = useState("");
+  const [chartSearch, setChartSearch] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState("expense");
@@ -41,11 +43,17 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
     revenue: L("Revenue"), expense: L("Expense"),
   } as Record<string, string>)[role] ?? accountRoleLabel(role);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
-  const openFor = (c: string, kind: DocKind) => documents
-    .filter((d) => d.contact === c && d.kind === kind && d.status !== "draft")
-    .reduce((n, d) => n + docBalance(d, pack), 0n);
+  // Contact balances in one pass over documents, not one scan per contact.
+  const contactBalances = new Map<string, { invoice: bigint; bill: bigint }>();
+  for (const d of documents) {
+    if (d.status === "draft" || (d.kind !== "invoice" && d.kind !== "bill")) continue;
+    const row = contactBalances.get(d.contact) ?? { invoice: 0n, bill: 0n };
+    row[d.kind] += docBalance(d, pack);
+    contactBalances.set(d.contact, row);
+  }
+  const openFor = (c: string, kind: DocKind) => contactBalances.get(c)?.[kind === "bill" ? "bill" : "invoice"] ?? 0n;
   const cappedContacts = capList([...contacts].sort(compareDisplayNames(locale)).filter((c) => matchesLocalisedText(locale, search, [c])));
-  const cappedChart = capList([...chart].sort((a, b) => compareDisplayNames(locale)(a.code, b.code)));
+  const cappedChart = capList([...chart].sort((a, b) => compareDisplayNames(locale)(a.code, b.code)).filter((a) => matchesLocalisedText(locale, chartSearch, [a.code, a.name, roleLabel(a.role)])));
   return (
     <section aria-label={only === "chart" ? L("Chart of accounts") : L("Contacts")} className="mt-4 grid gap-4 md:grid-cols-2">
       {only !== "chart" && <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -97,6 +105,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
           <button disabled={!code.trim() || !name.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>{L("Add account")}</button>
         </div>
+        {chart.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={`${L("Search")} — ${L("Chart of accounts")}`} value={chartSearch} onChange={setChartSearch} />}
         <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
           {cappedChart.visible.map((a) => (
             <li key={a.code} className="flex items-center gap-3 border-t border-hairline py-1">

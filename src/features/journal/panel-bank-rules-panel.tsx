@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
-import {panelTitle, makeL, fill, localiseMessage } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -25,7 +26,10 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
   const [contains, setContains] = useState("");
   const [account, setAccount] = useState("");
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
+  const [search, setSearch] = useState("");
   const unmatched = lines.filter((l) => l.matchedEntrySeq === null);
+  const cappedRules = capList(rules.filter((r) => matchesLocalisedText(locale, search, [r.contains, r.account])));
+  const cappedUnmatched = capList(unmatched.filter((l) => matchesLocalisedText(locale, search, [l.description, l.date])));
   return (
     <section aria-label={L("Bank rules")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Bank rules")}</h2>
@@ -43,14 +47,15 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onAdd(contains, account); setContains(""); }}>{L("Add rule")}</button>
       </div>
+      {(rules.length > MAX_RENDERED_ROWS || unmatched.length > MAX_RENDERED_ROWS) && <ListSearch locale={locale} label={`${L("Search")} — ${L("Bank rules")}`} value={search} onChange={setSearch} />}
       <ul className="mt-2 space-y-1 text-sm">
-        {capList(rules).visible.map((r) => (
+        {cappedRules.visible.map((r) => (
           <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>“{r.contains}” → {r.account}</span>
             <button aria-label={fill(L("Remove rule {contains}"), { contains: r.contains })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
-        {capList(unmatched).visible.map((l) => {
+        {cappedUnmatched.visible.map((l) => {
           const suggested = suggestAccount(l, rules);
           return suggested ? (
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
@@ -63,8 +68,8 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           ) : null;
         })}
       </ul>
-      <ListCapNote capped={capList(rules)} locale={locale} />
-      <ListCapNote capped={capList(unmatched)} locale={locale} />
+      <ListCapNote capped={cappedRules} locale={locale} />
+      <ListCapNote capped={cappedUnmatched} locale={locale} />
     </section>
   );
 }

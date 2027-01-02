@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { localiseMessage, makeL, fill } from "../../i18n/catalog";
+import { localiseMessage, makeL, fill, matchesLocalisedText } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatList, formatNumber, formatTimestamp } from "../../core/dates";
@@ -27,6 +28,10 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
   const [location, setLocation] = useState("");
   const [deltas, setDeltas] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState("");
+  const history = stockHistory(activity);
+  const cappedItems = capList(items.filter((i) => matchesLocalisedText(locale, search, [i.sku, i.name, i.category ?? "", i.location ?? "", i.unit ?? ""])));
+  const cappedHistory = capList(history.filter((a) => matchesLocalisedText(locale, search, [a.text])));
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
@@ -60,12 +65,13 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           {L("Add item")}
         </button>
       </div>
+      {(items.length > MAX_RENDERED_ROWS || history.length > MAX_RENDERED_ROWS) && <ListSearch locale={locale} label={`${L("Search")} — ${L("Inventory")}`} value={search} onChange={setSearch} />}
       <div className="mt-2 flex flex-wrap gap-x-3 border-b border-hairline pb-1 text-xs font-semibold text-ink-muted">
         <span>{L("SKU")}</span><span>{L("Item")}</span><span>{L("On hand · unit cost")}</span><span>{L("Value")}</span>
         <span className="ms-auto">{L("Adjust / count")}</span>
       </div>
       <ul className="mt-1 space-y-1 text-sm">
-        {capList(items).visible.map((item) => (
+        {cappedItems.visible.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span>
             <span>{item.name}{item.category ? ` · ${item.category}` : ""}{item.location ? ` · ${item.location}` : ""}</span>
@@ -91,15 +97,15 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         ))}
         {items.length === 0 && <li className="text-ink-muted">{L("No inventory items yet.")}</li>}
       </ul>
-      <ListCapNote capped={capList(items)} locale={locale} />
+      <ListCapNote capped={cappedItems} locale={locale} />
       <h3 className="mt-3 text-xs font-semibold">{L("Adjustment history")}</h3>
       <ul className="mt-1 space-y-1 text-sm text-ink-muted">
-        {capList(stockHistory(activity)).visible.map((a, i) => (
+        {cappedHistory.visible.map((a, i) => (
           <li key={i}>{formatTimestamp(a.at, locale)} · {localiseMessage(locale, a.text)}</li>
         ))}
-        {stockHistory(activity).length === 0 && <li>{L("No stock adjustments yet.")}</li>}
+        {history.length === 0 && <li>{L("No stock adjustments yet.")}</li>}
       </ul>
-      <ListCapNote capped={capList(stockHistory(activity))} locale={locale} />
+      <ListCapNote capped={cappedHistory} locale={locale} />
     </section>
   );
 }

@@ -182,6 +182,23 @@ describe("list render caps", () => {
     expect(reports).not.toContain("capList(accountLedger(");
   });
 
+  it("chart, assets, rules, budgets, inventory, projects and recurring search before the cap", () => {
+    for (const panel of ["panel-contacts-chart", "panel-assets-panel", "panel-bank-rules-panel",
+      "panel-budgets-panel", "panel-inventory-panel", "panel-projects-panel", "panel-recurring-panel"]) {
+      const src = sourceOf(`../features/journal/${panel}.tsx`);
+      expect(src, panel).toContain("ListSearch");
+      expect(src, panel).toContain("matchesLocalisedText(locale,");
+      expect(src, panel).toMatch(/MAX_RENDERED_ROWS[^\n]*&& <ListSearch/);
+      expect(src, panel).not.toMatch(/\{capList\(\w+\)\.visible\.map\(/);
+    }
+    const contacts = sourceOf("../features/journal/panel-contacts-chart.tsx");
+    expect(contacts).toContain("cappedChart.visible.map");
+    expect(contacts.match(/docBalance\(d, pack\)/g)).toHaveLength(1);
+    expect(contacts).not.toContain("documents\n    .filter");
+    const inventory = sourceOf("../features/journal/panel-inventory-panel.tsx");
+    expect(inventory.match(/stockHistory\(activity\)/g)).toHaveLength(1);
+  });
+
   it("every user-data list panel renders through the cap", () => {
     const panels = [
       "panel-posted-entries", "panel-documents", "panel-bank-panel",

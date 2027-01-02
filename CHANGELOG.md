@@ -9,6 +9,15 @@ from its first release.
 
 ### Added
 
+- The chart of accounts, fixed assets, bank rules, budgets,
+  inventory (including adjustment history), projects and recurring
+  invoices render at most 200 rows; beyond that a search box
+  filters before the cap, so every row and action stays reachable,
+  with a localised hidden count. Contact invoice and bill balances
+  are computed in one pass over documents instead of one scan per
+  contact, and stock adjustment history is computed once per
+  render.
+
 - The journal grid renders a focus-following window of at most
   200 rows; arrow keys and Page Up/Page Down move the window so
   every row stays editable, with a localised row-range note, and

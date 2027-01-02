@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { fill, panelTitle, makeL, localiseMessage } from "../../i18n/catalog";
+import { fill, matchesLocalisedText, panelTitle, makeL, localiseMessage } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate, todayIso } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
@@ -25,7 +26,9 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   const [interval, setInterval] = useState("30");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const today = todayIso();
+  const [search, setSearch] = useState("");
   const due = dueRecurring(list, today);
+  const cappedList = capList(list.filter((r) => matchesLocalisedText(locale, search, [r.contact, r.description, r.nextDate])));
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={L("Recurring invoices")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -46,8 +49,9 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           {L("Generate due drafts")}
         </button>
       </div>
+      {list.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={`${L("Search")} — ${L("Recurring invoices")}`} value={search} onChange={setSearch} />}
       <ul className="mt-2 space-y-1 text-sm">
-        {capList(list).visible.map((r) => (
+        {cappedList.visible.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.contact} · {localiseMessage(locale, r.description)}</span>
             <span className="money">{money(r.amountMinor)}</span>
@@ -56,7 +60,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           </li>
         ))}
       </ul>
-      <ListCapNote capped={capList(list)} locale={locale} />
+      <ListCapNote capped={cappedList} locale={locale} />
     </section>
   );
 }
