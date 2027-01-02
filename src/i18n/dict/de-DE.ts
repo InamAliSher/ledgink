@@ -137,7 +137,7 @@ const dictionary: Record<string, string> = {
   "Import statement": "Auszug importieren", "Statement import": "Auszug-Import", "New contact": "Neuer Kontakt",
   "Search contacts": "Kontakte suchen", "Choose account": "Konto wählen", "Posted entries": "Gebuchte Einträge",
   "Tax summary": "Steuerübersicht", "Record payment": "Zahlung erfassen", "Record receipt": "Eingang erfassen",
-  "Name": "Name", "Description": "Beschreibung", "Contact": "Kontakt",
+  "Name": "Name", "Nominal": "Nominalkonto", "Ledger": "Hauptbuch", "Description": "Beschreibung", "Contact": "Kontakt",
   "Amount": "Betrag", "Total": "Summe", "Phone": "Telefon",
   "Email": "E-Mail", "Close": "Schließen", "Search": "Suchen",
   "Date": "Datum", "Debit": "Soll", "Credit": "Haben",

@@ -137,7 +137,7 @@ const dictionary: Record<string, string> = {
   "Import statement": "Impor mutasi", "Statement import": "Impor mutasi", "New contact": "Kontak baru",
   "Search contacts": "Cari kontak", "Choose account": "Pilih akun", "Posted entries": "Entri terposting",
   "Tax summary": "Ringkasan pajak", "Record payment": "Catat pembayaran", "Record receipt": "Catat penerimaan",
-  "Name": "Nama", "Description": "Deskripsi", "Contact": "Kontak",
+  "Name": "Nama", "Nominal": "Nominal", "Ledger": "Buku besar", "Description": "Deskripsi", "Contact": "Kontak",
   "Amount": "Jumlah", "Total": "Total", "Phone": "Telepon",
   "Email": "Email", "Close": "Tutup", "Search": "Cari",
   "Date": "Tanggal", "Debit": "Debit", "Credit": "Kredit",

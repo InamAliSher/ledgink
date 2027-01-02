@@ -31,3 +31,24 @@ export function formatMonth(isoMonth: string, locale: string): string {
   }).format(d);
 }
 export function currentMonthIso(now = new Date()): string { return todayIso(now).slice(0, 7); }
+
+/** Localised local timestamp for a stored UTC instant: date and
+ *  time in the reader's own timezone and language. Stored instants
+ *  stay UTC ISO; only the display converts. Invalid input passes
+ *  through unchanged rather than rendering "Invalid Date". */
+export function formatTimestamp(iso: string | number, locale: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+    day: "numeric", month: "short", year: "numeric",
+    hour: "numeric", minute: "2-digit",
+  }).format(d);
+}
+/** Localised local time-of-day for a stored UTC instant. */
+export function formatTime(iso: string | number, locale: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+    hour: "numeric", minute: "2-digit",
+  }).format(d);
+}

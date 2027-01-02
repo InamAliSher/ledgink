@@ -878,6 +878,6 @@ describe("announcement localisation audit", () => {
     expect(journal).toContain("localiseCountryName(locale, country");
     const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
     expect(backup).toContain("formatNumber(b.entries, locale)");
-    expect(backup).toContain("formatDate(b.savedAt.slice(0, 10), locale)");
+    expect(backup).toContain("formatTimestamp(b.savedAt, locale)");
   });
 });

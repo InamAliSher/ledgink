@@ -220,7 +220,7 @@ export const urduMessages: Record<string, string> = {
   "Money conflict — never auto-merged, keep local or reject": "رقم کا تنازعہ — کبھی خودکار مرج نہیں، مقامی رکھیں یا مسترد کریں",
   "Move these books to another device as ciphertext only. The passphrase never leaves this device and cannot be recovered.": "یہ کھاتے دوسری ڈیوائس پر صرف خفیہ متن کے طور پر منتقل کریں۔ پاس فریز اس ڈیوائس سے باہر نہیں جاتا اور واپس نہیں مل سکتا۔",
   "NO, investigate": "نہیں، جانچ کریں",
-  "Name": "نام",
+  "Name": "نام", "Nominal": "نومینل", "Ledger": "لیجر",
   "Net profit": "خالص نفع",
   "New": "نئی",
   "New company": "نئی کمپنی",

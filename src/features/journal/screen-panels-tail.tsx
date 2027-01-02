@@ -54,7 +54,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "settings") && (
       <><WorkflowPanel currency={currency} locale={locale} />
-      <SetupToolsPanel locale={locale} /><SyncPanel entries={entries} locale={locale} company={companyState.active} role={role} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
+      <SetupToolsPanel locale={locale} currency={currency} /><SyncPanel entries={entries} locale={locale} company={companyState.active} role={role} onExport={exportEncryptedBooks} onImport={importEncryptedBooks} onPushRelay={pushEncryptedRelay} onPullRelay={pullEncryptedRelay} onApplyCommands={applySyncCommands} /></>
       )}
       {(section === "reports") && (
       <AuditExportPanel entries={entries} activity={activity} locale={locale} />

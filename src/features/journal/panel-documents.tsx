@@ -2,7 +2,7 @@
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -55,11 +55,11 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <div role="tablist" aria-label={L("Documents view")} className="ms-auto flex rounded-full border border-hairline p-0.5">
           <button role="tab" aria-selected={view === "existing"} onClick={() => setView("existing")}
             className={`rounded-full px-3 py-1 text-xs ${view === "existing" ? "bg-accent font-medium text-on-accent" : ""}`}>
-            {L("Existing")} ({documents.filter((d) => sectionKinds.includes(d.kind)).length})
+            {L("Existing")} ({formatNumber(documents.filter((d) => sectionKinds.includes(d.kind)).length, locale)})
           </button>
           <button role="tab" aria-selected={view === "new"} onClick={() => setView("new")}
             className={`rounded-full px-3 py-1 text-xs ${view === "new" ? "bg-accent font-medium text-on-accent" : ""}`}>
-            {fill(L("New {kind}"), { kind: initialKind === "quote" ? L("quote or order") : kindLabel(initialKind).toLowerCase() })}
+            {fill(L("New {kind}"), { kind: initialKind === "quote" ? L("quote or order") : kindLabel(initialKind) })}
           </button>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); setView("existing"); }}>
-          {fill(L("Add {kind}"), { kind: kindLabel(kind).toLowerCase() })}
+          {fill(L("Add {kind}"), { kind: kindLabel(kind) })}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
           <span className="text-xs text-ink-muted">{L("Add a contact and an amount first.")}</span>
@@ -118,7 +118,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           {docLines.map((line, i) => (
             <li key={i} className="flex py-1.5">
               <span>{line.description ? localiseMessage(locale, line.description) : L("Line description")}</span>
-              <span className="money ms-auto">{line.amount || "0.00"}</span>
+              <span className="money ms-auto">{(() => { const parsed = line.amount.trim() ? parseMoney(line.amount, currency) : null; return parsed?.ok ? money(parsed.amountMinor) : line.amount || money(0n); })()}</span>
             </li>
           ))}
         </ul>

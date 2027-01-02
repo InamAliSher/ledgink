@@ -137,7 +137,7 @@ const dictionary: Record<string, string> = {
   "Import statement": "स्टेटमेंट आयात करें", "Statement import": "स्टेटमेंट आयात", "New contact": "नया संपर्क",
   "Search contacts": "संपर्क खोजें", "Choose account": "खाता चुनें", "Posted entries": "पोस्ट की गई प्रविष्टियाँ",
   "Tax summary": "कर सारांश", "Record payment": "भुगतान दर्ज करें", "Record receipt": "रसीद दर्ज करें",
-  "Name": "नाम", "Description": "विवरण", "Contact": "संपर्क",
+  "Name": "नाम", "Nominal": "नाममात्र", "Ledger": "बहीखाता", "Description": "विवरण", "Contact": "संपर्क",
   "Amount": "राशि", "Total": "कुल", "Phone": "फ़ोन",
   "Email": "ईमेल", "Close": "बंद करें", "Search": "खोजें",
   "Date": "तारीख", "Debit": "डेबिट", "Credit": "क्रेडिट",

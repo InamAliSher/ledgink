@@ -2,7 +2,7 @@
 import { localiseMessage, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate, formatNumber } from "../../core/dates";
+import { formatNumber, formatTimestamp } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -92,7 +92,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
       <h3 className="mt-3 text-xs font-semibold">{L("Adjustment history")}</h3>
       <ul className="mt-1 space-y-1 text-sm text-ink-muted">
         {stockHistory(activity).map((a, i) => (
-          <li key={i}>{formatDate(a.at.slice(0, 10), locale)} · {localiseMessage(locale, a.text)}</li>
+          <li key={i}>{formatTimestamp(a.at, locale)} · {localiseMessage(locale, a.text)}</li>
         ))}
         {stockHistory(activity).length === 0 && <li>{L("No stock adjustments yet.")}</li>}
       </ul>

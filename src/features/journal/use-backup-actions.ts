@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { formatDate, formatNumber, todayIso } from "../../core/dates";
+import { formatNumber, formatTimestamp, todayIso } from "../../core/dates";
 import { backupSummary, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
-import { fill, intlLocale, makeL } from "../../i18n/catalog";
+import { fill, makeL } from "../../i18n/catalog";
 
 export function useBackupActions(opts: {
   currentJson: () => string;
@@ -21,7 +21,7 @@ export function useBackupActions(opts: {
 }) {
   const { currentJson, entriesLength, role, storageKey, company = "", locale = "en-AU", applyRestored, setAnnounce, setLastExportAt } = opts;
   const L = makeL(locale);
-  const summaryText = (restored: SavedState) => { const b = backupSummary(restored); return fill(L("{entries} posted entries, {documents} documents, {bankLines} bank lines, {contacts} contacts, {items} items, {accounts} accounts, {approvals} approvals, {inbox} inbox"), { entries: formatNumber(b.entries, locale), documents: formatNumber(b.documents, locale), bankLines: formatNumber(b.bankLines, locale), contacts: formatNumber(b.contacts, locale), items: formatNumber(b.items, locale), accounts: formatNumber(b.accounts, locale), approvals: formatNumber(b.approvals, locale), inbox: formatNumber(b.inbox, locale) }) + (b.savedAt ? fill(L(", saved {value}"), { value: `${formatDate(b.savedAt.slice(0, 10), locale)} ${b.savedAt.slice(11, 16)}` }) : ""); };
+  const summaryText = (restored: SavedState) => { const b = backupSummary(restored); return fill(L("{entries} posted entries, {documents} documents, {bankLines} bank lines, {contacts} contacts, {items} items, {accounts} accounts, {approvals} approvals, {inbox} inbox"), { entries: formatNumber(b.entries, locale), documents: formatNumber(b.documents, locale), bankLines: formatNumber(b.bankLines, locale), contacts: formatNumber(b.contacts, locale), items: formatNumber(b.items, locale), accounts: formatNumber(b.accounts, locale), approvals: formatNumber(b.approvals, locale), inbox: formatNumber(b.inbox, locale) }) + (b.savedAt ? fill(L(", saved {value}"), { value: formatTimestamp(b.savedAt, locale) }) : ""); };
   const guardCompany = (restored: SavedState) => !restored.company || !company || restored.company === company;
   const snapshotBeforeReplace = () => { try { localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() })); } catch { /* snapshot best effort */ } };
   const applyGuarded = (restored: SavedState, message: string) => { snapshotBeforeReplace(); applyRestored({ ...restored, role }, message); };
@@ -74,7 +74,7 @@ export function useBackupActions(opts: {
     const chain = await verifyChain(restored.entries);
     if (!chain.ok) { setAnnounce(`Snapshot refused: hash chain broken at entry ${chain.brokenAtSeq}`); return; }
     const summary = summaryText(restored);
-    const when = new Date(snapshot.at).toLocaleString(intlLocale(locale));
+    const when = formatTimestamp(snapshot.at, locale);
     if (!window.confirm(fill(L("Replace current books with the hourly snapshot from {when}?\n{summary}\nHash chain verified."), { when, summary }))) {
       setAnnounce("Snapshot restore cancelled"); return;
     }

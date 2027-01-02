@@ -224,13 +224,13 @@ try {
   // Invoice: create, post to AR, record receipt.
   await page.locator("nav").getByRole("button", { name: /Invoices|انوائس/ }).click();
   await wait(300);
-  await page.getByRole("tab", { name: /New invoice|نیا/ }).click();
+  await page.getByRole("tab", { name: /New Invoice|نیا/ }).click();
   await page.getByLabel(/^(Contact|رابطہ)$/).fill("Acme Pty");
   await page.getByLabel(/Document description|دستاویز تفصیل/).fill("Bookkeeping December");
   await page.getByLabel(/Document amount|دستاویز رقم/).fill("100000");
   await page.locator("button", { hasText: /No tax|کوئی ٹیکس نہیں/ }).first().click();
   await page.keyboard.press("ArrowDown"); await page.keyboard.press("Enter");
-  await page.getByText(/Add invoice|انوائس شامل کریں/).click();
+  await page.getByText(/Add Invoice|انوائس شامل کریں/).click();
   await expectText("invoice created with tax total", "118,000.00");
   await page.getByText(/^(Post|پوسٹ کریں)$/).click();
   await expectText("invoice posted", "INV-0001");

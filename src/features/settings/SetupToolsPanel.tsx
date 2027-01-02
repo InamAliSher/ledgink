@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, intlLocale, makeL } from "../../i18n/catalog";
+import { fill, localiseAccountLabel, makeL } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
+import { formatMoney, type CurrencyCode } from "../../core/money";
 import { useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
   migrationPreview, type MigrationSource,
 } from "../../core/setup-tools";
 
-export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
+export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale?: string; currency?: CurrencyCode }) {
   const L = makeL(locale);
   const templateLabel = (name: string) => ({ soleTrader: L("Sole trader"), retail: L("retail"), services: L("services") } as Record<string, string>)[name] ?? name;
   const scenarioLabel = (name: string) => ({ base: L("base"), upside: L("upside"), downside: L("downside") } as Record<string, string>)[name] ?? name;
@@ -33,7 +35,7 @@ export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
             onClick={() => setTemplate(name)}>{templateLabel(name)}</button>
         ))}
       </div>
-      <p className="mt-2 text-sm">{templateLabel(template)}: {CHART_TEMPLATES[template]!.map((a) => `${a.code} ${a.name}`).join(" · ")}</p>
+      <p className="mt-2 text-sm">{templateLabel(template)}: {CHART_TEMPLATES[template]!.map((a) => localiseAccountLabel(locale, `${a.code} ${a.name}`)).join(" · ")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(["xero", "qbo", "zoho", "wave", "myob", "sage", "tally"] as MigrationSource[]).map((name) => (
           <button key={name} className="rounded-md border border-hairline px-2 py-1 text-sm"
@@ -43,10 +45,10 @@ export function SetupToolsPanel({ locale = "en-AU" }: { locale?: string }) {
       <label className="mt-2 block text-sm">{L("Migration CSV (example shown, replace with yours)")}
       <textarea aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value)}
         className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
-      <p className="text-sm">{fill(L("Preview: {rows} rows, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { rows: preview.rows, mapped: preview.mapped.join(", ") || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
+      <p className="text-sm">{fill(L("Preview: {rows} rows, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { rows: formatNumber(preview.rows, locale), mapped: preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field).join(", ") || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
       
-      <p className="text-sm">{L("13-week cashflow example:")} {scenarios.map((s) => `${scenarioLabel(s.name)} ${new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(s.endingMinor) / 100)}`).join(" · ")}</p>
-      <p className="text-sm">{fill(L("BYO-AI propose only: {account} ({reason}). Local key stays in this browser, never stored on a server, nothing posts."), { account: proposal.account, reason: L(proposal.reason) })}</p>
+      <p className="text-sm">{L("13-week cashflow example:")} {scenarios.map((s) => `${scenarioLabel(s.name)} ${formatMoney(s.endingMinor ?? 0n, currency, locale)}`).join(" · ")}</p>
+      <p className="text-sm">{fill(L("BYO-AI propose only: {account} ({reason}). Local key stays in this browser, never stored on a server, nothing posts."), { account: localiseAccountLabel(locale, proposal.account), reason: L(proposal.reason) })}</p>
       <p className="text-sm">{L("Sync merge order is deterministic and conflicts stay visible; money never uses last-write-wins.")}</p>
       
       <label className="mt-2 block text-sm">{L("Capture inbox camera")}

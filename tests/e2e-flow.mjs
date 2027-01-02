@@ -19,11 +19,11 @@ try {
   await wait(1500);
   const before = await page.locator("body").innerText();
   if (!before.includes("INV-0001")) throw new Error("demo invoice missing");
-  await page.getByRole("tab", { name: /New invoice/ }).click();
+  await page.getByRole("tab", { name: /New Invoice/ }).click();
   await page.getByLabel("Contact", { exact: true }).first().fill("Flow Test Co");
   await page.getByLabel("Document description").fill("Consulting");
   await page.getByLabel("Document amount").fill("1000");
-  await page.getByRole("button", { name: /Add invoice/ }).click();
+  await page.getByRole("button", { name: /Add Invoice/ }).click();
   await wait(800);
   const after = await page.locator("body").innerText();
   if (!after.includes("Flow Test Co")) throw new Error("created invoice not listed");

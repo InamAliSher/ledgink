@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { currentMonthIso, formatDate, formatMonth, formatNumber, todayIso } from "./dates";
+import { currentMonthIso, formatDate, formatMonth, formatNumber, formatTime, formatTimestamp, todayIso } from "./dates";
 describe("formatDate", () => {
   it("one format, western digits in Urdu", () => {
     expect(formatDate("2026-12-31", "en-AU")).toBe("31 Dec 2026");
@@ -59,6 +59,26 @@ describe("formatNumber and formatMonth", () => {
     // localise at render; transient announcements format at creation.
     const offenders = walk("src").filter((f) => raw.test(
       readFileSync(f, "utf8").split("\n").filter((line: string) => !line.includes("record(`")).join("\n")));
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("formatTimestamp", () => {
+  it("renders a stored UTC instant in local time, invalid passes through", () => {
+    const local = new Date(2026, 11, 31, 23, 45);
+    const text = formatTimestamp(local.toISOString(), "en-AU");
+    expect(text).toContain("31 Dec 2026");
+    expect(text).toMatch(/11:45/);
+    expect(formatTime(local.toISOString(), "en-AU")).toMatch(/11:45/);
+    expect(formatTimestamp("not-a-time", "en-AU")).toBe("not-a-time");
+  });
+  it("no raw UTC timestamp slices or display-label lowercasing in features", () => {
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+      .flatMap((e: { isDirectory(): boolean; name: string }) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []);
+    const offenders = walk("src/features").filter((f) => {
+      const src = readFileSync(f, "utf8");
+      return /\.at\.slice\(|savedAt\.slice\(|toLocale(?:String|TimeString|DateString)\(|Label\([^)]*\)\.toLowerCase\(\)/.test(src);
+    });
     expect(offenders).toEqual([]);
   });
 });

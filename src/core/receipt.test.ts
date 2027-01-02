@@ -82,3 +82,17 @@ describe("receipt OCR confusions", () => {
     expect(parseReceiptText("Metro\n10/12/2026\nTOTAL 1.180.00").total).toBe("1180.00");
   });
 });
+
+describe("receipt localised digits and labels", () => {
+  it("Urdu digits, label and total", () => {
+    expect(parseReceiptText("رسید\nفراہم کنندہ: سٹی سپلائیز\n۲۸/۱۲/۲۰۲۶\nکل رقم ۱٬۱۸۰٫۰۰"))
+      .toEqual({ vendor: "سٹی سپلائیز", date: "2026-12-28", total: "1180.00" });
+  });
+  it("German label and decimal comma", () => {
+    expect(parseReceiptText("Rechnung\nLieferant: Metro GmbH\n10.12.2026\nGesamtbetrag 1.180,00"))
+      .toEqual({ vendor: "Metro GmbH", date: "2026-12-10", total: "1180.00" });
+  });
+  it("Hindi digits and label", () => {
+    expect(parseReceiptText("रसीद\nविक्रेता: मेट्रो\n१०/१२/२०२६\nकुल राशि १,१८०.००").total).toBe("1180.00");
+  });
+});

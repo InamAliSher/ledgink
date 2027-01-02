@@ -137,7 +137,7 @@ const dictionary: Record<string, string> = {
   "Import statement": "استيراد كشف", "Statement import": "استيراد الكشف", "New contact": "جهة اتصال جديدة",
   "Search contacts": "بحث جهات الاتصال", "Choose account": "اختر حسابًا", "Posted entries": "القيود المرحلة",
   "Tax summary": "ملخص الضريبة", "Record payment": "تسجيل دفعة", "Record receipt": "تسجيل قبض",
-  "Name": "الاسم", "Description": "الوصف", "Contact": "جهة الاتصال",
+  "Name": "الاسم", "Nominal": "اسمي", "Ledger": "دفتر الأستاذ", "Description": "الوصف", "Contact": "جهة الاتصال",
   "Amount": "المبلغ", "Total": "المجموع", "Phone": "الهاتف",
   "Email": "البريد الإلكتروني", "Close": "إغلاق", "Search": "بحث",
   "Date": "التاريخ", "Debit": "مدين", "Credit": "دائن",

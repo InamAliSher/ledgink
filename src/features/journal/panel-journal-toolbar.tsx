@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { formatDate } from "../../core/dates";
+import { formatDate, formatTime } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { postEntry, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { closingLines } from "../../core/reports";
@@ -9,7 +9,7 @@ import type { JournalCommand, JournalLine } from "../../core/journal";
 import type { CurrencyCode } from "../../core/money";
 import type { ModuleLocks } from "../../core/module-locks";
 import { ModuleLocksMenu } from "./module-locks-menu";
-import { fill, intlLocale, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL } from "../../i18n/catalog";
 import { blank, twentyLines } from "./fixtures";
 
 export interface JournalToolbarProps {
@@ -121,7 +121,7 @@ export function JournalToolbar(props: JournalToolbarProps) {
           </div>
         </details>
         <span className="self-center text-xs text-ink-muted" aria-live="polite">
-          {savedAt ? fill(L("Saved locally {time}"), { time: new Date(savedAt).toLocaleTimeString(intlLocale(locale)) }) : L("Local autosave on")}
+          {savedAt ? fill(L("Saved locally {time}"), { time: formatTime(savedAt, locale) }) : L("Local autosave on")}
           {idbStatus === "saving" ? (L(" · database saving…")) : idbStatus === "saved" ? (L(" · database saved")) : idbStatus === "fallback" ? (L(" · database unavailable, browser copy stands")) : ""}
         </span>
         <span className="ms-auto hidden self-center text-xs text-ink-muted lg:block">{L("Arrows move · type to edit · Alt+B balance · Alt+D duplicate · Alt+C create account · Alt+T tax lines · paste rows · F8 next error")}</span>

@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- Activity, stock-history, autosave, snapshot and backup
+  timestamps now render in the reader's own timezone and
+  language instead of raw UTC text. Receipt text parsing reads
+  Urdu, Arabic-Indic and Devanagari digits, decimal commas and
+  vendor/total labels in every interface language. The setup
+  example formats its row count and cashflow money for the
+  interface locale and base currency, document kind labels are
+  no longer lower-cased (German nouns keep their capital), and
+  guard tests keep raw UTC timestamp slices and label
+  lower-casing out. Dictionaries grow to 1,418 strings each.
+
 - Non-money decimal inputs (quantities, hours, rates, counts,
   asset life, recurring interval) now share one parser: Urdu,
   Arabic-Indic and Devanagari digits, the Arabic decimal
