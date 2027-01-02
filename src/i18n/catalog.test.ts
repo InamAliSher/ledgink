@@ -85,7 +85,7 @@ describe("urdu inventory payroll assets tax contacts panels", () => {
   it("core labels translated, no bare English headings", () => {
     for (const s of ["انوینٹری", "آئٹم شامل کریں", "کم اسٹاک", "ایڈجسٹمنٹ تاریخ"]) expect(messagesRaw).toContain(s);
     for (const s of ["پے رول درآمد", "تنخواہ کی مدت", "پے رول جرنل پوسٹ کریں"]) expect(messagesRaw).toContain(s);
-    for (const s of ["مقررہ اثاثے", "اثاثہ شامل کریں", "فرسودگی پوسٹ کریں", "کتابی قدر"]) expect(messagesRaw).toContain(s);
+    for (const s of ["مقررہ اثاثے", "اثاثہ شامل کریں", "فرسودگی پوسٹ کریں", "بک ویلیو"]) expect(messagesRaw).toContain(s);
     for (const s of ["قابلِ ٹیکس فروخت", "تمام تاریخیں"]) expect(messagesRaw).toContain(s);
     expect(messagesRaw).toContain("FBR سیلز ٹیکس خلاصہ");
     for (const s of ["رابطہ شامل کریں", "رابطے تلاش کریں", "اکاؤنٹ شامل کریں", "گاہک"]) expect(messagesRaw).toContain(s);

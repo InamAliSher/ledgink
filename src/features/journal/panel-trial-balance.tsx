@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { compareDisplayNames, makeL, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
+import { compareDisplayNames, fill, makeL, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { balancesByCurrency } from "../../core/reports";
 import { checkBalanceAssertions, type BalanceAssertion } from "../../core/storage";
 import { parseMoney } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatList } from "../../core/dates";
 
 export function TrialBalance({ entries, currency, locale }: {
   entries: PostedEntry[]; currency: CurrencyCode; locale: string;
@@ -36,7 +36,7 @@ export function TrialBalance({ entries, currency, locale }: {
           className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
       </label>
       {balancesByCurrency(entries).size > 1 && (
-        <p className="mt-2 text-xs text-ink-muted">{L("Currencies in these books, kept separate and never added together:")} {[...balancesByCurrency(entries).keys()].join(", ")}</p>
+        <p className="mt-2 text-xs text-ink-muted">{L("Currencies in these books, kept separate and never added together:")} {formatList([...balancesByCurrency(entries).keys()], locale)}</p>
       )}
       <div className="mt-3 border-t border-hairline pt-2">
         <p className="text-xs font-medium">{L("Balance assertions")}</p>
@@ -55,7 +55,7 @@ export function TrialBalance({ entries, currency, locale }: {
         <ul className="mt-1 space-y-1 text-xs">
           {checkBalanceAssertions(entries, assertions).map(({ assertion, actualMinor, ok }, i) => (
             <li key={i} className={ok ? "text-proof-ok" : "text-proof-bad"}>
-              {ok ? "✓" : "✕"} {assertion.account} {L("at")} {formatDate(assertion.date, locale)}: {L("expected")} <span className="money">{money(assertion.expectedMinor)}</span>, {L("actual")} <span className="money">{money(actualMinor)}</span>
+              {ok ? "✓" : "✕"} {fill(L("{account} at {date}: expected {expected}, actual {actual}"), { account: assertion.account, date: formatDate(assertion.date, locale), expected: money(assertion.expectedMinor), actual: money(actualMinor) })}
             </li>
           ))}
         </ul>

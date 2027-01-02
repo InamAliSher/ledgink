@@ -2,6 +2,7 @@
 
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatNumber } from "../../core/dates";
+import { pluralText } from "../../i18n/plurals";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -42,7 +43,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
       </div>
       {rows.length > 0 && (
         <p className="mt-2 text-sm text-ink-muted">
-          {lender.trim() ? `${lender.trim()} · ` : ""}{fill(L("{count} payments · total"), { count: formatNumber(rows.length, locale) })}{" "}
+          {lender.trim() ? `${lender.trim()} · ` : ""}{pluralText(locale, rows.length, "payments")}{" "}
           <span className="money">{money(rows.reduce((a, r) => a + r.paymentMinor, 0n))}</span>
           {" · "}{L("Interest")}{" "}<span className="money">{money(rows.reduce((a, r) => a + r.interestMinor, 0n))}</span>
         </p>

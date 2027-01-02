@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { currentMonthIso, formatDate, formatMonth, formatNumber, formatTime, formatTimestamp, todayIso } from "./dates";
+import { currentMonthIso, formatDate, formatList, formatMonth, formatNumber, formatPercent, formatTime, formatTimestamp, todayIso } from "./dates";
 describe("formatDate", () => {
   it("one format, western digits in Urdu", () => {
     expect(formatDate("2026-12-31", "en-AU")).toBe("31 Dec 2026");
@@ -80,5 +80,21 @@ describe("formatTimestamp", () => {
       return /\.at\.slice\(|savedAt\.slice\(|toLocale(?:String|TimeString|DateString)\(|Label\([^)]*\)\.toLowerCase\(\)/.test(src);
     });
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("formatPercent and formatList", () => {
+  it("percent sign, spacing and digits follow the locale", () => {
+    expect(formatPercent(12, "en-AU", 0)).toBe("12%");
+    expect(formatPercent(12.5, "de-DE")).toContain("12,5");
+    expect(formatPercent(12.5, "de-DE")).toContain("%");
+    expect(formatPercent(100, "fr-FR", 0)).toContain("100");
+  });
+  it("lists use each language's separator and conjunction", () => {
+    expect(formatList(["A", "B", "C"], "en-AU")).toBe("A, B and C");
+    expect(formatList(["A", "B"], "de-DE")).toBe("A und B");
+    expect(formatList(["A", "B", "C"], "en-AU", "unit")).toBe("A, B, C");
+    expect(formatList([], "en-AU")).toBe("");
+    expect(formatList(["A"], "ur-PK")).toBe("A");
   });
 });

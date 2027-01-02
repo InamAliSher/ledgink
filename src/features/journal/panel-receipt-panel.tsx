@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
+import {fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 
 import { useState } from "react";
 
@@ -58,7 +58,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <p className="mt-1 text-sm">
-        {L("Vendor")} <strong>{draft.vendor || "?"}</strong> · {L("Date")} <strong>{draft.date ? formatDate(draft.date, locale) : "?"}</strong> · {L("Total")} <strong>{draft.total || "?"}</strong>
+        {fill(L("Vendor {vendor} · Date {date} · Total {total}"), { vendor: draft.vendor || "?", date: draft.date ? formatDate(draft.date, locale) : "?", total: draft.total || "?" })}
       </p>
       <button className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
         disabled={!draft.vendor || !draft.total}

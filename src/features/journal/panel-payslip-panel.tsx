@@ -3,6 +3,7 @@ import { TrapDialog } from "../../ui/TrapDialog";
 
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
+import { formatList } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -63,7 +64,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => window.print()}>{L("Print / save PDF")}</button>}
       </div>
-      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">{fill(L("Employees (this session only, names are not stored): {names}"), { names: employees.join(", ") })}</p>}
+      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">{fill(L("Employees (this session only, names are not stored): {names}"), { names: formatList(employees, locale) })}</p>}
       {open && (
         <TrapDialog label={L("Payslip")} onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">

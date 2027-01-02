@@ -52,3 +52,17 @@ export function formatTime(iso: string | number, locale: string): string {
     hour: "numeric", minute: "2-digit",
   }).format(d);
 }
+/** Locale percent for a value already expressed in percent units
+ *  (12 means 12%): sign placement, spacing and digits follow the
+ *  interface language via Intl percent style. */
+export function formatPercent(percent: number, locale: string, maximumFractionDigits = 1): string {
+  return new Intl.NumberFormat(intlLocale(locale as Locale), {
+    style: "percent", maximumFractionDigits,
+  }).format(percent / 100);
+}
+/** Locale list joining (conjunction "A, B and C", unit "A, B, C")
+ *  so display lists use each language's own separator and final
+ *  conjunction instead of a hardcoded comma join. */
+export function formatList(items: readonly string[], locale: string, type: "conjunction" | "disjunction" | "unit" = "conjunction"): string {
+  return new Intl.ListFormat(intlLocale(locale as Locale), { style: "long", type }).format(items);
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, localiseAccountLabel, makeL } from "../../i18n/catalog";
-import { formatNumber } from "../../core/dates";
+import { formatList, formatNumber } from "../../core/dates";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { useState } from "react";
 import {
@@ -25,7 +25,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
       <h2 className="text-sm font-semibold">{L("Setup wizard and tools")}</h2>
       <div className="mt-2 text-sm"><strong>{L("Sync: encrypted file first, relay optional.")}</strong> {L("Passphrase never leaves this device.")} <strong>{L("Help centre.")}</strong> {L("Tour: Dashboard, Journal Alt+B balance, Invoices create, Bank triage, Reports drill. Empty states tell the next job. Recent work: seeded demo, encrypted sync file, complete work queue.")}</div>
       <ol className="mt-2 list-decimal ps-5 text-sm">
-        <li>{L("Choose chart template:")} {Object.keys(CHART_TEMPLATES).map(templateLabel).join(", ")}</li>
+        <li>{fill(L("Choose chart template: {templates}"), { templates: formatList(Object.keys(CHART_TEMPLATES).map(templateLabel), locale) })}</li>
         <li>{L("Preview migration mapping before import")}</li>
         <li>{L("Capture receipts by camera or share target")}</li>
       </ol>
@@ -35,7 +35,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
             onClick={() => setTemplate(name)}>{templateLabel(name)}</button>
         ))}
       </div>
-      <p className="mt-2 text-sm">{templateLabel(template)}: {CHART_TEMPLATES[template]!.map((a) => localiseAccountLabel(locale, `${a.code} ${a.name}`)).join(" · ")}</p>
+      <p className="mt-2 text-sm">{fill(L("{template}: {accounts}"), { template: templateLabel(template), accounts: formatList(CHART_TEMPLATES[template]!.map((a) => localiseAccountLabel(locale, `${a.code} ${a.name}`)), locale, "unit") })}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {(["xero", "qbo", "zoho", "wave", "myob", "sage", "tally"] as MigrationSource[]).map((name) => (
           <button key={name} className="rounded-md border border-hairline px-2 py-1 text-sm"
@@ -45,9 +45,9 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
       <label className="mt-2 block text-sm">{L("Migration CSV (example shown, replace with yours)")}
       <textarea aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value)}
         className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
-      <p className="text-sm">{fill(L("Preview: {rows} rows, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { rows: formatNumber(preview.rows, locale), mapped: preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field).join(", ") || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
+      <p className="text-sm">{fill(L("Preview: {rows} rows, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { rows: formatNumber(preview.rows, locale), mapped: formatList(preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field), locale) || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
       
-      <p className="text-sm">{L("13-week cashflow example:")} {scenarios.map((s) => `${scenarioLabel(s.name)} ${formatMoney(s.endingMinor ?? 0n, currency, locale)}`).join(" · ")}</p>
+      <p className="text-sm">{fill(L("13-week cashflow example: {scenarios}"), { scenarios: formatList(scenarios.map((s) => `${scenarioLabel(s.name)} ${formatMoney(s.endingMinor ?? 0n, currency, locale)}`), locale, "unit") })}</p>
       <p className="text-sm">{fill(L("BYO-AI propose only: {account} ({reason}). Local key stays in this browser, never stored on a server, nothing posts."), { account: localiseAccountLabel(locale, proposal.account), reason: L(proposal.reason) })}</p>
       <p className="text-sm">{L("Sync merge order is deterministic and conflicts stay visible; money never uses last-write-wins.")}</p>
       

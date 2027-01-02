@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { compareDisplayNames, matchesLocalisedText, panelTitle, makeL } from "../../i18n/catalog";
+import { compareDisplayNames, fill, matchesLocalisedText, panelTitle, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
@@ -59,15 +59,15 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span>{c}</span>
               <span className="ms-auto text-xs text-ink-muted">
-                {L("owes")}{" "}<span className="money">{money(openFor(c, "invoice"))}</span>
-                {" · "}{L("owed")}{" "}<span className="money">{money(openFor(c, "bill"))}</span>
+                {fill(L("owes {amount}"), { amount: money(openFor(c, "invoice")) })}
+                {" · "}{fill(L("owed {amount}"), { amount: money(openFor(c, "bill")) })}
               </span>
               <span className="flex w-full flex-wrap gap-1">
-                <label className="text-xs">{L("Email")} <input aria-label={`${L("Email for")} ${c}`} placeholder={L("Email")} value={contactDetails[c]?.email ?? ""}
+                <label className="text-xs">{L("Email")} <input aria-label={fill(L("Email for {name}"), { name: c })} placeholder={L("Email")} value={contactDetails[c]?.email ?? ""}
                   onChange={(e) => onContactDetail?.(c, "email", e.target.value)} className={`${inputCls} text-xs`} /></label>
-                <label className="text-xs">{L("Phone")} <input aria-label={`${L("Phone for")} ${c}`} placeholder={L("Phone")} value={contactDetails[c]?.phone ?? ""}
+                <label className="text-xs">{L("Phone")} <input aria-label={fill(L("Phone for {name}"), { name: c })} placeholder={L("Phone")} value={contactDetails[c]?.phone ?? ""}
                   onChange={(e) => onContactDetail?.(c, "phone", e.target.value)} className={`${inputCls} text-xs`} /></label>
-                <AriaSelect label={`${L("Type for")} ${c}`} value={contactDetails[c]?.kind ?? "customer"}
+                <AriaSelect label={fill(L("Type for {name}"), { name: c })} value={contactDetails[c]?.kind ?? "customer"}
                   onChange={(value) => onContactDetail?.(c, "kind", value)}
                   options={[{ value: "customer", label: L("Customer") }, { value: "supplier", label: L("Supplier") }, { value: "both", label: L("Both") }]} />
               </span>
@@ -97,7 +97,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
               <span className="font-mono text-xs">{a.code}</span>
               <span className={a.archived ? "text-ink-muted line-through" : ""}>{a.name}</span>
               <span className="text-xs text-ink-muted">{roleLabel(a.role)}</span>
-              <button aria-label={`${a.archived ? L("Restore") : L("Archive")} ${L("account")} ${a.code} ${a.name}`} className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
+              <button aria-label={fill(a.archived ? L("Restore account {code} {name}") : L("Archive account {code} {name}"), { code: a.code, name: a.name })} className="ms-auto text-xs underline" onClick={() => onToggleArchive(a.code)}>
                 {a.archived ? L("Restore") : L("Archive")}
               </button>
             </li>

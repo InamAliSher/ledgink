@@ -37,9 +37,9 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
         {totals.map((t) => (
           <li key={t.project} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{t.project}</span>
-            <span className="text-ink-muted">{L("income")}{" "}<span className="money">{money(t.incomeMinor)}</span></span>
-            <span className="text-ink-muted">{L("expense")}{" "}<span className="money">{money(t.expenseMinor)}</span></span>
-            <span>{L("net")}{" "}<span className="money">{money(t.netMinor)}</span></span>
+            <span className="text-ink-muted">{fill(L("income {amount}"), { amount: money(t.incomeMinor) })}</span>
+            <span className="text-ink-muted">{fill(L("expense {amount}"), { amount: money(t.expenseMinor) })}</span>
+            <span>{fill(L("net {amount}"), { amount: money(t.netMinor) })}</span>
           </li>
         ))}
         {totals.length === 0 && <li className="text-ink-muted">{L("No tagged entries yet. Tag a draft, then post it.")}</li>}

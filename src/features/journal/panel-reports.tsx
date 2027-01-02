@@ -15,6 +15,7 @@ import type { InventoryItem } from "../../core/inventory";
 
 import { accountBalances as balancesOf } from "../../core/ledger";
 import { formatDate, formatNumber } from "../../core/dates";
+import { pluralText, type PluralId } from "../../i18n/plurals";
 
 
 function ReportRows({ lines, currency, locale }: {
@@ -58,17 +59,17 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
     "Control accounts tie to subledgers": L("Control accounts tie to subledgers"),
   } as Record<string, string>)[label] ?? label;
   const checkDetail = (detail: string) => {
-    const counted: [RegExp, string][] = [
-      [/^(\d+) drafts remain$/, L("{count} drafts remain")],
-      [/^(\d+) unmatched$/, L("{count} unmatched")],
-      [/^(\d+) overdue$/, L("{count} overdue")],
+    const counted: [RegExp, PluralId][] = [
+      [/^(\d+) drafts remain$/, "draftsRemain"],
+      [/^(\d+) unmatched$/, "unmatched"],
+      [/^(\d+) overdue$/, "overdue"],
     ];
     const differences = detail.match(/^Differences AR (-?\d+) AP (-?\d+) inventory (-?\d+) minor units$/);
     if (differences) return fill(L("Differences AR {ar} AP {ap} inventory {inventory} minor units"),
       { ar: differences[1]!, ap: differences[2]!, inventory: differences[3]! });
     for (const [pattern, template] of counted) {
       const match = detail.match(pattern);
-      if (match) return fill(template, { count: match[1]! });
+      if (match) return pluralText(locale, Number(match[1]), template);
     }
     return ({
       "Debits equal credits": L("Debits equal credits"),
@@ -173,7 +174,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           {taxSummary(inPeriod).map((row) => (
             <li key={row.code} className="flex flex-wrap gap-x-3 gap-y-1">
               <span className="font-mono">{row.code}</span>
-              <span className="text-ink-muted">{L("net")} <span className="money">{money(row.net)}</span></span>
+              <span className="text-ink-muted">{fill(L("net {amount}"), { amount: money(row.net) })}</span>
               <span className="text-ink-muted">{L("output")} <span className="money">{money(row.output)}</span></span><span className="text-ink-muted">{L("input")} <span className="money">{money(row.input)}</span></span><span className="ms-auto">{L("net payable")} <span className="money">{money(row.tax)}</span></span>
             </li>
           ))}

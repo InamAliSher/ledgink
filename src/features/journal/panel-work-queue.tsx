@@ -85,7 +85,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             </ul>}
       </div>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
-        {([[`${L("Cash at bank")} (${currency})`, money(cash)], [`${L("Net profit")} (${currency})`, money(profit)],
+        {([[fill(L("{label} ({currency})"), { label: L("Cash at bank"), currency }), money(cash)], [fill(L("{label} ({currency})"), { label: L("Net profit"), currency }), money(profit)],
           [L("Overdue invoices"), overdue.length ? formatNumber(overdue.length, locale) : L("None")],
           [L("Posted entries"), formatNumber(entries.length, locale)]] as [string, string][]).map(([label, value]) => (
           <div key={label} className="bg-paper-raised px-4 py-3">

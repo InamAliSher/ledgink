@@ -9,6 +9,23 @@ from its first release.
 
 ### Added
 
+- Count messages now use each language's own plural rules
+  (Intl.PluralRules): attachments, journal lines, drafts,
+  unmatched and overdue counts, loan payments, audit/activity
+  download counts, cell errors and the bank unmatched-lines
+  review note carry zero/one/two/few/many/other forms where the
+  language has them, instead of an English one/other choice.
+  Display lists join with Intl.ListFormat (employee names,
+  matched words, currencies, chart templates and accounts,
+  cashflow scenarios, low-stock items), percents render with
+  Intl percent style (Peppol readiness, price-list margin,
+  categorise confidence), and label-plus-value fragments across
+  contacts, assets, documents, payroll preview, trial-balance
+  assertions, receipt draft, projects, budgets and inventory
+  are single fill templates so word order follows the language.
+  Guard tests keep hardcoded comma joins, raw percent suffixes
+  and fragment concatenation out of display code.
+
 - Activity, stock-history, autosave, snapshot and backup
   timestamps now render in the reader's own timezone and
   language instead of raw UTC text. Receipt text parsing reads

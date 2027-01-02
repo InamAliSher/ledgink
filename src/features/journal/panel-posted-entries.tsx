@@ -3,6 +3,7 @@ import { TrapDialog } from "../../ui/TrapDialog";
 import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate, formatNumber } from "../../core/dates";
+import { pluralText } from "../../i18n/plurals";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
 import { foldText } from "../../core/text-fold";
 import type { PastePreview } from "../../core/paste";
@@ -41,10 +42,10 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
               <li key={entry.seq} className="flex flex-wrap items-center gap-x-3">
                 <span className="font-mono">#{entry.seq}</span>
                 <span className="text-ink-muted">{formatDate(entry.date, locale)}</span>
-                <span>{localiseAccountLabel(locale, entry.lines[0]?.account ?? "")} · {fill(L("{count} lines"), { count: formatNumber(entry.lines.length, locale) })}</span>
+                <span>{localiseAccountLabel(locale, entry.lines[0]?.account ?? "")} · {pluralText(locale, entry.lines.length, "lines")}</span>
                 {entry.lines[0]?.description && <span className="text-ink-muted">{localiseMessage(locale, entry.lines[0].description)}</span>}
                 {entry.reversesSeq && <span className="text-ink-muted">{fill(L("reverses #{seq}"), { seq: entry.reversesSeq })}</span>}
-                {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{fill(entry.attachments.length > 1 ? L("{count} attachments") : L("{count} attachment"), { count: formatNumber(entry.attachments.length, locale) })}</span>}
+                {(entry.attachments?.length ?? 0) > 0 && <span className="text-ink-muted">{pluralText(locale, entry.attachments.length, "attachments")}</span>}
                 <span className="money">{formatMoney(proofTotals(entry.lines).debit, currency, locale)}</span>
                 <span className="font-mono text-xs text-ink-muted" title={entry.hash}>{entry.hash.slice(0, 12)}…</span>
                 <button aria-label={fill(L("Reverse entry {seq}"), { seq: entry.seq })} className="ms-auto text-xs underline" onClick={() => onReverse(entry)}>{L("Reverse")}</button>
@@ -72,7 +73,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
             <h2 className="font-semibold">{L("Paste preview")}</h2>
             <p className="mt-1 text-sm text-ink-muted">
               {fill(L("{count} rows from row {row}."), { count: formatNumber(pastePreview.rows.length, locale), row: formatNumber(focus.r + 1, locale) })}{" "}
-              {pastePreview.errorCount ? fill(L("{count} cell errors, shown below. Nothing applies until you confirm."), { count: formatNumber(pastePreview.errorCount, locale) }) : L("No errors.")}
+              {pastePreview.errorCount ? pluralText(locale, pastePreview.errorCount, "cellErrors") : L("No errors.")}
             </p>
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-start text-xs text-ink-muted"><th>{L("Account")}</th><th>{L("Description")}</th><th>{L("Tax")}</th><th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th></tr></thead>

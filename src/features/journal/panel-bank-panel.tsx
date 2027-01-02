@@ -9,6 +9,7 @@ import { AriaSelect } from "../../ui/AriaSelect";
 
 import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
 import { formatDate, formatNumber } from "../../core/dates";
+import { pluralText } from "../../i18n/plurals";
 
 export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 Bank — Main", ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
   entries?: PostedEntry[]; lines: BankLine[]; accounts: string[]; bankAccount?: string; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
@@ -111,9 +112,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       <p className="mt-2 text-sm text-ink-muted">
         {summary.unmatchedCount === 0 && lines.length
           ? L("All statement lines matched. Difference is ledger entries not on this statement, or opening balance.")
-          : summary.unmatchedCount === 1
-            ? fill(L("{count} unmatched line needs review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: formatNumber(summary.unmatchedCount, locale) })
-            : fill(L("{count} unmatched lines need review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: formatNumber(summary.unmatchedCount, locale) })}
+          : pluralText(locale, summary.unmatchedCount, "unmatchedReview")}
       </p>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         {L("Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX")}

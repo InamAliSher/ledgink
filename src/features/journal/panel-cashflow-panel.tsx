@@ -33,7 +33,7 @@ export function CashflowPanel({ documents, pack, currency, locale, openingMinor 
             <span>{weekLabel(r.label)}</span>
             <span className="text-proof-ok">{L("in")}{" "}<span className="money">{money(r.inMinor)}</span></span>
             <span className="text-proof-bad">{L("out")}{" "}<span className="money">{money(r.outMinor)}</span></span>
-            <span className="ms-auto">{L("net")}{" "}<span className="money">{money(r.netMinor)}</span>
+            <span className="ms-auto">{fill(L("net {amount}"), { amount: money(r.netMinor) })}
               {" "}· {L("running")}{" "}<span className="money">{money(running)}</span></span>
           </li> ); })}
       </ul>

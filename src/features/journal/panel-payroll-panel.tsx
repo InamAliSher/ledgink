@@ -38,8 +38,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
       </div>
       {text.trim() && (
         <p className="mt-2 text-sm" role="status">
-          {L("Preview")} {formatMonth(period, locale)}: {formatNumber(summary.employees, locale)} {L("employees")} · {L("gross")} {money(summary.grossMinor)} ·
-          {L(terms.tax)} {money(summary.taxMinor)} · {L(terms.contribution)} {money(summary.superMinor)} · {L("net")} {money(summary.netMinor)}
+          {fill(L("Preview {when}: {employees} employees · gross {gross} · {taxLabel} {tax} · {contributionLabel} {contribution} · net {net}"), { when: formatMonth(period, locale), employees: formatNumber(summary.employees, locale), gross: money(summary.grossMinor), taxLabel: L(terms.tax), tax: money(summary.taxMinor), contributionLabel: L(terms.contribution), contribution: money(summary.superMinor), net: money(summary.netMinor) })}
           {preview.errors.length ? ` · ${preview.errors.map((error) => localiseMessage(locale, error)).join("; ")}` : ""}
         </p>
       )}

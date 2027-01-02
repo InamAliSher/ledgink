@@ -210,7 +210,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             {{ invoice: L("Tax invoice"), bill: kindLabel("bill"), quote: kindLabel("quote"), po: kindLabel("po"), so: kindLabel("so") }[printing.kind]} {printing.number}
           </h3>
           <p className="mt-2 text-sm">{printing.contact}</p>
-          <p className="text-sm text-ink-muted">{L("Issued")} {formatDate(printing.date, locale)} · {L("Due")} {formatDate(printing.dueDate, locale)}</p>
+          <p className="text-sm text-ink-muted">{fill(L("Issued {issued} · Due {due}"), { issued: formatDate(printing.date, locale), due: formatDate(printing.dueDate, locale) })}</p>
           <table className="mt-4 w-full text-sm">
             <tbody>
               {printing.lines.map((l, i) => (
@@ -220,7 +220,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
                 </tr>
               ))}
               <tr className="border-t border-hairline font-semibold">
-                <td className="py-1">{L("Total")} {currency}</td>
+                <td className="py-1">{fill(L("Total {currency}"), { currency })}</td>
                 <td className="money py-1 text-end">{money(docTotal(printing, pack))}</td>
               </tr>
               <tr>
