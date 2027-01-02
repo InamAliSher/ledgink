@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { compareDisplayNames, fill, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
+import { compareDisplayNames, currencyLabel, fill, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
 import { formatUnit } from "../../core/dates";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { COUNTRY_META, countryMeta, jurisdictionLocked, type CompanyProfile } from "../../core/company-profile";
@@ -31,7 +31,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
     }
     setCountry(next);
     setCurrency(countryMeta(next).currency as CurrencyCode);
-    setAnnounce(`${localiseCountryName(locale, next, countryMeta(next).name)} · ${localiseTaxPackLabel(locale, countryMeta(next).taxPackLabel)} · ${countryMeta(next).currency}`);
+    setAnnounce(`${localiseCountryName(locale, next, countryMeta(next).name)} · ${localiseTaxPackLabel(locale, countryMeta(next).taxPackLabel)} · ${currencyLabel(locale, countryMeta(next).currency)}`);
   };
   return (
     <section aria-label={L("Company settings")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -71,7 +71,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
             }
             setCurrency(value as CurrencyCode);
           }}
-          options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
+          options={CURRENCIES.map((c) => ({ value: c, label: currencyLabel(locale, c) }))} />
         <AriaSelect label={L("Language")} value={locale}
           onChange={(value) => window.dispatchEvent(new CustomEvent("ledgink:locale", { detail: value }))}
           options={LOCALES.map((l) => ({ value: l.code, label: l.label }))} />

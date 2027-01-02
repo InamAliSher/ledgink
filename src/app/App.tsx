@@ -9,6 +9,7 @@ import { sectionTitle } from "../core/section-titles";
 import { pluralText } from "../i18n/plurals";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
+import { storeLocalisedManifest } from "../core/pwa-manifest";
 import { filterCommands } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
@@ -32,12 +33,15 @@ export function App() {
     const wanted = params.get("locale") ?? (typeof savedPrefs.locale === "string" ? savedPrefs.locale : "");
     return isKnownLocale(wanted) ? wanted : "en-AU";
   });
-  const [, setDictionaryTick] = useState(0);
+  const [dictionaryTick, setDictionaryTick] = useState(0);
   useEffect(() => {
     let live = true;
     void loadDictionary(locale).then(() => { if (live) setDictionaryTick((v) => v + 1); });
     return () => { live = false; };
   }, [locale]);
+  useEffect(() => {
+    void storeLocalisedManifest(locale);
+  }, [locale, dictionaryTick]);
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
     document.title = `Ledgink · ${sectionTitle(section, locale)}`;

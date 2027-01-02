@@ -164,6 +164,30 @@ export function localiseCountryName(locale: string, country: string, fallback: s
     return fallback;
   }
 }
+const currencyNames = new Map<string, Intl.DisplayNames>();
+/** Localised currency name from CLDR ("Pakistani Rupee", "Euro")
+ *  via Intl.DisplayNames, so the base-currency picker names each
+ *  currency in the interface language with no dictionary entries
+ *  to maintain. Unknown codes fall back to the code itself. */
+export function localiseCurrencyName(locale: string, code: string): string {
+  try {
+    let names = currencyNames.get(locale);
+    if (!names) {
+      names = new Intl.DisplayNames([intlLocale(locale)], { type: "currency" });
+      currencyNames.set(locale, names);
+    }
+    const name = names.of(code);
+    return name && name !== code ? name : code;
+  } catch {
+    return code;
+  }
+}
+/** Picker label: ISO code first (the stored value), then the
+ *  localised name, so "PKR" stays recognisable in every language. */
+export function currencyLabel(locale: string, code: string): string {
+  const name = localiseCurrencyName(locale, code);
+  return name === code ? code : `${code} \u00b7 ${name}`;
+}
 /** Tax-pack and tax-number labels ("PK sales tax", "VAT number")
  *  resolve through the catalog like every other display string;
  *  official acronyms (ABN, GST, VAT) stay unchanged by design. */

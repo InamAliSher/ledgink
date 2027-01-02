@@ -914,5 +914,17 @@ const dictionary: Record<string, string> = {
   "Use at least {count} characters to enable export, import and relay.": "निर्यात, आयात और रिले सक्षम करने के लिए कम से कम {count} अक्षर उपयोग करें।",
   "{parts}.": "{parts}।",
   "{weeks} cashflow example: {scenarios}": "{weeks} नकदी प्रवाह उदाहरण: {scenarios}",
+  "Add line below": "नीचे पंक्ति जोड़ें", "Add tax lines from pack": "पैक से कर पंक्तियाँ जोड़ें",
+  "Cancel edit": "संपादन रद्द करें", "Clear cell": "सेल साफ़ करें",
+  "Commit, move down": "दर्ज करें, नीचे जाएँ", "Commit, move next": "दर्ज करें, अगले पर जाएँ",
+  "Create account from typed text": "टाइप किए गए टेक्स्ट से खाता बनाएँ", "Duplicate line": "पंक्ति दोहराएँ",
+  "Edit cell": "सेल संपादित करें", "Fill balancing amount on this line": "इस पंक्ति में संतुलन राशि भरें",
+  "Jump to next error": "अगली त्रुटि पर जाएँ", "Leave grid": "ग्रिड छोड़ें",
+  "Move between cells": "सेलों के बीच जाएँ", "Paste rows with preview": "पूर्वावलोकन के साथ पंक्तियाँ चिपकाएँ",
+  "Undo / redo": "पूर्ववत / पुनः करें", "Arrows": "तीर कुंजियाँ",
+  "Type": "टाइप करें", "editing": "संपादन के दौरान",
+  "Delete": "हटाएँ", "Backspace": "बैकस्पेस",
+  "at last cell": "अंतिम सेल पर", "New journal entry": "नई जर्नल प्रविष्टि",
+  "Ledgink dashboard, light theme": "Ledgink डैशबोर्ड, हल्की थीम", "Ledgink dashboard, dark theme": "Ledgink डैशबोर्ड, गहरी थीम",
 };
 export default dictionary;

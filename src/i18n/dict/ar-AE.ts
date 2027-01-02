@@ -914,5 +914,17 @@ const dictionary: Record<string, string> = {
   "Use at least {count} characters to enable export, import and relay.": "استخدم {count} أحرف على الأقل لتمكين التصدير والاستيراد والترحيل.",
   "{parts}.": "{parts}.",
   "{weeks} cashflow example: {scenarios}": "مثال التدفق النقدي لمدة {weeks}: {scenarios}",
+  "Add line below": "إضافة سطر بالأسفل", "Add tax lines from pack": "إضافة أسطر الضريبة من الحزمة",
+  "Cancel edit": "إلغاء التحرير", "Clear cell": "مسح الخلية",
+  "Commit, move down": "اعتماد، الانتقال لأسفل", "Commit, move next": "اعتماد، الانتقال إلى التالي",
+  "Create account from typed text": "إنشاء حساب من النص المكتوب", "Duplicate line": "تكرار السطر",
+  "Edit cell": "تحرير الخلية", "Fill balancing amount on this line": "إدراج المبلغ الموازن في هذا السطر",
+  "Jump to next error": "الانتقال إلى الخطأ التالي", "Leave grid": "مغادرة الشبكة",
+  "Move between cells": "التنقل بين الخلايا", "Paste rows with preview": "لصق الصفوف مع المعاينة",
+  "Undo / redo": "تراجع / إعادة", "Arrows": "الأسهم",
+  "Type": "الكتابة", "editing": "أثناء التحرير",
+  "Delete": "حذف", "Backspace": "مسافة للخلف",
+  "at last cell": "في الخلية الأخيرة", "New journal entry": "قيد يومية جديد",
+  "Ledgink dashboard, light theme": "لوحة معلومات Ledgink، السمة الفاتحة", "Ledgink dashboard, dark theme": "لوحة معلومات Ledgink، السمة الداكنة",
 };
 export default dictionary;

@@ -9,6 +9,20 @@ from its first release.
 
 ### Added
 
+- Dictionary parity is now exact and guard-enforced: the keyboard
+  help action descriptors and key names (arrows, type, editing,
+  delete, backspace, at last cell) localise in every language, two
+  stale Urdu keys superseded by newer wording were removed, and
+  each on-demand dictionary must match the Urdu catalog key for
+  key. Base-currency options name each currency in the interface
+  language via Intl.DisplayNames (code first, stored value
+  unchanged). The installed-app manifest follows the selected
+  language: the app writes a localised manifest (description,
+  lang, dir, shortcut names, screenshot labels) to Cache Storage
+  and the service worker serves it, with the static English
+  manifest as fallback. Dictionaries grow to 1,406 strings each.
+
+
 - Display counts now select plural forms as well, not only
   announcements: payroll preview employees, recurring due-today
   and interval, posted entries in period (reports and tax

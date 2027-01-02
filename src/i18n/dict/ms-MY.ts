@@ -914,5 +914,17 @@ const dictionary: Record<string, string> = {
   "Use at least {count} characters to enable export, import and relay.": "Gunakan sekurang-kurangnya {count} aksara untuk mendayakan eksport, import dan relay.",
   "{parts}.": "{parts}.",
   "{weeks} cashflow example: {scenarios}": "Contoh aliran tunai {weeks}: {scenarios}",
+  "Add line below": "Tambah baris di bawah", "Add tax lines from pack": "Tambah baris cukai daripada pek",
+  "Cancel edit": "Batalkan suntingan", "Clear cell": "Kosongkan sel",
+  "Commit, move down": "Sahkan, bergerak ke bawah", "Commit, move next": "Sahkan, bergerak ke seterusnya",
+  "Create account from typed text": "Cipta akaun daripada teks yang ditaip", "Duplicate line": "Duplikatkan baris",
+  "Edit cell": "Sunting sel", "Fill balancing amount on this line": "Isi amaun pengimbang pada baris ini",
+  "Jump to next error": "Lompat ke ralat seterusnya", "Leave grid": "Keluar dari grid",
+  "Move between cells": "Bergerak antara sel", "Paste rows with preview": "Tampal baris dengan pratonton",
+  "Undo / redo": "Buat asal / buat semula", "Arrows": "Kekunci anak panah",
+  "Type": "Taip", "editing": "menyunting",
+  "Delete": "Delete", "Backspace": "Backspace",
+  "at last cell": "pada sel terakhir", "New journal entry": "Catatan jurnal baharu",
+  "Ledgink dashboard, light theme": "Papan pemuka Ledgink, tema cerah", "Ledgink dashboard, dark theme": "Papan pemuka Ledgink, tema gelap",
 };
 export default dictionary;

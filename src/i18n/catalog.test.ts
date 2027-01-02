@@ -214,10 +214,21 @@ describe("dictionary coverage", () => {
       const title = JSON.parse(`"${match[1]}"`) as string;
       if (!/[\u0600-\u06ff]/.test(title)) literals.add(title);
     }
+    // Help-dialog action descriptors render through L(v) from the
+    // key/action pair list, so they are dictionary keys too.
+    const help = readFileSync("src/features/journal/panel-help-dialog.tsx", "utf8");
+    for (const match of help.matchAll(/, "((?:[^"\\]|\\.)*)"\]/g)) {
+      literals.add(JSON.parse(`"${match[1]}"`) as string);
+    }
     expect(Object.keys(dictionaries).sort()).toEqual(
       ["ar-AE", "de-DE", "es-ES", "fr-FR", "hi-IN", "id-ID", "ms-MY", "pt-BR"]);
     for (const [code, strings] of Object.entries(dictionaries)) {
       expect(Object.keys(strings).length, code).toBeGreaterThanOrEqual(1000);
+      // Exact parity with the Urdu catalog: a string added for one
+      // language must land in every language in the same leg, and
+      // a stale key removed from Urdu must leave every dictionary.
+      expect(Object.keys(strings).sort(), `${code} parity with ur-PK`)
+        .toEqual(Object.keys(urduMessages).sort());
       for (const literal of literals) {
         expect(literal in strings, `${code} missing: ${literal}`).toBe(true);
       }
@@ -893,5 +904,41 @@ describe("announcement localisation audit", () => {
     const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
     expect(backup).toContain('pluralText(locale, b.entries, "postedEntriesCount")');
     expect(backup).toContain("formatTimestamp(b.savedAt, locale)");
+  });
+});
+
+describe("currency names and localised manifest", () => {
+  it("currency names localise via Intl.DisplayNames, code stays first", async () => {
+    const { localiseCurrencyName, currencyLabel } = await import("./catalog");
+    expect(localiseCurrencyName("en-AU", "PKR")).toBe("Pakistani Rupee");
+    expect(currencyLabel("en-AU", "PKR")).toBe("PKR \u00b7 Pakistani Rupee");
+    expect(currencyLabel("de-DE", "EUR")).toContain("EUR \u00b7 ");
+    expect(currencyLabel("de-DE", "EUR")).not.toBe("EUR");
+    expect(localiseCurrencyName("en-AU", "ZZZ")).toBe("ZZZ");
+    const settings = readFileSync("src/features/journal/panel-company-settings.tsx", "utf8");
+    expect(settings).toContain("label: currencyLabel(locale, c)");
+    expect(settings).not.toContain("label: c }");
+  });
+
+  it("manifest follows the interface language, identity unchanged", async () => {
+    const { buildManifest, MANIFEST_CACHE, MANIFEST_KEY } = await import("../core/pwa-manifest");
+    const en = buildManifest("en-AU");
+    expect(en.lang).toBe("en-AU");
+    expect(en.dir).toBe("ltr");
+    expect(en.name).toBe("Ledgink");
+    const ur = buildManifest("ur-PK");
+    expect(ur.lang).toBe("ur-PK");
+    expect(ur.dir).toBe("rtl");
+    expect(ur.description).toBe(urduMessages["Double-entry books in permanent ink. Local-first open-source accounting for small books."]);
+    const shortcuts = ur.shortcuts as { name: string; url: string }[];
+    expect(shortcuts.map((x) => x.url)).toEqual(["./#/journal", "./#/bank", "./#/reports"]);
+    expect(shortcuts[0]!.name).toBe(urduMessages["New journal entry"]);
+    expect(shortcuts[1]!.name).toBe(urduMessages["Banking"]);
+    // Static fallback and worker agree on the cache key the app writes.
+    const sw = readFileSync("public/sw.js", "utf8");
+    expect(sw).toContain(MANIFEST_KEY);
+    expect(MANIFEST_CACHE.startsWith("ledgink-")).toBe(false);
+    const app = readFileSync("src/app/App.tsx", "utf8");
+    expect(app).toContain("storeLocalisedManifest(locale)");
   });
 });

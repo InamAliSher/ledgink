@@ -914,5 +914,17 @@ const dictionary: Record<string, string> = {
   "Use at least {count} characters to enable export, import and relay.": "Verwenden Sie mindestens {count} Zeichen, um Export, Import und Weiterleitung zu aktivieren.",
   "{parts}.": "{parts}.",
   "{weeks} cashflow example: {scenarios}": "{weeks} Cashflow-Beispiel: {scenarios}",
+  "Add line below": "Zeile darunter einfügen", "Add tax lines from pack": "Steuerzeilen aus Steuerpaket hinzufügen",
+  "Cancel edit": "Bearbeitung abbrechen", "Clear cell": "Zelle leeren",
+  "Commit, move down": "Übernehmen, nach unten wechseln", "Commit, move next": "Übernehmen, zur nächsten Zelle wechseln",
+  "Create account from typed text": "Konto aus eingegebenem Text erstellen", "Duplicate line": "Zeile duplizieren",
+  "Edit cell": "Zelle bearbeiten", "Fill balancing amount on this line": "Ausgleichsbetrag in diese Zeile eintragen",
+  "Jump to next error": "Zum nächsten Fehler springen", "Leave grid": "Raster verlassen",
+  "Move between cells": "Zwischen Zellen wechseln", "Paste rows with preview": "Zeilen mit Vorschau einfügen",
+  "Undo / redo": "Rückgängig / Wiederholen", "Arrows": "Pfeiltasten",
+  "Type": "Tippen", "editing": "Bearbeiten",
+  "Delete": "Entf", "Backspace": "Rücktaste",
+  "at last cell": "in der letzten Zelle", "New journal entry": "Neuer Buchungssatz",
+  "Ledgink dashboard, light theme": "Ledgink-Dashboard, helles Design", "Ledgink dashboard, dark theme": "Ledgink-Dashboard, dunkles Design",
 };
 export default dictionary;

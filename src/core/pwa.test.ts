@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import sw from "../../public/sw.js?raw";
 describe("PWA shell", () => {
   it("hand service worker is network-first for navigation", () => {
-    expect(sw).toContain("ledgink-shell-v5");
+    expect(sw).toContain("ledgink-shell-v6");
     expect(sw).toContain('event.request.mode === "navigate"');
+    // Localised manifest written by the app is served by the worker.
+    expect(sw).toContain("manifest.webmanifest?localised=1");
   });
 });
 import ctx from "../features/journal/screen-panels-context.ts?raw";
