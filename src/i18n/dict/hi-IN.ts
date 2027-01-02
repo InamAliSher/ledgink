@@ -941,5 +941,11 @@ const dictionary: Record<string, string> = {
   "ID": "पहचान",
   "Payload": "डेटा सामग्री",
   "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "डिवाइस पर OCR केवल अंग्रेज़ी पाठ पढ़ता है। अन्य भाषाओं के लिए रसीद का पाठ चिपकाएँ; पार्सर हर इंटरफ़ेस भाषा में कुल और विक्रेता लेबल समझता है।",
+  "Stock item is invalid": "स्टॉक आइटम अमान्य है",
+  "Leave balance is invalid": "छुट्टी शेष अमान्य है",
+  "Loan payment does not balance": "ऋण भुगतान संतुलित नहीं है",
+  "Mileage amount is less than one minor unit": "माइलेज राशि एक छोटी इकाई से कम है",
+  "Purchase order needs positive lines to receive": "क्रय आदेश प्राप्त करने के लिए धनात्मक पंक्तियाँ चाहिए",
+  "Timesheet amount is less than one minor unit": "टाइमशीट राशि एक छोटी इकाई से कम है",
 };
 export default dictionary;

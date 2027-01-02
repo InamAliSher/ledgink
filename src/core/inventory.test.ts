@@ -60,3 +60,19 @@ describe("low stock", () => {
     expect(lowStockItems(items).map((i) => i.sku)).toEqual(["C", "B"]);
   });
 });
+
+import { cogsLines, weightedAverageCost } from "./inventory";
+describe("inventory posting border", () => {
+  it("signed valuation, negative cost refused, weighted average half-up", () => {
+    expect(inventoryValue([{ ...item, quantity: -2 }])).toBe(-100000n);
+    expect(inventoryValue([{ ...item, unitCostMinor: -50000n }])).toBe(-500000n);
+    expect(() => stockAdjustmentLines({ ...item, unitCostMinor: -1n }, 1, id)).toThrow(/invalid/);
+    expect(() => stockAdjustmentLines({ ...item, quantity: Number.NaN }, 1, id)).toThrow(/invalid/);
+    expect(() => cogsLines(item, Number.NaN, id)).toThrow();
+    expect(() => cogsLines({ ...item, unitCostMinor: -1n }, 1, id)).toThrow(/invalid/);
+    // (1*100 + 1*101)/2 = 100.5 rounds half-up to 101, never truncates.
+    expect(weightedAverageCost({ ...item, quantity: 1, unitCostMinor: 100n }, 1, 101n)).toBe(101n);
+    expect(() => weightedAverageCost(item, -1, 100n)).toThrow(/invalid/);
+    expect(() => weightedAverageCost(item, 1, -100n)).toThrow(/invalid/);
+  });
+});

@@ -1315,4 +1315,10 @@ export const urduMessages: Record<string, string> = {
   "ID": "شناخت",
   "Payload": "ڈیٹا مواد",
   "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "ڈیوائس پر OCR صرف انگریزی متن پڑھتا ہے۔ دیگر زبانوں کے لیے رسید کا متن چسپاں کریں؛ پارسر ہر انٹرفیس زبان میں کل اور فروشندہ کے لیبل سمجھتا ہے۔",
+  "Stock item is invalid": "اسٹاک آئٹم درست نہیں",
+  "Leave balance is invalid": "چھٹی بیلنس درست نہیں",
+  "Loan payment does not balance": "قرض کی ادائیگی متوازن نہیں",
+  "Mileage amount is less than one minor unit": "مائلیج رقم ایک چھوٹی اکائی سے کم ہے",
+  "Purchase order needs positive lines to receive": "خرید آرڈر وصول کرنے کے لیے مثبت لائنیں درکار ہیں",
+  "Timesheet amount is less than one minor unit": "ٹائم شیٹ رقم ایک چھوٹی اکائی سے کم ہے",
 };

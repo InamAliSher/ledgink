@@ -27,3 +27,13 @@ describe("cashflow seeded demo dates", () => {
     expect(rows[1]!.inMinor).toBe(15000000n);
   });
 });
+
+describe("cashflow invalid stored dates", () => {
+  it("impossible due dates are skipped, never rolled into a week", () => {
+    const doc = { id: "x", number: "X", kind: "invoice", contact: "A", date: "2026-12-01",
+      dueDate: "2027-02-31", status: "posted", paidMinor: 0n, entrySeq: 1,
+      lines: [{ id: "l", description: "x", amountMinor: 10000n }] } as never;
+    const rows = cashflowForecast([doc], packFor("PK"), "2027-02-24");
+    expect(rows.every((r) => r.inMinor === 0n)).toBe(true);
+  });
+});

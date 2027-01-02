@@ -28,3 +28,13 @@ describe("loan exactness", () => {
     }
   });
 });
+
+describe("loan posting border", () => {
+  it("refuses unbalanced, negative and zero rows", () => {
+    const row = amortisation(120000n, 12, 12)[0]!;
+    expect(() => loanPaymentLines({ ...row, paymentMinor: row.paymentMinor + 1n }, () => "x")).toThrow(/does not balance/);
+    expect(() => loanPaymentLines({ ...row, interestMinor: -1n, paymentMinor: row.principalMinor - 1n }, () => "x")).toThrow();
+    expect(() => loanPaymentLines({ ...row, principalMinor: 0n, paymentMinor: row.interestMinor }, () => "x")).toThrow();
+    expect(() => loanPaymentLines({ ...row, month: 0 }, () => "x")).toThrow();
+  });
+});

@@ -941,5 +941,11 @@ const dictionary: Record<string, string> = {
   "ID": "ID",
   "Payload": "Contenido de datos",
   "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "El OCR en el dispositivo solo lee texto en inglés. Para otros idiomas, pega el texto del recibo; el analizador sigue entendiendo las etiquetas de total y proveedor en cada idioma de la interfaz.",
+  "Stock item is invalid": "El artículo de inventario no es válido",
+  "Leave balance is invalid": "El saldo de licencias no es válido",
+  "Loan payment does not balance": "El pago del préstamo no cuadra",
+  "Mileage amount is less than one minor unit": "El importe por kilometraje es menor que una unidad menor",
+  "Purchase order needs positive lines to receive": "La orden de compra necesita líneas positivas para recibirse",
+  "Timesheet amount is less than one minor unit": "El importe de la hoja de horas es menor que una unidad menor",
 };
 export default dictionary;

@@ -14,6 +14,7 @@ import { type BankLine } from "../../core/bank";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
+import { isValidBudget } from "../../core/budgets";
 import { catchUp, dueRecurring } from "../../core/recurring";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
@@ -32,7 +33,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}
         onAdd={(account: string, month: string, amountText: string) => {
           const amount = parseMoney(amountText, currency, locale);
-          if (!account || !/^\d{4}-\d{2}$/.test(month) || !amount.ok) {
+          if (!amount.ok || !isValidBudget({ id: "", account, month, amountMinor: amount.amountMinor })) {
             setAnnounce("Budget needs account, month YYYY-MM and a valid amount");
             return;
           }
@@ -132,12 +133,19 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             setAnnounce(localErrors || L("Timesheet needs contact and rows"));
             return;
           }
-          const lines = rows.map((r) => {
-            const rate = parseMoney(r.rate, currency, locale);
-            const amount = rate.ok ? timesheetAmountMinor(r.hours, rate.amountMinor) : 0n;
-            return { description: `${r.description} (${r.hours}h @ ${r.rate})`,
-              amount: minorToDecimal(amount, currency), taxCode: "" };
-          });
+          let lines;
+          try {
+            lines = rows.map((r) => {
+              const rate = parseMoney(r.rate, currency, locale);
+              if (!rate.ok) throw new Error("Timesheet needs contact and rows");
+              const amount = timesheetAmountMinor(r.hours, rate.amountMinor);
+              return { description: `${r.description} (${r.hours}h @ ${r.rate})`,
+                amount: minorToDecimal(amount, currency), taxCode: "" };
+            });
+          } catch (err) {
+            setAnnounce(err instanceof Error ? err.message : "Timesheet needs contact and rows");
+            return;
+          }
           createDocument("invoice", contact, lines, "", "");
           if (errors.length) setAnnounce(fill(L("Skipped: {value}"), { value: localErrors }));
         }} />
@@ -145,10 +153,13 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "assets") && (
       <LoanPanel currency={currency} locale={locale}
         onPostPayment={(row: LoanRow) => {
+          let lines;
+          try { lines = loanPaymentLines(row, uuidv7, accounts); }
+          catch (err) { setAnnounce(err instanceof Error ? err.message : "Loan payment does not balance"); return; }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
-            lines: loanPaymentLines(row, uuidv7, accounts),
+            lines,
           }).then(({ entry, duplicate }) => {
             if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAnnounce(`Loan payment month ${formatNumber(row.month, locale)} posted, entry #${entry.seq}`);

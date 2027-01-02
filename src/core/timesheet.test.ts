@@ -9,3 +9,11 @@ describe("timesheet", () => {
     expect(timesheetAmountMinor("7.5", 200000n)).toBe(1500000n);
   });
 });
+
+describe("timesheet posting border", () => {
+  it("refuses non-positive rate and sub-minor amounts", () => {
+    expect(() => timesheetAmountMinor("7.5", 0n)).toThrow();
+    expect(() => timesheetAmountMinor("7.5", -100n)).toThrow();
+    expect(() => timesheetAmountMinor("0.001", 100n)).toThrow(/less than one minor unit/);
+  });
+});

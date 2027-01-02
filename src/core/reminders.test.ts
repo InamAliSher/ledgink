@@ -18,3 +18,12 @@ describe("reminders", () => {
     expect(ar).not.toContain("23 days");
   });
 });
+
+describe("reminders invalid stored dates", () => {
+  it("impossible due dates never become overdue", () => {
+    const doc = { id: "x", number: "INV-1", kind: "invoice", contact: "Acme",
+      date: "2026-11-01", dueDate: "2026-02-31", status: "posted", paidMinor: 0n, entrySeq: 1,
+      lines: [{ id: "l", description: "x", amountMinor: 10000n }] } as never;
+    expect(overdueInvoices([doc], packFor("PK"), "2026-12-24")).toEqual([]);
+  });
+});

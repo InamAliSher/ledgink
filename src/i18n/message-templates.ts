@@ -319,4 +319,10 @@ export const messageTemplates: readonly string[] = [
   "Line {value}",
   "Year-end close",
   "Backdated: latest posted entry is {value1}, this journal is {value2}",
+  "Stock item is invalid",
+  "Leave balance is invalid",
+  "Loan payment does not balance",
+  "Mileage amount is less than one minor unit",
+  "Purchase order needs positive lines to receive",
+  "Timesheet amount is less than one minor unit",
 ];

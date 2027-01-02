@@ -9,3 +9,17 @@ describe("budgets", () => {
     expect(rows[0]!.varianceMinor).toBe(500000n);
   });
 });
+
+import { isValidBudget } from "./budgets";
+describe("budget border", () => {
+  it("real month and positive amount only", () => {
+    const base = { id: "1", account: "5000 Rent", month: "2026-12", amountMinor: 100n };
+    expect(isValidBudget(base)).toBe(true);
+    expect(isValidBudget({ ...base, month: "2026-13" })).toBe(false);
+    expect(isValidBudget({ ...base, month: "2026-00" })).toBe(false);
+    expect(isValidBudget({ ...base, month: "2026-1" })).toBe(false);
+    expect(isValidBudget({ ...base, amountMinor: 0n })).toBe(false);
+    expect(isValidBudget({ ...base, amountMinor: -100n })).toBe(false);
+    expect(isValidBudget({ ...base, account: " " })).toBe(false);
+  });
+});

@@ -9,6 +9,22 @@ from its first release.
 
 ### Added
 
+- Posting borders now validate what they post. Loan payments must
+  balance with positive principal, mileage and timesheet amounts
+  must reach one minor unit at a positive rate, leave balances and
+  hours must be sane hundredths, stock items reject negative cost
+  or quantity while inventory valuation stays signed, and budgets
+  need a real month and a positive amount. Goods receiving values
+  each purchase-order line at its own ex-tax net, so mixed
+  tax-inclusive and tax-exclusive orders receive correctly, credits
+  the chart's goods-received clearing account even when renamed,
+  and refuses zero or negative lines. Stored-date arithmetic
+  (cashflow forecast, reminders, aged balances, bank matching)
+  goes through one validated day-difference helper, so an
+  impossible stored date is skipped instead of rolling into a
+  different real date. Six new strings in every language;
+  dictionaries hold 1,434 strings each.
+
 - Announcement templates now resolve by their own literal text, so
   a generic template cannot swallow a specific announcement
   ("Unknown tax code: …", "Skipped: …") and leave it in English; a

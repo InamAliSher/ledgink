@@ -941,5 +941,11 @@ const dictionary: Record<string, string> = {
   "ID": "المعرف",
   "Payload": "محتوى البيانات",
   "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "يقرأ التعرف الضوئي على الجهاز النص الإنجليزي فقط. للغات الأخرى، الصق نص الإيصال بدلاً من ذلك؛ وما زال المحلل يفهم تسميات الإجمالي والبائع في كل لغة واجهة.",
+  "Stock item is invalid": "صنف المخزون غير صالح",
+  "Leave balance is invalid": "رصيد الإجازة غير صالح",
+  "Loan payment does not balance": "دفعة القرض غير متوازنة",
+  "Mileage amount is less than one minor unit": "مبلغ المسافة أقل من وحدة صغرى واحدة",
+  "Purchase order needs positive lines to receive": "يحتاج أمر الشراء إلى بنود موجبة للاستلام",
+  "Timesheet amount is less than one minor unit": "مبلغ كشف الوقت أقل من وحدة صغرى واحدة",
 };
 export default dictionary;

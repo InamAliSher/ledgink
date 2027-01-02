@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { currentMonthIso, formatDate, formatList, formatMonth, formatNumber, formatPercent, formatTime, formatTimestamp, todayIso } from "./dates";
+import { currentMonthIso, dayDiff, formatDate, formatList, formatMonth, formatNumber, formatPercent, formatTime, formatTimestamp, todayIso } from "./dates";
 describe("formatDate", () => {
   it("one format, western digits in Urdu", () => {
     expect(formatDate("2026-12-31", "en-AU")).toBe("31 Dec 2026");
@@ -106,5 +106,22 @@ describe("invalid calendar dates never roll over", () => {
     expect(formatDate("2028-02-29", "en-AU")).toBe("29 Feb 2028");
     expect(formatMonth("2027-13", "en-AU")).toBe("2027-13");
     expect(formatMonth("2027-00", "en-AU")).toBe("2027-00");
+  });
+});
+
+describe("dayDiff", () => {
+  it("validated stored-date arithmetic, never Date.parse rollover", () => {
+    expect(dayDiff("2026-12-24", "2027-01-24")).toBe(31);
+    expect(dayDiff("2027-01-24", "2026-12-24")).toBe(-31);
+    expect(dayDiff("2028-02-28", "2028-03-01")).toBe(2);
+    expect(dayDiff("2027-02-31", "2027-03-01")).toBeNull();
+    expect(dayDiff("2027-01-01", "2027-13-01")).toBeNull();
+    expect(dayDiff("not-a-date", "2027-01-01")).toBeNull();
+  });
+  it("no Date.parse on stored dates in core", () => {
+    const offenders = readdirSync("src/core")
+      .filter((f: string) => f.endsWith(".ts") && !f.endsWith(".test.ts"))
+      .filter((f: string) => /Date\.parse\(/.test(readFileSync(`src/core/${f}`, "utf8")));
+    expect(offenders).toEqual([]);
   });
 });

@@ -24,6 +24,23 @@ export function calendarIso(year: number, month: number, day: number): string | 
   return `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
 }
 
+/** Whole days from one stored ISO date to another (to - from), or
+ *  null when either is not a real calendar date. Stored-date
+ *  arithmetic must never go through Date.parse, which rolls
+ *  2027-02-31 into March and yields NaN for other bad values. */
+export function dayDiff(fromIso: string, toIso: string): number | null {
+  const parse = (iso: string): number | null => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m || !calendarIso(Number(m[1]), Number(m[2]), Number(m[3]))) return null;
+    const d = new Date(Date.UTC(2000, Number(m[2]) - 1, Number(m[3])));
+    d.setUTCFullYear(Number(m[1]));
+    return d.getTime();
+  };
+  const from = parse(fromIso), to = parse(toIso);
+  if (from === null || to === null) return null;
+  return Math.round((to - from) / 86400000);
+}
+
 /** Local calendar today as ISO date; toISOString is UTC and can be a day off. */
 export function todayIso(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");

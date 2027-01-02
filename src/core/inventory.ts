@@ -27,9 +27,19 @@ export function quantityMilli(quantity: number): bigint {
   return BigInt(milli);
 }
 const valueFor = (quantity: number, unitCostMinor: bigint): bigint => {
-  const milli = quantityMilli(Math.abs(quantity));
-  return (milli * unitCostMinor + 500n) / 1000n;
+  // Signed valuation: a negative quantity or cost shows as a
+  // negative value, never silently flipped positive by abs().
+  const milli = quantityMilli(quantity);
+  const product = milli * unitCostMinor;
+  return product >= 0n ? (product + 500n) / 1000n : -((-product + 500n) / 1000n);
 };
+function checkItem(item: InventoryItem): void {
+  if (!item.sku.trim() || !Number.isFinite(item.quantity) || item.quantity < 0
+    || item.unitCostMinor < 0n) {
+    throw new Error("Stock item is invalid");
+  }
+  quantityMilli(item.quantity);
+}
 export function inventoryValue(items: readonly InventoryItem[]): bigint {
   return items.reduce((n, item) => n + valueFor(item.quantity, item.unitCostMinor), 0n);
 }
@@ -39,13 +49,14 @@ export function inventoryValue(items: readonly InventoryItem[]): bigint {
 export function stockAdjustmentLines(
   item: InventoryItem, deltaQty: number, newId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
+  checkItem(item);
   if (!Number.isFinite(deltaQty) || deltaQty === 0) {
     throw new Error("Quantity change must be non-zero");
   }
   if (item.quantity + deltaQty < 0) {
     throw new Error("Stock cannot go below zero");
   }
-  const value = valueFor(deltaQty, item.unitCostMinor);
+  const value = valueFor(Math.abs(deltaQty), item.unitCostMinor);
   if (value === 0n) throw new Error("Quantity change is worth less than one minor unit");
   if (deltaQty > 0) {
     return [
@@ -60,7 +71,9 @@ export function stockAdjustmentLines(
 }
 
 export function stockCountDelta(item: InventoryItem, counted: number): number {
+  checkItem(item);
   if (!Number.isFinite(counted) || counted < 0) throw new Error("Counted quantity cannot be negative");
+  quantityMilli(counted);
   return counted - item.quantity;
 }
 export function stockHistory(activity: { at: string; text: string }[]) {
@@ -68,7 +81,7 @@ export function stockHistory(activity: { at: string; text: string }[]) {
 }
 
 export function marginPercent(item: InventoryItem): number | null {
-  if (!item.salePriceMinor || item.salePriceMinor <= 0n) return null;
+  if (!item.salePriceMinor || item.salePriceMinor <= 0n || item.unitCostMinor < 0n) return null;
   return Math.round(Number(item.salePriceMinor - item.unitCostMinor) / Number(item.salePriceMinor) * 1000) / 10;
 }
 
@@ -79,7 +92,9 @@ export function lowStockItems(items: readonly InventoryItem[], threshold = 5, lo
 
 /** Cost of goods sold lines for selling qty units of an item. */
 export function cogsLines(item: InventoryItem, qty: number, newId: () => string, accounts?: readonly Account[]): JournalLine[] {
-  if (qty <= 0) throw new Error("Sale quantity must be positive");
+  checkItem(item);
+  if (!Number.isFinite(qty) || qty <= 0) throw new Error("Sale quantity must be positive");
+  quantityMilli(qty);
   if (item.quantity < qty) throw new Error(`Insufficient stock for ${item.sku}`);
   const value = qty === item.quantity ? inventoryValue([item]) : valueFor(qty, item.unitCostMinor);
   if (value === 0n) return [];
@@ -90,7 +105,14 @@ export function cogsLines(item: InventoryItem, qty: number, newId: () => string,
 }
 /** Weighted-average unit cost after receiving qty at a new unit cost. */
 export function weightedAverageCost(item: InventoryItem, qty: number, unitCostMinor: bigint): bigint {
+  checkItem(item);
+  if (!Number.isFinite(qty) || qty < 0 || unitCostMinor < 0n) {
+    throw new Error("Stock item is invalid");
+  }
   const oldMilli = quantityMilli(item.quantity), newMilli = quantityMilli(qty);
   if (oldMilli + newMilli === 0n) return unitCostMinor;
-  return (oldMilli * item.unitCostMinor + newMilli * unitCostMinor) / (oldMilli + newMilli);
+  // Half-up, matching every other exact rounding in the ledger.
+  const total = oldMilli * item.unitCostMinor + newMilli * unitCostMinor;
+  const denom = oldMilli + newMilli;
+  return (total * 2n + denom) / (denom * 2n);
 }

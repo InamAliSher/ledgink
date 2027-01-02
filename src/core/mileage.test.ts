@@ -8,3 +8,13 @@ describe("mileage", () => {
     expect(lines.reduce((n, l) => n + l.amountMinor, 0n)).toBe(0n);
   });
 });
+
+describe("mileage posting border", () => {
+  it("refuses zero amount, negative amount and empty employee", () => {
+    expect(() => mileageAmountMinor("0.001", 100n)).toThrow(/less than one minor unit/);
+    expect(() => mileageLines("Ali", "Trip", "10", 0n, () => "x")).toThrow();
+    expect(() => mileageLines("Ali", "Trip", "10", -5n, () => "x")).toThrow();
+    expect(() => mileageLines(" ", "Trip", "10", 100n, () => "x")).toThrow();
+    expect(() => mileageLines("Ali", "Trip", "0", 100n, () => "x")).toThrow();
+  });
+});

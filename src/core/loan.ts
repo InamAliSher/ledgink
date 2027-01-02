@@ -50,6 +50,13 @@ export function amortisation(principalMinor: bigint, annualRatePercent: number, 
   return rows;
 }
 export function loanPaymentLines(row: LoanRow, makeId: () => string, accounts?: readonly Account[]): JournalLine[] {
+  // Posting border: a directly constructed row must not post
+  // unbalanced, negative or zero lines the schedule never made.
+  if (!Number.isInteger(row.month) || row.month <= 0 || row.principalMinor <= 0n
+    || row.interestMinor < 0n || row.balanceMinor < 0n
+    || row.paymentMinor !== row.principalMinor + row.interestMinor) {
+    throw new Error("Loan payment does not balance");
+  }
   return [
     { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /loan/i.test(a.name)), "liability", "2200 Loans"), description: `Loan principal month ${row.month}`, amountMinor: row.principalMinor },
     { id: makeId(), account: roleAccountLabel(accounts?.filter((a) => /interest/i.test(a.name)), "expense", "5600 Interest expense"), description: `Loan interest month ${row.month}`, amountMinor: row.interestMinor },

@@ -14,7 +14,7 @@ import { parseDate } from "@internationalized/date";
 import { dedupeBankLines, matchBankLines, parseBankCsv, type BankLine } from "../../core/bank";
 import { parseBankStatement } from "../../core/bank-formats";
 
-import { stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
+import { quantityMilli, stockAdjustmentLines, stockCountDelta, type InventoryItem } from "../../core/inventory";
 import { depreciationLines, type FixedAsset } from "../../core/assets";
 import { canPost, type Role } from "../../core/roles";
 
@@ -154,7 +154,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         onAdd={(sku: string, name: string, quantity: string, unitCost: string, unit: string, category: string, location: string) => {
           const cost = parseMoney(unitCost, currency, locale);
           const qty = parseDecimal(quantity, locale) ?? Number.NaN;
-          if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
+          let qtyValid = true;
+          try { quantityMilli(qty); } catch { qtyValid = false; }
+          if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !qtyValid || !cost.ok || cost.amountMinor < 0n) {
             setAnnounce("Item needs SKU, name, quantity and unit cost");
             return;
           }

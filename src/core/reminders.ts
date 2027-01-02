@@ -3,15 +3,14 @@ import { docBalance, type Document } from "./documents";
 import { formatMoney, type CurrencyCode } from "./money";
 import type { CountryPack } from "./tax";
 import { fill, makeL } from "../i18n/catalog";
-import { formatDate } from "./dates";
+import { dayDiff, formatDate } from "./dates";
 import { pluralText } from "../i18n/plurals";
 export interface Overdue { doc: Document; daysOverdue: number; balanceMinor: bigint }
 export function overdueInvoices(docs: Document[], pack: CountryPack, today: string): Overdue[] {
-  const todayMs = Date.parse(today);
   return docs
     .filter((d) => d.kind === "invoice" && d.status !== "draft" && docBalance(d, pack) > 0n)
     .map((doc) => ({ doc, balanceMinor: docBalance(doc, pack),
-      daysOverdue: Math.floor((todayMs - Date.parse(doc.dueDate)) / 86400000) }))
+      daysOverdue: dayDiff(doc.dueDate, today) ?? -1 }))
     .filter((r) => r.daysOverdue > 0)
     .sort((a, b) => b.daysOverdue - a.daysOverdue);
 }

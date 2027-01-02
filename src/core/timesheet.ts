@@ -30,7 +30,9 @@ export function parseTimesheet(text: string, locale = "en-AU"): { rows: Timeshee
 }
 export function timesheetAmountMinor(hours: string, rateMinor: bigint): bigint {
   const parsed = parseDecimalRational(hours);
-  if (!parsed || parsed.num <= 0n) throw new Error("Quantity must be a number");
+  if (!parsed || parsed.num <= 0n || rateMinor <= 0n) throw new Error("Quantity must be a number");
   // Exact rational hours, rounded half-up once at the amount.
-  return (parsed.num * rateMinor * 2n + parsed.den) / (parsed.den * 2n);
+  const amount = (parsed.num * rateMinor * 2n + parsed.den) / (parsed.den * 2n);
+  if (amount <= 0n) throw new Error("Timesheet amount is less than one minor unit");
+  return amount;
 }

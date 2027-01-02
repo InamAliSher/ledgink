@@ -3,7 +3,7 @@
 import type { PostedEntry } from "./ledger";
 import { parseMoney, type CurrencyCode } from "./money";
 import { detectCsvDelimiter, parseCsvRows } from "./csv";
-import { calendarIso } from "./dates";
+import { calendarIso, dayDiff } from "./dates";
 import { foldText } from "./text-fold";
 
 export interface BankLine {
@@ -83,7 +83,8 @@ export function matchBankLines(
       .filter((entry) => !used.has(entry.seq)
         && entry.lines.some((l) => l.account === bankAccount && l.amountMinor === line.amountMinor))
       .map((entry) => {
-        const days = Math.abs((Date.parse(entry.date) - Date.parse(line.date)) / 86400000);
+        const diff = dayDiff(line.date, entry.date);
+        const days = diff === null ? Number.MAX_SAFE_INTEGER : Math.abs(diff);
         const shared = entry.lines.flatMap((l) => [...tokens(l.description)])
           .filter((w) => lineTokens.has(w)).length;
         return { entry, days, score: shared * 10 - days };

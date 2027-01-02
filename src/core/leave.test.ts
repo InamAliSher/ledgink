@@ -9,3 +9,15 @@ describe("leave", () => {
     expect(() => takeLeave(b, 100)).toThrow();
   });
 });
+
+describe("leave border", () => {
+  it("refuses corrupt balances and over-precise hours", () => {
+    const b = { employee: "Ali", type: "Annual", accruedHours: 10, takenHours: 0 };
+    expect(() => accrue({ ...b, accruedHours: -1 }, 1)).toThrow(/invalid/);
+    expect(() => takeLeave({ ...b, takenHours: 11 }, 1)).toThrow(/invalid/);
+    expect(() => accrue({ ...b, accruedHours: Number.NaN }, 1)).toThrow(/invalid/);
+    expect(() => accrue(b, 1.234)).toThrow(/positive/);
+    expect(() => takeLeave(b, 0)).toThrow();
+    expect(leaveRemaining(accrue(b, 0.1))).toBe(10.1);
+  });
+});
