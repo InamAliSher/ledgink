@@ -38,6 +38,20 @@ export function parseCompanies(raw: string | null, activeRaw: string | null): { 
     ? activeRaw : companies[0]!;
   return { companies, active };
 }
+/** Add only a new, valid name within the stored-list cap. Returning
+ *  null prevents writing a 101st company that parseCompanies would
+ *  silently drop on the next load, orphaning its books. */
+export function addCompany(companies: string[], name: string): string[] | null {
+  const trimmed = name.trim();
+  if (!validCompanyName(trimmed) || companies.includes(trimmed)
+    || companies.length >= MAX_COMPANIES) return null;
+  return [...companies, trimmed];
+}
+/** Scope a per-company key from the stored active-company value.
+ *  A corrupt active value (control characters, overlong) must not
+ *  become part of a storage key. */
+export const companyScopedKey = (name: string, activeRaw: string | null) =>
+  validCompanyName(activeRaw) && activeRaw !== "default" ? `${name}.${activeRaw}` : name;
 export function loadCompanies(): { companies: string[]; active: string } {
   try {
     return parseCompanies(

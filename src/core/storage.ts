@@ -197,6 +197,11 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
 /** Corrupt individual records are dropped or sanitised so one bad
  *  row cannot make the whole bundle unreadable; a bundle that is not
  *  a v1 saved state at all still returns null. Never throws. */
+/** Refuse absurd backup files before reading them into memory. The
+ *  cap is far above a normal books export, attachments included. */
+export const MAX_BACKUP_FILE_BYTES = 50_000_000;
+export const backupFileTooLarge = (size: number): boolean =>
+  !Number.isFinite(size) || size < 0 || size > MAX_BACKUP_FILE_BYTES;
 export function deserializeState(json: string): SavedState | null {
   try {
     const raw = rec(JSON.parse(json));

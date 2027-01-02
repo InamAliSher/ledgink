@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { backupSummary, backupSummaryText, deserializeState, exportReminderState, serializeState, stateFingerprint, storedTimestampMs, newerSavedState } from "./storage";
+import { backupFileTooLarge, backupSummary, MAX_BACKUP_FILE_BYTES, backupSummaryText, deserializeState, exportReminderState, serializeState, stateFingerprint, storedTimestampMs, newerSavedState } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
+  it("backup files are size-capped before reading", () => {
+    expect(backupFileTooLarge(1024)).toBe(false);
+    expect(backupFileTooLarge(MAX_BACKUP_FILE_BYTES)).toBe(false);
+    expect(backupFileTooLarge(MAX_BACKUP_FILE_BYTES + 1)).toBe(true);
+    expect(backupFileTooLarge(Number.NaN)).toBe(true);
+    expect(backupFileTooLarge(-1)).toBe(true);
+  });
   it("round-trips lines, entries, tax codes and bigints beyond 2^53", async () => {
     const big = 9007199254740993n;
     const { entry } = await postEntry([], {

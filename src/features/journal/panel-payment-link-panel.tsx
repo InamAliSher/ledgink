@@ -7,22 +7,19 @@ import { useState } from "react";
 import { docBalance, type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 
-import { isSafePaymentLink, paymentRequestText } from "../../core/payment-link";
+import { isSafePaymentLink, paymentRequestText, storedPaymentLink } from "../../core/payment-link";
+import { companyScopedKey } from "../../core/companies";
+import { readStored, removeStored, writeStored } from "../../core/prefs";
 
 
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
+const companyKey = (name: string) => companyScopedKey(name, readStored("ledgink.activeCompany"));
 
 export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
 }) {
   const L = makeL(locale);
-  const [link, setLink] = useState(() => localStorage.getItem(companyKey("paymentLink")) ?? "");
+  const [link, setLink] = useState(() => storedPaymentLink(readStored(companyKey("paymentLink"))));
   const [copied, setCopied] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const open = documents.filter((d) => d.kind === "invoice" && d.status !== "draft" && docBalance(d, pack) > 0n);
@@ -34,7 +31,11 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
         {L("Paste your own https payment link from your provider. Ledgink never takes payments or a cut.")}
       </p>
       <label className="mt-2 block text-sm">{L("Your payment link")} <input aria-label={L("Your payment link")} placeholder="https://…" value={link}
-        onChange={(e) => { setLink(e.target.value); localStorage.setItem(companyKey("paymentLink"), e.target.value); }}
+        onChange={(e) => { const value = e.target.value; setLink(value);
+          // Persist only a safe link: credentials or an unsafe value
+          // being typed must never reach storage.
+          if (isSafePaymentLink(value)) writeStored(companyKey("paymentLink"), value);
+          else removeStored(companyKey("paymentLink")); }}
         className={`${inputCls} w-full`} /></label>
       {link && !isSafePaymentLink(link) && (
         <p className="mt-1 text-sm text-proof-bad">{L("Link must start with https://")}</p>

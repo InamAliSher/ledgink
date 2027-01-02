@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { idbKeyFor, legacyStorageKeyFor, parseCompanies, slugify, storageKeyFor, validCompanyName } from "./companies";
+import { addCompany, companyScopedKey, idbKeyFor, legacyStorageKeyFor, MAX_COMPANIES, parseCompanies, slugify, storageKeyFor, validCompanyName } from "./companies";
 describe("companies", () => {
   it("default books keep the original key, others are isolated", () => {
     expect(storageKeyFor("My books")).toBe("ledgink.v1");
@@ -21,6 +21,20 @@ describe("companies", () => {
     expect(validCompanyName("Acme Pty Ltd")).toBe(true);
     expect(validCompanyName("")).toBe(false);
     expect(validCompanyName(7)).toBe(false);
+  });
+  it("add respects validity, duplicates and the stored-list cap", () => {
+    expect(addCompany(["Acme"], " Beta ")).toEqual(["Acme", "Beta"]);
+    expect(addCompany(["Acme"], "Acme")).toBeNull();
+    expect(addCompany(["Acme"], "Bad\u0001")).toBeNull();
+    const full = Array.from({ length: MAX_COMPANIES }, (_, i) => `Co ${i}`);
+    expect(addCompany(full, "One more")).toBeNull();
+  });
+  it("scoped keys ignore a corrupt stored active company", () => {
+    expect(companyScopedKey("paymentLink", "Acme")).toBe("paymentLink.Acme");
+    expect(companyScopedKey("paymentLink", "default")).toBe("paymentLink");
+    expect(companyScopedKey("paymentLink", "Bad\u0001Name")).toBe("paymentLink");
+    expect(companyScopedKey("paymentLink", "x".repeat(121))).toBe("paymentLink");
+    expect(companyScopedKey("paymentLink", null)).toBe("paymentLink");
   });
   it("slug collisions never share a key", () => {
     expect(storageKeyFor("A B")).not.toBe(storageKeyFor("A-B"));

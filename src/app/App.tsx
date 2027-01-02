@@ -13,6 +13,7 @@ import { storeLocalisedManifest } from "../core/pwa-manifest";
 import { filterCommands } from "../core/palette";
 import { hasSharedContent } from "../core/share-feedback";
 import { parsePrefs, parseTheme, readStored, writeStored } from "../core/prefs";
+import { deleteDatabase, ledginkStorageKeys } from "../core/demo-reset";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
   Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
@@ -214,10 +215,16 @@ export function App() {
               <button className="rounded-md bg-white/15 px-3 py-1 underline"
                 onClick={async () => {
                   if (!window.confirm(L("Reset demo data? This clears Ledgink data in this browser and reloads synthetic books."))) return;
-                  Object.keys(localStorage).filter((k) => k.startsWith("ledgink")).forEach((k) => localStorage.removeItem(k));
-                  indexedDB.deleteDatabase("ledgink"); indexedDB.deleteDatabase("ledgink-attachments");
-                  const keys = await caches?.keys() ?? [];
-                  await Promise.all(keys.filter((k) => k.startsWith("ledgink-")).map((k) => caches.delete(k)));
+                  try { ledginkStorageKeys(Object.keys(localStorage)).forEach((k) => localStorage.removeItem(k)); } catch { /* storage unavailable */ }
+                  try { ledginkStorageKeys(Object.keys(sessionStorage)).forEach((k) => sessionStorage.removeItem(k)); } catch { /* storage unavailable */ }
+                  // Wait for deletion (or a blocked timeout) so the
+                  // reload cannot read the old books back from IDB.
+                  await deleteDatabase("ledgink");
+                  await deleteDatabase("ledgink-attachments");
+                  try {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.filter((k) => k.startsWith("ledgink-")).map((k) => caches.delete(k)));
+                  } catch { /* Cache Storage unavailable */ }
                   location.href = `${location.pathname}?demo=1`;
                 }}>{L("Reset demo data")}</button>
             </div>

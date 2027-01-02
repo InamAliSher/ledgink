@@ -15,7 +15,8 @@ import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
 import { isValidBudget } from "../../core/budgets";
-import { validCompanyName } from "../../core/companies";
+import { addCompany } from "../../core/companies";
+import { writeStored } from "../../core/prefs";
 import { catchUp, dueRecurring, validInterval } from "../../core/recurring";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
@@ -110,17 +111,20 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <CompaniesPanel companies={companyState.companies} active={companyState.active} locale={locale}
         onSwitch={(name: string) => {
           if (!companyState.companies.includes(name)) return;
-          localStorage.setItem("ledgink.activeCompany", name);
+          if (!writeStored("ledgink.activeCompany", name)) {
+            setAnnounce("Browser storage full; saved to IndexedDB only. Export a backup.");
+            return;
+          }
           window.location.reload();
         }}
         onAdd={(name: string) => {
-          if (!validCompanyName(name.trim()) || companyState.companies.includes(name.trim())) {
-            setAnnounce("Company needs a new name");
+          const next = addCompany(companyState.companies, name);
+          if (!next) { setAnnounce("Company needs a new name"); return; }
+          if (!writeStored("ledgink.companies", JSON.stringify(next))
+            || !writeStored("ledgink.activeCompany", next[next.length - 1]!)) {
+            setAnnounce("Browser storage full; saved to IndexedDB only. Export a backup.");
             return;
           }
-          localStorage.setItem("ledgink.companies",
-            JSON.stringify([...companyState.companies, name.trim()]));
-          localStorage.setItem("ledgink.activeCompany", name.trim());
           window.location.reload();
         }} />
       )}

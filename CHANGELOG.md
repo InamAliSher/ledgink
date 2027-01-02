@@ -9,6 +9,16 @@ from its first release.
 
 ### Added
 
+- Storage-access borders: only a safe payment link is persisted or
+  restored (credential-bearing values never reach storage), company
+  switching and adding respect the stored-list cap and report
+  storage failure instead of reloading into a lost company, backup
+  and encrypted-sync files are size-capped before reading with
+  corrupt files refused cleanly, and demo reset clears every owned
+  storage key (including legacy payment-link, employee and leave
+  keys and session storage) and waits for IndexedDB deletion
+  before reloading synthetic books.
+
 - IndexedDB entry rows now share one validated border: corrupt or
   duplicate-sequence rows are isolated with the first valid row
   winning, on save and on load. Attachment blobs saved through the

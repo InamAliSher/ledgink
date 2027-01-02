@@ -15,6 +15,11 @@ export function isSafePaymentLink(link: string): boolean {
     return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
   } catch { return false; }
 }
+/** Only a safe link may be restored from storage. A credential-bearing
+ *  or otherwise unsafe stored value is treated as absent so it is
+ *  never shown again or copied into a payment request. */
+export const storedPaymentLink = (raw: string | null): string =>
+  raw && isSafePaymentLink(raw) ? raw : "";
 export function paymentRequestText(doc: Document, pack: CountryPack, currency: CurrencyCode, locale: string, link: string): string {
   const L = makeL(locale);
   return [

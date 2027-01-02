@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { formatList, formatTimestamp, todayIso } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
-import { backupSummary, deserializeState, type SavedState } from "../../core/storage";
+import { backupFileTooLarge, backupSummary, deserializeState, type SavedState } from "../../core/storage";
+import { readStored, writeStored } from "../../core/prefs";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
 import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
@@ -44,16 +45,15 @@ export function useBackupActions(opts: {
     a.download = `ledgink-backup-${todayIso()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    try {
-      const now = new Date().toISOString();
-      localStorage.setItem("ledgink.lastExport", now);
-      setLastExportAt(now);
-    } catch { /* ignore */ }
+    const now = new Date().toISOString();
+    writeStored("ledgink.lastExport", now);
+    setLastExportAt(now);
     setAnnounce(`Backup exported and dry-run verified: ${summaryText(dryRun)}`);
   };
 
   const importBackup = (file: File) => {
     if (!canManage(role)) { setAnnounce("Only the owner can import a backup."); return; }
+    if (backupFileTooLarge(file.size)) { setAnnounce("That file is not a Ledgink backup"); return; }
     void file.text().then(async (text) => {
       const restored = deserializeState(text);
       if (!restored) { setAnnounce("That file is not a Ledgink backup"); return; }
@@ -69,11 +69,11 @@ export function useBackupActions(opts: {
         return;
       }
       applyGuarded(restored, `Backup imported: ${summary}`);
-    });
+    }).catch(() => setAnnounce("That file is not a Ledgink backup"));
   };
   const restoreSnapshot = async () => {
     if (!canManage(role)) { setAnnounce("Only the owner can restore a snapshot."); return; }
-    const snapshot = parseSnapshot(localStorage.getItem(storageKey + ".snapshot"));
+    const snapshot = parseSnapshot(readStored(storageKey + ".snapshot"));
     if (!snapshot) { setAnnounce("No hourly snapshot on this device yet."); return; }
     const restored = deserializeState(snapshot.json);
     if (!restored) { setAnnounce("Hourly snapshot is damaged. Nothing was restored."); return; }
@@ -102,7 +102,10 @@ export function useBackupActions(opts: {
     setAnnounce("Encrypted sync file downloaded");
   };
   const importEncryptedBooks = async (file: File, passphrase: string) => {
-    const envelope = JSON.parse(await file.text()) as SyncEnvelope;
+    if (backupFileTooLarge(file.size)) throw new Error("That file is not a Ledgink sync file");
+    let envelope: SyncEnvelope;
+    try { envelope = JSON.parse(await file.text()) as SyncEnvelope; }
+    catch { throw new Error("That file is not a Ledgink sync file"); }
     await applyEncryptedEnvelope(envelope, passphrase);
   };
   const applyEncryptedEnvelope = async (envelope: SyncEnvelope, passphrase: string) => {
@@ -127,13 +130,13 @@ export function useBackupActions(opts: {
   const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
     const room = relayRoom(company || "books");
     const cursorKey = `ledgink.relayCursor.${room}`;
-    const storedSince = Number(localStorage.getItem(cursorKey) ?? 0);
+    const storedSince = Number(readStored(cursorKey) ?? 0);
     const since = Number.isSafeInteger(storedSince) && storedSince > 0 ? storedSince : 0;
     const { cursor, envelopes } = await pullRelaySince(server.trim(), token.trim(), since, fetch, room);
     const latest = envelopes.at(-1);
     if (!latest) { setAnnounce("Relay is already up to date for this company."); return; }
     await applyEncryptedEnvelope(latest, passphrase);
-    localStorage.setItem(cursorKey, String(cursor));
+    writeStored(cursorKey, String(cursor));
   };
   return { exportBackup, importBackup, restoreSnapshot, exportEncryptedBooks, importEncryptedBooks, pushEncryptedRelay, pullEncryptedRelay };
 }
