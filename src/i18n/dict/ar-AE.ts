@@ -113,6 +113,7 @@ const dictionary: Record<string, string> = {
   "Categorise suggestions": "اقتراحات التصنيف", "Reconciliation report": "تقرير التسوية", "Cash movement": "حركة النقد",
   "Cashflow forecast": "توقعات التدفق النقدي", "Aged receivables": "ذمم مدينة قديمة", "Aged payables": "ذمم دائنة قديمة",
   "Period close checklist": "قائمة إغلاق الفترة", "Report pack": "حزمة التقارير", "Audit export": "تصدير التدقيق",
+  "Too many attachments: {value} maximum": "مرفقات كثيرة جدًا: {value} كحد أقصى",
   "Tax invoice": "فاتورة ضريبية", "No tax": "بدون ضريبة", "Subtotal": "المجموع الفرعي", "Document": "المستند",
   "Documents view": "عرض المستندات", "Search documents": "بحث المستندات", "Search posted entries": "بحث القيود المرحلة",
   "Filter accounts": "تصفية الحسابات", "Add line": "إضافة سطر", "Add row": "إضافة صف",
@@ -381,6 +382,7 @@ const dictionary: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "يحتاج الأصل إلى اسم وتكلفة موجبة وعمر بالسنوات وقيمة متبقية أقل من التكلفة",
   "Asset {value1} acquired from bank, entry #{value2}": "تم اقتناء الأصل {value1} من البنك، القيد رقم {value2}",
   "Attached {value}": "تم إرفاق {value}",
+  "Attachment could not be read: {value}": "تعذّرت قراءة المرفق: {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "نوع المرفق غير مسموح به: {value} (الصور وPDF فقط)",
   "Backup dry-run failed. Nothing was exported.": "فشل التشغيل التجريبي للنسخة الاحتياطية. لم يتم تصدير أي شيء.",

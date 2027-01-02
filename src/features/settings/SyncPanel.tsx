@@ -102,7 +102,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           <button disabled={!ready} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void (async () => {
               const raw = localStorage.getItem(AT_REST_KEY);
-              if (!raw) { setStatus(L("No locked books on this device.")); return; }
+              if (!raw || raw.length > 70_000_000) { setStatus(L("No locked books on this device.")); return; }
               const payload = parseLockedPayload(
                 await decryptSyncText(JSON.parse(raw), passphrase));
               if (!payload) throw new Error("Unlock refused: wrong passphrase.");

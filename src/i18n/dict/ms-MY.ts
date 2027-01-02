@@ -113,6 +113,7 @@ const dictionary: Record<string, string> = {
   "Categorise suggestions": "Cadangan kategori", "Reconciliation report": "Laporan penyesuaian", "Cash movement": "Pergerakan tunai",
   "Cashflow forecast": "Ramalan aliran tunai", "Aged receivables": "Penghutang mengikut umur", "Aged payables": "Pemiutang mengikut umur",
   "Period close checklist": "Senarai semak tutup tempoh", "Report pack": "Pek laporan", "Audit export": "Eksport audit",
+  "Too many attachments: {value} maximum": "Terlalu banyak lampiran: maksimum {value}",
   "Tax invoice": "Invois cukai", "No tax": "Tiada cukai", "Subtotal": "Subjumlah", "Document": "Dokumen",
   "Documents view": "Paparan dokumen", "Search documents": "Cari dokumen", "Search posted entries": "Cari entri diposkan",
   "Filter accounts": "Tapis akaun", "Add line": "Tambah baris", "Add row": "Tambah baris",
@@ -381,6 +382,7 @@ const dictionary: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "Aset memerlukan nama, kos positif, hayat dalam tahun dan nilai sisa di bawah kos",
   "Asset {value1} acquired from bank, entry #{value2}": "Aset {value1} diperoleh daripada bank, entri #{value2}",
   "Attached {value}": "Dilampirkan {value}",
+  "Attachment could not be read: {value}": "Lampiran tidak dapat dibaca: {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "Jenis lampiran tidak dibenarkan: {value} (imej dan PDF sahaja)",
   "Backup dry-run failed. Nothing was exported.": "Ujian kering sandaran gagal. Tiada apa-apa dieksport.",

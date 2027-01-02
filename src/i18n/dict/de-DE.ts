@@ -113,6 +113,7 @@ const dictionary: Record<string, string> = {
   "Categorise suggestions": "Kategorisierungsvorschläge", "Reconciliation report": "Abstimmungsbericht", "Cash movement": "Geldbewegung",
   "Cashflow forecast": "Cashflow-Prognose", "Aged receivables": "Forderungen nach Alter", "Aged payables": "Verbindlichkeiten nach Alter",
   "Period close checklist": "Periodenabschluss-Checkliste", "Report pack": "Berichtspaket", "Audit export": "Audit-Export",
+  "Too many attachments: {value} maximum": "Zu viele Anhänge: maximal {value}",
   "Tax invoice": "Steuerrechnung", "No tax": "Keine Steuer", "Subtotal": "Zwischensumme", "Document": "Dokument",
   "Documents view": "Dokumentenansicht", "Search documents": "Dokumente suchen", "Search posted entries": "Gebuchte Einträge suchen",
   "Filter accounts": "Konten filtern", "Add line": "Zeile hinzufügen", "Add row": "Zeile hinzufügen",
@@ -381,6 +382,7 @@ const dictionary: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "Anlage braucht Name, positive Anschaffungskosten, Nutzungsdauer in Jahren und Restwert unter den Anschaffungskosten",
   "Asset {value1} acquired from bank, entry #{value2}": "Anlage {value1} über die Bank angeschafft, Buchung #{value2}",
   "Attached {value}": "{value} angehängt",
+  "Attachment could not be read: {value}": "Anhang konnte nicht gelesen werden: {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "Anhangstyp nicht zulässig: {value} (nur Bilder und PDF)",
   "Backup dry-run failed. Nothing was exported.": "Backup-Testlauf fehlgeschlagen. Es wurde nichts exportiert.",

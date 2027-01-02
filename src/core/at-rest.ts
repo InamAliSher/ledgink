@@ -23,6 +23,8 @@ const MAX_KEYS = 5_000;
 const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 export const isDangerousKey = (key: string) => DANGEROUS_KEYS.has(key);
 const MAX_VALUE = 32_000_000;
+/** Whole-payload pre-parse cap, far above a normal locked books copy. */
+export const MAX_LOCKED_PAYLOAD_CHARS = 128_000_000;
 const rec = (v: unknown): Record<string, unknown> | null =>
   v !== null && typeof v === "object" && !Array.isArray(v)
     ? v as Record<string, unknown> : null;
@@ -44,6 +46,7 @@ const idbKeyOk = (key: string) =>
  *  of localStorage state keys) is still accepted, with the same key
  *  allowlist, so older locked copies remain unlockable. */
 export function parseLockedPayload(text: string): LockedPayload | null {
+  if (typeof text !== "string" || text.length > MAX_LOCKED_PAYLOAD_CHARS) return null;
   let parsed: unknown;
   try { parsed = JSON.parse(text); } catch { return null; }
   const root = rec(parsed);

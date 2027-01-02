@@ -29,7 +29,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: L("Choose account") },
                 ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-            <label className="text-sm">{L("Amount")} <input maxLength={64} aria-label={fill(L("Opening amount {line}"), { line: formatNumber(i + 1, locale) })} placeholder={L("Signed amount")} value={row.amount}
+            <label className="text-sm">{L("Amount")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("Opening amount {line}"), { line: formatNumber(i + 1, locale) })} placeholder={L("Signed amount")} value={row.amount}
               onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
               className={`${inputCls} w-36`} /></label>
           </div>

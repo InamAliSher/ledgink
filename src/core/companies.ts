@@ -12,6 +12,8 @@ export const storageKeyFor = (company: string) =>
 export const idbKeyFor = (company: string) =>
   company === DEFAULT_COMPANY ? "v1" : `v1.${slugify(company)}-${nameHash(company)}`;
 export const MAX_COMPANIES = 100;
+/** Pre-parse cap for the stored list: 100 bounded names, JSON-escaped. */
+export const MAX_COMPANIES_RAW_CHARS = 100_000;
 export const MAX_COMPANY_NAME = 120;
 /** A usable company name: non-blank, bounded, no control characters.
  *  The exact stored spelling is kept, because storage keys derive
@@ -25,7 +27,7 @@ export const validCompanyName = (name: unknown): name is string =>
  *  must not become a one-character company or share a storage key. */
 export function parseCompanies(raw: string | null, activeRaw: string | null): { companies: string[]; active: string } {
   let parsed: unknown;
-  try { parsed = JSON.parse(raw ?? "[]"); } catch { parsed = null; }
+  try { parsed = raw !== null && raw.length > MAX_COMPANIES_RAW_CHARS ? null : JSON.parse(raw ?? "[]"); } catch { parsed = null; }
   const list: string[] = [];
   if (Array.isArray(parsed)) {
     for (const name of parsed) {

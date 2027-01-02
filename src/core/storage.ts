@@ -2,7 +2,8 @@
 // Local persistence shape: versioned JSON, bigint as string.
 // The same bundle is the export/import backup format.
 import type { JournalLine } from "./journal";
-import { MAX_ATTACHMENT_BYTES, type Attachment, type PostedEntry, type EntryStatus } from "./ledger";
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_NAME_CHARS, MAX_ATTACHMENTS_PER_LIST, type Attachment, type PostedEntry, type EntryStatus } from "./ledger";
+export { MAX_ATTACHMENTS_PER_LIST } from "./ledger";
 import { truncateText } from "./share-feedback";
 import type { Document } from "./documents";
 import type { BankLine } from "./bank";
@@ -116,7 +117,6 @@ export function exportReminderState(lastExportAt: string, now = Date.now()): Exp
  *  byte cap the attach path enforces; a stored hash, when present,
  *  must be a real SHA-256 hex digest or the record drops instead of
  *  silently losing its integrity check. Count is capped per list. */
-export const MAX_ATTACHMENTS_PER_LIST = 20;
 const attachmentIn = (raw: unknown): Attachment | null => {
   const a = rec(raw);
   if (!a || typeof a.name !== "string" || !a.name.trim() || typeof a.dataUrl !== "string") return null;
@@ -130,9 +130,9 @@ const attachmentIn = (raw: unknown): Attachment | null => {
   if (size <= 0 || size > MAX_ATTACHMENT_BYTES) return null;
   const hash = optStr(a.hash);
   if (hash !== undefined && !/^[0-9a-f]{64}$/.test(hash)) return null;
-  const name = truncateText(a.name.trim(), 200);
+  const name = truncateText(a.name.trim(), MAX_ATTACHMENT_NAME_CHARS);
   return {
-    id: truncateText(str(a.id, name), 200), name, mime: m[1]!,
+    id: truncateText(str(a.id, name), MAX_ATTACHMENT_NAME_CHARS), name, mime: m[1]!,
     size, dataUrl: a.dataUrl, hash,
   };
 };
@@ -393,6 +393,7 @@ export const STORAGE_KEY = "ledgink.v1";
 
 /** Content identity ignoring savedAt, for cross-tab echo suppression. */
 export function stateFingerprint(json: string): string {
+  if (json.length > MAX_BACKUP_FILE_BYTES) return json;
   try {
     const raw = JSON.parse(json) as Record<string, unknown>;
     delete raw.savedAt;
@@ -450,6 +451,8 @@ export async function verifyAttachmentHashes(
 }
 export interface BalanceAssertion { account: string; date: string; expectedMinor: bigint }
 export const MAX_ASSERTIONS = 500;
+/** Pre-parse cap: 500 bounded records, JSON-escaped worst case. */
+export const MAX_ASSERTIONS_RAW_CHARS = 1_000_000;
 /** Assertions belong to one company's books, never shared across
  *  companies on the same device. */
 export const assertionsKeyFor = (company: string) => `ledgink.assertions.${idbKeyFor(company)}`;
@@ -468,6 +471,7 @@ const validAssertionAccount = (v: unknown): v is string =>
  *  the checker. Exact duplicates collapse. */
 export function parseAssertions(raw: string | null): BalanceAssertion[] {
   let parsed: unknown;
+  if (raw !== null && raw.length > MAX_ASSERTIONS_RAW_CHARS) return [];
   try { parsed = JSON.parse(raw ?? "[]"); } catch { return []; }
   const out: BalanceAssertion[] = [];
   const seen = new Set<string>();

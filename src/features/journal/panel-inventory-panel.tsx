@@ -70,14 +70,14 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
             <span className="text-ink-muted">{formatNumber(item.quantity, locale)}{item.unit ? ` ${item.unit}` : ""} {L("on hand")} · {money(item.unitCostMinor)} {L("each")}</span>
             <span className="money">{money(inventoryValue([item]))}</span>
             <span className="ms-auto flex items-center gap-1">
-              <label className="text-xs">{L("Adjust")} <input maxLength={200} aria-label={fill(L("Adjust quantity {sku}"), { sku: item.sku })} placeholder={L("+5 or -3")}
+              <label className="text-xs">{L("Adjust")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("Adjust quantity {sku}"), { sku: item.sku })} placeholder={L("+5 or -3")}
                 value={deltas[item.id] ?? ""}
                 onChange={(e) => setDeltas((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
               <button aria-label={fill(L("Adjust stock {sku}"), { sku: item.sku })} disabled={!(deltas[item.id] ?? "").trim()} className="text-xs underline disabled:cursor-not-allowed" onClick={() => onAdjust(item, deltas[item.id] ?? "")}>
                 {L("Adjust stock")}
               </button>
-              <label className="text-xs">{L("Counted")} <input maxLength={200} aria-label={fill(L("Counted quantity {sku}"), { sku: item.sku })} placeholder={L("Counted")}
+              <label className="text-xs">{L("Counted")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("Counted quantity {sku}"), { sku: item.sku })} placeholder={L("Counted")}
                 value={counts[item.id] ?? ""}
                 onChange={(e) => setCounts((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>

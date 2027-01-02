@@ -113,6 +113,7 @@ const dictionary: Record<string, string> = {
   "Categorise suggestions": "वर्गीकरण सुझाव", "Reconciliation report": "मिलान रिपोर्ट", "Cash movement": "नकदी प्रवाह",
   "Cashflow forecast": "नकदी प्रवाह पूर्वानुमान", "Aged receivables": "पुरानी प्राप्य राशियाँ", "Aged payables": "पुरानी देय राशियाँ",
   "Period close checklist": "अवधि बंद चेकलिस्ट", "Report pack": "रिपोर्ट पैक", "Audit export": "ऑडिट निर्यात",
+  "Too many attachments: {value} maximum": "बहुत अधिक अटैचमेंट: अधिकतम {value}",
   "Tax invoice": "कर चालान", "No tax": "कोई कर नहीं", "Subtotal": "उप-कुल", "Document": "दस्तावेज़",
   "Documents view": "दस्तावेज़ दृश्य", "Search documents": "दस्तावेज़ खोजें", "Search posted entries": "पोस्ट प्रविष्टियाँ खोजें",
   "Filter accounts": "खाते फ़िल्टर करें", "Add line": "पंक्ति जोड़ें", "Add row": "पंक्ति जोड़ें",
@@ -381,6 +382,7 @@ const dictionary: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "परिसंपत्ति के लिए नाम, धनात्मक लागत, वर्षों में आयु और लागत से कम अवशेष मूल्य आवश्यक है",
   "Asset {value1} acquired from bank, entry #{value2}": "परिसंपत्ति {value1} बैंक से प्राप्त की गई, प्रविष्टि #{value2}",
   "Attached {value}": "{value} संलग्न किया गया",
+  "Attachment could not be read: {value}": "अटैचमेंट पढ़ा नहीं जा सका: {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "संलग्नक प्रकार की अनुमति नहीं है: {value} (केवल छवियाँ और PDF)",
   "Backup dry-run failed. Nothing was exported.": "बैकअप ड्राई-रन विफल रहा। कुछ भी निर्यात नहीं किया गया।",

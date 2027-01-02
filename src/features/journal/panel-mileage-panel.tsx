@@ -27,7 +27,7 @@ export function MileagePanel({ onPost, locale = "en-AU" }: {
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <label className="text-sm">{L("Trip")} <input maxLength={1000} aria-label={L("Mileage trip")} placeholder={L("Trip purpose")} value={trip}
           onChange={(e) => setTrip(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Km")} <input maxLength={1000} inputMode="decimal" autoComplete="off" aria-label={L("Mileage kilometres")} placeholder={L("Km")} value={km}
+        <label className="text-sm">{L("Km")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Mileage kilometres")} placeholder={L("Km")} value={km}
           onChange={(e) => setKm(e.target.value)} className={`${inputCls} w-24`} /></label>
         <label className="text-sm">{L("Rate")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Mileage rate per km")} placeholder={L("Rate per km")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>

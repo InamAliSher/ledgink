@@ -113,6 +113,7 @@ const dictionary: Record<string, string> = {
   "Categorise suggestions": "Suggestions de catégorisation", "Reconciliation report": "Rapport de rapprochement", "Cash movement": "Mouvements de trésorerie",
   "Cashflow forecast": "Prévision de trésorerie", "Aged receivables": "Créances par ancienneté", "Aged payables": "Dettes par ancienneté",
   "Period close checklist": "Liste de clôture de période", "Report pack": "Dossier de rapports", "Audit export": "Export d'audit",
+  "Too many attachments: {value} maximum": "Trop de pièces jointes : {value} maximum",
   "Tax invoice": "Facture fiscale", "No tax": "Sans taxe", "Subtotal": "Sous-total", "Document": "Document",
   "Documents view": "Vue des documents", "Search documents": "Rechercher des documents", "Search posted entries": "Rechercher les écritures comptabilisées",
   "Filter accounts": "Filtrer les comptes", "Add line": "Ajouter une ligne", "Add row": "Ajouter une ligne",
@@ -381,6 +382,7 @@ const dictionary: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "L’actif nécessite un nom, un coût positif, une durée de vie en années et une valeur résiduelle inférieure au coût",
   "Asset {value1} acquired from bank, entry #{value2}": "Actif {value1} acquis depuis la banque, écriture n° {value2}",
   "Attached {value}": "{value} joint",
+  "Attachment could not be read: {value}": "Pièce jointe illisible : {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "Type de pièce jointe non autorisé : {value} (images et PDF uniquement)",
   "Backup dry-run failed. Nothing was exported.": "Le test de sauvegarde a échoué. Rien n’a été exporté.",

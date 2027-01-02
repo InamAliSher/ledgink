@@ -53,7 +53,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
           <button title={!contact.trim() ? L("Enter a contact first") : undefined} disabled={!contact.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
             onClick={() => { onAddContact(contact); setContact(""); }}>{L("Add contact")}</button>
         </div>
-        <label className="mt-2 block text-sm">{L("Search")} <input maxLength={200} aria-label={L("Search contacts")} placeholder={L("Search contacts")} value={search}
+        <label className="mt-2 block text-sm">{L("Search")} <input maxLength={200} type="search" autoComplete="off" aria-label={L("Search contacts")} placeholder={L("Search contacts")} value={search}
           onChange={(e) => setSearch(e.target.value)} className={`${inputCls} w-full`} /></label>
         <ul className="mt-2 space-y-1 text-sm">
           {[...contacts].sort(compareDisplayNames(locale)).filter((c) => matchesLocalisedText(locale, search, [c])).map((c) => (

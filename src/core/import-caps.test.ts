@@ -8,6 +8,15 @@ import timesheetPanel from "../features/journal/panel-timesheet-panel.tsx?raw";
 import receiptPanel from "../features/journal/panel-receipt-panel.tsx?raw";
 import companyPanel from "../features/journal/panel-company-settings.tsx?raw";
 import server from "../../server/index.mjs?raw";
+import { attachmentName } from "../features/journal/use-attach";
+import useAttachSource from "../features/journal/use-attach.ts?raw";
+import { MAX_ATTACHMENT_NAME_CHARS, MAX_ATTACHMENTS_PER_LIST } from "./ledger";
+import { MAX_COMPANIES_RAW_CHARS, parseCompanies } from "./companies";
+import { MAX_PREFS_RAW_CHARS, parsePrefs, DEFAULT_PREFS } from "./prefs";
+import { MAX_SNAPSHOT_RAW_CHARS, parseSnapshot } from "./snapshot";
+import { MAX_FEEDBACK_RAW_CHARS, parseFeedback } from "./share-feedback";
+import { MAX_ASSERTIONS_RAW_CHARS, parseAssertions } from "./storage";
+import { MAX_LOCKED_PAYLOAD_CHARS, parseLockedPayload } from "./at-rest";
 
 describe("payroll/timesheet import caps", () => {
   it("payroll caps rows, employee length and errors, reporting truncation", () => {
@@ -90,38 +99,98 @@ describe("sync command-log caps", () => {
   });
 });
 
+function inputTags(): { file: string; tag: string }[] {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      const path = `${dir}/${name.name}`;
+      if (name.isDirectory()) walk(path);
+      else if (name.name.endsWith(".tsx")) files.push(path);
+    }
+  };
+  walk("src");
+  expect(files.length).toBeGreaterThan(20);
+  const tags: { file: string; tag: string }[] = [];
+  for (const file of files) {
+    const text = readFileSync(file, "utf8") as string;
+    for (const match of text.matchAll(/<(input|textarea)\b/g)) {
+      // Scan to the tag end, respecting quotes and brace depth.
+      let j = match.index; let depth = 0; let quote = "";
+      while (j < text.length) {
+        const ch = text[j]!;
+        if (quote) { if (ch === quote) quote = ""; }
+        else if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        else if (ch === ">" && depth === 0) break;
+        j++;
+      }
+      tags.push({ file, tag: text.slice(match.index, j + 1) });
+    }
+  }
+  return tags;
+}
+
 describe("panel input maxLength sweep", () => {
   it("every text input and textarea carries a maxLength", () => {
-    const files: string[] = [];
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir, { withFileTypes: true })) {
-        const path = `${dir}/${name.name}`;
-        if (name.isDirectory()) walk(path);
-        else if (name.name.endsWith(".tsx")) files.push(path);
-      }
-    };
-    walk("src");
-    expect(files.length).toBeGreaterThan(20);
+    const offenders = inputTags()
+      .filter(({ tag }) => !/type="(file|checkbox|radio|date|month|color|hidden)"/.test(tag))
+      .filter(({ tag }) => !tag.includes("maxLength"))
+      .map(({ file, tag }) => `${file}: ${tag.slice(0, 80)}`);
+    expect(offenders).toEqual([]);
+  });
+  it("decimal inputs align at 64 chars and search inputs at 200 with type search", () => {
     const offenders: string[] = [];
-    for (const file of files) {
-      const text = readFileSync(file, "utf8") as string;
-      for (const match of text.matchAll(/<(input|textarea)\b/g)) {
-        // Scan to the tag end, respecting quotes and brace depth.
-        let j = match.index; let depth = 0; let quote = "";
-        while (j < text.length) {
-          const ch = text[j]!;
-          if (quote) { if (ch === quote) quote = ""; }
-          else if (ch === '"' || ch === "'") quote = ch;
-          else if (ch === "{") depth++;
-          else if (ch === "}") depth--;
-          else if (ch === ">" && depth === 0) break;
-          j++;
-        }
-        const tag = text.slice(match.index, j + 1);
-        if (/type="(file|checkbox|radio|date|month|color|hidden)"/.test(tag)) continue;
-        if (!tag.includes("maxLength")) offenders.push(`${file}: ${tag.slice(0, 80)}`);
+    for (const { file, tag } of inputTags()) {
+      const max = /maxLength=\{(\d+)\}/.exec(tag);
+      if (tag.includes('inputMode="decimal"') && (!max || Number(max[1]) > 64)) {
+        offenders.push(`${file}: decimal ${tag.slice(0, 80)}`);
+      }
+      const label = /aria-label=\{[^}]*"([^"]*)"/.exec(tag)?.[1] ?? "";
+      if (/amount|rate|balance|quantity|price|gross|withheld|earnings|principal|kilometres/i.test(label)
+        && !/search/i.test(label) && !tag.includes('inputMode="decimal"')) {
+        offenders.push(`${file}: decimal label without inputMode ${tag.slice(0, 80)}`);
+      }
+      if (/search|filter/i.test(label)
+        && (!tag.includes('type="search"') || !max || Number(max[1]) !== 200)) {
+        offenders.push(`${file}: search ${tag.slice(0, 80)}`);
       }
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("attachment append border", () => {
+  it("name is bounded and control-free, cap and reader errors wired", () => {
+    expect(attachmentName("  receipt\u0000\n.pdf  ")).toBe("receipt.pdf");
+    expect(attachmentName("x".repeat(500))).toHaveLength(MAX_ATTACHMENT_NAME_CHARS);
+    expect(attachmentName("\u0001\u0002")).toBe("attachment");
+    expect(MAX_ATTACHMENTS_PER_LIST).toBe(20);
+    expect(useAttachSource).toContain("count >= MAX_ATTACHMENTS_PER_LIST");
+    expect(useAttachSource).toContain("prev.length >= MAX_ATTACHMENTS_PER_LIST");
+    expect(useAttachSource).toContain("reader.onerror");
+    expect(useAttachSource).toContain("reader.onabort");
+    expect(useAttachSource).toContain("Attachment could not be read:");
+    expect(useAttachSource).toContain("Too many attachments:");
+  });
+});
+
+describe("stored-record pre-parse caps", () => {
+  it("oversize stored records refuse before JSON.parse, normal records unchanged", () => {
+    expect(parseCompanies("x".repeat(MAX_COMPANIES_RAW_CHARS + 1), null).companies)
+      .toEqual(["My books"]);
+    expect(parseCompanies(JSON.stringify(["Acme"]), "Acme").active).toBe("Acme");
+    expect(parsePrefs("x".repeat(MAX_PREFS_RAW_CHARS + 1))).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs(JSON.stringify({ locale: "x".repeat(100) })).locale).toBe("");
+    expect(parsePrefs(JSON.stringify({ locale: "ur-PK" })).locale).toBe("ur-PK");
+    expect(parseSnapshot("x".repeat(MAX_SNAPSHOT_RAW_CHARS + 1))).toBeNull();
+    expect(parseSnapshot(JSON.stringify({ at: 1, json: "{}" }))).toEqual({ at: 1, json: "{}" });
+    expect(parseFeedback("x".repeat(MAX_FEEDBACK_RAW_CHARS + 1))).toEqual([]);
+    expect(parseFeedback(JSON.stringify(["note"]))).toEqual(["note"]);
+    expect(parseAssertions("x".repeat(MAX_ASSERTIONS_RAW_CHARS + 1))).toEqual([]);
+    expect(parseAssertions(JSON.stringify([
+      { account: "1010 Bank", date: "2027-01-01", expectedMinor: "100" },
+    ]))).toHaveLength(1);
+    expect(parseLockedPayload("x".repeat(MAX_LOCKED_PAYLOAD_CHARS + 1))).toBeNull();
   });
 });

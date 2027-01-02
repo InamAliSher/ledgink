@@ -12,7 +12,10 @@ export interface Prefs {
 export const DEFAULT_PREFS: Prefs = {
   locale: "", density: "compact", motion: "system", privacy: false, folded: false,
 };
+/** Pre-parse cap: preferences are a handful of short fields. */
+export const MAX_PREFS_RAW_CHARS = 10_000;
 export function parsePrefs(raw: string | null): Prefs {
+  if (raw !== null && raw.length > MAX_PREFS_RAW_CHARS) return { ...DEFAULT_PREFS };
   let parsed: unknown;
   try { parsed = JSON.parse(raw ?? "{}"); } catch { return { ...DEFAULT_PREFS }; }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -20,7 +23,7 @@ export function parsePrefs(raw: string | null): Prefs {
   }
   const r = parsed as Record<string, unknown>;
   return {
-    locale: typeof r.locale === "string" ? r.locale : "",
+    locale: typeof r.locale === "string" && r.locale.length <= 35 ? r.locale : "",
     density: r.density === "comfortable" ? "comfortable" : "compact",
     motion: r.motion === "reduced" || r.motion === "full" ? r.motion : "system",
     privacy: r.privacy === true,

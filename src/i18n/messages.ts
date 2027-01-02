@@ -3,6 +3,7 @@
 // use L("English") only; translations live here, not inline.
 // Urdu is in native review; see docs/URDU-GLOSSARY.md.
 export const urduMessages: Record<string, string> = {
+  "Too many attachments: {value} maximum": "بہت زیادہ اٹیچمنٹس: زیادہ سے زیادہ {value}",
   "This month": "یہ مہینہ",
   "This year": "یہ سال",
   "Statement import": "اسٹیٹمنٹ درآمد",
@@ -792,6 +793,7 @@ export const urduMessages: Record<string, string> = {
   "Asset needs name, positive cost, life in years and salvage below cost": "اثاثے کے لیے نام، مثبت لاگت، سالوں میں زندگی اور لاگت سے کم سیلویج درکار ہے",
   "Asset {value1} acquired from bank, entry #{value2}": "اثاثہ {value1} بینک سے حاصل کیا گیا، اندراج #{value2}",
   "Attached {value}": "منسلک کیا گیا {value}",
+  "Attachment could not be read: {value}": "اٹیچمنٹ پڑھی نہیں جا سکی: {value}",
   
   "Attachment type not allowed: {value} (images and PDF only)": "اٹیچمنٹ کی قسم کی اجازت نہیں: {value} (صرف تصاویر اور PDF)",
   "Backup dry-run failed. Nothing was exported.": "بیک اپ ڈرائی رن ناکام ہو گیا۔ کچھ بھی ایکسپورٹ نہیں ہوا۔",

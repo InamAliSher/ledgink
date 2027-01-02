@@ -96,7 +96,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       <details className="mt-3 rounded-lg border border-hairline px-3 py-2">
         <summary className="cursor-pointer text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Reconciliation report")}</summary>
         <label className="mt-2 block text-xs text-ink-muted">{L("Statement opening balance")}
-          <input maxLength={64} aria-label={L("Statement opening balance")} inputMode="decimal" value={openingText}
+          <input maxLength={64} aria-label={L("Statement opening balance")} inputMode="decimal" autoComplete="off" value={openingText}
             onChange={(e) => setOpeningText(e.target.value)} placeholder="0.00"
             className="ms-2 w-32 rounded-md border border-hairline bg-paper px-2 py-1 text-sm" />
         </label>

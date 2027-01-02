@@ -22,7 +22,8 @@ export async function idbSave(json: string, key: string = KEY, entriesChanged = 
     const tx = db.transaction([STORE, ENTRIES], "readwrite");
     tx.objectStore(STORE).put(json, key);
     try {
-      if (!entriesChanged) throw new Error("entries unchanged");
+      // Pre-parse cap aligned with the backup bundle cap.
+      if (!entriesChanged || json.length > 50_000_000) throw new Error("entries unchanged");
       const parsed = JSON.parse(json) as { entries?: unknown };
       const store = tx.objectStore(ENTRIES);
       // Append-only: insert new sequence rows in the same transaction

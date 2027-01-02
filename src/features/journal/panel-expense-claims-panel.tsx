@@ -30,7 +30,7 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse, locale = "en-A
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <label className="text-sm">{L("Description")} <input maxLength={1000} aria-label={L("Claim description")} placeholder={L("Description")} value={description}
           onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Amount")} <input maxLength={1000} inputMode="decimal" autoComplete="off" aria-label={L("Claim amount")} placeholder={L("Amount")} value={amount}
+        <label className="text-sm">{L("Amount")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Claim amount")} placeholder={L("Amount")} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
         <AriaSelect label={L("Claim account")} value={account}
           onChange={setAccount}

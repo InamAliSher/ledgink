@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- Attachment appends stop at the same per-list cap restore
+  enforces, filenames are bounded and control-free, empty files
+  are refused, and read errors are announced instead of failing
+  silently. Stored companies, preferences, snapshots, feedback,
+  balance assertions and locked payloads are size-capped before
+  parsing, so a corrupt or crafted record cannot be buffered
+  whole. Decimal inputs align at one length with a decimal
+  keyboard, search inputs at one length with search semantics,
+  enforced by a guard test. Two new strings in every language;
+  dictionaries hold 1,456 strings each.
+
 - Sync command logs are capped by total text size before parsing
   and by command count in merge, review, ancestry and outbox
   paths, so an oversize log is refused rather than buffered. Bank

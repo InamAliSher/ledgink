@@ -18,6 +18,10 @@ export interface Attachment {
   hash?: string | undefined;
 }
 export const MAX_ATTACHMENT_BYTES = 1_500_000;
+/** Attachments per list (draft or entry); restore enforces the same cap,
+ *  so the attach path must refuse past it instead of silently dropping. */
+export const MAX_ATTACHMENTS_PER_LIST = 20;
+export const MAX_ATTACHMENT_NAME_CHARS = 200;
 
 export interface PostedEntry {
   seq: number;

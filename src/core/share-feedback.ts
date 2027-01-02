@@ -8,6 +8,8 @@ export interface SharedContent {
 }
 
 export const MAX_FEEDBACK_LENGTH = 4000;
+/** Pre-parse cap: 100 capped items, JSON-escaped worst case. */
+export const MAX_FEEDBACK_RAW_CHARS = 3_000_000;
 /** Truncate without splitting a surrogate pair (emoji stay intact). */
 export function truncateText(value: string, limit: number): string {
   if (value.length <= limit) return value;
@@ -55,7 +57,7 @@ export function withoutSharedContent(search: string): string {
 }
 
 export function parseFeedback(raw: string | null): string[] {
-  if (!raw) return [];
+  if (!raw || raw.length > MAX_FEEDBACK_RAW_CHARS) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];

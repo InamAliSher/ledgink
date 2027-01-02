@@ -184,7 +184,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     })), blank()] });
     setAnnounce(`Tax lines set from ${localiseCountryName(locale, country, countryMeta(country).name)} pack ${pack.version}`);
   };
-  const attachFile = useAttach(setAttachments, setAnnounce);
+  const attachFile = useAttach(attachments.length, setAttachments, setAnnounce);
   const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
   const gridRef = useRef<HTMLDivElement>(null);
   const lines = state.lines;
@@ -525,7 +525,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                   className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 3 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
-                      <input maxLength={1000} data-edit-input aria-label={`${t(locale, "edit")} ${t(locale, COLS[c].toLowerCase() as MessageKey)}`} value={editText}
+                      <input maxLength={c >= 3 ? 64 : c === 1 ? 1000 : 200} data-edit-input aria-label={`${t(locale, "edit")} ${t(locale, COLS[c].toLowerCase() as MessageKey)}`} value={editText}
                         inputMode={c >= 3 ? "decimal" : c === 2 ? "text" : undefined}
                         autoCapitalize={c === 2 ? "characters" : undefined}
                         autoComplete="off" enterKeyHint="next"

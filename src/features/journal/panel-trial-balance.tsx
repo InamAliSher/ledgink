@@ -44,7 +44,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
     <section aria-label={L("Trial balance")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{L("Trial balance")} <span className="font-normal text-ink-muted">{L("from posted entries")}</span></h2>
       <label className="mt-2 block text-xs text-ink-muted">{L("Filter accounts")}
-        <input maxLength={200} aria-label={L("Filter trial balance accounts")} value={filter}
+        <input maxLength={200} type="search" autoComplete="off" aria-label={L("Filter trial balance accounts")} value={filter}
           onChange={(e) => setFilter(e.target.value)}
           className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
       </label>
@@ -56,7 +56,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
         <div className="mt-1 flex flex-wrap gap-2 text-xs">
           <input maxLength={200} aria-label={L("Assertion account")} placeholder={L("Example only: 1010 Bank — Main")} value={assertAccount} onChange={(e) => setAssertAccount(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <input aria-label={L("Assertion date")} type="date" lang={locale} value={assertDate} onChange={(e) => setAssertDate(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
-          <input maxLength={64} aria-label={L("Expected balance")} placeholder="0.00" value={assertAmount} onChange={(e) => setAssertAmount(e.target.value)} className="w-28 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
+          <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Expected balance")} placeholder="0.00" value={assertAmount} onChange={(e) => setAssertAmount(e.target.value)} className="w-28 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <button className="rounded-md border border-hairline px-2 py-1" onClick={() => {
             const parsed = parseMoney(assertAmount, currency, locale);
             if (!assertAccount.trim() || !assertDate || !parsed.ok) return;
