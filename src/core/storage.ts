@@ -2,7 +2,8 @@
 // Local persistence shape: versioned JSON, bigint as string.
 // The same bundle is the export/import backup format.
 import type { JournalLine } from "./journal";
-import type { Attachment, PostedEntry, EntryStatus } from "./ledger";
+import { MAX_ATTACHMENT_BYTES, type Attachment, type PostedEntry, type EntryStatus } from "./ledger";
+import { truncateText } from "./share-feedback";
 import type { Document } from "./documents";
 import type { BankLine } from "./bank";
 import type { InventoryItem } from "./inventory";
@@ -108,19 +109,37 @@ export function exportReminderState(lastExportAt: string, now = Date.now()): Exp
   return now - at > 7 * 86_400_000 ? "stale" : "fresh";
 }
 
+/** Attachment restore border: the dataUrl is the record, so mime and
+ *  size are derived from it, never trusted from stored fields. The
+ *  base64 payload must be canonical, non-empty and within the same
+ *  byte cap the attach path enforces; a stored hash, when present,
+ *  must be a real SHA-256 hex digest or the record drops instead of
+ *  silently losing its integrity check. Count is capped per list. */
+export const MAX_ATTACHMENTS_PER_LIST = 20;
 const attachmentIn = (raw: unknown): Attachment | null => {
   const a = rec(raw);
-  if (!a || typeof a.name !== "string" || !a.name || typeof a.dataUrl !== "string"
-    || !/^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,/.test(a.dataUrl)) return null;
-  const size = finite(a.size);
+  if (!a || typeof a.name !== "string" || !a.name.trim() || typeof a.dataUrl !== "string") return null;
+  const m = /^data:(image\/(?:png|jpeg|webp|gif)|application\/pdf);base64,([A-Za-z0-9+/]+={0,2})$/
+    .exec(a.dataUrl);
+  if (!m) return null;
+  const payload = m[2]!;
+  if (payload.length % 4 !== 0) return null;
+  const padding = payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0;
+  const size = (payload.length / 4) * 3 - padding;
+  if (size <= 0 || size > MAX_ATTACHMENT_BYTES) return null;
+  const hash = optStr(a.hash);
+  if (hash !== undefined && !/^[0-9a-f]{64}$/.test(hash)) return null;
+  const name = truncateText(a.name.trim(), 200);
   return {
-    id: str(a.id, a.name), name: a.name, mime: str(a.mime),
-    size: size !== null && size >= 0 ? size : 0, dataUrl: a.dataUrl,
-    hash: optStr(a.hash),
+    id: truncateText(str(a.id, name), 200), name, mime: m[1]!,
+    size, dataUrl: a.dataUrl, hash,
   };
 };
 const attachmentsIn = (v: unknown): Attachment[] =>
-  Array.isArray(v) ? v.map(attachmentIn).filter((a): a is Attachment => a !== null) : [];
+  Array.isArray(v)
+    ? v.slice(0, MAX_ATTACHMENTS_PER_LIST).map(attachmentIn)
+      .filter((a): a is Attachment => a !== null)
+    : [];
 
 const lineOut = (l: JournalLine) => ({
   id: l.id, account: l.account, description: l.description,
@@ -418,7 +437,7 @@ export async function verifyAttachmentHashes(
   attachments: readonly { name: string; dataUrl: string; hash?: string | undefined }[],
 ): Promise<string[]> {
   const bad: string[] = [];
-  for (const a of attachments) {
+  for (const a of attachments.slice(0, 1_000)) {
     if (!a.hash) continue;
     const bytes = new TextEncoder().encode(a.dataUrl);
     const digest = await crypto.subtle.digest("SHA-256", bytes);

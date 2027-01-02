@@ -149,7 +149,7 @@ describe("corrupt record sanitisation", () => {
           date: "2027-01-01", currency: "PKR", reversesSeq: "x", prevHash: "p", hash: "h",
           lines: [{ id: "a", account: "5000 Rent", description: "", amountMinor: "100" }],
           attachments: [null, { id: "f", name: "r.png", mime: "image/png", size: "big",
-            dataUrl: "data:image/png;base64,AA==", hash: "abc" }] },
+            dataUrl: "data:image/png;base64,AA==", hash: "a".repeat(64) }] },
         { seq: "two", lines: [] },
         { seq: 2, lines: [{ id: "x", account: "A", amountMinor: "NaN" }] },
         null,
@@ -200,7 +200,7 @@ describe("corrupt record sanitisation", () => {
     expect(restored.lines).toHaveLength(1);
     expect(restored.entries).toHaveLength(1);
     expect(restored.entries[0]?.reversesSeq).toBeNull();
-    expect(restored.entries[0]?.attachments[0]).toMatchObject({ size: 0, hash: "abc" });
+    expect(restored.entries[0]?.attachments[0]).toMatchObject({ size: 1, mime: "image/png", hash: "a".repeat(64) });
     expect(restored.accounts).toEqual([{ code: "1010", name: "Bank", role: "expense", archived: undefined }]);
     expect(restored.documents.map((d) => d.number)).toEqual(["INV-1"]);
     expect(restored.documents[0]?.received).toBe(true);
@@ -261,5 +261,42 @@ describe("balance assertions storage", () => {
       [...parsed, { account: "1010 Bank — Main", date: "2027-02-31", expectedMinor: 0n }]);
     expect(checked).toHaveLength(2);
     expect(checked[0]?.ok).toBe(true);
+  });
+});
+
+describe("attachment restore border", () => {
+  const bundle = (attachments: unknown[]) => deserializeState(JSON.stringify({
+    v: 1, savedAt: "2027-01-01T00:00:00.000Z", lines: [], entries: [], accounts: [],
+    recent: [], country: "PK", currency: "PKR", date: "2027-01-01", lockDate: null,
+    attachments, documents: [], contacts: [], bankLines: [], templates: [],
+    activity: [], items: [], assets: [], budgets: [], projects: [], role: "owner",
+    bankRules: [], recurringInvoices: [], status: "posted", draftId: "", reversesSeq: null,
+  }))!;
+  it("derives mime and size from the dataUrl, drops corrupt records", () => {
+    const restored = bundle([
+      { id: "ok", name: "r.png", mime: "application/pdf", size: 999_999,
+        dataUrl: "data:image/png;base64,AA==" },
+      { id: "bad64", name: "x.png", mime: "image/png", size: 1,
+        dataUrl: "data:image/png;base64,not base64!" },
+      { id: "empty", name: "x.png", mime: "image/png", size: 0,
+        dataUrl: "data:image/png;base64," },
+      { id: "badhash", name: "x.png", mime: "image/png", size: 1,
+        dataUrl: "data:image/png;base64,AA==", hash: "abc" },
+      { id: "script", name: "x.html", mime: "text/html", size: 1,
+        dataUrl: "data:text/html;base64,AA==" },
+    ]);
+    expect(restored.attachments).toEqual([{
+      id: "ok", name: "r.png", mime: "image/png", size: 1,
+      dataUrl: "data:image/png;base64,AA==", hash: undefined,
+    }]);
+  });
+  it("caps attachment count and name length", () => {
+    const many = Array.from({ length: 25 }, (_, i) => ({
+      id: `a${i}`, name: "n".repeat(300), mime: "image/png", size: 1,
+      dataUrl: "data:image/png;base64,AA==",
+    }));
+    const restored = bundle(many);
+    expect(restored.attachments).toHaveLength(20);
+    expect(restored.attachments[0]?.name).toHaveLength(200);
   });
 });

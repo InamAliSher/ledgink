@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from "vitest";
-import { pullRelay, pullRelaySince, pushRelay, relayBase } from "./relay";
+import { MAX_RELAY_ITEMS, MAX_RELAY_RESPONSE_BYTES, pullRelay, pullRelaySince, pushRelay, relayBase } from "./relay";
+import relaySource from "./relay.ts?raw";
 
 describe("encrypted relay client", () => {
   it("requires https except localhost and sends ciphertext only", async () => {
@@ -31,5 +32,38 @@ describe("encrypted relay client", () => {
     const good = vi.fn(async () => Response.json({ cursor: 2, items: [{ seq: 2, envelope }] }));
     await expect(pullRelaySince("https://books.example", "token", 0, good as never))
       .resolves.toEqual({ cursor: 2, envelopes: [envelope] });
+  });
+  it("caps response size and item count, and times out", async () => {
+    const envelope = { v: 1 as const, salt: "c2FsdA==", iv: "aXY=", cipher: "Y2lwaGVy" };
+    const oversize = vi.fn(async () => new Response("[]", {
+      headers: { "content-length": String(MAX_RELAY_RESPONSE_BYTES + 1) },
+    }));
+    await expect(pullRelay("https://books.example", "token", oversize as never))
+      .rejects.toThrow("not valid");
+    const many = vi.fn(async () => Response.json(
+      Array.from({ length: MAX_RELAY_ITEMS + 1 }, () => envelope)));
+    await expect(pullRelay("https://books.example", "token", many as never))
+      .rejects.toThrow("not valid");
+    const manyItems = vi.fn(async () => Response.json({
+      cursor: MAX_RELAY_ITEMS + 1,
+      items: Array.from({ length: MAX_RELAY_ITEMS + 1 }, (_, i) => ({ seq: i + 1, envelope })),
+    }));
+    await expect(pullRelaySince("https://books.example", "token", 0, manyItems as never))
+      .rejects.toThrow("not valid");
+    const garbage = vi.fn(async () => new Response("not json"));
+    await expect(pullRelay("https://books.example", "token", garbage as never))
+      .rejects.toThrow("not valid");
+    // Cipher cap is enforced in the envelope border itself.
+    expect(relaySource).toContain("e.cipher.length <= MAX_RELAY_CIPHER_CHARS");
+    vi.useFakeTimers();
+    try {
+      const hanging = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+      }));
+      const pending = pullRelay("https://books.example", "token", hanging as never);
+      const assertion = expect(pending).rejects.toThrow("timed out");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await assertion;
+    } finally { vi.useRealTimers(); }
   });
 });

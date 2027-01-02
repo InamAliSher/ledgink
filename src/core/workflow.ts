@@ -6,6 +6,11 @@ import { fill, makeL } from "../i18n/catalog";
 import { localeMeta } from "../i18n/locales";
 import { formatDate } from "./dates";
 import { formatMoney, type CurrencyCode } from "./money";
+import { truncateText } from "./share-feedback";
+
+/** Export borders: a corrupt or restored list must not produce an
+ *  unbounded download or HTML file. */
+export const MAX_WORKFLOW_EXPORT_ROWS = 10_000;
 type ApprovalState = "pending" | "approved" | "rejected";
 export interface ApprovalItem {
   id: string;
@@ -52,8 +57,12 @@ export interface WebhookEvent {
  *  machine values and stay unchanged. */
 export function webhookLogCsv(events: WebhookEvent[], locale = "en-AU"): string {
   const L = makeL(locale);
+  const payload = (e: WebhookEvent) => JSON.stringify(Object.fromEntries(
+    Object.entries(e.payload ?? {}).slice(0, 50)
+      .map(([k, v]) => [truncateText(k, 200), truncateText(String(v), 1_000)])));
   const rows: CsvValue[][] = [[L("ID"), L("Type"), L("Time"), L("Payload")],
-    ...events.map((e) => [e.id, e.type, e.at, JSON.stringify(e.payload)] as CsvValue[])];
+    ...events.slice(0, MAX_WORKFLOW_EXPORT_ROWS).map((e) =>
+      [truncateText(e.id, 200), truncateText(e.type, 200), truncateText(e.at, 64), payload(e)] as CsvValue[])];
   return serializeCsv(rows, locale).trimEnd();
 }
 
@@ -100,9 +109,9 @@ export function statementPortalHtml(
   const L = makeL(locale);
   const meta = localeMeta(locale);
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  const title = fill(L("Statement for {contact}"), { contact });
-  const body = rows.map((r) =>
-    `<tr><td>${esc(r.date ? formatDate(r.date, locale) : "")}</td><td>${esc(r.label)}</td><td style="text-align:end"><bdi>${esc(formatMoney(r.amountMinor, currency, locale))} ${esc(currency)}</bdi></td></tr>`).join("");
+  const title = fill(L("Statement for {contact}"), { contact: truncateText(contact, 500) });
+  const body = rows.slice(0, MAX_WORKFLOW_EXPORT_ROWS).map((r) =>
+    `<tr><td>${esc(r.date ? formatDate(r.date, locale) : "")}</td><td>${esc(truncateText(r.label, 500))}</td><td style="text-align:end"><bdi>${esc(formatMoney(r.amountMinor, currency, locale))} ${esc(currency)}</bdi></td></tr>`).join("");
   return `<!doctype html><html lang="${esc(meta.code)}" dir="${meta.dir}"><head><meta charset="utf-8">
 <title>${esc(title)}</title>
 <style>body{font-family:system-ui;margin:2rem;color:#171512}table{border-collapse:collapse;width:100%}

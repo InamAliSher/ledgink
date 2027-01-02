@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Workflow, relay and import caps: approval and inbox lists are
+  capped by count, field length and stored payload size, with
+  duplicate identifiers keeping the first record, and webhook and
+  statement exports are row- and payload-capped. Relay requests
+  time out, and relay responses are capped by body size, item
+  count and cipher size before anything is applied. Chart and
+  journal CSV imports are capped by size, row count, field length
+  and error-list length, with truncation reported. Restored
+  attachments derive mime and size from their data, must carry
+  canonical base64 within the attach size cap and a real digest
+  when a hash is stored, and are count-capped per list. Three new
+  strings in every language; dictionaries hold 1,451 strings each.
+
 - Import caps: bank statement import (CSV, CAMT.053, MT940 and OFX)
   is capped by size, line count, description and identifier length
   and error-list length, with truncation reported instead of

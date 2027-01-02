@@ -41,7 +41,7 @@ describe("workflow", () => {
   });
 });
 
-import { parseApprovals, parseInbox, readWorkflow } from "./workflow-storage";
+import { MAX_WORKFLOW_ITEMS, MAX_WORKFLOW_LABEL_CHARS, parseApprovals, parseInbox, readWorkflow } from "./workflow-storage";
 import workflowPanel from "../features/settings/WorkflowPanel.tsx?raw";
 describe("workflow corrupt-record isolation", () => {
   it("one bad approval drops alone, valid records survive", () => {
@@ -96,5 +96,38 @@ describe("workflow corrupt-record isolation", () => {
     expect(workflowPanel).toContain("parseApprovals(");
     expect(workflowPanel).toContain("parseInbox(");
     expect(workflowPanel).not.toContain("JSON.parse(localStorage");
+  });
+});
+
+describe("workflow caps", () => {
+  it("stored lists cap count, field length, duplicates and payload size", () => {
+    const many = Array.from({ length: MAX_WORKFLOW_ITEMS + 5 }, (_, i) => ({
+      id: `a${i}`, kind: "bill", label: "x".repeat(900), amountMinor: "100",
+      state: "pending", decidedBy: "y".repeat(900), decidedAt: "2027-01-01",
+    }));
+    const parsed = parseApprovals(JSON.stringify(many));
+    expect(parsed).toHaveLength(MAX_WORKFLOW_ITEMS);
+    expect(parsed[0]?.label).toHaveLength(MAX_WORKFLOW_LABEL_CHARS);
+    expect(parsed[0]?.decidedBy).toHaveLength(200);
+    const dup = parseInbox(JSON.stringify([
+      { id: "i1", name: "first", kind: "other", receivedAt: "2027-01-01", done: false },
+      { id: "i1", name: "second", kind: "other", receivedAt: "2027-01-01", done: false },
+    ]));
+    expect(dup.map((i) => i.name)).toEqual(["first"]);
+    expect(parseApprovals("[" + " ".repeat(2_000_001) + "]")).toEqual([]);
+    expect(parseApprovals(JSON.stringify([
+      { id: "big", kind: "bill", label: "Big", amountMinor: "9".repeat(51), state: "pending" },
+    ]))).toEqual([]);
+  });
+  it("exports cap rows and payload fields", () => {
+    const events = Array.from({ length: 10_005 }, (_, i) => ({
+      id: String(i), type: "t", at: "2027-01-01", payload: { label: "x" },
+    }));
+    expect(webhookLogCsv(events).split("\n")).toHaveLength(10_001);
+    const wide = webhookLogCsv([{ id: "1", type: "t", at: "2027-01-01",
+      payload: Object.fromEntries(Array.from({ length: 60 },
+        (_, k) => [`k${k}`, "v".repeat(2_000)])) }]);
+    expect(wide).not.toContain("k50");
+    expect(wide).not.toContain("v".repeat(1_001));
   });
 });

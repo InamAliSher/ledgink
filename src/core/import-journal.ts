@@ -8,6 +8,14 @@ import { foldText } from "./text-fold";
 import { detectCsvDelimiter, parseCsvRows } from "./csv";
 import { calendarIso } from "./dates";
 import type { JournalLine } from "./journal";
+import { truncateText } from "./share-feedback";
+
+/** Import borders, matching the bank statement caps: pasted text,
+ *  row count, field length and the error list are bounded, and
+ *  truncation is reported instead of silently dropping lines. */
+export const MAX_JOURNAL_IMPORT_CHARS = 2_000_000;
+export const MAX_JOURNAL_IMPORT_ROWS = 20_000;
+export const MAX_JOURNAL_IMPORT_ERRORS = 100;
 
 export interface ImportResult { lines: JournalLine[]; date: string | null; errors: string[]; source: string }
 
@@ -36,8 +44,11 @@ const HEADER_ALIASES: Record<string, string[]> = {
 };
 
 export function parseJournalCsv(text: string, currency: CurrencyCode, makeId: () => string): ImportResult {
-  const delimiter = detectCsvDelimiter(text);
-  const rows = parseCsvRows(text, delimiter);
+  let truncated = text.length > MAX_JOURNAL_IMPORT_CHARS;
+  const input = truncateText(text, MAX_JOURNAL_IMPORT_CHARS);
+  const delimiter = detectCsvDelimiter(input.slice(0, 65_536));
+  const rows = parseCsvRows(input, delimiter, MAX_JOURNAL_IMPORT_ROWS + 2);
+  if (rows.length > MAX_JOURNAL_IMPORT_ROWS + 1) truncated = true;
   const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
   const errors: string[] = [];
   if (!rows.length) return { lines: [], date: null, errors: ["No rows"], source: "unknown" };
@@ -59,26 +70,32 @@ export function parseJournalCsv(text: string, currency: CurrencyCode, makeId: ()
     ? "QuickBooks Online" : "Xero";
   const lines: JournalLine[] = [];
   let date: string | null = null;
-  rows.slice(1).forEach((cells, i) => {
-    const account = cells[accountIdx] ?? "";
+  const pushError = (message: string) => {
+    if (errors.length < MAX_JOURNAL_IMPORT_ERRORS) errors.push(message);
+    else truncated = true;
+  };
+  rows.slice(1, MAX_JOURNAL_IMPORT_ROWS + 1).forEach((cells, i) => {
+    const account = truncateText((cells[accountIdx] ?? "").trim(), 200);
     const debitText = (cells[debitIdx] ?? "").replace(/[$€£]/g, "").trim();
     const creditText = (cells[creditIdx] ?? "").replace(/[$€£]/g, "").trim();
     if (!account && !debitText && !creditText) return;
-    if (!account) { errors.push(`Row ${i + 2}: missing account`); return; }
+    if (!account) { pushError(`Row ${i + 2}: missing account`); return; }
     const debit = debitText ? parseMoney(debitText, currency, moneyLocale) : null;
     const credit = creditText ? parseMoney(creditText, currency, moneyLocale) : null;
     if ((debit && !debit.ok) || (credit && !credit.ok)) {
-      errors.push(`Row ${i + 2}: invalid amount`); return;
+      pushError(`Row ${i + 2}: invalid amount`); return;
     }
     const amount = (debit?.ok ? debit.amountMinor : 0n) - (credit?.ok ? credit.amountMinor : 0n);
     if (amount === 0n) return;
     if (dateIdx >= 0 && (cells[dateIdx] ?? "").trim()) {
       const rowDate = normaliseDate(cells[dateIdx] ?? "");
-      if (!rowDate) { errors.push(`Row ${i + 2}: unreadable date "${cells[dateIdx]}"`); return; }
+      if (!rowDate) { pushError(`Row ${i + 2}: unreadable date "${truncateText(cells[dateIdx] ?? "", 64)}"`); return; }
       if (!date) date = rowDate;
     }
     lines.push({ id: makeId(), account,
-      description: descIdx >= 0 ? cells[descIdx] ?? "" : "", amountMinor: amount });
+      description: descIdx >= 0 ? truncateText(cells[descIdx] ?? "", 1_000) : "", amountMinor: amount });
   });
+  if (truncated) errors.push(
+    `Journal import stopped at ${MAX_JOURNAL_IMPORT_ROWS} lines. Split the journal and import the rest`);
   return { lines, date, errors, source };
 }

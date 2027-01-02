@@ -3,6 +3,14 @@ import { ACCOUNT_ROLE_LABELS, type Account } from "./accounts";
 import { normaliseDecimalDigits } from "./decimal";
 import { foldText } from "./text-fold";
 import { parseCsvRows } from "./csv";
+import { truncateText } from "./share-feedback";
+
+/** Import borders, matching the bank statement caps: pasted text,
+ *  row count and the error list are bounded, and truncation is
+ *  reported instead of silently dropping accounts. */
+export const MAX_CHART_IMPORT_CHARS = 1_000_000;
+export const MAX_CHART_IMPORT_ROWS = 10_000;
+export const MAX_CHART_IMPORT_ERRORS = 100;
 const ROLES = ["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
   "tax_payable", "tax_receivable", "withholding_tax_payable",
   "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"];
@@ -53,10 +61,17 @@ export function roleForCode(code: string): string {
 }
 export function parseChartCsv(text: string, existing: Account[]) {
   const accounts: Account[] = []; const errors: string[] = [];
+  let truncated = text.length > MAX_CHART_IMPORT_CHARS;
+  const pushError = (message: string) => {
+    if (errors.length < MAX_CHART_IMPORT_ERRORS) errors.push(message);
+    else truncated = true;
+  };
   // Codes compare numerically, so 01010 cannot shadow 1010.
   const seen = new Set(existing.map((a) => a.code.replace(/^0+(?=\d)/, "")));
   const liveRoles = new Set(existing.filter((a) => !a.archived).map((a) => a.role));
-  parseCsvRows(text).forEach((cells, i) => {
+  const rows = parseCsvRows(truncateText(text, MAX_CHART_IMPORT_CHARS), undefined, MAX_CHART_IMPORT_ROWS + 2);
+  if (rows.length > MAX_CHART_IMPORT_ROWS + 1) truncated = true;
+  rows.slice(0, MAX_CHART_IMPORT_ROWS + 1).forEach((cells, i) => {
     if (i === 0 && /code|account|konto|cuenta|conta|compte|akaun|کھاتہ|حساب|खाता/i.test(cells.join(" "))
       && !/^\d/.test(normaliseDecimalDigits((cells[0] ?? "").trim()))) return;
     const [rawCode, rawName, rawRole] = cells;
@@ -65,17 +80,19 @@ export function parseChartCsv(text: string, existing: Account[]) {
     const roleText = (rawRole ?? "").trim();
     if (!code || !/^\d{1,12}$/.test(code) || !name || name.length > 120
       || [...name].some((ch) => { const c = ch.codePointAt(0) ?? 0; return c < 0x20 || c === 0x7f; })) {
-      errors.push(`Row ${i + 1}: needs numeric code and name`); return;
+      pushError(`Row ${i + 1}: needs numeric code and name`); return;
     }
-    if (seen.has(code.replace(/^0+(?=\d)/, ""))) { errors.push(`Row ${i + 1}: code ${code} already exists, skipped`); return; }
+    if (seen.has(code.replace(/^0+(?=\d)/, ""))) { pushError(`Row ${i + 1}: code ${code} already exists, skipped`); return; }
     const role = roleText ? resolveRole(roleText) : roleForCode(code);
-    if (!role) { errors.push(`Row ${i + 1}: unknown role ${roleText}, skipped`); return; }
+    if (!role) { pushError(`Row ${i + 1}: unknown role ${truncateText(roleText, 64)}, skipped`); return; }
     if (SINGLETON_ROLES.has(role) && liveRoles.has(role)) {
-      errors.push(`Row ${i + 1}: role ${role} already exists, skipped`); return;
+      pushError(`Row ${i + 1}: role ${role} already exists, skipped`); return;
     }
     seen.add(code.replace(/^0+(?=\d)/, ""));
     liveRoles.add(role);
     accounts.push({ code, name, role });
   });
+  if (truncated) errors.push(
+    `Chart import stopped at ${MAX_CHART_IMPORT_ROWS} rows. Split the chart and import the rest`);
   return { accounts, errors };
 }
