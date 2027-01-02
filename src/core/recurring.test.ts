@@ -35,3 +35,14 @@ describe("recurring invoices", () => {
     expect(handler).not.toContain('account: "4000 Sales"');
   });
 });
+
+describe("recurring invalid calendar dates", () => {
+  it("impossible nextDate is never due, advanced or caught up", () => {
+    const r = { id: "1", contact: "Acme", description: "Retainer", amountMinor: 10000n,
+      intervalDays: 30, nextDate: "2027-02-31" };
+    expect(dueRecurring([r], "2027-03-15")).toHaveLength(0);
+    expect(advance(r).nextDate).toBe("2027-02-31");
+    expect(catchUp(r, "2027-03-15").dates).toEqual([]);
+    expect(catchUp({ ...r, nextDate: "2027-01-31" }, "2027-02-31").dates).toEqual([]);
+  });
+});

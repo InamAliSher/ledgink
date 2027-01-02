@@ -9,6 +9,21 @@ from its first release.
 
 ### Added
 
+- Announcement templates now resolve by their own literal text, so
+  a generic template cannot swallow a specific announcement
+  ("Unknown tax code: …", "Skipped: …") and leave it in English; a
+  guard instantiates every template and proves its translation is
+  the one rendered. Impossible stored dates (2027-02-31) no longer
+  roll over into a different real date on screen or in recurring
+  invoices. Payroll import and journal building reject negative
+  amounts and unbalanced rows instead of dropping lines. Small
+  fixed assets spread depreciation remainder minor units exactly,
+  never posting a zero month, and book value stops at salvage.
+  SAF-T export strips XML-invalid control characters, dates the
+  system entry from when it was posted, omits zero lines and keeps
+  exact totals. Three new strings in every language; dictionaries
+  hold 1,428 strings each.
+
 - Bank statement imports (CAMT.053, MT940 and OFX) now reject
   impossible calendar dates and statements in a currency other
   than the books currency instead of importing them at face
@@ -19,7 +34,7 @@ from its first release.
   indicator already carries. Recurring invoices catch up every
   missed period in one run, each draft dated its scheduled date
   on the chart's revenue-role account. Two new strings in every
-  language; dictionaries hold 1,425 strings each.
+  language; dictionaries then held 1,425 strings each.
 
 - UBL e-invoice export now reconciles for every tax kind. Inclusive
   lines export their tax-exclusive net amount, reverse charge

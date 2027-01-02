@@ -214,6 +214,8 @@ export function compareDisplayNames(locale: string): (a: string, b: string) => n
 export function matchesLocalisedText(_locale: string, query: string, texts: readonly string[]): boolean {
   return texts.some((text) => includesFolded(text, query));
 }
+const literalLength = (template: string) =>
+  template.replace(/\{value\d*\}/g, "").length;
 const templatePatterns = messageTemplates
   .filter((template) => template.includes("{value"))
   .map((template) => ({
@@ -223,7 +225,11 @@ const templatePatterns = messageTemplates
       .replace(/\\\{value\d*\\\}/g, "(.+?)") + "$"),
     names: [...template.matchAll(/\{(value\d*)\}/g)].map((m) => m[1]!),
   }))
-  .sort((a, b) => b.template.length - a.template.length);
+  // Most literal text first: a generic hole-heavy template such as
+  // "{value1} tax {value2} {value3}" must not swallow a specific
+  // announcement ("Unknown tax code: X") that it merely resembles.
+  .sort((a, b) => literalLength(b.template) - literalLength(a.template)
+    || b.template.length - a.template.length);
 /** Embedded values that are quantities, not identifiers: leave
  *  hours, exchange rates, mileage and stock deltas format with the
  *  interface locale's decimal separator. Tax-pack versions such as
@@ -241,16 +247,21 @@ const quantityHoles = new Set([
   "{value1} ({value2}h @ {value3})|value2",
   "{value1} ({value2}h @ {value3})|value3",
 ]);
+function isCalendarDate(year: number, month: number, day: number): boolean {
+  const d = new Date(Date.UTC(2000, month - 1, day));
+  d.setUTCFullYear(year);
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
+}
 function formatEmbeddedValue(locale: string, template: string, name: string, value: string): string {
   const intl = intlLocale(locale);
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (date) {
+  if (date && isCalendarDate(Number(date[1]), Number(date[2]), Number(date[3]))) {
     return new Intl.DateTimeFormat(intl, {
       day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
     }).format(new Date(Date.UTC(Number(date[1]), Number(date[2]) - 1, Number(date[3]))));
   }
   const month = /^(\d{4})-(\d{2})$/.exec(value);
-  if (month) {
+  if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) {
     return new Intl.DateTimeFormat(intl, {
       month: "short", year: "numeric", timeZone: "UTC",
     }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));

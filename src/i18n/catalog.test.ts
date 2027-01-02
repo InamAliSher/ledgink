@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { catalog, intlLocale, joinLocalised, localiseMessage, t } from "./catalog";
+import { catalog, fill, intlLocale, joinLocalised, localiseMessage, t } from "./catalog";
 import { pluralMessages } from "./plurals";
 import { messageTemplates } from "./message-templates";
 import { urduMessages } from "./messages";
@@ -901,6 +901,25 @@ describe("announcement localisation audit", () => {
     expect(tail).toContain("formatNumber(row.month, locale)");
     const journal = readFileSync("src/features/journal/JournalScreen.tsx", "utf8");
     expect(journal).toContain("localiseCountryName(locale, country");
+    // Resolution, not just cataloguing: instantiate every template
+    // with sentinel hole values and prove localiseMessage picks
+    // that template's own Urdu translation (a generic template
+    // swallowing a specific one, or a pattern that never matches,
+    // would leave English on screen despite being catalogued).
+    const unresolved: string[] = [];
+    for (const template of messageTemplates) {
+      const vars: Record<string, string> = {};
+      const source = template.replace(/\{(value\d*)\}/g, (_m, name: string) => {
+        vars[name] = `Zsentinel${name}Z`;
+        return vars[name]!;
+      });
+      const expected = fill(urduMessages[template]!, vars);
+      if (localiseMessage("ur-PK", source) !== expected) unresolved.push(`${template} => ${localiseMessage("ur-PK", source)} != ${expected}`);
+    }
+    expect(unresolved).toEqual([]);
+    // Impossible embedded dates stay visible, never roll over.
+    expect(localiseMessage("en-AU", "Period locked to 2027-02-31"))
+      .toBe("Period locked to 2027-02-31");
     const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
     expect(backup).toContain('pluralText(locale, b.entries, "postedEntriesCount")');
     expect(backup).toContain("formatTimestamp(b.savedAt, locale)");

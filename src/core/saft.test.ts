@@ -47,3 +47,32 @@ describe("saft escaping and inclusive period", () => {
     expect(xml).not.toContain("<TransactionID>3</TransactionID>");
   });
 });
+
+describe("saft xml safety, system date, zero lines, exact totals", () => {
+  it("strips XML-invalid controls, uses postedAt, omits zero lines", () => {
+    const xml = saftXml(
+      [{ code: "1010", name: "Bank\u0001 & Co", role: "cash" }],
+      [{ seq: 7, date: "2026-12-01", postedAt: "2026-12-20T10:00:00.000Z", lines: [
+        { account: "1010 Bank", description: "In\u0000valid\uFFFE text", amountMinor: 12345n },
+        { account: "4000 Sales", description: "Sale", amountMinor: -12345n },
+        { account: "4000 Sales", description: "Zero", amountMinor: 0n },
+      ] }] as never,
+      "A\u0007 & B", "PKR");
+    expect(xml).toContain("<SystemEntryDate>2026-12-20</SystemEntryDate>");
+    expect(xml).toContain("<TransactionDate>2026-12-01</TransactionDate>");
+    expect(xml).not.toContain("Zero");
+    expect([...xml].some((ch) => { const cp = ch.codePointAt(0) ?? 0;
+      return cp < 0x20 && cp !== 0x09 && cp !== 0x0A && cp !== 0x0D; })).toBe(false);
+    expect(xml).toContain("Invalid text");
+    expect(xml).toContain("<TotalDebit>123.45</TotalDebit>");
+    expect(xml).toContain("<TotalCredit>123.45</TotalCredit>");
+    expect((xml.match(/<Line>/g) ?? [])).toHaveLength(2);
+  });
+  it("legacy or impossible postedAt falls back to journal date", () => {
+    const entry = (postedAt: string) => [{ seq: 1, date: "2026-12-01", postedAt, lines: [
+      { account: "1010 Bank", description: "In", amountMinor: 100n },
+      { account: "4000 Sales", description: "Sale", amountMinor: -100n }] }] as never;
+    expect(saftXml([], entry(""), "Books", "PKR")).toContain("<SystemEntryDate>2026-12-01</SystemEntryDate>");
+    expect(saftXml([], entry("2027-02-31T00:00:00Z"), "Books", "PKR")).toContain("<SystemEntryDate>2026-12-01</SystemEntryDate>");
+  });
+});

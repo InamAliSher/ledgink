@@ -34,6 +34,10 @@ export function parsePayrollCsv(text: string, currency: string): {
     }
     const [g, t, s, n] = parsed.map((p) => (p.ok ? p.amountMinor : 0n)) as
       [bigint, bigint, bigint, bigint];
+    if (g < 0n || t < 0n || s < 0n || n < 0n) {
+      errors.push(`Row ${i + 1} ${employee}: payroll amounts cannot be negative`);
+      return;
+    }
     if (g !== t + n) {
       errors.push(`Row ${i + 1} ${employee}: gross does not equal tax + net`);
       return;
@@ -50,6 +54,18 @@ export function payrollTerms(country: string): { contribution: string; tax: stri
   return { contribution: "retirement contribution", tax: "tax withheld" };
 }
 export function payrollLines(rows: readonly PayrollRow[], newId: () => string, country = "", accounts?: readonly Account[]): JournalLine[] {
+  // Defence in depth for rows built outside the CSV parser (payslip
+  // panel, restored state): a negative component would be silently
+  // dropped by the > 0 line guards below and unbalance the journal,
+  // so refuse instead of posting a journal that does not balance.
+  for (const r of rows) {
+    if (r.grossMinor < 0n || r.taxMinor < 0n || r.superMinor < 0n || r.netMinor < 0n) {
+      throw new Error(`Payroll amounts cannot be negative for ${r.employee}`);
+    }
+    if (r.grossMinor !== r.taxMinor + r.netMinor) {
+      throw new Error(`Payroll gross does not equal tax + net for ${r.employee}`);
+    }
+  }
   const terms = payrollTerms(country);
   const total = (pick: (r: PayrollRow) => bigint) => rows.reduce((n, r) => n + pick(r), 0n);
   const gross = total((r) => r.grossMinor);

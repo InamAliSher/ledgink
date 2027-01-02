@@ -2,8 +2,11 @@
 import { intlLocale, type Locale } from "../i18n/catalog";
 /** One display format for ISO dates everywhere: 31 Dec 2026. */
 export function formatDate(iso: string, locale: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if (!m) return iso;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(iso);
+  // A stored impossible date (2027-02-31) must not roll over into
+  // March on screen; it passes through unchanged so the bad value
+  // stays visible instead of becoming a different real date.
+  if (!m || !calendarIso(Number(m[1]), Number(m[2]), Number(m[3]))) return iso;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
@@ -35,7 +38,7 @@ export function formatNumber(value: number, locale: string): string {
 /** Localised month/year for a YYYY-MM period: Jan 2027. */
 export function formatMonth(isoMonth: string, locale: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(isoMonth);
-  if (!m) return isoMonth;
+  if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return isoMonth;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
   return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
     month: "short", year: "numeric", timeZone: "UTC",

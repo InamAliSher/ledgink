@@ -36,3 +36,26 @@ describe("payroll terms by country", () => {
     expect(lines.some((l) => l.description.includes("PAYG"))).toBe(false);
   });
 });
+
+describe("payroll negatives and unbalanced rows", () => {
+  it("CSV rejects every negative component, valid rows still import", () => {
+    const { rows, errors } = parsePayrollCsv([
+      "Employee,Gross,Tax,Super,Net",
+      "Ok,1000,100,50,900",
+      "NegGross,-1000,-100,0,-900",
+      "NegTax,1000,-100,0,1100",
+      "NegSuper,1000,100,-50,900",
+      "NegNet,1000,1100,0,-100",
+    ].join("\n"), "PKR");
+    expect(rows.map((r) => r.employee)).toEqual(["Ok"]);
+    expect(errors).toHaveLength(4);
+    expect(errors.every((e) => e.includes("cannot be negative"))).toBe(true);
+  });
+  it("payrollLines refuses negative or unbalanced rows instead of dropping lines", () => {
+    const base = { employee: "A", grossMinor: 10000n, taxMinor: 1000n, superMinor: 500n, netMinor: 9000n };
+    expect(() => payrollLines([{ ...base, superMinor: -1n }], () => "x")).toThrow(/cannot be negative/);
+    expect(() => payrollLines([{ ...base, taxMinor: -1000n, netMinor: 11000n }], () => "x")).toThrow(/cannot be negative/);
+    expect(() => payrollLines([{ ...base, netMinor: 8000n }], () => "x")).toThrow(/does not equal/);
+    expect(proofTotals(payrollLines([base], () => "x")).balanced).toBe(true);
+  });
+});

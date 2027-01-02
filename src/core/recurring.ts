@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
+import { calendarIso } from "./dates";
 export interface RecurringInvoice {
   id: string; contact: string; description: string; amountMinor: bigint;
   taxCode?: string | undefined; intervalDays: number; nextDate: string;
 }
-export const isDue = (r: RecurringInvoice, today: string) => r.nextDate <= today;
+const validIso = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? calendarIso(Number(m[1]), Number(m[2]), Number(m[3])) : null;
+};
+export const isDue = (r: RecurringInvoice, today: string) =>
+  validIso(r.nextDate) !== null && validIso(today) !== null && r.nextDate <= today;
 export function advance(r: RecurringInvoice): RecurringInvoice {
+  // An impossible stored date (2027-02-31) must not roll into March;
+  // a corrupt template stays put and catchUp generates nothing.
+  if (!validIso(r.nextDate) || !Number.isInteger(r.intervalDays) || r.intervalDays < 1) return r;
   const d = new Date(`${r.nextDate}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + r.intervalDays);
   return { ...r, nextDate: d.toISOString().slice(0, 10) };
@@ -28,7 +37,7 @@ export function catchUp(r: RecurringInvoice, today: string): {
   dates: string[]; next: RecurringInvoice;
 } {
   if (!Number.isInteger(r.intervalDays) || r.intervalDays < 1
-    || !/^\d{4}-\d{2}-\d{2}$/.test(r.nextDate) || r.nextDate > today) {
+    || !validIso(r.nextDate) || !validIso(today) || r.nextDate > today) {
     return { dates: [], next: r };
   }
   const dates: string[] = [];

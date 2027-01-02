@@ -98,3 +98,13 @@ describe("formatPercent and formatList", () => {
     expect(formatList(["A"], "ur-PK")).toBe("A");
   });
 });
+
+describe("invalid calendar dates never roll over", () => {
+  it("formatDate/formatMonth pass impossible dates through unchanged", () => {
+    expect(formatDate("2027-02-31", "en-AU")).toBe("2027-02-31");
+    expect(formatDate("2027-04-31", "en-AU")).toBe("2027-04-31");
+    expect(formatDate("2028-02-29", "en-AU")).toBe("29 Feb 2028");
+    expect(formatMonth("2027-13", "en-AU")).toBe("2027-13");
+    expect(formatMonth("2027-00", "en-AU")).toBe("2027-00");
+  });
+});
