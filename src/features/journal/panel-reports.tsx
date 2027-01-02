@@ -62,7 +62,10 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   const [ledgerSearch, setLedgerSearch] = useState("");
   const taxRows = taxSummary(inPeriod, locale);
   const cappedTax = capList(taxRows.filter((row) => matchesLocalisedText(locale, taxSearch, [row.code])));
-  const ledgerAccounts = [...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()]
+  const asAtEntries = entries.filter((e) => !to || e.date <= to);
+  const checks = closeChecklist(entries, documents, bankLines, pack, today, items, chart);
+  const cappedLedger = capList(ledgerAccount ? accountLedger(asAtEntries, ledgerAccount) : []);
+  const ledgerAccounts = [...accountBalances(asAtEntries).keys()]
     .sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)));
   const cappedLedgerAccounts = capList(ledgerAccounts.filter((account) =>
     account === ledgerAccount || matchesLocalisedText(locale, ledgerSearch, [account, localiseAccountLabel(locale, account)])));
@@ -116,7 +119,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{L("Period close checklist")}</h2>
         <ul className="mt-2 space-y-1 text-sm">
-          {closeChecklist(entries, documents, bankLines, pack, today, items, chart).map((check) => (
+          {checks.map((check) => (
             <li key={check.label} className="flex gap-2">
               <span aria-hidden>{check.ok ? "✓" : "○"}</span>
               <span>{checkLabel(check.label)}</span>
@@ -126,13 +129,13 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </ul>
         <p className="mt-2 text-sm text-ink-muted">
           {lockDate ? fill(L("Period locked to {date}."), { date: formatDate(lockDate, locale) })
-            : closeReady(closeChecklist(entries, documents, bankLines, pack, today, items, chart))
+            : closeReady(checks)
               ? L("Ready to lock the period.")
               : L("Clear the open items, then lock the period.")}
           {" "}{L("Lock covers journal postings; module locks cover documents, bank, payroll and inventory.")}
         </p>
         {!lockDate && (
-          <button disabled={!closeReady(closeChecklist(entries, documents, bankLines, pack, today, items, chart))}
+          <button disabled={!closeReady(checks)}
             className="mt-2 rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
             onClick={() => { if (window.confirm(fill(L("Lock period to {date}? Postings on or before that date will be refused."), { date: formatDate(today, locale) }))) onLockPeriod(); }}>
             {fill(L("Lock period to {date}"), { date: formatDate(today, locale) })}
@@ -201,8 +204,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </ul>
         <ListCapNote capped={cappedTax} locale={locale} />
         <button className="mt-3 text-xs underline" onClick={() => {
-          const asAt = entries.filter((e) => !to || e.date <= to);
-          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")], locale);
+          const csv = reportCsv([...balancesOf(asAtEntries)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")], locale);
           const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
           const a = document.createElement("a");
           a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();
@@ -235,7 +237,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               <th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th><th className="text-end">{L("Balance")}</th>
             </tr></thead>
             <tbody>
-              {capList(accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount)).visible.map((row, i) => (
+              {cappedLedger.visible.map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
                   <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td><Bidi>{localiseMessage(locale, row.description)}</Bidi></td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
@@ -245,7 +247,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               ))}
             </tbody>
           </table>
-          <ListCapNote capped={capList(accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount))} locale={locale} />
+          <ListCapNote capped={cappedLedger} locale={locale} />
           </TrapDialog>
         )}
       </div>

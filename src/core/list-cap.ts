@@ -60,3 +60,17 @@ export function boundedSuggestions(
   return { visible: options.visible.map((o) => o.value), shown: options.shown,
     total: options.total, hidden: options.hidden };
 }
+
+/** Focus-following render window for an editable grid. The window
+ *  is page-aligned so arrowing inside a page never re-renders the
+ *  rows around the cursor; crossing a page edge (or Page Up/Down)
+ *  moves the whole window. The focused row is always visible, and
+ *  totals/validation still run over the full collection. */
+export interface WindowedList<T> extends CappedList<T> { start: number }
+export function windowList<T>(items: readonly T[], focusIndex: number, cap: number = MAX_RENDERED_ROWS): WindowedList<T> {
+  const limit = Number.isSafeInteger(cap) && cap > 0 ? cap : MAX_RENDERED_ROWS;
+  const focus = Number.isSafeInteger(focusIndex) ? Math.max(0, Math.min(focusIndex, Math.max(0, items.length - 1))) : 0;
+  const start = items.length <= limit ? 0 : Math.floor(focus / limit) * limit;
+  const visible = items.slice(start, start + limit);
+  return { visible, start, shown: visible.length, total: items.length, hidden: items.length - visible.length };
+}

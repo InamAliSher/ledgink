@@ -18,10 +18,8 @@ import { idbLoad } from "../../core/idb";
 import { hasLockedBooks } from "../../core/at-rest";
 import { getLocalTimeZone, parseDate, today, type CalendarDate } from "@internationalized/date";
 import { panelsOrEmpty, usePanels } from "./use-panels";
-import { useSaved } from "./use-saved";
-import { useEditMode } from "./use-edit-mode";
-import { useCrossTab } from "./use-cross-tab";
-import { useFocusGlue } from "./use-focus-glue";
+import { useSaved } from "./use-saved"; import { useEditMode } from "./use-edit-mode";
+import { useCrossTab } from "./use-cross-tab"; import { useFocusGlue } from "./use-focus-glue";
 import { useAttach } from "./use-attach";
 import { makeApplySyncCommands } from "./use-sync-apply";
 import { useDocumentActions } from "./use-document-actions";
@@ -44,7 +42,7 @@ import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile
 import { blank, COLS, seed, type Col } from "./fixtures";
 import { fill, localiseCountryName, localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
-import { formatList } from "../../core/dates";
+import { formatList, formatNumber } from "../../core/dates"; import { windowList } from "../../core/list-cap";
 import { countryMeta } from "../../core/company-profile";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
@@ -188,6 +186,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const { createDocument, postDocument, payDocument } = useDocumentActions({ role, rtl, locale, currency, documents, entries, items, accounts, pack, journalDate, lockDate, moduleLocks, setDocuments, setContacts, setEntries, setItems, setAnnounce, record });
   const gridRef = useRef<HTMLDivElement>(null);
   const lines = state.lines;
+  const gridWindow = windowList(lines, focus.r);
   const totals = useMemo(() => proofTotals(lines), [lines]);
   const issues = useMemo(() => validateLines(lines), [lines]);
   const valid = issues.length === 0 && Object.keys(errors).length === 0;
@@ -503,7 +502,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           {COLS.map((c) => <span key={c} role="columnheader" className={c === "Debit" || c === "Credit" ? "text-end" : ""}>{t(locale, c.toLowerCase() as MessageKey)}</span>)}
           <span role="columnheader" aria-label={L("Row actions")} />
         </div>
-        {lines.map((line, r) => (
+        {gridWindow.visible.map((line, i) => { const r = gridWindow.start + i; return (
           <div key={line.id} role="row" aria-rowindex={r + 1}
             className="journal-row grid min-w-[38rem] grid-cols-[1.4fr_1.6fr_0.7fr_1fr_1fr_4.5rem] items-center gap-2 border-t border-hairline px-3"
             style={{ minHeight: "var(--row-height)" }}>
@@ -568,8 +567,9 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
               {L("Remove")}
             </button></span>
           </div>
-        ))}
+        ); })}
       </div>
+      {gridWindow.hidden > 0 && <p className="mt-2 text-xs text-ink-muted" role="note">{fill(L("Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row."), { from: formatNumber(gridWindow.start + 1, locale), to: formatNumber(gridWindow.start + gridWindow.shown, locale), total: formatNumber(gridWindow.total, locale) })}</p>}
       <p className="mt-2 text-xs text-ink-muted"><>{L("Expressions like")} <code className="font-mono">120*1.1</code> {L("parse exactly. Excess precision is flagged, never rounded. Enter never silently picks the first account suggestion.")}</></p>
 
       <ProofBar totals={totals} currency={currency} locale={locale} valid={valid}

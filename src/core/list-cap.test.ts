@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { MAX_INPUT_DATE, MAX_INPUT_MONTH, MIN_INPUT_DATE, MIN_INPUT_MONTH } from "./dates";
-import { appendRow, boundedOptions, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "./list-cap";
+import { appendRow, boundedOptions, boundedSuggestions, capList, windowList, MAX_RENDERED_ROWS } from "./list-cap";
 import { pluralText } from "../i18n/plurals";
 
 const tsxSources = import.meta.glob("../**/*.tsx", {
@@ -157,6 +157,29 @@ describe("list render caps", () => {
     const toolbar = sourceOf("../features/journal/panel-journal-toolbar.tsx");
     expect(toolbar).toContain("MAX_TEMPLATE_LINES");
     expect(toolbar).toContain("trimmed to the limit");
+  });
+
+  it("journal grid window follows focus page by page", () => {
+    const items = Array.from({ length: 450 }, (_, i) => i);
+    expect(windowList(items, 0)).toMatchObject({ start: 0, shown: 200, total: 450, hidden: 250 });
+    const mid = windowList(items, 250);
+    expect(mid).toMatchObject({ start: 200, shown: 200 });
+    expect(mid.visible).toContain(250);
+    expect(windowList(items, 449)).toMatchObject({ start: 400, shown: 50 });
+    expect(windowList(items, 99999).visible).toContain(449);
+    expect(windowList(items, -5).start).toBe(0);
+    expect(windowList(items, Number.NaN).start).toBe(0);
+    expect(windowList([1, 2], 1)).toMatchObject({ start: 0, shown: 2, hidden: 0 });
+    const grid = sourceOf("../features/journal/JournalScreen.tsx");
+    expect(grid).toContain("windowList(lines, focus.r)");
+    expect(grid).toContain("gridWindow.visible.map");
+    expect(grid).not.toContain("{lines.map(");
+    expect(grid).toContain("aria-rowcount={lines.length}");
+    const reports = sourceOf("../features/journal/panel-reports.tsx");
+    expect(reports.match(/accountLedger\(asAtEntries/g)).toHaveLength(1);
+    expect(reports.match(/closeChecklist\(entries/g)).toHaveLength(1);
+    expect(reports).toContain("cappedLedger.visible.map");
+    expect(reports).not.toContain("capList(accountLedger(");
   });
 
   it("every user-data list panel renders through the cap", () => {

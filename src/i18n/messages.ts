@@ -1346,4 +1346,5 @@ export const urduMessages: Record<string, string> = {
   "Payroll import stopped at {value} rows. Split the payroll and import the rest": "تنخواہ درآمد {value} قطاروں پر رک گئی۔ تنخواہ تقسیم کر کے باقی درآمد کریں",
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "ٹائم شیٹ درآمد {value} قطاروں پر رک گئی۔ ٹائم شیٹ تقسیم کر کے باقی درآمد کریں",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "لوگو پڑھا نہیں جا سکا۔ PNG، JPEG، WebP یا SVG تصویر منتخب کریں۔",
+  "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "قطاریں {from} تا {to}، کل {total}۔ ہر قطار تک پہنچنے کے لیے تیر والی کلیدیں یا Page Up اور Page Down استعمال کریں۔",
 };

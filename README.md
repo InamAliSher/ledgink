@@ -18,7 +18,7 @@ Double-entry books in permanent ink.
 
 </details>
 
-Local-first, open-source accounting for small books. Global by design: country tax packs ship for Australia, Pakistan, New Zealand, the United Kingdom, India, the UAE, Saudi Arabia, Malaysia, Indonesia, Germany, France, Spain, Canada, the United States and Brazil, and interface languages include English, Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German and Portuguese, chosen in Company settings. New countries and languages are data packs, added without core changes; interface dictionaries for Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German and Portuguese cover the shell, navigation, demo banner, command palette and panel strings routed through the catalog (1,459 strings each for the eight on-demand dictionaries, loaded when that language is selected, in review and not yet native-reviewed). No source file chooses display text by an Urdu-or-English or RTL-or-English ternary, and a guard test enforces that; action-handler status announcements, core error messages, generated client statements, document email drafts, invoice reminder drafts, payment requests and the crash recovery screen resolve through the same catalog, with locale language, direction, dates and money formatting. Keyboard-first journal entry,
+Local-first, open-source accounting for small books. Global by design: country tax packs ship for Australia, Pakistan, New Zealand, the United Kingdom, India, the UAE, Saudi Arabia, Malaysia, Indonesia, Germany, France, Spain, Canada, the United States and Brazil, and interface languages include English, Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German and Portuguese, chosen in Company settings. New countries and languages are data packs, added without core changes; interface dictionaries for Urdu, Arabic, Hindi, Indonesian, Malay, Spanish, French, German and Portuguese cover the shell, navigation, demo banner, command palette and panel strings routed through the catalog (1,460 strings each for the eight on-demand dictionaries, loaded when that language is selected, in review and not yet native-reviewed). No source file chooses display text by an Urdu-or-English or RTL-or-English ternary, and a guard test enforces that; action-handler status announcements, core error messages, generated client statements, document email drafts, invoice reminder drafts, payment requests and the crash recovery screen resolve through the same catalog, with locale language, direction, dates and money formatting. Keyboard-first journal entry,
 exact money, append-only posting with a hash chain, tax as data, RTL-ready (Urdu in native review)
 and dark mode from day one. Browser books live locally by default and export as one JSON backup.
 Optional self-host server (Hono + SQLite, scrypt auth, 30-day sessions,
@@ -85,7 +85,7 @@ loans, timesheets. Reports: trial balance, profit and loss, balance
 sheet, aged receivables and payables, cashflow forecast, tax summary,
 BAS (AU), VAT boxes (UK), GST summary (NZ), FBR summary (PK), SAF-T
 export, audit CSV, report pack print. Cmd/Ctrl+K command palette.
-488 unit tests, keyboard contract, seeded screens, light/dark design
+489 unit tests, keyboard contract, seeded screens, light/dark design
 shots and axe checks. Dashboard work queue covers overdue invoices,
 bills, drafts, unmatched bank lines and tax payable; cash chart shows
 signed bank movement. Backup export dry-runs, import verifies the hash

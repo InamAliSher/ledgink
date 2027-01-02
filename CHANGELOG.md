@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- The journal grid renders a focus-following window of at most
+  200 rows; arrow keys and Page Up/Page Down move the window so
+  every row stays editable, with a localised row-range note, and
+  totals and validation still cover the full entry. The reports
+  account ledger and period-close checklist are computed once per
+  render instead of repeatedly. One new string in every language;
+  dictionaries hold 1,460 strings each.
+
 - Recurring templates and cash and bank balances render at most
   200 rows; beyond that a search box filters before the cap, so
   every template stays loadable and removable and every balance

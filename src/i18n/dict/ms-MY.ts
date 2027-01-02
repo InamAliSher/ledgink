@@ -972,5 +972,6 @@ const dictionary: Record<string, string> = {
   "Payroll import stopped at {value} rows. Split the payroll and import the rest": "Import gaji berhenti pada {value} baris. Bahagikan gaji dan import selebihnya",
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "Import helaian masa berhenti pada {value} baris. Bahagikan helaian masa dan import selebihnya",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "Logo tidak dapat dibaca. Pilih imej PNG, JPEG, WebP atau SVG.",
+  "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "Baris {from} hingga {to} daripada {total}. Bergerak dengan kekunci anak panah atau Page Up dan Page Down untuk mencapai setiap baris.",
 };
 export default dictionary;

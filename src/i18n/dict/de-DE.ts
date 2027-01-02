@@ -972,5 +972,6 @@ const dictionary: Record<string, string> = {
   "Payroll import stopped at {value} rows. Split the payroll and import the rest": "Der Lohnimport stoppte bei {value} Zeilen. Teilen Sie die Lohnliste und importieren Sie den Rest",
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "Der Stundenzettel-Import stoppte bei {value} Zeilen. Teilen Sie den Stundenzettel und importieren Sie den Rest",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "Logo konnte nicht gelesen werden. Wählen Sie ein PNG-, JPEG-, WebP- oder SVG-Bild.",
+  "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "Zeilen {from} bis {to} von {total}. Mit den Pfeiltasten oder Bild auf und Bild ab erreichen Sie jede Zeile.",
 };
 export default dictionary;
