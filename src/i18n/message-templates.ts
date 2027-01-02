@@ -22,7 +22,7 @@ export const messageTemplates: readonly string[] = [
   "Asset needs name, positive cost, life in years and salvage below cost",
   "Asset {value1} acquired from bank, entry #{value2}",
   "Attached {value}",
-  "Attachment too large: {value} is over 1.5 MB local limit",
+  "Attachment too large: {value1} is over {value2} local limit",
   "Attachment type not allowed: {value} (images and PDF only)",
   "Backup dry-run failed. Nothing was exported.",
   "Backup exported and dry-run verified: {value}",

@@ -4,6 +4,7 @@ import { formatMoney, type CurrencyCode } from "./money";
 import type { CountryPack } from "./tax";
 import { fill, makeL } from "../i18n/catalog";
 import { formatDate } from "./dates";
+import { pluralText } from "../i18n/plurals";
 export interface Overdue { doc: Document; daysOverdue: number; balanceMinor: bigint }
 export function overdueInvoices(docs: Document[], pack: CountryPack, today: string): Overdue[] {
   const todayMs = Date.parse(today);
@@ -19,8 +20,8 @@ export function reminderMailto(row: Overdue, currency: CurrencyCode, locale: str
   const subject = fill(L("Reminder: invoice {number} overdue"), { number: row.doc.number });
   const body = [
     fill(L("Hi {contact},"), { contact: row.doc.contact }), "",
-    fill(L("Invoice {number} was due {date} and is {days} days overdue."),
-      { number: row.doc.number, date: formatDate(row.doc.dueDate, locale), days: row.daysOverdue }),
+    pluralText(locale, row.daysOverdue, "reminderInvoiceOverdue",
+      { number: row.doc.number, date: formatDate(row.doc.dueDate, locale) }),
     fill(L("Balance due: {amount} {currency}."),
       { amount: formatMoney(row.balanceMinor, currency, locale), currency }), "",
     L("Please arrange payment, or let us know if something is wrong."),

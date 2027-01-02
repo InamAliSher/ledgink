@@ -231,6 +231,14 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
       month: "short", year: "numeric", timeZone: "UTC",
     }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));
   }
+  const size = /^(\d+(?:\.\d+)?) (KB|MB)$/.exec(value);
+  if (template.startsWith("Attachment too large:") && name === "value2" && size) {
+    // Canonical size ("1.5 MB") renders with the interface
+    // language's unit name, digits and decimal separator.
+    return new Intl.NumberFormat(intl, {
+      style: "unit", unit: size[2] === "MB" ? "megabyte" : "kilobyte", unitDisplay: "short",
+    }).format(Number(size[1]));
+  }
   if (quantityHoles.has(`${template}|${name}`) && /^[+-]?\d+(?:\.\d+)?$/.test(value)) {
     const sign = value.startsWith("+") ? "+" : "";
     // Preserve the stored precision: the default three fraction

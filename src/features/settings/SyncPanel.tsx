@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, localiseMessage, makeL } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
-import { formatList } from "../../core/dates";
+import { formatList, formatNumber } from "../../core/dates";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -46,7 +46,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           onChange={(e) => setPassphrase(e.target.value)}
           className="ms-2 rounded-md border border-hairline bg-paper px-2 py-1" />
       </label>
-      {!ready && <p className="mt-1 text-xs text-ink-muted">{L("Use at least 8 characters to enable export, import and relay.")}</p>}
+      {!ready && <p className="mt-1 text-xs text-ink-muted">{fill(L("Use at least {count} characters to enable export, import and relay."), { count: formatNumber(8, locale) })}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button disabled={!ready} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
           onClick={() => void onExport(passphrase)
@@ -191,9 +191,11 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
               setAccepted(kept);
               try { localStorage.setItem(`ledgink.acceptedCommands.${company}`, JSON.stringify(kept)); } catch { /* storage unavailable */ }
               setReviews([]);
-              setStatus(refused.length
-                ? fill(L("{merged} commands merged, {posted} entries posted to books, {refused} money conflicts refused."), { merged: applied.length, posted: result.posted, refused: refused.length })
-                : fill(L("{merged} commands merged, {posted} entries posted to books."), { merged: applied.length, posted: result.posted }));
+              setStatus(fill(L("{parts}."), { parts: formatList([
+                pluralText(locale, applied.length, "commandsMerged"),
+                pluralText(locale, result.posted, "entriesPostedToBooks"),
+                ...(refused.length ? [pluralText(locale, refused.length, "moneyConflictsRefused")] : []),
+              ], locale, "unit") }));
             }}>
             {L("Apply decisions")}
           </button>

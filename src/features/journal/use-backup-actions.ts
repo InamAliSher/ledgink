@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { formatNumber, formatTimestamp, todayIso } from "../../core/dates";
+import { formatList, formatTimestamp, todayIso } from "../../core/dates";
+import { pluralText } from "../../i18n/plurals";
 import { backupSummary, deserializeState, type SavedState } from "../../core/storage";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
@@ -21,7 +22,12 @@ export function useBackupActions(opts: {
 }) {
   const { currentJson, entriesLength, role, storageKey, company = "", locale = "en-AU", applyRestored, setAnnounce, setLastExportAt } = opts;
   const L = makeL(locale);
-  const summaryText = (restored: SavedState) => { const b = backupSummary(restored); return fill(L("{entries} posted entries, {documents} documents, {bankLines} bank lines, {contacts} contacts, {items} items, {accounts} accounts, {approvals} approvals, {inbox} inbox"), { entries: formatNumber(b.entries, locale), documents: formatNumber(b.documents, locale), bankLines: formatNumber(b.bankLines, locale), contacts: formatNumber(b.contacts, locale), items: formatNumber(b.items, locale), accounts: formatNumber(b.accounts, locale), approvals: formatNumber(b.approvals, locale), inbox: formatNumber(b.inbox, locale) }) + (b.savedAt ? fill(L(", saved {value}"), { value: formatTimestamp(b.savedAt, locale) }) : ""); };
+  const summaryText = (restored: SavedState) => { const b = backupSummary(restored); return formatList([
+    pluralText(locale, b.entries, "postedEntriesCount"), pluralText(locale, b.documents, "documentsCount"),
+    pluralText(locale, b.bankLines, "bankLinesCount"), pluralText(locale, b.contacts, "contactsCount"),
+    pluralText(locale, b.items, "itemsCount"), pluralText(locale, b.accounts, "accountsCount"),
+    pluralText(locale, b.approvals, "approvalsCount"), pluralText(locale, b.inbox, "inboxCount"),
+  ], locale, "unit") + (b.savedAt ? fill(L(", saved {value}"), { value: formatTimestamp(b.savedAt, locale) }) : ""); };
   const guardCompany = (restored: SavedState) => !restored.company || !company || restored.company === company;
   const snapshotBeforeReplace = () => { try { localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() })); } catch { /* snapshot best effort */ } };
   const applyGuarded = (restored: SavedState, message: string) => { snapshotBeforeReplace(); applyRestored({ ...restored, role }, message); };

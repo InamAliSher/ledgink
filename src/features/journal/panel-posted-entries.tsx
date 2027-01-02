@@ -73,7 +73,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
           <TrapDialog label={L("Paste preview")} onClose={onCancel} className="max-h-[85dvh] w-[min(42rem,calc(100vw-2rem))] overflow-auto rounded-lg border border-hairline bg-paper-raised p-5 shadow-xl">
             <h2 className="font-semibold">{L("Paste preview")}</h2>
             <p className="mt-1 text-sm text-ink-muted">
-              {fill(L("{count} rows from row {row}."), { count: formatNumber(pastePreview.rows.length, locale), row: formatNumber(focus.r + 1, locale) })}{" "}
+              {pluralText(locale, pastePreview.rows.length, "pasteRowsFromRow", { row: formatNumber(focus.r + 1, locale) })}{" "}
               {pastePreview.errorCount ? pluralText(locale, pastePreview.errorCount, "cellErrors") : L("No errors.")}
             </p>
             <table className="mt-3 w-full text-sm">
@@ -93,7 +93,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
             ))}
             <div className="mt-4 flex gap-2">
               <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
-onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? fill(L("Apply with {count} errors?"), { count: formatNumber(pastePreview.errorCount, locale) }) : L("Apply paste")}</button>
+onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? pluralText(locale, pastePreview.errorCount, "applyWithErrors") : L("Apply paste")}</button>
               <button className="rounded-md border border-hairline px-3 py-1" onClick={onCancel}>{L("Cancel")}</button>
             </div>
           </TrapDialog>

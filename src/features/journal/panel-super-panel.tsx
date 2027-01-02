@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import { superGuarantee } from "../../core/super";
 import { parseDecimal } from "../../core/decimal";
+import { formatPercent } from "../../core/dates";
 import { payrollTerms } from "../../core/payroll";
 
 
@@ -31,7 +32,7 @@ export function SuperPanel({ currency, locale, country, onPost }: {
     <section aria-label={fill(L("{term} calculator"), { term })} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{fill(L("{term} calculator"), { term })}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("Default 12% of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice.")}
+        {fill(L("Default {percent} of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice."), { percent: formatPercent(12, locale, 0) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Employee")} <input aria-label={fill(L("{term} employee"), { term })} placeholder={L("Employee")} value={employee}

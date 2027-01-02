@@ -63,6 +63,21 @@ export function formatPercent(percent: number, locale: string, maximumFractionDi
 /** Locale list joining (conjunction "A, B and C", unit "A, B, C")
  *  so display lists use each language's own separator and final
  *  conjunction instead of a hardcoded comma join. */
+/** Locale unit formatting (Intl unit style): hours, years, months,
+ *  kilobytes and megabytes carry each language's own unit name,
+ *  plural form, digits and decimal separator instead of a hardcoded
+ *  Latin suffix such as "h", "y" or "KB". */
+export type DisplayUnit = "hour" | "year" | "month" | "week" | "day" | "kilobyte" | "megabyte";
+export function formatUnit(value: number, unit: DisplayUnit, locale: string, unitDisplay: "short" | "long" = "short"): string {
+  return new Intl.NumberFormat(intlLocale(locale as Locale), {
+    style: "unit", unit, unitDisplay,
+  }).format(value);
+}
+/** Locale-digit numeric range for aged buckets: 1–30 with each
+ *  language's own digits (Arabic-Indic in ar-AE) and an en dash. */
+export function formatRange(from: number, to: number, locale: string): string {
+  return `${formatNumber(from, locale)}\u2013${formatNumber(to, locale)}`;
+}
 export function formatList(items: readonly string[], locale: string, type: "conjunction" | "disjunction" | "unit" = "conjunction"): string {
   return new Intl.ListFormat(intlLocale(locale as Locale), { style: "long", type }).format(items);
 }

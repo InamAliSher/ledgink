@@ -9,7 +9,10 @@ export function useAttach(setAttachments: Dispatch<SetStateAction<Attachment[]>>
       setAnnounce(`Attachment type not allowed: ${file.name} (images and PDF only)`); return;
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setAnnounce(`Attachment too large: ${file.name} is over 1.5 MB local limit`); return;
+      // Canonical size text; localiseMessage renders it with the
+      // interface language's unit name and decimal separator.
+      const size = "1.5 MB";
+      setAnnounce(`Attachment too large: ${file.name} is over ${size} local limit`); return;
     }
     const reader = new FileReader();
     reader.onload = async () => {

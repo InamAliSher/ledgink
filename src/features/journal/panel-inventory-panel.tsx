@@ -35,7 +35,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
       <p className="mt-1 text-sm text-ink-muted">
         {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStockItems(items, 5, locale).length
           ? fill(L("Low stock: {items}"), { items: formatList(lowStockItems(items, 5, locale).map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`), locale, "unit") })
-          : L("No low-stock items at 5 or fewer.")}
+          : fill(L("No low-stock items at {count} or fewer."), { count: formatNumber(5, locale) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-xs">{L("SKU")} <input aria-label={L("Item SKU")} placeholder={L("SKU")} value={sku}

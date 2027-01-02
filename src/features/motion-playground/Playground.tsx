@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { dirSign, duration, spring } from "../../motion/tokens";
 import { ProofBar } from "../journal/panels";
-import { proofTotals } from "../../core/money";
+import { formatMoney, proofTotals } from "../../core/money";
 import { fill, makeL } from "../../i18n/catalog";
 
 
@@ -36,7 +36,7 @@ export function Playground({ dir = "ltr", locale = "en-AU" }: { dir?: "ltr" | "r
       <div>
         <h2 className="text-sm font-semibold">{L("Posting stamp — honest states")}</h2>
         <div className="relative mt-2 flex h-24 items-center gap-4 rounded-lg border border-hairline bg-paper-raised px-4">
-          <span className="text-sm">{fill(L("Journal {value} · {currency} 85,000.00"), { value: "JE-0001", currency: "PKR" })}</span>
+          <span className="text-sm">{fill(L("Journal {value} · {amount}"), { value: "JE-0001", amount: formatMoney(8500000n, "PKR", locale) })}</span>
           <AnimatePresence mode="wait">
             <m.span key={stamp} initial={{ opacity: 0, scale: 1.25, rotate: -4 }} animate={{ opacity: 1, scale: 1, rotate: -3 }}
               exit={{ opacity: 0 }} transition={spring.stamp}

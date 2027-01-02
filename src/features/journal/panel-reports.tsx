@@ -2,7 +2,7 @@
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
 import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
-import { formatMoney, type CurrencyCode } from "../../core/money";
+import { exponentFor, formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
 
@@ -15,7 +15,7 @@ import type { CountryPack } from "../../core/tax";
 import type { InventoryItem } from "../../core/inventory";
 
 import { accountBalances as balancesOf } from "../../core/ledger";
-import { formatDate, formatNumber } from "../../core/dates";
+import { formatDate, formatNumber, formatRange } from "../../core/dates";
 import { pluralText, type PluralId } from "../../i18n/plurals";
 
 
@@ -84,16 +84,18 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
     } as Record<string, string>)[detail] ?? detail;
   };
   const agedLabel = (label: string) => ({
-    "Current": L("Current"), "1-30 days overdue": L("1-30 days overdue"),
-    "31-60 days overdue": L("31-60 days overdue"), "Over 60 days": L("Over 60 days"),
+    "Current": L("Current"),
+    "1-30 days overdue": fill(L("{range} days overdue"), { range: formatRange(1, 30, locale) }),
+    "31-60 days overdue": fill(L("{range} days overdue"), { range: formatRange(31, 60, locale) }),
+    "Over 60 days": fill(L("Over {threshold} days"), { threshold: formatNumber(60, locale) }),
   } as Record<string, string>)[label] ?? label;
   return (
     <section aria-label={L("Reports")} className="mt-4">
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <label>{L("From")} <input type="date" aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
-        <label>{L("To / as at")} <input type="date" aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("From")} <input type="date" lang={locale} aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("To / as at")} <input type="date" lang={locale} aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
-        <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {count} posted entries in period."), { count: formatNumber(inPeriod.length, locale) })}</span>
+        <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {entries}"), { entries: pluralText(locale, inPeriod.length, "postedEntriesInPeriod") })}</span>
       </div>
       {invalidRange && <p className="mb-4 text-sm text-warning">{L("From date is after To date, so profit and loss matches no entries.")}</p>}
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -183,7 +185,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </ul>
         <button className="mt-3 text-xs underline" onClick={() => {
           const asAt = entries.filter((e) => !to || e.date <= to);
-          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account, amount })), 2);
+          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")]);
           const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
           const a = document.createElement("a");
           a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();

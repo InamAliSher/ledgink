@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { panelTitle, makeL, fill } from "../../i18n/catalog";
+import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatNumber } from "../../core/dates";
+import { pluralText } from "../../i18n/plurals";
 import { type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
 
@@ -33,13 +34,13 @@ export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
     <section aria-label={L("SAF-T export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("SAF-T export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {fill(L("Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing."), { count: formatNumber(inPeriod.length, locale), total: formatNumber(entries.length, locale) })}
+        {pluralText(locale, entries.length, "saftPostedEntries", { count: formatNumber(inPeriod.length, locale), total: formatNumber(entries.length, locale) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("From")} <input type="date" aria-label={L("SAF-T from date")} value={from}
+        <label className="text-sm">{L("From")} <input type="date" lang={locale} aria-label={L("SAF-T from date")} value={from}
           onChange={(e) => setFrom(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">{L("To")} <input type="date" aria-label={L("SAF-T to date")} value={to}
+        <label className="text-sm">{L("To")} <input type="date" lang={locale} aria-label={L("SAF-T to date")} value={to}
           onChange={(e) => setTo(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>

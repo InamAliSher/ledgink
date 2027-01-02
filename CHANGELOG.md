@@ -9,6 +9,29 @@ from its first release.
 
 ### Added
 
+- Display counts now select plural forms as well, not only
+  announcements: payroll preview employees, recurring due-today
+  and interval, posted entries in period (reports and tax
+  worksheet), SAF-T and bank-rules matched-of-total, paste rows,
+  setup preview rows, command palette count, the backup summary
+  (composed from plural parts joined with Intl.ListFormat),
+  reminder days overdue in the panel and the reminder email,
+  apply-with-errors and sync merged/posted/refused counts all use
+  Intl.PluralRules in every language. Units render with Intl unit
+  style (leave hours, asset years/months, storage and attachment
+  kilobytes/megabytes, logo limit, cashflow weeks) instead of
+  hardcoded Latin suffixes, aged bucket ranges format their
+  numbers per locale, and remaining hardcoded numerals (default
+  contribution percent, example journal lines, low-stock
+  threshold, passphrase length) format through the locale too.
+  Native date/month inputs carry the interface language, the page
+  meta description follows the selected language, and the
+  trial-balance CSV uses the currency exponent with localised
+  headers and seed account labels. Guard tests ban display count
+  templates, unit suffixes, raw count fills and unallowlisted
+  hardcoded numerals. Dictionaries consolidate to 1,382 strings
+  each as display templates move into plural forms.
+
 - Count announcements now select plural forms too: pasted rows,
   bank lines imported, payroll employees, accounts imported,
   journal lines loaded, recurring drafts created, sync outbox and

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { compareDisplayNames, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
+import { compareDisplayNames, fill, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
+import { formatUnit } from "../../core/dates";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { COUNTRY_META, countryMeta, jurisdictionLocked, type CompanyProfile } from "../../core/company-profile";
 import type { CurrencyCode } from "../../core/money";
@@ -49,7 +50,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
-                if (file.size > 200_000) { setAnnounce(L("Logo must be under 200 KB.")); return; }
+                if (file.size > 200_000) { setAnnounce(fill(L("Logo must be under {size}."), { size: formatUnit(200, "kilobyte", locale) })); return; }
                 const reader = new FileReader();
                 reader.onload = () => setProfile({ ...profile, logoDataUrl: String(reader.result) });
                 reader.readAsDataURL(file);

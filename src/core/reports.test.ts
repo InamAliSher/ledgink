@@ -80,7 +80,7 @@ describe("aging, tax summary, csv", () => {
     ] };
     expect(taxSummary([withTax])).toEqual([{ code: "GST18", net: 10000n, tax: 1800n, output: 1800n, input: 0n }]);
     expect(reportCsv([{ account: "4000 Sales", amount: 11800n }], 2))
-      .toBe('Account,Amount\n"4000 Sales",118.00');
+      .toBe('"Account","Amount"\n"4000 Sales",118.00');
   });
 });
 
@@ -127,7 +127,13 @@ describe("aging boundaries and csv escaping", () => {
     };
     expect(agedReceivables([doc], packFor("PK"), "2026-12-24").current).toBe(5000n);
     expect(reportCsv([{ account: '4000 "Sales"', amount: -123n }], 2))
-      .toBe('Account,Amount\n"4000 ""Sales""",-1.23');
+      .toBe('"Account","Amount"\n"4000 ""Sales""",-1.23');
+    // Currency exponent drives decimals (JPY 0, KWD 3) and headers
+    // come from the caller so they follow the interface language.
+    expect(reportCsv([{ account: "1010 Bank", amount: 11800n }], 0))
+      .toBe('"Account","Amount"\n"1010 Bank",11800');
+    expect(reportCsv([{ account: "1010 Bank", amount: 11800n }], 3, ["الحساب", "المبلغ"]))
+      .toBe('"الحساب","المبلغ"\n"1010 Bank",11.800');
   });
 });
 

@@ -756,7 +756,8 @@ describe("interpolated counts, backdate warning and unit suffixes", () => {
     }
     const notices = readFileSync("src/features/journal/panel-journal-notices.tsx", "utf8");
     expect(notices).toContain('fill(L("Backdated: latest posted entry is {latest}');
-    expect(notices).toContain('fill(L("{size} KB")');
+    expect(notices).toContain('formatUnit(storageKb, "kilobyte", locale)');
+    expect(notices).toContain('formatUnit(Math.max(1, Math.round(a.size / 1024)), "kilobyte", locale)');
     expect(notices).not.toContain("backdateWarning(entries");
     const sync = readFileSync("src/features/settings/SyncPanel.tsx", "utf8");
     expect(sync).toContain('pluralText(locale, outbox.length, "outboxBuilt")');
@@ -857,6 +858,8 @@ describe("announcement localisation audit", () => {
               if (/[!=]==\s*$/.test(before)) continue;
               // Intl.ListFormat type argument, not display text.
               if (lit[1] === '"unit"') continue;
+              // Intl unit names for formatUnit, not display text.
+              if (/^"(?:hour|year|month|week|day|kilobyte|megabyte)"$/.test(lit[1]!)) continue;
               const text = normalise(lit[1]!.slice(1, -1).replace(/\\"/g, '"'));
               if (!/[A-Za-z]{2,}/.test(text.replace(/\{value\d*\}/g, ""))) continue;
               const generic = text.replace(/\{value\d+\}/g, "{value}");
@@ -888,7 +891,7 @@ describe("announcement localisation audit", () => {
     const journal = readFileSync("src/features/journal/JournalScreen.tsx", "utf8");
     expect(journal).toContain("localiseCountryName(locale, country");
     const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
-    expect(backup).toContain("formatNumber(b.entries, locale)");
+    expect(backup).toContain('pluralText(locale, b.entries, "postedEntriesCount")');
     expect(backup).toContain("formatTimestamp(b.savedAt, locale)");
   });
 });

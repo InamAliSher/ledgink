@@ -2,11 +2,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { I18nProvider } from "react-aria-components";
 const JournalScreen = lazy(() => import("../features/journal/JournalScreen").then((m) => ({ default: m.JournalScreen })));
-import { makeL, t } from "../i18n/catalog";
+import { fill, makeL, t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
 import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
-import { formatNumber } from "../core/dates";
+import { pluralText } from "../i18n/plurals";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
 import { filterCommands } from "../core/palette";
@@ -41,6 +41,9 @@ export function App() {
   const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
     document.title = `Ledgink · ${sectionTitle(section, locale)}`;
+    const description = makeL(locale)("Double-entry books in permanent ink. Local-first open-source accounting for small books.");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", `Ledgink — ${description}`);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     document.querySelector("details[data-create-menu]")?.removeAttribute("open");
     window.scrollTo({ top: 0 });
   }, [section, locale]);
@@ -248,7 +251,7 @@ export function App() {
               )}
             </ul>
             <p className="mt-1 px-3 text-xs text-ink-muted">
-              {formatNumber(paletteCommands.length, locale)} {L("commands · arrow keys and Enter, scroll for more")}
+              {fill(L("{commands} · arrow keys and Enter, scroll for more"), { commands: pluralText(locale, paletteCommands.length, "commandsCount") })}
             </p>
           </TrapDialog>
         </div>

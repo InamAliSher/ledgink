@@ -2,6 +2,7 @@
 import { todayIso } from "../../core/dates";
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 
@@ -26,7 +27,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
         {rows.map((r) => (
           <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.doc.number} · {r.doc.contact}</span>
-            <span className="text-proof-bad">{fill(L("{days} days overdue"), { days: r.daysOverdue })}</span>
+            <span className="text-proof-bad">{pluralText(locale, r.daysOverdue, "daysOverdue")}</span>
             <span className="money">{money(r.balanceMinor)}</span>
             <a aria-label={fill(L("Send reminder draft {number}"), { number: r.doc.number })} className="ms-auto text-xs underline" href={reminderMailto(r, currency, locale)}>
               {L("Send reminder draft")}

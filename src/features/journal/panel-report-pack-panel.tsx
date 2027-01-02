@@ -6,7 +6,7 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
-import { formatDate, todayIso } from "../../core/dates";
+import { formatDate, formatNumber, formatRange, todayIso } from "../../core/dates";
 import { agedPayables, agedReceivables, balanceSheet, profitLoss, taxSummary } from "../../core/reports";
 import type { Account } from "../../core/accounts";
 import { type Document } from "../../core/documents";
@@ -23,8 +23,10 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const L = makeL(locale);
   const agedLabel = (label: string) => ({
-    "Current": L("Current"), "1-30 days": L("1-30 days"),
-    "31-60 days": L("31-60 days"), "Over 60 days": L("Over 60 days"),
+    "Current": L("Current"),
+    "1-30 days": fill(L("{range} days"), { range: formatRange(1, 30, locale) }),
+    "31-60 days": fill(L("{range} days"), { range: formatRange(31, 60, locale) }),
+    "Over 60 days": fill(L("Over {threshold} days"), { threshold: formatNumber(60, locale) }),
     "Net profit": L("Net profit"), "Retained earnings": L("Retained earnings"),
   } as Record<string, string>)[label]
     ?? label;

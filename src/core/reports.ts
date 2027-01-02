@@ -183,14 +183,14 @@ export function taxSummary(entries: readonly PostedEntry[], locale?: string): Ta
   return [...byCode.values()].sort((a, b) => compareNames(locale)(a.code, b.code));
 }
 
-export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number): string {
+export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number, headers: readonly [string, string] = ["Account", "Amount"]): string {
   const fmt = (n: bigint) => {
     const sign = n < 0n ? "-" : "";
     const abs = (n < 0n ? -n : n).toString().padStart(exponent + 1, "0");
     return exponent === 0 ? sign + abs
       : `${sign}${abs.slice(0, -exponent)}.${abs.slice(-exponent)}`;
   };
-  return ["Account,Amount", ...rows.map((r) => `${csvCell(r.account)},${fmt(r.amount)}`)].join("\n");
+  return [[csvCell(headers[0]), csvCell(headers[1])].join(","), ...rows.map((r) => `${csvCell(r.account)},${fmt(r.amount)}`)].join("\n");
 }
 
 /** Closing journal: zero every income and expense balance into

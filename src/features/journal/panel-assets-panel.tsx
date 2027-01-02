@@ -2,7 +2,7 @@
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate, formatNumber } from "../../core/dates";
+import { formatDate, formatUnit } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -35,7 +35,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} /></label>
         <label className="text-sm">{L("Salvage")} <input inputMode="decimal" autoComplete="off" aria-label={L("Asset salvage value")} placeholder={L("Salvage (optional)")} value={salvage}
           onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} /></label>
-        <label className="text-sm">{L("Acquired")} <input type="date" aria-label={L("Asset acquired date")} value={acquiredOn}
+        <label className="text-sm">{L("Acquired")} <input type="date" lang={locale} aria-label={L("Asset acquired date")} value={acquiredOn}
           onChange={(e) => setAcquiredOn(e.target.value)} className={inputCls} /></label>
         <button disabled={!name.trim() || !cost.trim() || !life.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
@@ -48,7 +48,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span>{asset.name}</span>
             <span className="text-ink-muted">
-              {fill(L("cost {cost} · {years}y straight-line · {months} months"), { cost: money(asset.costMinor), years: formatNumber(asset.lifeYears, locale), months: formatNumber(asset.monthsDepreciated, locale) })}{asset.salvageMinor ? fill(L(" · salvage {amount}"), { amount: money(asset.salvageMinor) }) : ""}{asset.acquiredOn ? fill(L(" · acquired {date}"), { date: formatDate(asset.acquiredOn, locale) }) : ""}
+              {fill(L("cost {cost} · {years} straight-line · {months}"), { cost: money(asset.costMinor), years: formatUnit(asset.lifeYears, "year", locale), months: formatUnit(asset.monthsDepreciated, "month", locale) })}{asset.salvageMinor ? fill(L(" · salvage {amount}"), { amount: money(asset.salvageMinor) }) : ""}{asset.acquiredOn ? fill(L(" · acquired {date}"), { date: formatDate(asset.acquiredOn, locale) }) : ""}
             </span>
             <span>{fill(L("book value {amount}"), { amount: money(bookValue(asset)) })}</span>
             <span className="text-ink-muted">{fill(L("{amount}/month"), { amount: money(monthlyDepreciation(asset)) })}</span>

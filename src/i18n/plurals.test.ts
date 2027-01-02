@@ -108,3 +108,85 @@ describe("localised error joins and bidi isolation", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("display count plurals and unit formatting", () => {
+  it("display counts select plural forms with locale digits", () => {
+    expect(pluralText("en-AU", 1, "employeesCount")).toBe("1 employee");
+    expect(pluralText("en-AU", 2, "employeesCount")).toBe("2 employees");
+    // Arabic two/few/many forms differ; digits stay Western (latn)
+    // per the app-wide ar/ur digit policy in locales.ts.
+    expect(pluralText("ar-AE", 2, "employeesCount")).toBe("موظفان");
+    expect(pluralText("ar-AE", 5, "daysOverdue")).toContain("5");
+    expect(pluralText("ar-AE", 5, "daysOverdue")).not.toBe(pluralText("ar-AE", 20, "daysOverdue"));
+    expect(pluralText("ar-AE", 23, "reminderInvoiceOverdue", { number: "INV-1", date: "x" }))
+      .toContain("23");
+    expect(pluralText("ur-PK", 1, "employeesCount")).toContain("ملازم");
+    expect(pluralText("ur-PK", 2, "employeesCount")).toContain("ملازمین");
+    expect(pluralText("de-DE", 1000, "commandsCount")).toBe("1.000 Befehle");
+  });
+  it("units and ranges format per locale, never Latin suffixes", async () => {
+    const { formatRange, formatUnit } = await import("../core/dates");
+    expect(formatUnit(2.5, "hour", "de-DE")).toContain("2,5");
+    expect(formatUnit(200, "kilobyte", "fr-FR")).toContain("ko");
+    expect(formatUnit(1.5, "megabyte", "fr-FR")).toContain("1,5");
+    expect(formatUnit(200, "kilobyte", "ar-AE")).toContain("كيلوبايت");
+    // Range digits follow the same pinned-latn policy as money.
+    expect(formatRange(1, 30, "ar-AE")).toBe("1–30");
+    expect(formatRange(1000, 2000, "de-DE")).toBe("1.000–2.000");
+    expect(formatRange(31, 60, "en-AU")).toBe("31–60");
+  });
+  it("no display count template, unit suffix or raw count fill remains", () => {
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+      .flatMap((e: { isDirectory(): boolean; name: string }) =>
+        e.isDirectory() ? walk(`${dir}/${e.name}`)
+          : /\.tsx?$/.test(e.name) && !e.name.endsWith(".test.ts") ? [`${dir}/${e.name}`] : []);
+    const offenders: string[] = [];
+    // Hardcoded numerals in catalog templates are allowlisted only
+    // where the numeral is data, not a count: example-only sample
+    // data, tax box codes (1A, Box 6, G11, GST15), setup step
+    // numbers, the F8 key name, file-format names/versions
+    // (CAMT.053, MT940, UBL 2.1) and the +5/-3 expression example.
+    const numeralAllowlist = [
+      /^Example only/, /^(?:Box \d|G\d+|\d[AB])\b/, /^\d · /,
+      /F8/, /CAMT\.053|MT940|UBL 2\.1/, /^\+5 or -3$/,
+      /Starter (?:boxes|summary|worksheet).*?(?:Box \d|GST15|G1)/,
+    ];
+    for (const file of [...walk("src/features"), ...walk("src/app"), ...walk("src/core")]) {
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(/\bL\("((?:[^"\\]|\\.)*)"\)/g)) {
+        const key = JSON.parse(`"${match[1]}"`) as string;
+        // A count placeholder glued to a plural noun in a catalog
+        // template cannot select a plural form; route through
+        // pluralText instead.
+        if (/\{(?:count|days|rows|employees|entries|documents|contacts|items|accounts|approvals|merged|posted|refused)\}[^"]*\b(?:days|rows|employees|entries|documents|contacts|items|accounts|approvals|commands|errors|lines|months)\b/.test(key)) {
+          offenders.push(`${file}: count template "${key}"`);
+        }
+        if (/\}[hy]\b|\} (?:KB|MB)\b/.test(key)) offenders.push(`${file}: unit suffix "${key}"`);
+        if (/\d/.test(key) && !numeralAllowlist.some((re) => re.test(key))) {
+          offenders.push(`${file}: hardcoded numeral "${key}"`);
+        }
+      }
+      // Raw numeric fill values for counts skip locale digits.
+      for (const match of source.matchAll(/\{\s*(?:count|days|merged|posted|refused):\s*([a-zA-Z][\w.]*)(?:[,}])/g)) {
+        if (!/^(?:formatNumber|formatUnit|pluralText)$/.test(match[1]!)) {
+          offenders.push(`${file}: raw count fill ${match[0]}`);
+        }
+      }
+      // Native date/month pickers follow the interface language.
+      for (const match of source.matchAll(/<input[^>]*type="(?:date|month)"[^>]*>/g)) {
+        if (!/lang=\{locale\}/.test(match[0])) offenders.push(`${file}: native date/month without lang`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+  it("meta description and trial-balance CSV follow the interface language", () => {
+    const app = readFileSync("src/app/App.tsx", "utf8");
+    expect(app).toContain('meta[name="description"]');
+    expect(app).toContain('meta[property="og:description"]');
+    const reports = readFileSync("src/features/journal/panel-reports.tsx", "utf8");
+    expect(reports).toContain("exponentFor(currency)");
+    expect(reports).toContain('[L("Account"), L("Amount")]');
+    expect(reports).toContain("localiseAccountLabel(locale, account)");
+    expect(reports).not.toContain("reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account, amount })), 2)");
+  });
+});

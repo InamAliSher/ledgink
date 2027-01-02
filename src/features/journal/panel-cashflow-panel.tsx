@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { todayIso, formatNumber } from "../../core/dates";
+import { todayIso, formatNumber, formatUnit } from "../../core/dates";
 import { fill, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -25,7 +25,7 @@ export function CashflowPanel({ documents, pack, currency, locale, openingMinor 
   let running = openingMinor;
   return (
     <section aria-label={L("Cashflow forecast")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
-      <h2 className="text-sm font-semibold">{L("Cashflow forecast · next 4 weeks · in, out, net")}</h2>
+      <h2 className="text-sm font-semibold">{fill(L("Cashflow forecast · next {weeks} · in, out, net"), { weeks: formatUnit(4, "week", locale, "long") })}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("Posted and draft invoices and bills by due date, running from cash at bank.")}</p>
       <ul className="mt-2 space-y-1 text-sm">
         {rows.map((r) => { running += r.netMinor; return (

@@ -11,5 +11,10 @@ describe("reminders", () => {
       packFor("PK"), "2026-12-24");
     expect(rows.map((r) => r.daysOverdue)).toEqual([23, 4]);
     expect(decodeURIComponent(reminderMailto(rows[0]!, "PKR", "en-AU"))).toContain("23 days overdue");
+    // Arabic mail uses the many plural form; digits stay Western
+    // per the app-wide ar/ur latn digit policy.
+    const ar = decodeURIComponent(reminderMailto(rows[0]!, "PKR", "ar-AE"));
+    expect(ar).toContain("23 يومًا");
+    expect(ar).not.toContain("23 days");
   });
 });

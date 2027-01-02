@@ -995,7 +995,1088 @@ export const pluralMessages = {
    "one": "Cadeia verificada: {count} lançamento, hashes vinculados",
    "other": "Cadeia verificada: {count} lançamentos, hashes vinculados"
   }
- }
+ },
+ "employeesCount": {
+  "en-AU": {
+   "one": "{count} employee",
+   "other": "{count} employees"
+  },
+  "ur-PK": {
+   "one": "{count} ملازم",
+   "other": "{count} ملازمین"
+  },
+  "ar-AE": {
+   "few": "{count} موظفين",
+   "many": "{count} موظفًا",
+   "one": "موظف واحد",
+   "other": "{count} موظف",
+   "two": "موظفان",
+   "zero": "لا يوجد موظفون"
+  },
+  "hi-IN": {
+   "one": "{count} कर्मचारी",
+   "other": "{count} कर्मचारी"
+  },
+  "id-ID": {
+   "other": "{count} karyawan"
+  },
+  "ms-MY": {
+   "other": "{count} pekerja"
+  },
+  "es-ES": {
+   "many": "{count} empleados",
+   "one": "{count} empleado",
+   "other": "{count} empleados"
+  },
+  "fr-FR": {
+   "many": "{count} employés",
+   "one": "{count} employé",
+   "other": "{count} employés"
+  },
+  "de-DE": {
+   "one": "{count} beschäftigte Person",
+   "other": "{count} beschäftigte Personen"
+  },
+  "pt-BR": {
+   "many": "{count} de funcionários",
+   "one": "{count} funcionário",
+   "other": "{count} funcionários"
+  }
+ },
+ "dueToday": {
+  "en-AU": {
+   "one": "{count} due today",
+   "other": "{count} due today"
+  },
+  "ur-PK": {
+   "one": "{count} آج مستحق",
+   "other": "{count} آج مستحق"
+  },
+  "ar-AE": {
+   "few": "{count} مستحقّين اليوم",
+   "many": "{count} مستحقًّا اليوم",
+   "one": "واحد مستحق اليوم",
+   "other": "{count} مستحق اليوم",
+   "two": "اثنان مستحقان اليوم",
+   "zero": "لا شيء مستحق اليوم"
+  },
+  "hi-IN": {
+   "one": "{count} आज देय",
+   "other": "{count} आज देय"
+  },
+  "id-ID": {
+   "other": "{count} jatuh tempo hari ini"
+  },
+  "ms-MY": {
+   "other": "{count} perlu dibayar hari ini"
+  },
+  "es-ES": {
+   "many": "{count} vencen hoy",
+   "one": "{count} vence hoy",
+   "other": "{count} vencen hoy"
+  },
+  "fr-FR": {
+   "many": "{count} à échéance aujourd’hui",
+   "one": "{count} à échéance aujourd’hui",
+   "other": "{count} à échéance aujourd’hui"
+  },
+  "de-DE": {
+   "one": "{count} heute fällig",
+   "other": "{count} heute fällig"
+  },
+  "pt-BR": {
+   "many": "{count} vencem hoje",
+   "one": "{count} vence hoje",
+   "other": "{count} vencem hoje"
+  }
+ },
+ "everyDays": {
+  "en-AU": {
+   "one": "every {count} day",
+   "other": "every {count} days"
+  },
+  "ur-PK": {
+   "one": "ہر {count} دن بعد",
+   "other": "ہر {count} دن بعد"
+  },
+  "ar-AE": {
+   "few": "كل {count} أيام",
+   "many": "كل {count} يومًا",
+   "one": "كل يوم واحد",
+   "other": "كل {count} يوم",
+   "two": "كل يومين",
+   "zero": "كل {count} يوم"
+  },
+  "hi-IN": {
+   "one": "हर {count} दिन",
+   "other": "हर {count} दिन"
+  },
+  "id-ID": {
+   "other": "setiap {count} hari"
+  },
+  "ms-MY": {
+   "other": "setiap {count} hari"
+  },
+  "es-ES": {
+   "many": "cada {count} días",
+   "one": "cada {count} día",
+   "other": "cada {count} días"
+  },
+  "fr-FR": {
+   "many": "tous les {count} jours",
+   "one": "chaque {count} jour",
+   "other": "tous les {count} jours"
+  },
+  "de-DE": {
+   "one": "im Abstand von {count} Tag",
+   "other": "im Abstand von {count} Tagen"
+  },
+  "pt-BR": {
+   "many": "a cada {count} de dias",
+   "one": "a cada {count} dia",
+   "other": "a cada {count} dias"
+  }
+ },
+ "postedEntriesInPeriod": {
+  "en-AU": {
+   "one": "{count} posted entry in period",
+   "other": "{count} posted entries in period"
+  },
+  "ur-PK": {
+   "one": "مدت میں {count} پوسٹ شدہ اندراج",
+   "other": "مدت میں {count} پوسٹ شدہ اندراجات"
+  },
+  "ar-AE": {
+   "few": "{count} قيود مُرحّلة في الفترة",
+   "many": "{count} قيدًا مُرحّلًا في الفترة",
+   "one": "قيد مُرحّل واحد في الفترة",
+   "other": "{count} قيد مُرحّل في الفترة",
+   "two": "قيدان مُرحّلان في الفترة",
+   "zero": "لا توجد قيود مُرحّلة في الفترة"
+  },
+  "hi-IN": {
+   "one": "अवधि में {count} पोस्ट की गई प्रविष्टि",
+   "other": "अवधि में {count} पोस्ट की गई प्रविष्टियाँ"
+  },
+  "id-ID": {
+   "other": "{count} entri terposting dalam periode"
+  },
+  "ms-MY": {
+   "other": "{count} entri diposkan dalam tempoh"
+  },
+  "es-ES": {
+   "many": "{count} asientos contabilizados en el periodo",
+   "one": "{count} asiento contabilizado en el periodo",
+   "other": "{count} asientos contabilizados en el periodo"
+  },
+  "fr-FR": {
+   "many": "{count} écritures comptabilisées sur la période",
+   "one": "{count} écriture comptabilisée sur la période",
+   "other": "{count} écritures comptabilisées sur la période"
+  },
+  "de-DE": {
+   "one": "{count} gebuchter Eintrag im Zeitraum",
+   "other": "{count} gebuchte Einträge im Zeitraum"
+  },
+  "pt-BR": {
+   "many": "{count} de lançamentos contabilizados no período",
+   "one": "{count} lançamento contabilizado no período",
+   "other": "{count} lançamentos contabilizados no período"
+  }
+ },
+ "saftPostedEntries": {
+  "en-AU": {
+   "one": "Audit file with chart and {count} of {total} posted entry in the selected period. Country SAF-T variants differ; validate against your authority schema before filing.",
+   "other": "Audit file with chart and {count} of {total} posted entries in the selected period. Country SAF-T variants differ; validate against your authority schema before filing."
+  },
+  "ur-PK": {
+   "one": "چارٹ کے ساتھ آڈٹ فائل اور منتخب مدت میں {total} میں سے {count} پوسٹ شدہ اندراج۔ ملک کے SAF-T نسخے مختلف ہوتے ہیں؛ جمع کرانے سے پہلے اپنی اتھارٹی کے اسکیما سے تصدیق کریں۔",
+   "other": "چارٹ کے ساتھ آڈٹ فائل اور منتخب مدت میں {total} میں سے {count} پوسٹ شدہ اندراجات۔ ملک کے SAF-T نسخے مختلف ہوتے ہیں؛ جمع کرانے سے پہلے اپنی اتھارٹی کے اسکیما سے تصدیق کریں۔"
+  },
+  "ar-AE": {
+   "few": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيود مُرحّلة في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع.",
+   "many": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيدًا مُرحّلًا في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع.",
+   "one": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيد مُرحّل في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع.",
+   "other": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيد مُرحّل في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع.",
+   "two": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيدين مُرحّلين في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع.",
+   "zero": "ملف تدقيق يتضمن دليل الحسابات و{count} من {total} قيود مُرحّلة في الفترة المحددة. تختلف صيغ SAF-T حسب البلد؛ تحقق من صحته مقابل مخطط الجهة المختصة لديك قبل الإيداع."
+  },
+  "hi-IN": {
+   "one": "चार्ट और चयनित अवधि में {total} में से {count} पोस्ट की गई प्रविष्टि वाली ऑडिट फ़ाइल। देश के अनुसार SAF-T के प्रकार अलग होते हैं; दाखिल करने से पहले अपने प्राधिकरण की स्कीमा के अनुसार इसकी जाँच करें।",
+   "other": "चार्ट और चयनित अवधि में {total} में से {count} पोस्ट की गई प्रविष्टियाँ वाली ऑडिट फ़ाइल। देश के अनुसार SAF-T के प्रकार अलग होते हैं; दाखिल करने से पहले अपने प्राधिकरण की स्कीमा के अनुसार इसकी जाँच करें।"
+  },
+  "id-ID": {
+   "other": "File audit dengan bagan akun dan {count} dari {total} entri terposting dalam periode yang dipilih. Varian SAF-T tiap negara berbeda; validasi terhadap skema otoritas Anda sebelum mengajukan."
+  },
+  "ms-MY": {
+   "other": "Fail audit dengan carta akaun dan {count} daripada {total} entri diposkan dalam tempoh yang dipilih. Varian SAF-T setiap negara berbeza; sahkan terhadap skema pihak berkuasa anda sebelum memfailkan."
+  },
+  "es-ES": {
+   "many": "Archivo de auditoría con plan de cuentas y {count} de {total} asientos contabilizados en el periodo seleccionado. Las variantes SAF-T por país difieren; valídelo con el esquema de su autoridad antes de presentarlo.",
+   "one": "Archivo de auditoría con plan de cuentas y {count} de {total} asiento contabilizado en el periodo seleccionado. Las variantes SAF-T por país difieren; valídelo con el esquema de su autoridad antes de presentarlo.",
+   "other": "Archivo de auditoría con plan de cuentas y {count} de {total} asientos contabilizados en el periodo seleccionado. Las variantes SAF-T por país difieren; valídelo con el esquema de su autoridad antes de presentarlo."
+  },
+  "fr-FR": {
+   "many": "Fichier d’audit avec le plan comptable et {count} sur {total} écritures comptabilisées dans la période sélectionnée. Les variantes SAF-T par pays diffèrent ; validez-le selon le schéma de votre autorité avant de le déposer.",
+   "one": "Fichier d’audit avec le plan comptable et {count} sur {total} écriture comptabilisée dans la période sélectionnée. Les variantes SAF-T par pays diffèrent ; validez-le selon le schéma de votre autorité avant de le déposer.",
+   "other": "Fichier d’audit avec le plan comptable et {count} sur {total} écritures comptabilisées dans la période sélectionnée. Les variantes SAF-T par pays diffèrent ; validez-le selon le schéma de votre autorité avant de le déposer."
+  },
+  "de-DE": {
+   "one": "Prüfdatei mit Kontenplan und {count} von {total} gebuchtem Eintrag im ausgewählten Zeitraum. Nationale SAF-T-Varianten unterscheiden sich; prüfen Sie vor der Einreichung anhand des Schemas Ihrer Behörde.",
+   "other": "Prüfdatei mit Kontenplan und {count} von {total} gebuchten Einträgen im ausgewählten Zeitraum. Nationale SAF-T-Varianten unterscheiden sich; prüfen Sie vor der Einreichung anhand des Schemas Ihrer Behörde."
+  },
+  "pt-BR": {
+   "many": "Arquivo de auditoria com plano de contas e {count} de {total} de lançamentos contabilizados no período selecionado. As variantes nacionais do SAF-T diferem; valide com o esquema da sua autoridade antes de enviar.",
+   "one": "Arquivo de auditoria com plano de contas e {count} de {total} lançamento contabilizado no período selecionado. As variantes nacionais do SAF-T diferem; valide com o esquema da sua autoridade antes de enviar.",
+   "other": "Arquivo de auditoria com plano de contas e {count} de {total} lançamentos contabilizados no período selecionado. As variantes nacionais do SAF-T diferem; valide com o esquema da sua autoridade antes de enviar."
+  }
+ },
+ "pasteRowsFromRow": {
+  "en-AU": {
+   "one": "{count} row from row {row}.",
+   "other": "{count} rows from row {row}."
+  },
+  "ur-PK": {
+   "one": "{count} قطار، قطار {row} سے۔",
+   "other": "{count} قطاریں، قطار {row} سے۔"
+  },
+  "ar-AE": {
+   "few": "{count} صفوف بدءًا من الصف {row}.",
+   "many": "{count} صفًّا بدءًا من الصف {row}.",
+   "one": "صف واحد بدءًا من الصف {row}.",
+   "other": "{count} صف بدءًا من الصف {row}.",
+   "two": "صفان بدءًا من الصف {row}.",
+   "zero": "لا توجد صفوف بدءًا من الصف {row}."
+  },
+  "hi-IN": {
+   "one": "पंक्ति {row} से {count} पंक्ति।",
+   "other": "पंक्ति {row} से {count} पंक्तियाँ।"
+  },
+  "id-ID": {
+   "other": "{count} baris dari baris {row}."
+  },
+  "ms-MY": {
+   "other": "{count} baris dari baris {row}."
+  },
+  "es-ES": {
+   "many": "{count} filas desde la fila {row}.",
+   "one": "{count} fila desde la fila {row}.",
+   "other": "{count} filas desde la fila {row}."
+  },
+  "fr-FR": {
+   "many": "{count} lignes à partir de la ligne {row}.",
+   "one": "{count} ligne à partir de la ligne {row}.",
+   "other": "{count} lignes à partir de la ligne {row}."
+  },
+  "de-DE": {
+   "one": "{count} Zeile ab Zeile {row}.",
+   "other": "{count} Zeilen ab Zeile {row}."
+  },
+  "pt-BR": {
+   "many": "{count} de linhas a partir da linha {row}.",
+   "one": "{count} linha a partir da linha {row}.",
+   "other": "{count} linhas a partir da linha {row}."
+  }
+ },
+ "bankRulesMatch": {
+  "en-AU": {
+   "one": "{matched} of {total} unmatched line matches a rule.",
+   "other": "{matched} of {total} unmatched lines match a rule."
+  },
+  "ur-PK": {
+   "one": "{total} غیر ملی لائن میں سے {matched} کسی قاعدے سے ملتی ہے۔",
+   "other": "{total} غیر ملی لائنوں میں سے {matched} کسی قاعدے سے ملتی ہیں۔"
+  },
+  "ar-AE": {
+   "few": "{matched} من {total} سطور بنكية غير مطابقة تطابق قاعدة.",
+   "many": "{matched} من {total} سطرًا بنكيًّا غير مطابق يطابق قاعدة.",
+   "one": "{matched} من {total} سطر بنكي غير مطابق يطابق قاعدة.",
+   "other": "{matched} من {total} سطر بنكي غير مطابق يطابق قاعدة.",
+   "two": "{matched} من {total} سطرين بنكيين غير مطابقين يطابقان قاعدة.",
+   "zero": "{matched} من {total} سطور بنكية غير مطابقة تطابق قاعدة."
+  },
+  "hi-IN": {
+   "one": "{total} में से {matched} बेमेल लाइन किसी नियम से मेल खाती है।",
+   "other": "{total} में से {matched} बेमेल लाइनें किसी नियम से मेल खाती हैं।"
+  },
+  "id-ID": {
+   "other": "{matched} dari {total} baris yang belum cocok sesuai dengan aturan."
+  },
+  "ms-MY": {
+   "other": "{matched} daripada {total} baris yang belum dipadankan sepadan dengan peraturan."
+  },
+  "es-ES": {
+   "many": "{matched} de {total} líneas sin conciliar coinciden con una regla.",
+   "one": "{matched} de {total} línea sin conciliar coincide con una regla.",
+   "other": "{matched} de {total} líneas sin conciliar coinciden con una regla."
+  },
+  "fr-FR": {
+   "many": "{matched} sur {total} lignes non rapprochées correspondent à une règle.",
+   "one": "{matched} sur {total} ligne non rapprochée correspond à une règle.",
+   "other": "{matched} sur {total} lignes non rapprochées correspondent à une règle."
+  },
+  "de-DE": {
+   "one": "{matched} von {total} nicht zugeordneter Zeile entspricht einer Regel.",
+   "other": "{matched} von {total} nicht zugeordneten Zeilen entsprechen einer Regel."
+  },
+  "pt-BR": {
+   "many": "{matched} de {total} de linhas não conciliadas correspondem a uma regra.",
+   "one": "{matched} de {total} linha não conciliada corresponde a uma regra.",
+   "other": "{matched} de {total} linhas não conciliadas correspondem a uma regra."
+  }
+ },
+ "setupPreviewRows": {
+  "en-AU": {
+   "one": "Preview: {count} row",
+   "other": "Preview: {count} rows"
+  },
+  "ur-PK": {
+   "one": "پیش نظارہ: {count} قطار",
+   "other": "پیش نظارہ: {count} قطاریں"
+  },
+  "ar-AE": {
+   "few": "المعاينة: {count} صفوف",
+   "many": "المعاينة: {count} صفًّا",
+   "one": "المعاينة: صف واحد",
+   "other": "المعاينة: {count} صف",
+   "two": "المعاينة: صفان",
+   "zero": "المعاينة: لا توجد صفوف"
+  },
+  "hi-IN": {
+   "one": "पूर्वावलोकन: {count} पंक्ति",
+   "other": "पूर्वावलोकन: {count} पंक्तियाँ"
+  },
+  "id-ID": {
+   "other": "Pratinjau: {count} baris"
+  },
+  "ms-MY": {
+   "other": "Pratonton: {count} baris"
+  },
+  "es-ES": {
+   "many": "Vista previa: {count} filas",
+   "one": "Vista previa: {count} fila",
+   "other": "Vista previa: {count} filas"
+  },
+  "fr-FR": {
+   "many": "Aperçu : {count} lignes",
+   "one": "Aperçu : {count} ligne",
+   "other": "Aperçu : {count} lignes"
+  },
+  "de-DE": {
+   "one": "Vorschau: {count} Zeile",
+   "other": "Vorschau: {count} Zeilen"
+  },
+  "pt-BR": {
+   "many": "Pré-visualização: {count} de linhas",
+   "one": "Pré-visualização: {count} linha",
+   "other": "Pré-visualização: {count} linhas"
+  }
+ },
+ "commandsCount": {
+  "en-AU": {
+   "one": "{count} command",
+   "other": "{count} commands"
+  },
+  "ur-PK": {
+   "one": "{count} کمانڈ",
+   "other": "{count} کمانڈز"
+  },
+  "ar-AE": {
+   "few": "{count} أوامر",
+   "many": "{count} أمرًا",
+   "one": "أمر واحد",
+   "other": "{count} أمر",
+   "two": "أمران",
+   "zero": "لا توجد أوامر"
+  },
+  "hi-IN": {
+   "one": "{count} कमांड",
+   "other": "{count} कमांड"
+  },
+  "id-ID": {
+   "other": "{count} perintah"
+  },
+  "ms-MY": {
+   "other": "{count} arahan"
+  },
+  "es-ES": {
+   "many": "{count} comandos",
+   "one": "{count} comando",
+   "other": "{count} comandos"
+  },
+  "fr-FR": {
+   "many": "{count} commandes",
+   "one": "{count} commande",
+   "other": "{count} commandes"
+  },
+  "de-DE": {
+   "one": "{count} Befehl",
+   "other": "{count} Befehle"
+  },
+  "pt-BR": {
+   "many": "{count} de comandos",
+   "one": "{count} comando",
+   "other": "{count} comandos"
+  }
+ },
+ "postedEntriesCount": {
+  "en-AU": {
+   "one": "{count} posted entry",
+   "other": "{count} posted entries"
+  },
+  "ur-PK": {
+   "one": "{count} پوسٹ شدہ اندراج",
+   "other": "{count} پوسٹ شدہ اندراجات"
+  },
+  "ar-AE": {
+   "few": "{count} قيود مُرحّلة",
+   "many": "{count} قيدًا مُرحّلًا",
+   "one": "قيد مُرحّل واحد",
+   "other": "{count} قيد مُرحّل",
+   "two": "قيدان مُرحّلان",
+   "zero": "لا توجد قيود مُرحّلة"
+  },
+  "hi-IN": {
+   "one": "{count} पोस्ट की गई प्रविष्टि",
+   "other": "{count} पोस्ट की गई प्रविष्टियाँ"
+  },
+  "id-ID": {
+   "other": "{count} entri terposting"
+  },
+  "ms-MY": {
+   "other": "{count} entri diposkan"
+  },
+  "es-ES": {
+   "many": "{count} asientos contabilizados",
+   "one": "{count} asiento contabilizado",
+   "other": "{count} asientos contabilizados"
+  },
+  "fr-FR": {
+   "many": "{count} écritures comptabilisées",
+   "one": "{count} écriture comptabilisée",
+   "other": "{count} écritures comptabilisées"
+  },
+  "de-DE": {
+   "one": "{count} gebuchter Eintrag",
+   "other": "{count} gebuchte Einträge"
+  },
+  "pt-BR": {
+   "many": "{count} de lançamentos contabilizados",
+   "one": "{count} lançamento contabilizado",
+   "other": "{count} lançamentos contabilizados"
+  }
+ },
+ "documentsCount": {
+  "en-AU": {
+   "one": "{count} document",
+   "other": "{count} documents"
+  },
+  "ur-PK": {
+   "one": "{count} دستاویز",
+   "other": "{count} دستاویزات"
+  },
+  "ar-AE": {
+   "few": "{count} مستندات",
+   "many": "{count} مستندًا",
+   "one": "مستند واحد",
+   "other": "{count} مستند",
+   "two": "مستندان",
+   "zero": "لا توجد مستندات"
+  },
+  "hi-IN": {
+   "one": "{count} दस्तावेज़",
+   "other": "{count} दस्तावेज़"
+  },
+  "id-ID": {
+   "other": "{count} dokumen"
+  },
+  "ms-MY": {
+   "other": "{count} dokumen"
+  },
+  "es-ES": {
+   "many": "{count} documentos",
+   "one": "{count} documento",
+   "other": "{count} documentos"
+  },
+  "fr-FR": {
+   "many": "{count} documents",
+   "one": "{count} document",
+   "other": "{count} documents"
+  },
+  "de-DE": {
+   "one": "{count} Dokument",
+   "other": "{count} Dokumente"
+  },
+  "pt-BR": {
+   "many": "{count} de documentos",
+   "one": "{count} documento",
+   "other": "{count} documentos"
+  }
+ },
+ "bankLinesCount": {
+  "en-AU": {
+   "one": "{count} bank line",
+   "other": "{count} bank lines"
+  },
+  "ur-PK": {
+   "one": "{count} بینک لائن",
+   "other": "{count} بینک لائنز"
+  },
+  "ar-AE": {
+   "few": "{count} سطور بنكية",
+   "many": "{count} سطرًا بنكيًّا",
+   "one": "سطر بنكي واحد",
+   "other": "{count} سطر بنكي",
+   "two": "سطران بنكيان",
+   "zero": "لا توجد سطور بنكية"
+  },
+  "hi-IN": {
+   "one": "{count} बैंक लाइन",
+   "other": "{count} बैंक लाइनें"
+  },
+  "id-ID": {
+   "other": "{count} baris bank"
+  },
+  "ms-MY": {
+   "other": "{count} baris bank"
+  },
+  "es-ES": {
+   "many": "{count} líneas bancarias",
+   "one": "{count} línea bancaria",
+   "other": "{count} líneas bancarias"
+  },
+  "fr-FR": {
+   "many": "{count} lignes bancaires",
+   "one": "{count} ligne bancaire",
+   "other": "{count} lignes bancaires"
+  },
+  "de-DE": {
+   "one": "{count} Bankzeile",
+   "other": "{count} Bankzeilen"
+  },
+  "pt-BR": {
+   "many": "{count} de linhas bancárias",
+   "one": "{count} linha bancária",
+   "other": "{count} linhas bancárias"
+  }
+ },
+ "contactsCount": {
+  "en-AU": {
+   "one": "{count} contact",
+   "other": "{count} contacts"
+  },
+  "ur-PK": {
+   "one": "{count} رابطہ",
+   "other": "{count} رابطے"
+  },
+  "ar-AE": {
+   "few": "{count} جهات اتصال",
+   "many": "{count} جهةَ اتصال",
+   "one": "جهة اتصال واحدة",
+   "other": "{count} جهة اتصال",
+   "two": "جهتا اتصال",
+   "zero": "لا توجد جهات اتصال"
+  },
+  "hi-IN": {
+   "one": "{count} संपर्क",
+   "other": "{count} संपर्क"
+  },
+  "id-ID": {
+   "other": "{count} kontak"
+  },
+  "ms-MY": {
+   "other": "{count} kenalan"
+  },
+  "es-ES": {
+   "many": "{count} contactos",
+   "one": "{count} contacto",
+   "other": "{count} contactos"
+  },
+  "fr-FR": {
+   "many": "{count} contacts",
+   "one": "{count} contact",
+   "other": "{count} contacts"
+  },
+  "de-DE": {
+   "one": "{count} Kontakt",
+   "other": "{count} Kontakte"
+  },
+  "pt-BR": {
+   "many": "{count} de contatos",
+   "one": "{count} contato",
+   "other": "{count} contatos"
+  }
+ },
+ "itemsCount": {
+  "en-AU": {
+   "one": "{count} item",
+   "other": "{count} items"
+  },
+  "ur-PK": {
+   "one": "{count} آئٹم",
+   "other": "{count} آئٹمز"
+  },
+  "ar-AE": {
+   "few": "{count} أصناف",
+   "many": "{count} صنفًا",
+   "one": "صنف واحد",
+   "other": "{count} صنف",
+   "two": "صنفان",
+   "zero": "لا توجد أصناف"
+  },
+  "hi-IN": {
+   "one": "{count} आइटम",
+   "other": "{count} आइटम"
+  },
+  "id-ID": {
+   "other": "{count} item"
+  },
+  "ms-MY": {
+   "other": "{count} item"
+  },
+  "es-ES": {
+   "many": "{count} artículos",
+   "one": "{count} artículo",
+   "other": "{count} artículos"
+  },
+  "fr-FR": {
+   "many": "{count} articles",
+   "one": "{count} article",
+   "other": "{count} articles"
+  },
+  "de-DE": {
+   "one": "{count} Artikel",
+   "other": "{count} Artikel"
+  },
+  "pt-BR": {
+   "many": "{count} de itens",
+   "one": "{count} item",
+   "other": "{count} itens"
+  }
+ },
+ "accountsCount": {
+  "en-AU": {
+   "one": "{count} account",
+   "other": "{count} accounts"
+  },
+  "ur-PK": {
+   "one": "{count} کھاتہ",
+   "other": "{count} کھاتے"
+  },
+  "ar-AE": {
+   "few": "{count} حسابات",
+   "many": "{count} حسابًا",
+   "one": "حساب واحد",
+   "other": "{count} حساب",
+   "two": "حسابان",
+   "zero": "لا توجد حسابات"
+  },
+  "hi-IN": {
+   "one": "{count} खाता",
+   "other": "{count} खाते"
+  },
+  "id-ID": {
+   "other": "{count} akun"
+  },
+  "ms-MY": {
+   "other": "{count} akaun"
+  },
+  "es-ES": {
+   "many": "{count} cuentas",
+   "one": "{count} cuenta",
+   "other": "{count} cuentas"
+  },
+  "fr-FR": {
+   "many": "{count} comptes",
+   "one": "{count} compte",
+   "other": "{count} comptes"
+  },
+  "de-DE": {
+   "one": "{count} Konto",
+   "other": "{count} Konten"
+  },
+  "pt-BR": {
+   "many": "{count} de contas",
+   "one": "{count} conta",
+   "other": "{count} contas"
+  }
+ },
+ "approvalsCount": {
+  "en-AU": {
+   "one": "{count} approval",
+   "other": "{count} approvals"
+  },
+  "ur-PK": {
+   "one": "{count} منظوری",
+   "other": "{count} منظوریاں"
+  },
+  "ar-AE": {
+   "few": "{count} اعتمادات",
+   "many": "{count} اعتمادًا",
+   "one": "اعتماد واحد",
+   "other": "{count} اعتماد",
+   "two": "اعتمادان",
+   "zero": "لا توجد اعتمادات"
+  },
+  "hi-IN": {
+   "one": "{count} अनुमोदन",
+   "other": "{count} अनुमोदन"
+  },
+  "id-ID": {
+   "other": "{count} persetujuan"
+  },
+  "ms-MY": {
+   "other": "{count} kelulusan"
+  },
+  "es-ES": {
+   "many": "{count} aprobaciones",
+   "one": "{count} aprobación",
+   "other": "{count} aprobaciones"
+  },
+  "fr-FR": {
+   "many": "{count} approbations",
+   "one": "{count} approbation",
+   "other": "{count} approbations"
+  },
+  "de-DE": {
+   "one": "{count} Freigabe",
+   "other": "{count} Freigaben"
+  },
+  "pt-BR": {
+   "many": "{count} de aprovações",
+   "one": "{count} aprovação",
+   "other": "{count} aprovações"
+  }
+ },
+ "inboxCount": {
+  "en-AU": {
+   "one": "{count} in inbox",
+   "other": "{count} in inbox"
+  },
+  "ur-PK": {
+   "one": "{count} ان باکس میں",
+   "other": "{count} ان باکس میں"
+  },
+  "ar-AE": {
+   "few": "{count} في البريد الوارد",
+   "many": "{count} في البريد الوارد",
+   "one": "واحد في البريد الوارد",
+   "other": "{count} في البريد الوارد",
+   "two": "اثنان في البريد الوارد",
+   "zero": "لا شيء في البريد الوارد"
+  },
+  "hi-IN": {
+   "one": "{count} इनबॉक्स में",
+   "other": "{count} इनबॉक्स में"
+  },
+  "id-ID": {
+   "other": "{count} di kotak masuk"
+  },
+  "ms-MY": {
+   "other": "{count} dalam peti masuk"
+  },
+  "es-ES": {
+   "many": "{count} en la bandeja de entrada",
+   "one": "{count} en la bandeja de entrada",
+   "other": "{count} en la bandeja de entrada"
+  },
+  "fr-FR": {
+   "many": "{count} dans la boîte de réception",
+   "one": "{count} dans la boîte de réception",
+   "other": "{count} dans la boîte de réception"
+  },
+  "de-DE": {
+   "one": "{count} im Posteingang",
+   "other": "{count} im Posteingang"
+  },
+  "pt-BR": {
+   "many": "{count} na caixa de entrada",
+   "one": "{count} na caixa de entrada",
+   "other": "{count} na caixa de entrada"
+  }
+ },
+ "daysOverdue": {
+  "en-AU": {
+   "one": "{count} day overdue",
+   "other": "{count} days overdue"
+  },
+  "ur-PK": {
+   "one": "{count} دن زائد المیعاد",
+   "other": "{count} دن زائد المیعاد"
+  },
+  "ar-AE": {
+   "few": "{count} أيام من التأخير",
+   "many": "{count} يومًا من التأخير",
+   "one": "يوم واحد من التأخير",
+   "other": "{count} يوم من التأخير",
+   "two": "يومان من التأخير",
+   "zero": "لا تأخير"
+  },
+  "hi-IN": {
+   "one": "{count} दिन अतिदेय",
+   "other": "{count} दिन अतिदेय"
+  },
+  "id-ID": {
+   "other": "{count} hari terlambat"
+  },
+  "ms-MY": {
+   "other": "{count} hari lewat"
+  },
+  "es-ES": {
+   "many": "{count} días de retraso",
+   "one": "{count} día de retraso",
+   "other": "{count} días de retraso"
+  },
+  "fr-FR": {
+   "many": "{count} jours de retard",
+   "one": "{count} jour de retard",
+   "other": "{count} jours de retard"
+  },
+  "de-DE": {
+   "one": "{count} Tag überfällig",
+   "other": "{count} Tage überfällig"
+  },
+  "pt-BR": {
+   "many": "{count} de dias em atraso",
+   "one": "{count} dia em atraso",
+   "other": "{count} dias em atraso"
+  }
+ },
+ "reminderInvoiceOverdue": {
+  "en-AU": {
+   "one": "Invoice {number} was due {date} and is {count} day overdue.",
+   "other": "Invoice {number} was due {date} and is {count} days overdue."
+  },
+  "ur-PK": {
+   "one": "انوائس {number} کی آخری تاریخ {date} تھی اور یہ {count} دن زائد المیعاد ہے۔",
+   "other": "انوائس {number} کی آخری تاریخ {date} تھی اور یہ {count} دن زائد المیعاد ہے۔"
+  },
+  "ar-AE": {
+   "few": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} أيام.",
+   "many": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} يومًا.",
+   "one": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} يوم.",
+   "other": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} يوم.",
+   "two": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} يومين.",
+   "zero": "الفاتورة {number} كانت مستحقة في {date}، وهي متأخرة منذ {count} يوم."
+  },
+  "hi-IN": {
+   "one": "चालान {number} {date} को देय था और {count} दिन से अतिदेय है।",
+   "other": "चालान {number} {date} को देय था और {count} दिन से अतिदेय है।"
+  },
+  "id-ID": {
+   "other": "Faktur {number} jatuh tempo pada {date} dan terlambat {count} hari."
+  },
+  "ms-MY": {
+   "other": "Invois {number} sepatutnya dibayar pada {date} dan lewat {count} hari."
+  },
+  "es-ES": {
+   "many": "La factura {number} vencía el {date} y tiene {count} días de retraso.",
+   "one": "La factura {number} vencía el {date} y tiene {count} día de retraso.",
+   "other": "La factura {number} vencía el {date} y tiene {count} días de retraso."
+  },
+  "fr-FR": {
+   "many": "La facture {number} arrivait à échéance le {date} et a {count} jours de retard.",
+   "one": "La facture {number} arrivait à échéance le {date} et a {count} jour de retard.",
+   "other": "La facture {number} arrivait à échéance le {date} et a {count} jours de retard."
+  },
+  "de-DE": {
+   "one": "Rechnung {number} war am {date} fällig und ist {count} Tag überfällig.",
+   "other": "Rechnung {number} war am {date} fällig und ist {count} Tage überfällig."
+  },
+  "pt-BR": {
+   "many": "A fatura {number} venceu em {date} e está com {count} de dias de atraso.",
+   "one": "A fatura {number} venceu em {date} e está com {count} dia de atraso.",
+   "other": "A fatura {number} venceu em {date} e está com {count} dias de atraso."
+  }
+ },
+ "applyWithErrors": {
+  "en-AU": {
+   "one": "Apply with {count} error?",
+   "other": "Apply with {count} errors?"
+  },
+  "ur-PK": {
+   "one": "{count} خرابی کے ساتھ لاگو کریں؟",
+   "other": "{count} خرابیوں کے ساتھ لاگو کریں؟"
+  },
+  "ar-AE": {
+   "few": "التطبيق مع {count} أخطاء؟",
+   "many": "التطبيق مع {count} خطأً؟",
+   "one": "التطبيق مع خطأ واحد؟",
+   "other": "التطبيق مع {count} خطأ؟",
+   "two": "التطبيق مع خطأين؟",
+   "zero": "التطبيق دون أخطاء؟"
+  },
+  "hi-IN": {
+   "one": "{count} त्रुटि के साथ लागू करें?",
+   "other": "{count} त्रुटियों के साथ लागू करें?"
+  },
+  "id-ID": {
+   "other": "Terapkan dengan {count} kesalahan?"
+  },
+  "ms-MY": {
+   "other": "Guna dengan {count} ralat?"
+  },
+  "es-ES": {
+   "many": "¿Aplicar con {count} errores?",
+   "one": "¿Aplicar con {count} error?",
+   "other": "¿Aplicar con {count} errores?"
+  },
+  "fr-FR": {
+   "many": "Appliquer avec {count} erreurs ?",
+   "one": "Appliquer avec {count} erreur ?",
+   "other": "Appliquer avec {count} erreurs ?"
+  },
+  "de-DE": {
+   "one": "Mit {count} Fehler anwenden?",
+   "other": "Mit {count} Fehlern anwenden?"
+  },
+  "pt-BR": {
+   "many": "Aplicar com {count} erros?",
+   "one": "Aplicar com {count} erro?",
+   "other": "Aplicar com {count} erros?"
+  }
+ },
+ "commandsMerged": {
+  "en-AU": {
+   "one": "{count} command merged",
+   "other": "{count} commands merged"
+  },
+  "ur-PK": {
+   "one": "{count} کمانڈ ضم ہوئی",
+   "other": "{count} کمانڈز ضم ہوئیں"
+  },
+  "ar-AE": {
+   "few": "تم دمج {count} أوامر",
+   "many": "تم دمج {count} أمرًا",
+   "one": "تم دمج أمر واحد",
+   "other": "تم دمج {count} أمر",
+   "two": "تم دمج أمرين",
+   "zero": "لم يتم دمج أي أمر"
+  },
+  "hi-IN": {
+   "one": "{count} कमांड मर्ज किया गया",
+   "other": "{count} कमांड मर्ज किए गए"
+  },
+  "id-ID": {
+   "other": "{count} perintah digabungkan"
+  },
+  "ms-MY": {
+   "other": "{count} arahan digabungkan"
+  },
+  "es-ES": {
+   "many": "{count} comandos fusionados",
+   "one": "{count} comando fusionado",
+   "other": "{count} comandos fusionados"
+  },
+  "fr-FR": {
+   "many": "{count} commandes fusionnées",
+   "one": "{count} commande fusionnée",
+   "other": "{count} commandes fusionnées"
+  },
+  "de-DE": {
+   "one": "{count} Befehl zusammengeführt",
+   "other": "{count} Befehle zusammengeführt"
+  },
+  "pt-BR": {
+   "many": "{count} comandos mesclados",
+   "one": "{count} comando mesclado",
+   "other": "{count} comandos mesclados"
+  }
+ },
+ "entriesPostedToBooks": {
+  "en-AU": {
+   "one": "{count} entry posted to books",
+   "other": "{count} entries posted to books"
+  },
+  "ur-PK": {
+   "one": "{count} اندراج کھاتوں میں پوسٹ ہوا",
+   "other": "{count} اندراجات کھاتوں میں پوسٹ ہوئے"
+  },
+  "ar-AE": {
+   "few": "تم ترحيل {count} قيود إلى الدفاتر",
+   "many": "تم ترحيل {count} قيدًا إلى الدفاتر",
+   "one": "تم ترحيل قيد واحد إلى الدفاتر",
+   "other": "تم ترحيل {count} قيد إلى الدفاتر",
+   "two": "تم ترحيل قيدين إلى الدفاتر",
+   "zero": "لم يتم ترحيل أي قيد إلى الدفاتر"
+  },
+  "hi-IN": {
+   "one": "{count} प्रविष्टि बहियों में दर्ज की गई",
+   "other": "{count} प्रविष्टियाँ बहियों में दर्ज की गईं"
+  },
+  "id-ID": {
+   "other": "{count} entri diposting ke pembukuan"
+  },
+  "ms-MY": {
+   "other": "{count} entri diposkan ke buku akaun"
+  },
+  "es-ES": {
+   "many": "{count} asientos registrados en los libros",
+   "one": "{count} asiento registrado en los libros",
+   "other": "{count} asientos registrados en los libros"
+  },
+  "fr-FR": {
+   "many": "{count} écritures comptabilisées dans les livres",
+   "one": "{count} écriture comptabilisée dans les livres",
+   "other": "{count} écritures comptabilisées dans les livres"
+  },
+  "de-DE": {
+   "one": "{count} Eintrag in die Bücher gebucht",
+   "other": "{count} Einträge in die Bücher gebucht"
+  },
+  "pt-BR": {
+   "many": "{count} lançamentos registrados nos livros",
+   "one": "{count} lançamento registrado nos livros",
+   "other": "{count} lançamentos registrados nos livros"
+  }
+ },
+ "moneyConflictsRefused": {
+  "en-AU": {
+   "one": "{count} money conflict refused",
+   "other": "{count} money conflicts refused"
+  },
+  "ur-PK": {
+   "one": "{count} رقم کا تنازع مسترد ہوا",
+   "other": "{count} رقم کے تنازعات مسترد ہوئے"
+  },
+  "ar-AE": {
+   "few": "تم رفض {count} تعارضات مالية",
+   "many": "تم رفض {count} تعارضًا ماليًا",
+   "one": "تم رفض تعارض مالي واحد",
+   "other": "تم رفض {count} تعارض مالي",
+   "two": "تم رفض تعارضين ماليين",
+   "zero": "لم يتم رفض أي تعارض مالي"
+  },
+  "hi-IN": {
+   "one": "{count} धन-संबंधी टकराव अस्वीकार किया गया",
+   "other": "{count} धन-संबंधी टकराव अस्वीकार किए गए"
+  },
+  "id-ID": {
+   "other": "{count} konflik uang ditolak"
+  },
+  "ms-MY": {
+   "other": "{count} konflik wang ditolak"
+  },
+  "es-ES": {
+   "many": "{count} conflictos monetarios rechazados",
+   "one": "{count} conflicto monetario rechazado",
+   "other": "{count} conflictos monetarios rechazados"
+  },
+  "fr-FR": {
+   "many": "{count} conflits monétaires refusés",
+   "one": "{count} conflit monétaire refusé",
+   "other": "{count} conflits monétaires refusés"
+  },
+  "de-DE": {
+   "one": "{count} Geldkonflikt abgelehnt",
+   "other": "{count} Geldkonflikte abgelehnt"
+  },
+  "pt-BR": {
+   "many": "{count} conflitos monetários recusados",
+   "one": "{count} conflito monetário recusado",
+   "other": "{count} conflitos monetários recusados"
+  }
+ },
 } as const satisfies Record<string, Record<string, Forms>>;
 
 export type PluralId = keyof typeof pluralMessages;

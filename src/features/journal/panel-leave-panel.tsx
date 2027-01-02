@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
-import { formatNumber } from "../../core/dates";
+import { formatUnit } from "../../core/dates";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -67,8 +67,8 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
         {balances.map((b) => (
           <li key={`${b.employee}-${b.type}`} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{b.employee} · {L(b.type)}</span>
-            <span className="text-ink-muted">{fill(L("accrued {accrued}h · taken {taken}h"), { accrued: formatNumber(b.accruedHours, locale), taken: formatNumber(b.takenHours, locale) })}</span>
-            <span className="ms-auto font-medium">{fill(L("{hours}h remaining"), { hours: formatNumber(leaveRemaining(b), locale) })}</span>
+            <span className="text-ink-muted">{fill(L("accrued {accrued} · taken {taken}"), { accrued: formatUnit(b.accruedHours, "hour", locale), taken: formatUnit(b.takenHours, "hour", locale) })}</span>
+            <span className="ms-auto font-medium">{fill(L("{hours} remaining"), { hours: formatUnit(leaveRemaining(b), "hour", locale) })}</span>
           </li>
         ))}
         {balances.length === 0 && <li className="text-ink-muted">{L("No leave balances yet.")}</li>}

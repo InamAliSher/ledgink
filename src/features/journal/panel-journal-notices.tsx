@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Dispatch, SetStateAction } from "react";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatUnit } from "../../core/dates";
 import type { Attachment, EntryStatus, PostedEntry } from "../../core/ledger";
 import type { JournalCommand, JournalLine } from "../../core/journal";
 import { uuidv7 } from "../../core/id";
 import { blank, type Col } from "./fixtures";
-import { fill, intlLocale, localiseMessage, makeL, type Locale } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL, type Locale } from "../../i18n/catalog";
 
 export interface JournalTemplate { id: string; name: string; lines: JournalLine[] }
 
@@ -24,12 +24,11 @@ export function JournalNotices(props: {
   const { locale, entries, lastExportAt, storageKb, templates, attachments, readOnly, status, journalDate, lockDate, issues, errors, dispatch, setAnnounce, setTemplates, setAttachments, focusCell, jumpToError } = props;
   const L = makeL(locale);
   const latestPosted = entries.reduce((max, e) => (e.date > max ? e.date : max), "");
-  const num = (n: number) => new Intl.NumberFormat(intlLocale(locale)).format(n);
   return (<>
 {entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
   <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
     {lastExportAt ? L("Last backup export was over a week ago.") : L("No backup exported yet.")}{" "}
-    {fill(L("Books live only in this browser ({kb} KB). Export a backup from More."), { kb: num(storageKb) })}
+    {fill(L("Books live only in this browser ({size}). Export a backup from More."), { size: formatUnit(storageKb, "kilobyte", locale) })}
   </p>
 )}
 
@@ -55,7 +54,7 @@ export function JournalNotices(props: {
     {attachments.map((a) => (
       <li key={a.id} className="flex items-center gap-2 rounded-md border border-hairline px-2 py-1">
         <a href={a.dataUrl} download={a.name} className="underline">{a.name}</a>
-        <span className="text-xs text-ink-muted">{fill(L("{size} KB"), { size: num(Math.max(1, Math.round(a.size / 1024))) })}</span>
+        <span className="text-xs text-ink-muted">{formatUnit(Math.max(1, Math.round(a.size / 1024)), "kilobyte", locale)}</span>
         {!readOnly && (
           <button aria-label={fill(L("Remove {name}"), { name: a.name })} className="text-ink-muted hover:text-proof-bad"
             onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}>{L("Remove")}</button>

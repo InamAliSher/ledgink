@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { formatDate, formatTime } from "../../core/dates";
+import { formatDate, formatNumber, formatTime } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { postEntry, type EntryStatus, type PostedEntry } from "../../core/ledger";
 import { closingLines } from "../../core/reports";
@@ -116,7 +116,7 @@ export function JournalToolbar(props: JournalToolbarProps) {
             <ModuleLocksMenu canManageLocks={canManage(role)} locale={locale} journalDate={journalDate.toString()} moduleLocks={moduleLocks} setModuleLocks={setModuleLocks} setAnnounce={setAnnounce} />
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => { setErrors({}); dispatch({ type: "replaceAll", lines: twentyLines() }); focusCell(0, 0); }}>
-              {L("Load 20-line example journal")}
+              {fill(L("Load {count}-line example journal"), { count: formatNumber(20, locale) })}
             </button>
           </div>
         </details>
