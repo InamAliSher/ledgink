@@ -185,7 +185,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         </ul>
         <button className="mt-3 text-xs underline" onClick={() => {
           const asAt = entries.filter((e) => !to || e.date <= to);
-          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")]);
+          const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")], locale);
           const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
           const a = document.createElement("a");
           a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();

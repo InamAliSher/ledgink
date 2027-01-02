@@ -2,6 +2,7 @@
 import type { Account } from "./accounts";
 import { normaliseDecimalDigits } from "./decimal";
 import { foldText } from "./text-fold";
+import { parseCsvRows } from "./csv";
 const ROLES = ["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
   "tax_payable", "tax_receivable", "withholding_tax_payable",
   "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"];
@@ -13,9 +14,9 @@ export function roleForCode(code: string): string {
 export function parseChartCsv(text: string, existing: Account[]) {
   const accounts: Account[] = []; const errors: string[] = [];
   const seen = new Set(existing.map((a) => a.code));
-  text.split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
-    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
-    if (i === 0 && /code|account/i.test(row) && !/^\d/.test(normaliseDecimalDigits(cells[0] ?? ""))) return;
+  parseCsvRows(text).forEach((cells, i) => {
+    if (i === 0 && /code|account|konto|cuenta|conta|compte|akaun|کھاتہ|حساب|खाता/i.test(cells.join(" "))
+      && !/^\d/.test(normaliseDecimalDigits(cells[0] ?? ""))) return;
     const [rawCode, name, role] = cells;
     const code = normaliseDecimalDigits(rawCode ?? "");
     if (!code || !/^\d+$/.test(code) || !name) { errors.push(`Row ${i + 1}: needs numeric code and name`); return; }

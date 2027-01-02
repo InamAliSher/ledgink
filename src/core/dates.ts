@@ -10,6 +10,17 @@ export function formatDate(iso: string, locale: string): string {
   }).format(d);
 }
 
+/** ISO date only when year/month/day is a real calendar date:
+ *  2027-02-31 and 31/04/2027 are rejected, never rolled over. */
+export function calendarIso(year: number, month: number, day: number): string | null {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  const d = new Date(Date.UTC(2000, month - 1, day));
+  d.setUTCFullYear(year);
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
+}
+
 /** Local calendar today as ISO date; toISOString is UTC and can be a day off. */
 export function todayIso(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");

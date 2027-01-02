@@ -2,7 +2,8 @@
 // Bank statement import and matching against posted bank lines.
 import type { PostedEntry } from "./ledger";
 import { parseMoney, type CurrencyCode } from "./money";
-import { parseCsvRows } from "./csv";
+import { detectCsvDelimiter, parseCsvRows } from "./csv";
+import { calendarIso } from "./dates";
 import { foldText } from "./text-fold";
 
 export interface BankLine {
@@ -17,23 +18,27 @@ export interface BankLine {
 export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => string): {
   lines: BankLine[]; errors: string[];
 } {
-  const rows = parseCsvRows(text);
+  const delimiter = detectCsvDelimiter(text);
+  const rows = parseCsvRows(text, delimiter);
+  // A semicolon file is a decimal-comma spreadsheet export, so
+  // 1.234 reads as grouping and 1.234,56 as the exact amount.
+  const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
   const lines: BankLine[] = [];
   const errors: string[] = [];
   rows.forEach((row, i) => {
     const cells = row;
-    if (i === 0 && /date/i.test(cells[0] ?? "")) return; // header
+    if (i === 0 && /^(date|datum|fecha|data|tanggal|tarikh|تاریخ|التاريخ|दिनांक)$/.test(foldText(cells[0] ?? ""))) return; // header, any interface language
     const [dateRaw, description, amountRaw, debitRaw, creditRaw] = cells;
     const date = normalizeDate(dateRaw ?? "");
     if (!date) { errors.push(`Row ${i + 1}: unreadable date "${dateRaw}"`); return; }
     let amount: bigint | null = null;
     if (amountRaw) {
-      const parsed = parseMoney(amountRaw.replace(/[()]/g, (m) => m === "(" ? "-" : ""), currency);
+      const parsed = parseMoney(amountRaw.replace(/[()]/g, (m) => m === "(" ? "-" : ""), currency, moneyLocale);
       if (parsed.ok) amount = parsed.amountMinor;
     } else if (debitRaw || creditRaw) {
       if (debitRaw && creditRaw) { errors.push(`Row ${i + 1}: both debit and credit filled`); return; }
-      const debit = debitRaw ? parseMoney(debitRaw, currency) : null;
-      const credit = creditRaw ? parseMoney(creditRaw, currency) : null;
+      const debit = debitRaw ? parseMoney(debitRaw, currency, moneyLocale) : null;
+      const credit = creditRaw ? parseMoney(creditRaw, currency, moneyLocale) : null;
       if ((debitRaw && !debit?.ok) || (creditRaw && !credit?.ok)) {
         errors.push(`Row ${i + 1}: unreadable debit/credit`); return;
       }
@@ -56,16 +61,11 @@ export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => 
 }
 
 function normalizeDate(raw: string): string | null {
-  const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (iso) {
-    const d = new Date(Date.UTC(+iso[1]!, +iso[2]! - 1, +iso[3]!));
-    return d.getUTCMonth() === +iso[2]! - 1 && d.getUTCDate() === +iso[3]! ? raw : null;
-  }
-  const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-  if (dmy) {
-    const [, d, m, y] = dmy;
-    return `${y}-${m!.padStart(2, "0")}-${d!.padStart(2, "0")}`;
-  }
+  const value = raw.trim();
+  const iso = value.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (iso) return calendarIso(+iso[1]!, +iso[2]!, +iso[3]!);
+  const dmy = value.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  if (dmy) return calendarIso(+dmy[3]!, +dmy[2]!, +dmy[1]!);
   return null;
 }
 

@@ -669,7 +669,6 @@ const dictionary: Record<string, string> = {
   "Stock refused": "Estoque recusado",
   "Viewer role is read-only. Switch role in Settings to edit.": "O papel de visualizador é somente leitura. Troque o papel em Configurações para editar.",
   "Example only:\nVendor name\nDate\nTOTAL 1,180.00": "Apenas exemplo:\nNome do fornecedor\nData\nTOTAL 1,180.00",
-  "Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit": "Cabeçalho obrigatório (tokens CSV em inglês):\nDate,Account,Description,Debit,Credit",
   "Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000": "Apenas exemplo (linha de cabeçalho opcional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000",
   "Example only: Bookkeeping,7.5,2000": "Apenas exemplo: Contabilidade,7.5,2000",
   "Example only: 6100,Marketing,expense (role token in English)": "Apenas exemplo: 6100,Marketing,expense (token de função em inglês)",

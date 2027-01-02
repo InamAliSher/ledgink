@@ -669,7 +669,6 @@ const dictionary: Record<string, string> = {
   "Stock refused": "رُفض المخزون",
   "Viewer role is read-only. Switch role in Settings to edit.": "دور العارض للقراءة فقط. بدّل الدور في الإعدادات للتحرير.",
   "Example only:\nVendor name\nDate\nTOTAL 1,180.00": "مثال فقط:\nاسم المورّد\nالتاريخ\nTOTAL 1,180.00",
-  "Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit": "الترويسة المطلوبة (رموز CSV بالإنجليزية):\nDate,Account,Description,Debit,Credit",
   "Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000": "مثال فقط (صف الترويسة اختياري):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000",
   "Example only: Bookkeeping,7.5,2000": "مثال فقط: مسك الدفاتر,7.5,2000",
   "Example only: 6100,Marketing,expense (role token in English)": "مثال فقط: 6100,التسويق,expense (رمز الدور بالإنجليزية)",

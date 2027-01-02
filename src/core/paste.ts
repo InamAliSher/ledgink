@@ -4,6 +4,7 @@
 import { parseMoney, type CurrencyCode } from "./money";
 import type { JournalLine } from "./journal";
 import { foldText } from "./text-fold";
+import { detectCsvDelimiter, parseCsvRows } from "./csv";
 
 interface PasteRow {
   account: string;
@@ -18,26 +19,12 @@ export interface PastePreview {
   errorCount: number;
 }
 
-function splitCsvLine(line: string): string[] {
-  const cells: string[] = [];
-  let current = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (quoted) {
-      if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
-      else if (ch === '"') quoted = false;
-      else current += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ",") { cells.push(current); current = ""; }
-    else current += ch;
-  }
-  cells.push(current);
-  return cells;
-}
-
+const HEADER_NAMES = new Set(["account", "description", "debit", "credit", "tax", "amount",
+  "konto", "beschreibung", "soll", "haben", "cuenta", "descripcion", "debe", "haber",
+  "conta", "descricao", "debito", "credito", "compte", "akaun", "keterangan", "penerangan",
+  "کھاتہ", "تفصیل", "ڈیبٹ", "کریڈٹ", "حساب", "الوصف", "مدين", "دائن", "खाता", "विवरण"]);
 const isHeader = (cells: string[]) =>
-  cells.some((c) => /^(account|description|debit|credit|tax|amount)$/i.test(c.trim()));
+  cells.some((c) => HEADER_NAMES.has(foldText(c)));
 
 /**
  * Columns: Account, Description, [Tax], Debit, Credit.
@@ -45,20 +32,21 @@ const isHeader = (cells: string[]) =>
  * Parenthesised amounts are negative, as spreadsheets export them.
  */
 export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
-  const rawLines = text.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "");
+  const delimiter = detectCsvDelimiter(text);
+  const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
   const rows: PasteRow[] = [];
   let columns: Record<string, number> | null = null;
-  for (const raw of rawLines) {
-    const cells = (raw.includes("\t") ? raw.split("\t") : splitCsvLine(raw)).map((c) => c.trim());
+  for (const parsed of parseCsvRows(text, delimiter)) {
+    const cells = parsed.map((c) => c.trim());
     if (!columns && rows.length === 0 && isHeader(cells)) {
       columns = {};
       cells.forEach((cell, index) => {
         const name = foldText(cell).replace(/ /g, "");
-        if (name === "account" || name === "accountcode" || name === "code") columns!.account = index;
-        else if (name === "description" || name === "memo" || name === "details") columns!.description = index;
+        if (["account", "accountcode", "code", "konto", "cuenta", "conta", "compte", "akaun", "کھاتہ", "حساب", "खाता"].includes(name)) columns!.account = index;
+        else if (["description", "memo", "details", "beschreibung", "descripcion", "descricao", "keterangan", "penerangan", "تفصیل", "الوصف", "विवरण"].includes(name)) columns!.description = index;
         else if (name === "tax" || name === "taxcode" || name === "gst" || name === "vat") columns!.taxCode = index;
-        else if (name === "debit" || name === "dr") columns!.debit = index;
-        else if (name === "credit" || name === "cr") columns!.credit = index;
+        else if (["debit", "dr", "soll", "debe", "debito", "ڈیبٹ", "مدين"].includes(name)) columns!.debit = index;
+        else if (["credit", "cr", "haben", "haber", "credito", "kredit", "کریڈٹ", "دائن"].includes(name)) columns!.credit = index;
         else if (name === "amount" || name === "signedamount") columns!.amount = index;
       });
       continue;
@@ -81,7 +69,7 @@ export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
       if (!value) return 0n;
       const negative = /^\(.*\)$/.test(value);
       const cleaned = value.replace(/[()]/g, "");
-      const parsed = parseMoney(cleaned, currency);
+      const parsed = parseMoney(cleaned, currency, moneyLocale);
       if (!parsed.ok) { errors.push(`${label}: ${parsed.error}`); return 0n; }
       return negative ? -parsed.amountMinor : parsed.amountMinor;
     };

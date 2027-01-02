@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Approval workflow, document inbox queue, webhook event log and
 // local API export schema. All local, no network.
-import { csvCell } from "./csv";
+import { serializeCsv, type CsvValue } from "./csv";
 import { fill, makeL } from "../i18n/catalog";
 import { localeMeta } from "../i18n/locales";
 import { formatDate } from "./dates";
@@ -47,15 +47,14 @@ export interface WebhookEvent {
   payload: Record<string, string>;
 }
 
-/** Webhook log CSV: headers localise; id, type, timestamp and the
- *  JSON payload are machine values and stay unchanged. */
+/** Webhook log CSV: headers localise and the delimiter follows
+ *  the locale; id, type, timestamp and the JSON payload are
+ *  machine values and stay unchanged. */
 export function webhookLogCsv(events: WebhookEvent[], locale = "en-AU"): string {
   const L = makeL(locale);
-  const rows = [[L("ID"), L("Type"), L("Time"), L("Payload")].map(csvCell).join(",")];
-  for (const e of events) {
-    rows.push([e.id, e.type, e.at, JSON.stringify(e.payload)].map(csvCell).join(","));
-  }
-  return rows.join("\n");
+  const rows: CsvValue[][] = [[L("ID"), L("Type"), L("Time"), L("Payload")],
+    ...events.map((e) => [e.id, e.type, e.at, JSON.stringify(e.payload)] as CsvValue[])];
+  return serializeCsv(rows, locale).trimEnd();
 }
 
 export const localApiSchema = {

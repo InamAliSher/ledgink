@@ -119,11 +119,11 @@ class Parser {
  * Parse a money expression into exact minor units.
  * Excess precision is flagged, never rounded silently.
  */
-export function parseMoney(input: string, currency: string): ParseResult {
+export function parseMoney(input: string, currency: string, locale = "en-AU"): ParseResult {
   // Plain amounts canonicalise first, so a decimal comma reads
   // as one ("12,50" is twelve fifty, never 1250); expressions
   // keep the grouping-comma path below.
-  const text = canonicalDecimal(input) ?? normaliseDigits(input).trim();
+  const text = canonicalDecimal(input, locale) ?? normaliseDigits(input).trim();
   if (!text) return { ok: false, error: "Amount is empty" };
   let value: Rational;
   try {

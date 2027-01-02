@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { csvCell } from "./csv";
+import { csvDecimalSeparatorForLocale, csvRaw, serializeCsv } from "./csv";
 import type { JournalLine } from "./journal";
 // Reports from posted entries only. Account role comes from the chart;
 // unknown accounts fall back to the leading code digit convention.
@@ -183,14 +183,18 @@ export function taxSummary(entries: readonly PostedEntry[], locale?: string): Ta
   return [...byCode.values()].sort((a, b) => compareNames(locale)(a.code, b.code));
 }
 
-export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number, headers: readonly [string, string] = ["Account", "Amount"]): string {
+export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number, headers: readonly [string, string] = ["Account", "Amount"], locale = "en-AU"): string {
+  const separator = csvDecimalSeparatorForLocale(locale);
   const fmt = (n: bigint) => {
     const sign = n < 0n ? "-" : "";
     const abs = (n < 0n ? -n : n).toString().padStart(exponent + 1, "0");
     return exponent === 0 ? sign + abs
-      : `${sign}${abs.slice(0, -exponent)}.${abs.slice(-exponent)}`;
+      : `${sign}${abs.slice(0, -exponent)}${separator}${abs.slice(-exponent)}`;
   };
-  return [[csvCell(headers[0]), csvCell(headers[1])].join(","), ...rows.map((r) => `${csvCell(r.account)},${fmt(r.amount)}`)].join("\n");
+  // Amounts are caller-formatted machine numbers: a negative
+  // decimal-comma amount stays plain in a semicolon export.
+  return serializeCsv([[headers[0], headers[1]],
+    ...rows.map((r) => [r.account, csvRaw(fmt(r.amount))])], locale).trimEnd();
 }
 
 /** Closing journal: zero every income and expense balance into

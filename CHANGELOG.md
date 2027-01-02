@@ -9,6 +9,20 @@ from its first release.
 
 ### Added
 
+- European spreadsheet CSV now works end to end. One CSV parser
+  serves bank, journal, paste, payroll, chart, timesheet and
+  migration imports: it strips a BOM, detects comma, semicolon or
+  tab delimiters, only opens a quoted field at the start of a
+  field, and reads decimal-comma amounts exactly (1.234,56).
+  Import headers are recognised in every interface language, and
+  bank and journal import dates must be real calendar dates.
+  Exports follow the interface language: decimal-comma locales
+  get semicolon-delimited files with decimal-comma amounts and
+  localised headers, and a negative amount stays a plain number
+  while plain text starting with a formula leader stays
+  neutralised. One obsolete string removed; dictionaries hold
+  1,423 strings each.
+
 - First paint now respects the saved language: the pre-paint script
   validates the saved locale against the known-locale table and sets
   lang/dir before the bundle loads, so a returning Urdu or Arabic

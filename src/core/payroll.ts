@@ -5,6 +5,8 @@ import type { JournalLine } from "./journal";
 import { parseMoney } from "./money";
 import { roleAccountLabel, type Account } from "./accounts";
 import { taxAccountLabel } from "./tax";
+import { detectCsvDelimiter, parseCsvRows } from "./csv";
+import { foldText } from "./text-fold";
 
 export interface PayrollRow {
   employee: string;
@@ -19,11 +21,13 @@ export function parsePayrollCsv(text: string, currency: string): {
 } {
   const rows: PayrollRow[] = [];
   const errors: string[] = [];
-  text.trim().split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
-    const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
-    if (i === 0 && /employee|name/i.test(cells[0] ?? "")) return;
+  const delimiter = detectCsvDelimiter(text);
+  const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
+  parseCsvRows(text, delimiter).forEach((cells, i) => {
+    if (i === 0 && ["employee", "name", "mitarbeiter", "empleado", "funcionario",
+      "employe", "pekerja", "nama", "ملازم", "موظف", "कर्मचारी"].includes(foldText(cells[0] ?? ""))) return;
     const [employee, gross, tax, superAmt, net] = cells;
-    const parsed = [gross, tax, superAmt, net].map((v) => parseMoney(v ?? "", currency));
+    const parsed = [gross, tax, superAmt, net].map((v) => parseMoney(v ?? "", currency, moneyLocale));
     if (!employee || parsed.some((p) => !p.ok)) {
       errors.push(`Row ${i + 1}: unreadable payroll row`);
       return;

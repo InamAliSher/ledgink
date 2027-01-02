@@ -669,7 +669,6 @@ const dictionary: Record<string, string> = {
   "Stock refused": "Stok ditolak",
   "Viewer role is read-only. Switch role in Settings to edit.": "Peran Penampil hanya dapat dibaca. Ganti peran di Pengaturan untuk mengedit.",
   "Example only:\nVendor name\nDate\nTOTAL 1,180.00": "Hanya contoh:\nNama vendor\nTanggal\nTOTAL 1,180.00",
-  "Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit": "Header wajib (token CSV bahasa Inggris):\nDate,Account,Description,Debit,Credit",
   "Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000": "Hanya contoh (baris header opsional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000",
   "Example only: Bookkeeping,7.5,2000": "Hanya contoh: Pembukuan,7.5,2000",
   "Example only: 6100,Marketing,expense (role token in English)": "Hanya contoh: 6100,Pemasaran,expense (token peran dalam bahasa Inggris)",

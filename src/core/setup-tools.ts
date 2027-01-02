@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { foldText, includesFolded } from "./text-fold";
+import { parseCsvRows } from "./csv";
 export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> = {
   soleTrader: [
     { code: "1010", name: "Bank — Main" }, { code: "4000", name: "Sales" },
@@ -16,8 +17,8 @@ export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> =
 };
 export type MigrationSource = "xero" | "qbo" | "zoho" | "wave" | "myob" | "sage" | "tally";
 export function migrationPreview(source: MigrationSource, csv: string) {
-  const lines = csv.trim().split(/\r?\n/).filter(Boolean);
-  const header = foldText(lines[0] ?? "");
+  const lines = parseCsvRows(csv);
+  const header = foldText((lines[0] ?? []).join(" "));
   const known: Record<MigrationSource, string[]> = {
     xero: ["date", "description", "amount"], qbo: ["date", "name", "amount"],
     zoho: ["date", "customer", "total"], wave: ["date", "description", "amount"],

@@ -1052,7 +1052,6 @@ export const urduMessages: Record<string, string> = {
   "Stock refused": "اسٹاک مسترد",
   "Error": "خرابی",
   "Example only:\nVendor name\nDate\nTOTAL 1,180.00": "صرف مثال:\nفروخت کنندہ کا نام\nتاریخ\nTOTAL 1,180.00",
-  "Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit": "مطلوبہ ہیڈر (انگریزی CSV ٹوکنز):\nDate,Account,Description,Debit,Credit",
   "Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000": "صرف مثال (ہیڈر قطار اختیاری ہے):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000",
   "Example only: Bookkeeping,7.5,2000": "صرف مثال: بک کیپنگ,7.5,2000",
   "Example only: 6100,Marketing,expense (role token in English)": "صرف مثال: 6100,مارکیٹنگ,expense (رول ٹوکن انگریزی میں)",

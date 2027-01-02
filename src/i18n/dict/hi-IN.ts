@@ -669,7 +669,6 @@ const dictionary: Record<string, string> = {
   "Stock refused": "स्टॉक अस्वीकृत",
   "Viewer role is read-only. Switch role in Settings to edit.": "दर्शक भूमिका केवल पढ़ने के लिए है। संपादित करने के लिए सेटिंग्स में भूमिका बदलें।",
   "Example only:\nVendor name\nDate\nTOTAL 1,180.00": "केवल उदाहरण:\nविक्रेता का नाम\nतारीख\nTOTAL 1,180.00",
-  "Required header (English CSV tokens):\nDate,Account,Description,Debit,Credit": "आवश्यक हेडर (अंग्रेज़ी CSV टोकन):\nDate,Account,Description,Debit,Credit",
   "Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000": "केवल उदाहरण (हेडर पंक्ति वैकल्पिक):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000",
   "Example only: Bookkeeping,7.5,2000": "केवल उदाहरण: बही-खाता रखरखाव,7.5,2000",
   "Example only: 6100,Marketing,expense (role token in English)": "केवल उदाहरण: 6100,विपणन,expense (अंग्रेज़ी में भूमिका टोकन)",
