@@ -36,6 +36,10 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
     return postEntryCore(...args);
   };
   const viewer = !canPost(role);
+  const balances = section === "bank" ? balancesOf(entries) : new Map<string, bigint>();
+  const bankLabel = bankAccountLabel(accounts);
+  const cashBalances = accounts.filter((a) => a.role === "cash")
+    .map((a) => ({ account: `${a.code} ${a.name}`, balanceMinor: balances.get(`${a.code} ${a.name}`) ?? 0n }));
   const L = makeL(locale);
   return (<>
       {viewer && (
@@ -94,8 +98,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }} />
       )}
       {(section === "bank") && (
-      <BankPanel bankAccount={bankAccountLabel(accounts)} entries={entries} lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balancesOf(entries).get(bankAccountLabel(accounts)) ?? 0n}
-        cashBalances={accounts.filter((a) => a.role === "cash").map((a) => ({ account: `${a.code} ${a.name}`, balanceMinor: balancesOf(entries).get(`${a.code} ${a.name}`) ?? 0n }))} currency={currency} locale={locale}
+      <BankPanel bankAccount={bankLabel} entries={entries} lines={bankLines} accounts={accounts.map((a) => `${a.code} ${a.name}`)} ledgerBalance={balances.get(bankLabel) ?? 0n}
+        cashBalances={cashBalances} currency={currency} locale={locale}
         onImport={(text: string) => {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, bankAccountLabel(accounts)));

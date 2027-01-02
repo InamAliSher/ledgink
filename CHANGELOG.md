@@ -9,6 +9,16 @@ from its first release.
 
 ### Added
 
+- Recurring templates and cash and bank balances render at most
+  200 rows; beyond that a search box filters before the cap, so
+  every template stays loadable and removable and every balance
+  stays reachable, with a localised hidden count. Template names
+  and lines per template are bounded on restore and on save, with
+  trimming announced instead of silent, and stored templates are
+  never dropped for count. Bank balances are computed once per
+  render instead of once per cash account. Three new strings in
+  every language; dictionaries hold 1,459 strings each.
+
 - Receiving, UBL, payment-link, FX revaluation and companies
   action lists render at most 200 rows; when a list is larger a
   search box filters before the cap, so every action stays

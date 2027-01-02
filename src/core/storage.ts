@@ -61,6 +61,12 @@ type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec | null =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? v as Rec : null;
 export const MAX_BACKUP_RECORDS = 100_000;
+/** Recurring template bounds: names stay chip-sized and one template
+ *  cannot carry more lines than a posted entry may restore with.
+ *  Template count itself is not capped on restore, so stored
+ *  templates are never dropped; rendering is bounded separately. */
+export const MAX_TEMPLATE_NAME_CHARS = 200;
+export const MAX_TEMPLATE_LINES = 10_000;
 const records = (v: unknown): Rec[] =>
   Array.isArray(v) ? v.slice(0, MAX_BACKUP_RECORDS).map(rec).filter((r): r is Rec => r !== null) : [];
 const str = (v: unknown, fallback = ""): string => typeof v === "string" ? v : fallback;
@@ -329,9 +335,11 @@ export function deserializeState(json: string): SavedState | null {
         }];
       }),
       templates: records(raw.templates).map((t) => ({
-        id: str(t.id), name: str(t.name, "Template") || "Template",
+        id: truncateText(str(t.id), MAX_TEMPLATE_NAME_CHARS),
+        name: truncateText(str(t.name, "Template").trim() || "Template", MAX_TEMPLATE_NAME_CHARS),
         lines: Array.isArray(t.lines)
-          ? t.lines.map(lineIn).filter((l): l is JournalLine => l !== null) : [],
+          ? t.lines.slice(0, MAX_TEMPLATE_LINES).map(lineIn)
+            .filter((l): l is JournalLine => l !== null) : [],
       })),
       activity: records(raw.activity)
         .map((a) => ({ at: str(a.at), text: str(a.text), hash: optStr(a.hash), prevHash: optStr(a.prevHash) }))

@@ -138,6 +138,27 @@ describe("list render caps", () => {
     expect(queue).toContain("cashMoves.map");
   });
 
+  it("templates and cash balances search before the cap, balances computed once", () => {
+    const notices = sourceOf("../features/journal/panel-journal-notices.tsx");
+    expect(notices).toContain("cappedTemplates.visible.map");
+    expect(notices).toContain("matchesLocalisedText(locale, templateSearch");
+    expect(notices).toContain("templates.length > MAX_RENDERED_ROWS && <ListSearch");
+    expect(notices).toContain("<ListCapNote capped={cappedTemplates}");
+    expect(notices).not.toContain("{templates.map(");
+    const bank = sourceOf("../features/journal/panel-bank-panel.tsx");
+    expect(bank).toContain("cappedCash.visible.map");
+    expect(bank).toContain("matchesLocalisedText(locale, cashSearch");
+    expect(bank).toContain("cashBalances.length > MAX_RENDERED_ROWS && <ListSearch");
+    expect(bank).toContain("<ListCapNote capped={cappedCash}");
+    expect(bank).not.toContain("{cashBalances.map(");
+    const panels = sourceOf("../features/journal/ScreenPanels.tsx");
+    expect(panels.match(/balancesOf\(entries\)/g)).toHaveLength(1);
+    expect(panels).toContain("cashBalances={cashBalances}");
+    const toolbar = sourceOf("../features/journal/panel-journal-toolbar.tsx");
+    expect(toolbar).toContain("MAX_TEMPLATE_LINES");
+    expect(toolbar).toContain("trimmed to the limit");
+  });
+
   it("every user-data list panel renders through the cap", () => {
     const panels = [
       "panel-posted-entries", "panel-documents", "panel-bank-panel",

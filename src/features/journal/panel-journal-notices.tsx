@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { formatDate, formatUnit } from "../../core/dates";
 import type { Attachment, EntryStatus, PostedEntry } from "../../core/ledger";
 import type { JournalCommand, JournalLine } from "../../core/journal";
 import { uuidv7 } from "../../core/id";
 import { exportReminderState } from "../../core/storage";
 import { blank, type Col } from "./fixtures";
-import { fill, localiseMessage, makeL, type Locale } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL, matchesLocalisedText, type Locale } from "../../i18n/catalog";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
+import { ListSearch } from "../../ui/ListSearch";
 
 export interface JournalTemplate { id: string; name: string; lines: JournalLine[] }
 
@@ -24,6 +27,8 @@ export function JournalNotices(props: {
 }) {
   const { locale, entries, lastExportAt, storageKb, templates, attachments, readOnly, status, journalDate, lockDate, issues, errors, dispatch, setAnnounce, setTemplates, setAttachments, focusCell, jumpToError } = props;
   const L = makeL(locale);
+  const [templateSearch, setTemplateSearch] = useState("");
+  const cappedTemplates = capList(templates.filter((t) => matchesLocalisedText(locale, templateSearch, [t.name])));
   const latestPosted = entries.reduce((max, e) => (e.date > max ? e.date : max), "");
   return (<>
 {entries.length > 0 && exportReminderState(lastExportAt) !== "fresh" && (
@@ -36,7 +41,8 @@ export function JournalNotices(props: {
 {templates.length > 0 && (
   <div aria-label={L("Recurring templates")} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
     <span className="text-xs text-ink-muted">{L("Templates")}</span>
-    {templates.map((t) => (
+    {templates.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={L("Search templates")} value={templateSearch} onChange={setTemplateSearch} />}
+    {cappedTemplates.visible.map((t) => (
       <span key={t.id} className="flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5">
         <button className="underline" disabled={readOnly} onClick={() => {
           dispatch({ type: "replaceAll", lines: [...t.lines.map((l) => ({ ...l, id: uuidv7() })), blank()] });
@@ -47,6 +53,7 @@ export function JournalNotices(props: {
           onClick={() => setTemplates((prev) => prev.filter((x) => x.id !== t.id))}>{L("Remove")}</button>
       </span>
     ))}
+    <ListCapNote capped={cappedTemplates} locale={locale} />
   </div>
 )}
 

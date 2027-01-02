@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { backupFileTooLarge, backupSummary, MAX_BACKUP_FILE_BYTES, backupSummaryText, deserializeState, exportReminderState, serializeState, stateFingerprint, storedTimestampMs, newerSavedState } from "./storage";
+import { backupFileTooLarge, backupSummary, MAX_BACKUP_FILE_BYTES, MAX_TEMPLATE_LINES, MAX_TEMPLATE_NAME_CHARS, backupSummaryText, deserializeState, exportReminderState, serializeState, stateFingerprint, storedTimestampMs, newerSavedState } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
@@ -298,5 +298,23 @@ describe("attachment restore border", () => {
     const restored = bundle(many);
     expect(restored.attachments).toHaveLength(20);
     expect(restored.attachments[0]?.name).toHaveLength(200);
+  });
+});
+
+describe("recurring template restore bounds", () => {
+  it("bounds name and lines without dropping stored templates", () => {
+    const line = { id: "l", account: "5000 Rent", description: "", amountMinor: "100" };
+    const templates = Array.from({ length: 300 }, (_, i) => ({
+      id: `t${i}`, name: i === 0 ? "n".repeat(MAX_TEMPLATE_NAME_CHARS + 50) : `Template ${i}`,
+      lines: i === 0 ? Array.from({ length: MAX_TEMPLATE_LINES + 5 }, () => line) : [line],
+    }));
+    const restored = deserializeState(JSON.stringify({
+      v: 1, lines: [], entries: [], templates,
+    }))!;
+    expect(restored.templates).toHaveLength(300);
+    expect(restored.templates[0]?.name).toHaveLength(MAX_TEMPLATE_NAME_CHARS);
+    expect(restored.templates[0]?.lines).toHaveLength(MAX_TEMPLATE_LINES);
+    expect(restored.templates[299]?.name).toBe("Template 299");
+    expect(restored.templates[299]?.lines).toHaveLength(1);
   });
 });

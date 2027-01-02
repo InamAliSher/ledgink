@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { fill, makeL, localiseMessage } from "../../i18n/catalog";
+import { ListSearch } from "../../ui/ListSearch";
+import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import type { PostedEntry } from "../../core/ledger";
@@ -31,6 +32,8 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
   const openingMinor = openingParsed?.ok ? openingParsed.amountMinor : 0n;
   const report = reconciliationReport(lines, entries, bankAccount, openingMinor);
   const matched = summary.matchedCount;
+  const [cashSearch, setCashSearch] = useState("");
+  const cappedCash = capList(cashBalances.filter((c) => matchesLocalisedText(locale, cashSearch, [c.account])));
   const cappedLines = capList([...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)));
   return (
     <section aria-label={L("Bank reconciliation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -79,13 +82,17 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       </div>
       </details>
       {cashBalances.length > 0 && (
+        <>
+        {cashBalances.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={L("Search cash and bank balances")} value={cashSearch} onChange={setCashSearch} />}
         <ul aria-label={L("Cash and bank balances")} className="mt-2 flex flex-wrap gap-2 text-sm">
-          {cashBalances.map((c) => (
+          {cappedCash.visible.map((c) => (
             <li key={c.account} className="rounded-lg border border-hairline px-3 py-1">
               {c.account} <span className="money font-medium">{money(c.balanceMinor)}</span>
             </li>
           ))}
         </ul>
+        <ListCapNote capped={cappedCash} locale={locale} />
+        </>
       )}
       <div className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
         {([[L("Statement total"), summary.statementMinor], [L("Ledger bank"), summary.ledgerMinor],

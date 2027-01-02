@@ -11,6 +11,8 @@ import type { ModuleLocks } from "../../core/module-locks";
 import { ModuleLocksMenu } from "./module-locks-menu";
 import { fill, joinMessages, makeL } from "../../i18n/catalog";
 import { blank, twentyLines } from "./fixtures";
+import { MAX_TEMPLATE_LINES, MAX_TEMPLATE_NAME_CHARS } from "../../core/storage";
+import { truncateText } from "../../core/share-feedback";
 
 export interface JournalToolbarProps {
   readOnly: boolean; locale: string; status: EntryStatus;
@@ -87,13 +89,16 @@ export function JournalToolbar(props: JournalToolbarProps) {
             </button>
             <button disabled={readOnly} className="rounded px-2 py-1 text-start hover:bg-accent-soft"
               onClick={() => {
-                const name = lines.find((l) => l.description.trim())?.description.trim() || "Recurring journal";
+                const rawName = lines.find((l) => l.description.trim())?.description.trim() || "Recurring journal";
+                const name = truncateText(rawName, MAX_TEMPLATE_NAME_CHARS);
+                const kept = lines.filter((l) => l.account.trim() || l.amountMinor !== 0n);
                 setTemplates((prev) => [...prev, {
                   id: uuidv7(), name,
-                  lines: lines.filter((l) => l.account.trim() || l.amountMinor !== 0n)
-                    .map((l) => ({ ...l, id: uuidv7() })),
+                  lines: kept.slice(0, MAX_TEMPLATE_LINES).map((l) => ({ ...l, id: uuidv7() })),
                 }]);
-                setAnnounce(`Template saved: ${name}`);
+                setAnnounce(name !== rawName || kept.length > MAX_TEMPLATE_LINES
+                  ? `Template saved with name or lines trimmed to the limit: ${name}`
+                  : `Template saved: ${name}`);
               }}>
               {L("Save as recurring template")}
             </button>

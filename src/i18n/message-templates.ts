@@ -185,6 +185,7 @@ export const messageTemplates: readonly string[] = [
   "Tax lines set from {value1} pack {value2}",
   "Template loaded: {value}",
   "Template saved: {value}",
+  "Template saved with name or lines trimmed to the limit: {value}",
   "That file is not a Ledgink backup",
   "That file is not a Ledgink encrypted sync file",
   "That file is not a Ledgink sync file",
