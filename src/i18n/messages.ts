@@ -1338,4 +1338,7 @@ export const urduMessages: Record<string, string> = {
   "Receipt image is too large to read on this device": "رسید کی تصویر اس ڈیوائس پر پڑھنے کے لیے بہت بڑی ہے",
   "Preview limited to the first {value} rows": "پیش نظارہ پہلی {value} قطاروں تک محدود ہے",
   "Statement file is too large to import here. Split the statement and import it in parts": "اسٹیٹمنٹ فائل یہاں درآمد کرنے کے لیے بہت بڑی ہے؛ اسٹیٹمنٹ کو حصوں میں تقسیم کر کے درآمد کریں",
+  "Payroll import stopped at {value} rows. Split the payroll and import the rest": "تنخواہ درآمد {value} قطاروں پر رک گئی۔ تنخواہ تقسیم کر کے باقی درآمد کریں",
+  "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "ٹائم شیٹ درآمد {value} قطاروں پر رک گئی۔ ٹائم شیٹ تقسیم کر کے باقی درآمد کریں",
+  "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "لوگو پڑھا نہیں جا سکا۔ PNG، JPEG، WebP یا SVG تصویر منتخب کریں۔",
 };

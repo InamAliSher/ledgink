@@ -964,5 +964,8 @@ const dictionary: Record<string, string> = {
   "Receipt image is too large to read on this device": "Imej resit terlalu besar untuk dibaca pada peranti ini",
   "Preview limited to the first {value} rows": "Pratonton terhad kepada {value} baris pertama",
   "Statement file is too large to import here. Split the statement and import it in parts": "Fail penyata terlalu besar untuk diimport di sini; pecahkan penyata dan import dalam beberapa bahagian",
+  "Payroll import stopped at {value} rows. Split the payroll and import the rest": "Import gaji berhenti pada {value} baris. Bahagikan gaji dan import selebihnya",
+  "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "Import helaian masa berhenti pada {value} baris. Bahagikan helaian masa dan import selebihnya",
+  "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "Logo tidak dapat dibaca. Pilih imej PNG, JPEG, WebP atau SVG.",
 };
 export default dictionary;

@@ -5,7 +5,7 @@ import {fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 import { useEffect, useState } from "react";
 
 
-import { parseReceiptText } from "../../core/receipt";
+import { MAX_RECEIPT_TEXT_CHARS, parseReceiptText } from "../../core/receipt";
 import { readReceiptImage, RECEIPT_TEXT_KEY, RECEIPT_TOO_LARGE } from "../../core/receipt-ocr";
 import { formatDate } from "../../core/dates";
 
@@ -16,7 +16,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
 }) {
   const L = makeL(locale);
   const [text, setText] = useState(() => {
-    try { return sessionStorage.getItem(RECEIPT_TEXT_KEY) ?? ""; } catch { return ""; }
+    try { return (sessionStorage.getItem(RECEIPT_TEXT_KEY) ?? "").slice(0, MAX_RECEIPT_TEXT_CHARS); } catch { return ""; }
   });
   const [note, setNote] = useState("");
   useEffect(() => {
@@ -44,8 +44,8 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
         <input type="file" accept="image/*" capture="environment" aria-label={L("Receipt image")}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
       </div>
-      <label className="mt-2 block text-sm">{L("Receipt text")} <textarea aria-label={L("Receipt OCR text")} placeholder={L("Example only:\nVendor name\nDate\nTOTAL 1,180.00")} value={text}
-        onChange={(e) => setText(e.target.value.slice(0, 100_000))} rows={4}
+      <label className="mt-2 block text-sm">{L("Receipt text")} <textarea maxLength={MAX_RECEIPT_TEXT_CHARS} aria-label={L("Receipt OCR text")} placeholder={L("Example only:\nVendor name\nDate\nTOTAL 1,180.00")} value={text}
+        onChange={(e) => setText(e.target.value.slice(0, MAX_RECEIPT_TEXT_CHARS))} rows={4}
         className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
       {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <p className="mt-1 text-sm">

@@ -1,5 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-const CACHE = "ledgink-shell-v6";
+const CACHE = "ledgink-shell-v7";
+// Only the offline shell is cached: hashed build assets, icons and
+// the manifest. Query variants and other paths never fill the cache.
+const cacheable = (url) => !url.search && (
+  url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/") ||
+  ["/", "/index.html", "/manifest.webmanifest", "/favicon.svg", "/theme-init.js"].includes(url.pathname));
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest"])));
@@ -26,12 +31,15 @@ self.addEventListener("fetch", (event) => {
     // Network-first navigation: stale shell must never blank the app.
     event.respondWith(
       fetch(event.request).then((res) => {
-        if (res.ok) caches.open(CACHE).then((c) => c.put("./index.html", res.clone()));
+        if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
+          caches.open(CACHE).then((c) => c.put("./index.html", res.clone()));
+        }
         return res;
       }).catch(() => caches.match("./index.html"))
     );
     return;
   }
+  if (!cacheable(url)) return;
   event.respondWith(
     caches.match(event.request).then((hit) => {
       const network = fetch(event.request).then((res) => {

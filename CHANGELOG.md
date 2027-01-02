@@ -9,6 +9,20 @@ from its first release.
 
 ### Added
 
+- Payroll and timesheet imports are capped by size, row count, field
+  length and error-list length, with truncation reported, and their
+  textareas are bounded; the receipt text area is capped at the
+  parser limit. The service worker caches only the offline shell
+  (hashed assets, icons, manifest), ignores query variants and
+  caches navigation responses only when they are HTML. Logo upload
+  is type-checked, read errors are announced, the stored value is
+  sanitised before use, and profile fields cannot exceed restore
+  caps. Backup restore refuses oversize bundles before parsing and
+  caps restored collections; the self-host server streams request
+  bodies under a byte cap and validates document shape on write
+  and restore. Three new strings in every language; dictionaries
+  hold 1,454 strings each.
+
 - Workflow, relay and import caps: approval and inbox lists are
   capped by count, field length and stored payload size, with
   duplicate identifiers keeping the first record, and webhook and

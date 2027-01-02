@@ -964,5 +964,8 @@ const dictionary: Record<string, string> = {
   "Receipt image is too large to read on this device": "صورة الإيصال كبيرة جدًا لقراءتها على هذا الجهاز",
   "Preview limited to the first {value} rows": "المعاينة مقتصرة على أول {value} صفًا",
   "Statement file is too large to import here. Split the statement and import it in parts": "ملف الكشف كبير جدًا للاستيراد هنا؛ قسّم الكشف واستورده على أجزاء",
+  "Payroll import stopped at {value} rows. Split the payroll and import the rest": "توقف استيراد الرواتب عند {value} صف. قسّم الرواتب واستورد الباقي",
+  "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "توقف استيراد جدول الساعات عند {value} صف. قسّم الجدول واستورد الباقي",
+  "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "تعذّرت قراءة الشعار. اختر صورة PNG أو JPEG أو WebP أو SVG.",
 };
 export default dictionary;

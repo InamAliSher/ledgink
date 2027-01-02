@@ -339,6 +339,8 @@ export const messageTemplates: readonly string[] = [
   "Statement import stopped at {value} lines. Split the statement and import the rest",
   "Chart import stopped at {value} rows. Split the chart and import the rest",
   "Journal import stopped at {value} lines. Split the journal and import the rest",
+  "Timesheet import stopped at {value} rows. Split the timesheet and import the rest",
+  "Payroll import stopped at {value} rows. Split the payroll and import the rest",
   "Receipt image is too large to read on this device",
   "Preview limited to the first {value} rows",
   "Statement file is too large to import here. Split the statement and import it in parts",

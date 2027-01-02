@@ -3,10 +3,17 @@ import { describe, expect, it } from "vitest";
 import sw from "../../public/sw.js?raw";
 describe("PWA shell", () => {
   it("hand service worker is network-first for navigation", () => {
-    expect(sw).toContain("ledgink-shell-v6");
+    expect(sw).toContain("ledgink-shell-v7");
     expect(sw).toContain('event.request.mode === "navigate"');
     // Localised manifest written by the app is served by the worker.
     expect(sw).toContain("manifest.webmanifest?localised=1");
+    // Bounded cache: shell routes only, no query-variant filling,
+    // navigation caches HTML only.
+    expect(sw).toContain("const cacheable");
+    expect(sw).toContain("!url.search");
+    expect(sw).toContain('"/assets/"');
+    expect(sw).toContain("if (!cacheable(url)) return;");
+    expect(sw).toContain('includes("text/html")');
   });
 });
 import ctx from "../features/journal/screen-panels-context.ts?raw";

@@ -59,22 +59,23 @@ export interface SavedState {
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec | null =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? v as Rec : null;
+export const MAX_BACKUP_RECORDS = 100_000;
 const records = (v: unknown): Rec[] =>
-  Array.isArray(v) ? v.map(rec).filter((r): r is Rec => r !== null) : [];
+  Array.isArray(v) ? v.slice(0, MAX_BACKUP_RECORDS).map(rec).filter((r): r is Rec => r !== null) : [];
 const str = (v: unknown, fallback = ""): string => typeof v === "string" ? v : fallback;
 const optStr = (v: unknown): string | undefined =>
   typeof v === "string" && v ? v : undefined;
 const big = (v: unknown): bigint | null => {
   if (typeof v === "bigint") return v;
   if (typeof v === "number" && Number.isSafeInteger(v)) return BigInt(v);
-  return typeof v === "string" && /^-?\d+$/.test(v.trim()) ? BigInt(v.trim()) : null;
+  return typeof v === "string" && /^-?\d{1,30}$/.test(v.trim()) ? BigInt(v.trim()) : null;
 };
 const int = (v: unknown, min = 0): number | null =>
   typeof v === "number" && Number.isInteger(v) && v >= min ? v : null;
 const finite = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 const strings = (v: unknown): string[] =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  Array.isArray(v) ? v.slice(0, MAX_BACKUP_RECORDS).filter((x): x is string => typeof x === "string") : [];
 
 /** Milliseconds for a stored ISO timestamp, or null when it is not a
  *  real calendar date/time. Lenient parsing alone rolls 2027-02-31 into
@@ -166,7 +167,7 @@ const lineIn = (raw: unknown): JournalLine | null => {
   };
 };
 const linesIn = (v: unknown): JournalLine[] | null => {
-  if (!Array.isArray(v)) return null;
+  if (!Array.isArray(v) || v.length > 10_000) return null;
   const lines = v.map(lineIn);
   return lines.every((l): l is JournalLine => l !== null) ? lines : null;
 };
@@ -222,6 +223,7 @@ export const MAX_BACKUP_FILE_BYTES = 50_000_000;
 export const backupFileTooLarge = (size: number): boolean =>
   !Number.isFinite(size) || size < 0 || size > MAX_BACKUP_FILE_BYTES;
 export function deserializeState(json: string): SavedState | null {
+  if (typeof json !== "string" || json.length > MAX_BACKUP_FILE_BYTES) return null;
   try {
     const raw = rec(JSON.parse(json));
     if (!raw || raw.v !== 1 || !Array.isArray(raw.lines) || !Array.isArray(raw.entries)) return null;

@@ -7,6 +7,12 @@ import { roleAccountLabel, type Account } from "./accounts";
 import { taxAccountLabel } from "./tax";
 import { detectCsvDelimiter, parseCsvRows } from "./csv";
 import { foldText } from "./text-fold";
+import { truncateText } from "./share-feedback";
+
+export const MAX_PAYROLL_IMPORT_CHARS = 1_000_000;
+export const MAX_PAYROLL_IMPORT_ROWS = 10_000;
+export const MAX_PAYROLL_EMPLOYEE_CHARS = 200;
+export const MAX_PAYROLL_ERRORS = 100;
 
 export interface PayrollRow {
   employee: string;
@@ -21,29 +27,37 @@ export function parsePayrollCsv(text: string, currency: string): {
 } {
   const rows: PayrollRow[] = [];
   const errors: string[] = [];
-  const delimiter = detectCsvDelimiter(text);
+  let truncated = text.length > MAX_PAYROLL_IMPORT_CHARS;
+  const input = truncateText(text, MAX_PAYROLL_IMPORT_CHARS);
+  const delimiter = detectCsvDelimiter(input.slice(0, 65_536));
   const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
-  parseCsvRows(text, delimiter).forEach((cells, i) => {
+  const pushError = (m: string) => { if (errors.length < MAX_PAYROLL_ERRORS) errors.push(m); else truncated = true; };
+  const parsedRows = parseCsvRows(input, delimiter, MAX_PAYROLL_IMPORT_ROWS + 2);
+  if (parsedRows.length > MAX_PAYROLL_IMPORT_ROWS + 1) truncated = true;
+  parsedRows.slice(0, MAX_PAYROLL_IMPORT_ROWS + 1).forEach((cells, i) => {
     if (i === 0 && ["employee", "name", "mitarbeiter", "empleado", "funcionario",
       "employe", "pekerja", "nama", "ملازم", "موظف", "कर्मचारी"].includes(foldText(cells[0] ?? ""))) return;
-    const [employee, gross, tax, superAmt, net] = cells;
+    const [rawEmployee, gross, tax, superAmt, net] = cells;
+    const employee = truncateText(rawEmployee ?? "", MAX_PAYROLL_EMPLOYEE_CHARS);
     const parsed = [gross, tax, superAmt, net].map((v) => parseMoney(v ?? "", currency, moneyLocale));
     if (!employee || parsed.some((p) => !p.ok)) {
-      errors.push(`Row ${i + 1}: unreadable payroll row`);
+      pushError(`Row ${i + 1}: unreadable payroll row`);
       return;
     }
     const [g, t, s, n] = parsed.map((p) => (p.ok ? p.amountMinor : 0n)) as
       [bigint, bigint, bigint, bigint];
     if (g < 0n || t < 0n || s < 0n || n < 0n) {
-      errors.push(`Row ${i + 1} ${employee}: payroll amounts cannot be negative`);
+      pushError(`Row ${i + 1} ${employee}: payroll amounts cannot be negative`);
       return;
     }
     if (g !== t + n) {
-      errors.push(`Row ${i + 1} ${employee}: gross does not equal tax + net`);
+      pushError(`Row ${i + 1} ${employee}: gross does not equal tax + net`);
       return;
     }
     rows.push({ employee, grossMinor: g, taxMinor: t, superMinor: s, netMinor: n });
   });
+  if (truncated) errors.push(
+    `Payroll import stopped at ${MAX_PAYROLL_IMPORT_ROWS} rows. Split the payroll and import the rest`);
   return { rows, errors };
 }
 

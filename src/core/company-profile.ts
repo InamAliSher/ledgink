@@ -35,12 +35,15 @@ export const countryMeta = (country: string): CountryMeta =>
   COUNTRY_META.find((c) => c.country === country) ?? COUNTRY_META[1]!;
 export const emptyProfile = (name = ""): CompanyProfile =>
   ({ name, address: "", phone: "", email: "", taxNumber: "" });
+export const MAX_PROFILE_FIELD_CHARS = 500;
+export const MAX_LOGO_DATA_URL_CHARS = 300_000;
+export const LOGO_MIME_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"] as const;
 export function sanitizeProfile(raw: unknown, fallbackName = ""): CompanyProfile {
   const r = (raw ?? {}) as Record<string, unknown>;
-  const str = (v: unknown) => typeof v === "string" ? v.slice(0, 500) : "";
+  const str = (v: unknown) => typeof v === "string" ? v.slice(0, MAX_PROFILE_FIELD_CHARS) : "";
   const logo = typeof r.logoDataUrl === "string"
     && /^data:image\/(png|jpeg|webp|svg\+xml);base64,/.test(r.logoDataUrl)
-    && r.logoDataUrl.length < 300_000 ? r.logoDataUrl : undefined;
+    && r.logoDataUrl.length < MAX_LOGO_DATA_URL_CHARS ? r.logoDataUrl : undefined;
   return {
     name: str(r.name) || fallbackName, logoDataUrl: logo,
     address: str(r.address), phone: str(r.phone),

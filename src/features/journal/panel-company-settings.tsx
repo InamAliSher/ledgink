@@ -2,7 +2,7 @@
 import { compareDisplayNames, currencyLabel, fill, localiseCountryName, localiseTaxNumberLabel, localiseTaxPackLabel, makeL } from "../../i18n/catalog";
 import { formatUnit } from "../../core/dates";
 import { AriaSelect } from "../../ui/AriaSelect";
-import { COUNTRY_META, countryMeta, jurisdictionLocked, type CompanyProfile } from "../../core/company-profile";
+import { COUNTRY_META, LOGO_MIME_TYPES, MAX_PROFILE_FIELD_CHARS, countryMeta, jurisdictionLocked, sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import type { CurrencyCode } from "../../core/money";
 import { LOCALES } from "../../i18n/locales";
 
@@ -20,7 +20,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
   const inputCls = "w-full rounded-md border border-hairline bg-paper px-2 py-1.5 text-sm";
   const field = (label: string, key: keyof CompanyProfile, autoComplete?: string) => (
     <label className="text-xs text-ink-muted">{label}
-      <input aria-label={label} autoComplete={autoComplete} value={String(profile[key] ?? "")}
+      <input maxLength={MAX_PROFILE_FIELD_CHARS} aria-label={label} autoComplete={autoComplete} value={String(profile[key] ?? "")}
         onChange={(e) => setProfile({ ...profile, [key]: e.target.value })} className={inputCls} />
     </label>
   );
@@ -50,9 +50,15 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
+                if (!(LOGO_MIME_TYPES as readonly string[]).includes(file.type)) { setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.")); return; }
                 if (file.size > 200_000) { setAnnounce(fill(L("Logo must be under {size}."), { size: formatUnit(200, "kilobyte", locale) })); return; }
                 const reader = new FileReader();
-                reader.onload = () => setProfile({ ...profile, logoDataUrl: String(reader.result) });
+                reader.onerror = () => setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image."));
+                reader.onload = () => {
+                  const next = sanitizeProfile({ ...profile, logoDataUrl: String(reader.result) }, profile.name);
+                  if (!next.logoDataUrl) { setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.")); return; }
+                  setProfile(next);
+                };
                 reader.readAsDataURL(file);
               }} />
           </span>

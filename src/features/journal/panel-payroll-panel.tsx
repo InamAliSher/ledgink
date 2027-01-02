@@ -7,7 +7,7 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
 
-import { parsePayrollCsv, payrollSummary, payrollTerms } from "../../core/payroll";
+import { MAX_PAYROLL_IMPORT_CHARS, parsePayrollCsv, payrollSummary, payrollTerms } from "../../core/payroll";
 
 
 export function PayrollPanel({ currency, locale, country, onImport }: { currency: CurrencyCode; locale: string; country: string; onImport: (text: string, period: string) => void }) {
@@ -25,7 +25,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
         {L("CSV: employee, gross,")} {L(terms.tax)}, {L(terms.contribution)}, {L("net. Gross must equal tax + net; the contribution is on top.")}
       </p>
       <div className="mt-2 flex flex-wrap items-start gap-2">
-        <label className="w-full max-w-xl text-sm">{L("Payroll CSV")} <textarea aria-label={L("Payroll CSV")} rows={3} value={text}
+        <label className="w-full max-w-xl text-sm">{L("Payroll CSV")} <textarea maxLength={MAX_PAYROLL_IMPORT_CHARS} aria-label={L("Payroll CSV")} rows={3} value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={fill(L("Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000"), { contribution: terms.contribution })}
           className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
