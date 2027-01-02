@@ -9,6 +9,18 @@ from its first release.
 
 ### Added
 
+- Bank statement imports (CAMT.053, MT940 and OFX) now reject
+  impossible calendar dates and statements in a currency other
+  than the books currency instead of importing them at face
+  value. MT940 reversal marks (RC/RD) and the optional funds code
+  read correctly, expected (EC/ED) entries are reported as not
+  booked yet rather than imported, two-digit years pivot at 1970,
+  and a CAMT reversal flag never flips a sign the credit/debit
+  indicator already carries. Recurring invoices catch up every
+  missed period in one run, each draft dated its scheduled date
+  on the chart's revenue-role account. Two new strings in every
+  language; dictionaries hold 1,425 strings each.
+
 - UBL e-invoice export now reconciles for every tax kind. Inclusive
   lines export their tax-exclusive net amount, reverse charge
   exports category AE at 0% with the VATEX-EU-AE reason and no VAT

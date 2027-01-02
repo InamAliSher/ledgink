@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 
+import { parseDate } from "@internationalized/date";
 import { minorToDecimal, parseMoney } from "../../core/money";
 import { parseDecimal } from "../../core/decimal";
-import { bankAccountLabel } from "../../core/accounts";
+import { bankAccountLabel, roleAccountLabel } from "../../core/accounts";
 import { formatDate, formatMonth, formatNumber } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
@@ -13,7 +14,7 @@ import { type BankLine } from "../../core/bank";
 import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
-import { advance, dueRecurring } from "../../core/recurring";
+import { catchUp, dueRecurring } from "../../core/recurring";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
 
@@ -177,22 +178,35 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           const today = journalDate.toString();
           const due = dueRecurring(recurringInvoices, today);
           if (!due.length) { setAnnounce("No recurring invoices due"); return; }
+          // Catch up every missed period, each draft dated its
+          // scheduled date, on the chart's revenue-role account
+          // rather than a hardcoded sales label that a renamed or
+          // custom chart may not contain.
+          const salesAccount = roleAccountLabel(
+            accounts?.filter((a) => /sales/i.test(a.name)), "revenue", "4000 Sales");
+          const plans = due.map((r) => ({ r, ...catchUp(r, today) }));
+          const created = plans.reduce((n, plan) => n + plan.dates.length, 0);
+          if (!created) { setAnnounce("No recurring invoices due"); return; }
           setDocuments((prev) => {
             let docs = prev;
-            for (const r of due) {
-              docs = [...docs, {
-                id: uuidv7(), number: nextDocNumber(docs, "invoice"), kind: "invoice" as const,
-                contact: r.contact, date: today,
-                dueDate: journalDate.add({ days: 30 }).toString(),
-                lines: [{ description: r.description, account: "4000 Sales",
-                  amountMinor: r.amountMinor, taxCode: r.taxCode }],
-                status: "draft" as const, paidMinor: 0n, entrySeq: null,
-              }];
+            for (const plan of plans) {
+              for (const date of plan.dates) {
+                const scheduled = parseDate(date);
+                docs = [...docs, {
+                  id: uuidv7(), number: nextDocNumber(docs, "invoice"), kind: "invoice" as const,
+                  contact: plan.r.contact, date,
+                  dueDate: scheduled.add({ days: 30 }).toString(),
+                  lines: [{ description: plan.r.description, account: salesAccount,
+                    amountMinor: plan.r.amountMinor, taxCode: plan.r.taxCode }],
+                  status: "draft" as const, paidMinor: 0n, entrySeq: null,
+                }];
+              }
             }
             return docs;
           });
-          setRecurringInvoices((prev) => prev.map((r) => due.some((d) => d.id === r.id) ? advance(r) : r));
-          setAnnounce(pluralText(locale, due.length, "recurringDraftsCreated"));
+          setRecurringInvoices((prev) => prev.map((r) =>
+            plans.find((plan) => plan.r.id === r.id)?.next ?? r));
+          setAnnounce(pluralText(locale, created, "recurringDraftsCreated"));
         }}
         onRemove={(id: string) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       )}
