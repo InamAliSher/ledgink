@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import {panelTitle, makeL, fill } from "../../i18n/catalog";
+import {panelTitle, makeL, fill, matchesLocalisedText } from "../../i18n/catalog";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
+import { ListSearch } from "../../ui/ListSearch";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -22,7 +25,9 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
   const [link, setLink] = useState(() => storedPaymentLink(readStored(companyKey("paymentLink"))));
   const [copied, setCopied] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
+  const [search, setSearch] = useState("");
   const open = documents.filter((d) => d.kind === "invoice" && d.status !== "draft" && docBalance(d, pack) > 0n);
+  const capped = capList(open.filter((d) => matchesLocalisedText(locale, search, [d.number, d.contact])));
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={L("Payment links")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -43,8 +48,9 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
       {!link && open.length > 0 && (
         <p className="mt-1 text-xs text-ink-muted">{L("Add your https payment link to enable copying.")}</p>
       )}
+      {open.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={L("Search invoices")} value={search} onChange={setSearch} />}
       <ul className="mt-2 space-y-1 text-sm">
-        {open.map((d) => (
+        {capped.visible.map((d) => (
           <li key={d.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{d.number} · {d.contact}</span>
             <span className="money">{money(docBalance(d, pack))}</span>
@@ -59,6 +65,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
         ))}
         {open.length === 0 && <li className="text-ink-muted">{L("No posted unpaid invoices. Draft invoices appear here after posting.")}</li>}
       </ul>
+      <ListCapNote capped={capped} locale={locale} />
     </section>
   );
 }

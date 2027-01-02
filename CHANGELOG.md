@@ -9,6 +9,15 @@ from its first release.
 
 ### Added
 
+- Receiving, UBL, payment-link, FX revaluation and companies
+  action lists render at most 200 rows; when a list is larger a
+  search box filters before the cap, so every action stays
+  reachable, and FX posting still covers every row. Report
+  account rows, tax summary rows and account-ledger buttons cap
+  the same way with search beyond the bound. The cash movement
+  chart shows the latest 14 bank movements and ignores a corrupt
+  limit instead of rendering unbounded bars.
+
 - Document and opening-balance editors stop adding rows at the
   200-row render bound, and document preview/print lines cap
   rendered rows with a localised hidden count while totals still

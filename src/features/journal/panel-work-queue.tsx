@@ -49,6 +49,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
     && docBalance(d, pack) > 0n && d.dueDate < today);
   const cash = balancesOf(entries).get(bankAccountLabel(chart)) ?? 0n;
   const profit = plOf(entries, chart).netProfit;
+  const cashMoves = cashMovement(entries, bankAccountLabel(chart));
   const empty = entries.length === 0 && documents.length === 0;
   const queue = workQueue(entries, documents, bankLines, pack, today, chart)
     .map((item) => ({ label: item.label, value: money(item.amountMinor), section: item.section }));
@@ -104,12 +105,12 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
           <h2 className="text-sm font-semibold">{L("Cash movement")}</h2>
           <p className="text-xs text-ink-muted">{L("Bank account, signed, latest first in activity below")}</p>
         </div>
-        {cashMovement(entries, bankAccountLabel(chart)).length === 0
+        {cashMoves.length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
           : <div className="mt-3" role="img" aria-label={L("Cash movement chart, signed amounts, zero line in the middle")}>
               <div data-cash-plot className="relative flex h-40 gap-2">
                 <div aria-hidden data-cash-zero-line className="absolute inset-x-0 top-1/2 border-t-2 border-ink-muted/60" />
-                {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
+                {cashMoves.map((move) => (
                   <div key={move.seq} className="relative min-w-0 flex-1">
                     <div data-cash-bar title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
                       className={`absolute inset-x-0 mx-auto w-full max-w-16 ${move.amountMinor >= 0n ? "bottom-1/2 rounded-t" : "top-1/2 rounded-b"}`}
@@ -119,7 +120,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
                 ))}
               </div>
               <div className="mt-1 flex gap-2">
-                {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
+                {cashMoves.map((move) => (
                   <div key={move.seq} className="flex min-w-0 flex-1 flex-col items-center">
                     <span className="whitespace-nowrap text-[10px] text-ink-muted">#{move.seq} · {formatDate(move.date, locale)}</span>
                     <span className="money whitespace-nowrap text-[10px] text-ink-muted">{money(move.amountMinor)}</span>

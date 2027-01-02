@@ -9,13 +9,16 @@ export interface CashMovement {
 export function cashMovement(
   entries: readonly PostedEntry[], bankAccount = "1010 Bank — Main", limit = 14,
 ): CashMovement[] {
-  const moves = entries.slice(-limit).map((entry) => ({
-    seq: entry.seq,
-    date: entry.date,
-    amountMinor: entry.lines
+  const bound = Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, 14) : 14;
+  const moves: { seq: number; date: string; amountMinor: bigint }[] = [];
+  for (let i = entries.length - 1; i >= 0 && moves.length < bound; i--) {
+    const entry = entries[i]!;
+    const amountMinor = entry.lines
       .filter((line) => line.account === bankAccount)
-      .reduce((sum, line) => sum + line.amountMinor, 0n),
-  })).filter((move) => move.amountMinor !== 0n);
+      .reduce((sum, line) => sum + line.amountMinor, 0n);
+    if (amountMinor !== 0n) moves.push({ seq: entry.seq, date: entry.date, amountMinor });
+  }
+  moves.reverse();
   const max = moves.reduce((n, move) => {
     const abs = move.amountMinor < 0n ? -move.amountMinor : move.amountMinor;
     return abs > n ? abs : n;

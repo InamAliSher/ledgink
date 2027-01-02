@@ -115,6 +115,29 @@ describe("list render caps", () => {
     expect(pack).toContain("localiseAccountLabel(locale, label)");
   });
 
+  it("action lists search before the cap so hidden actions stay reachable", () => {
+    for (const panel of ["panel-receiving-panel", "panel-ubl-panel", "panel-payment-link-panel",
+      "panel-fx-revaluation-panel", "panel-companies-panel"]) {
+      const src = sourceOf(`../features/journal/${panel}.tsx`);
+      expect(src, panel).toContain("ListSearch");
+      expect(src, panel).toContain("matchesLocalisedText(locale, search");
+      expect(src, panel).toContain("MAX_RENDERED_ROWS && <ListSearch");
+      expect(src, panel).toContain("capped.visible.map");
+    }
+    const fx = sourceOf("../features/journal/panel-fx-revaluation-panel.tsx");
+    expect(fx).toContain("onPost(rows, rate)"); // posting covers every row, not only visible
+    const companies = sourceOf("../features/journal/panel-companies-panel.tsx");
+    expect(companies).toContain("Number(b === active) - Number(a === active)");
+    const reports = sourceOf("../features/journal/panel-reports.tsx");
+    expect(reports).toContain("capList(lines.filter");
+    expect(reports).toContain("cappedTax.visible.map");
+    expect(reports).toContain("cappedLedgerAccounts.visible.map");
+    expect(reports).toContain("account === ledgerAccount || matchesLocalisedText");
+    const queue = sourceOf("../features/journal/panel-work-queue.tsx");
+    expect(queue.match(/cashMovement\(/g)).toHaveLength(1);
+    expect(queue).toContain("cashMoves.map");
+  });
+
   it("every user-data list panel renders through the cap", () => {
     const panels = [
       "panel-posted-entries", "panel-documents", "panel-bank-panel",
@@ -124,6 +147,8 @@ describe("list render caps", () => {
       "panel-price-list-panel", "panel-leave-panel", "panel-loan-panel",
       "panel-projects-panel", "panel-budgets-panel", "panel-reminders-panel",
       "panel-recurring-panel", "panel-report-pack-panel",
+      "panel-receiving-panel", "panel-ubl-panel", "panel-payment-link-panel",
+      "panel-fx-revaluation-panel", "panel-companies-panel",
     ];
     for (const panel of panels) {
       const src = sourceOf(`../features/journal/${panel}.tsx`);

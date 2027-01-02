@@ -18,4 +18,16 @@ describe("cash movement chart", () => {
       { seq: 2, date: "2026-12-02", amountMinor: -25000n, heightPercent: 25 },
     ]);
   });
+  it("caps at the latest bank movements and ignores a corrupt limit", () => {
+    const entries = Array.from({ length: 40 }, (_, i) => ({
+      seq: i + 1, date: "2026-12-01",
+      lines: [{ account: i % 2 === 0 ? "1010 Bank — Main" : "5000 Rent", amountMinor: 100n }],
+    })) as unknown as Parameters<typeof cashMovement>[0];
+    expect(cashMovement(entries)).toHaveLength(14);
+    expect(cashMovement(entries).at(-1)?.seq).toBe(39);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2.5, 10_000]) {
+      expect(cashMovement(entries, "1010 Bank — Main", bad).length).toBeLessThanOrEqual(14);
+    }
+    expect(cashMovement(entries, "1010 Bank — Main", 3).map((m) => m.seq)).toEqual([35, 37, 39]);
+  });
 });

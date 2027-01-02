@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
+import { ListSearch } from "../../ui/ListSearch";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
-import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
+import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { exponentFor, formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { useState } from "react";
@@ -25,9 +26,12 @@ function ReportRows({ lines, currency, locale }: {
   lines: ReportLine[]; currency: CurrencyCode; locale: string;
 }) {
   const L = makeL(locale);
-  return (
+  const [search, setSearch] = useState("");
+  const capped = capList(lines.filter((l) => matchesLocalisedText(locale, search, [l.account, localiseAccountLabel(locale, l.account)])));
+  return (<>
+    {lines.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={`${L("Search")} — ${L("Account")}`} value={search} onChange={setSearch} />}
     <ul className="mt-1 space-y-1 text-sm">
-      {lines.map((l) => (
+      {capped.visible.map((l) => (
         <li key={l.account} className="flex items-center gap-3">
           <span>{localiseAccountLabel(locale, l.account)}</span>
           <span className="money ms-auto">{formatMoney(l.amount, currency, locale)}</span>
@@ -35,7 +39,8 @@ function ReportRows({ lines, currency, locale }: {
       ))}
       {lines.length === 0 && <li className="text-ink-muted">{L("None")}</li>}
     </ul>
-  );
+    <ListCapNote capped={capped} locale={locale} />
+  </>);
 }
 
 export function Reports({ entries, chart, currency, locale, documents, bankLines, pack, today, lockDate, onLockPeriod, items = [] }: {
@@ -53,6 +58,14 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   const bs = balanceSheet(entries, chart, to, locale);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const L = makeL(locale);
+  const [taxSearch, setTaxSearch] = useState("");
+  const [ledgerSearch, setLedgerSearch] = useState("");
+  const taxRows = taxSummary(inPeriod, locale);
+  const cappedTax = capList(taxRows.filter((row) => matchesLocalisedText(locale, taxSearch, [row.code])));
+  const ledgerAccounts = [...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()]
+    .sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)));
+  const cappedLedgerAccounts = capList(ledgerAccounts.filter((account) =>
+    account === ledgerAccount || matchesLocalisedText(locale, ledgerSearch, [account, localiseAccountLabel(locale, account)])));
   const checkLabel = (label: string) => ({
     "Trial balance ties out": L("Trial balance ties out"),
     "Draft documents reviewed": L("Draft documents reviewed"),
@@ -175,16 +188,18 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             ))}
           </ul> ); })()}
         <h2 className="mt-4 text-sm font-semibold">{L("Tax summary")}</h2>
+        {taxRows.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={L("Search tax codes")} value={taxSearch} onChange={setTaxSearch} />}
         <ul className="mt-2 space-y-1 text-sm">
-          {taxSummary(inPeriod, locale).map((row) => (
+          {cappedTax.visible.map((row) => (
             <li key={row.code} className="flex flex-wrap gap-x-3 gap-y-1">
               <span className="font-mono">{row.code}</span>
               <span className="text-ink-muted">{fill(L("net {amount}"), { amount: money(row.net) })}</span>
               <span className="text-ink-muted">{L("output")} <span className="money">{money(row.output)}</span></span><span className="text-ink-muted">{L("input")} <span className="money">{money(row.input)}</span></span><span className="ms-auto">{L("net payable")} <span className="money">{money(row.tax)}</span></span>
             </li>
           ))}
-          {taxSummary(inPeriod).length === 0 && <li className="text-ink-muted">{L("No coded tax lines in period.")}</li>}
+          {taxRows.length === 0 && <li className="text-ink-muted">{L("No coded tax lines in period.")}</li>}
         </ul>
+        <ListCapNote capped={cappedTax} locale={locale} />
         <button className="mt-3 text-xs underline" onClick={() => {
           const asAt = entries.filter((e) => !to || e.date <= to);
           const csv = reportCsv([...balancesOf(asAt)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")], locale);
@@ -196,8 +211,9 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
+        {ledgerAccounts.length > MAX_RENDERED_ROWS && <ListSearch locale={locale} label={`${L("Search")} — ${L("Account")}`} value={ledgerSearch} onChange={setLedgerSearch} />}
         <div className="mt-2 flex flex-wrap gap-2">
-          {capList([...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)))).visible.map((account) => (
+          {cappedLedgerAccounts.visible.map((account) => (
             <button key={account} onClick={() => setLedgerAccount(account)}
               aria-pressed={ledgerAccount === account}
               className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>
@@ -205,7 +221,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             </button>
           ))}
         </div>
-        <ListCapNote capped={capList([...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()])} locale={locale} />
+        <ListCapNote capped={cappedLedgerAccounts} locale={locale} />
         {ledgerAccount && (
           <TrapDialog label={fill(L("Account drill {account}"), { account: localiseAccountLabel(locale, ledgerAccount) })} onClose={() => setLedgerAccount("")}
             className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
