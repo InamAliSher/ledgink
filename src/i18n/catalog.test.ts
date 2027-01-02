@@ -735,3 +735,15 @@ describe("interpolated counts, backdate warning and unit suffixes", () => {
       .not.toContain("Backdated");
   });
 });
+
+describe("timesheet handler localisation", () => {
+  it("announces through the catalog, never raw English", () => {
+    const tail = readFileSync("src/features/journal/screen-panels-tail.tsx", "utf8");
+    const handler = tail.slice(tail.indexOf("<TimesheetPanel"), tail.indexOf('section === "assets"'));
+    expect(handler).toContain('L("Timesheet needs contact and rows")');
+    expect(handler).toContain('fill(L("Skipped: {value}")');
+    expect(handler).toContain("localiseMessage(locale, e)");
+    expect(handler).not.toMatch(/setAnnounce\((?:"|`)/);
+    expect(handler).toContain("minorToDecimal(amount, currency)");
+  });
+});

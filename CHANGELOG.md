@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- The timesheet-to-invoice handler now announces in the interface
+  language (row errors localised individually, skipped rows through
+  the catalog) and formats line amounts with the currency exponent,
+  so zero- and three-decimal currencies are exact. Development
+  linting moves to oxlint 1.100 with zero warnings.
+
+
 - The recent-activity table header now reads "Entry total" in every
   interface language, matching the debit total it shows, and the
   cash movement chart plot is taller so signed bars stay readable

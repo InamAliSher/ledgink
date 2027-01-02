@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 
-import { parseMoney } from "../../core/money";
+import { minorToDecimal, parseMoney } from "../../core/money";
 import { bankAccountLabel } from "../../core/accounts";
 import { formatDate, formatNumber } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
@@ -18,7 +18,7 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
-import { fill, localiseCountryName, makeL } from "../../i18n/catalog";
+import { fill, localiseCountryName, localiseMessage, makeL } from "../../i18n/catalog";
 import { countryMeta } from "../../core/company-profile";
 
 export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
@@ -125,18 +125,19 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "invoices") && (
       <TimesheetPanel locale={locale} onCreate={(contact: string, text: string) => {
           const { rows, errors } = parseTimesheet(text);
+          const localErrors = errors.map((e) => localiseMessage(locale, e)).join("; ");
           if (!contact.trim() || !rows.length) {
-            setAnnounce(errors.join("; ") || "Timesheet needs contact and rows");
+            setAnnounce(localErrors || L("Timesheet needs contact and rows"));
             return;
           }
           const lines = rows.map((r) => {
             const rate = parseMoney(r.rate, currency);
             const amount = rate.ok ? timesheetAmountMinor(r.hours, rate.amountMinor) : 0n;
             return { description: `${r.description} (${r.hours}h @ ${r.rate})`,
-              amount: (Number(amount) / 100).toFixed(2), taxCode: "" };
+              amount: minorToDecimal(amount, currency), taxCode: "" };
           });
           createDocument("invoice", contact, lines, "", "");
-          if (errors.length) setAnnounce(`Skipped: ${errors.join("; ")}`);
+          if (errors.length) setAnnounce(fill(L("Skipped: {value}"), { value: localErrors }));
         }} />
       )}
       {(section === "assets") && (
