@@ -73,7 +73,7 @@ export function marginPercent(item: InventoryItem): number | null {
 
 export function lowStockItems(items: readonly InventoryItem[], threshold = 5): InventoryItem[] {
   return items.filter((item) => item.quantity <= threshold)
-    .sort((a, b) => a.quantity - b.quantity || a.sku.localeCompare(b.sku));
+    .sort((a, b) => a.quantity - b.quantity || a.sku.localeCompare(b.sku, undefined, { numeric: true, sensitivity: "base" }));
 }
 
 /** Cost of goods sold lines for selling qty units of an item. */

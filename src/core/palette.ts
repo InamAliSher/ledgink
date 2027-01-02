@@ -24,9 +24,10 @@ export const PALETTE_COMMANDS: PaletteCommand[] = [
   { id: "dark", label: "Toggle dark mode", hint: "Theme" },
   { id: "urdu", label: "Toggle Urdu RTL", hint: "Locale" },
 ];
-export function filterCommands(query: string): PaletteCommand[] {
-  const q = query.trim().toLowerCase();
+export function filterCommands(query: string, localise: (text: string) => string = (text) => text): PaletteCommand[] {
+  const q = query.trim().toLocaleLowerCase();
   if (!q) return PALETTE_COMMANDS;
   return PALETTE_COMMANDS.filter((c) =>
-    c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+    [c.label, c.hint, localise(c.label), localise(c.hint)]
+      .some((value) => value.toLocaleLowerCase().includes(q)));
 }

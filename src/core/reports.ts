@@ -41,7 +41,7 @@ export interface BalanceSheet {
   retainedEarnings: bigint; balances: boolean;
 }
 
-const sorted = (lines: ReportLine[]) => lines.sort((a, b) => a.account.localeCompare(b.account));
+const sorted = (lines: ReportLine[]) => lines.sort((a, b) => a.account.localeCompare(b.account, undefined, { numeric: true, sensitivity: "base" }));
 
 export function profitLoss(
   allEntries: readonly PostedEntry[], chart: readonly Account[], from = "", to = "",
@@ -224,7 +224,7 @@ export function closingLines(
 
 export function comparativeReport(current: Map<string, bigint>, prior: Map<string, bigint>) {
   const keys = new Set([...current.keys(), ...prior.keys()]);
-  return [...keys].sort().map((account) => {
+  return [...keys].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })).map((account) => {
     const cur = current.get(account) ?? 0n;
     const prev = prior.get(account) ?? 0n;
     return { account, currentMinor: cur, priorMinor: prev, changeMinor: cur - prev };

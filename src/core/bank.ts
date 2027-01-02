@@ -74,7 +74,7 @@ export function matchBankLines(
   bankLines: readonly BankLine[], entries: readonly PostedEntry[], bankAccount: string,
 ): BankLine[] {
   const used = new Set<number>();
-  const tokens = (text: string) => new Set(text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2));
+  const tokens = (text: string) => new Set(text.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
   return bankLines.map((line) => {
     if (line.matchedEntrySeq !== null) { used.add(line.matchedEntrySeq); return line; }
     const lineTokens = tokens(line.description);

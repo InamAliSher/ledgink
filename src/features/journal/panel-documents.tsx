@@ -43,7 +43,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
     && (statusTab === "all" || docStatus(doc, pack) === statusTab)
     && matchesLocalisedText(locale, docSearch,
       [doc.number, doc.contact, doc.kind, kindLabel(doc.kind), docStatus(doc, pack), statusLabel(docStatus(doc, pack))]))
-    .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+    .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number, locale, { numeric: true }));
   const [rate, setRate] = useState("");
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);

@@ -10,5 +10,5 @@ export function projectTotals(entries: PostedEntry[]): ProjectTotal[] {
     row.netMinor = row.incomeMinor - row.expenseMinor;
     map.set(l.project, row);
   }
-  return [...map.values()].sort((a, b) => a.project.localeCompare(b.project));
+  return [...map.values()].sort((a, b) => a.project.localeCompare(b.project, undefined, { numeric: true, sensitivity: "base" }));
 }

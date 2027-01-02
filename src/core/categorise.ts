@@ -7,7 +7,7 @@ const STOP = new Set(["the", "and", "for", "payment", "paid", "bank", "transfer"
   "january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december", "jan", "feb", "mar", "apr",
   "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
-const tokens = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/)
+const tokens = (s: string) => s.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u)
   .filter((t) => t.length > 2 && !STOP.has(t) && !/^\d+$/.test(t));
 
 export interface CategorySuggestion {
@@ -40,6 +40,6 @@ export function suggestCategory(entries: readonly PostedEntry[], description: st
     account: best[0],
     score: Math.round(best[1].score * 10) / 10,
     confidence: Math.round((best[1].score / total) * 100),
-    matchedWords: [...best[1].words].sort(),
+    matchedWords: [...best[1].words].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
   };
 }

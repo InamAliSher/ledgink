@@ -52,7 +52,7 @@ export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
     if (!columns && rows.length === 0 && isHeader(cells)) {
       columns = {};
       cells.forEach((cell, index) => {
-        const name = cell.toLowerCase().replace(/[^a-z]/g, "");
+        const name = cell.toLocaleLowerCase().replace(/[^\p{L}]/gu, "");
         if (name === "account" || name === "accountcode" || name === "code") columns!.account = index;
         else if (name === "description" || name === "memo" || name === "details") columns!.description = index;
         else if (name === "tax" || name === "taxcode" || name === "gst" || name === "vat") columns!.taxCode = index;

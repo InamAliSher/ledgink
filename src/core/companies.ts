@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export const DEFAULT_COMPANY = "My books";
 export const slugify = (name: string) =>
-  name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "books";
+  name.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "books";
 const nameHash = (name: string) => {
   let h = 5381;
   for (const ch of name) h = ((h << 5) + h + ch.codePointAt(0)!) >>> 0;

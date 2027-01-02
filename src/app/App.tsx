@@ -9,7 +9,7 @@ import { sectionTitle } from "../core/section-titles";
 import { formatNumber } from "../core/dates";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
-import { PALETTE_COMMANDS } from "../core/palette";
+import { filterCommands } from "../core/palette";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
   Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
@@ -107,10 +107,7 @@ export function App() {
   }, []);
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
   const L = makeL(locale);
-  const paletteCommands = PALETTE_COMMANDS.filter((c) => {
-    const q = paletteQuery.trim().toLowerCase();
-    return !q || [c.label, c.hint, L(c.label), L(c.hint)].some((v) => v.toLowerCase().includes(q));
-  });
+  const paletteCommands = filterCommands(paletteQuery, L);
 
   useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
   useEffect(() => {

@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- Bank matching and categorisation now tokenise Unicode text, so
+  Urdu, Arabic and accented descriptions match on whole words
+  instead of ASCII fragments. Paste header matching and company
+  slugs keep Unicode letters, display-name sorting uses numeric
+  locale collation, and the command palette filter is shared
+  between the shell and core with localised matching.
+
 - Embedded values in catalog messages now format for the
   interface language at render: ISO dates and year-month periods
   in activity records and core errors read as localised dates,

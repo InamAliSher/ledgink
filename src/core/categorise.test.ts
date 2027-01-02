@@ -25,3 +25,13 @@ describe("categorise confidence", () => {
     expect(suggestion?.confidence).toBeGreaterThan(50);
   });
 });
+describe("unicode tokenisation", () => {
+  it("matches Urdu and accented words, not ASCII fragments", () => {
+    const entries = [
+      { lines: [{ account: "5000 Rent", description: "دفتر کرایہ café", amountMinor: 1n }] },
+    ] as never;
+    const suggestion = suggestCategory(entries, "کرایہ CAFÉ");
+    expect(suggestion?.account).toBe("5000 Rent");
+    expect(suggestion?.matchedWords).toContain("کرایہ");
+  });
+});
