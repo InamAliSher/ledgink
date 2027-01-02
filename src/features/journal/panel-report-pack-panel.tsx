@@ -6,6 +6,8 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { formatDate, formatNumber, formatRange, todayIso } from "../../core/dates";
 import { agedPayables, agedReceivables, balanceSheet, profitLoss, taxSummary } from "../../core/reports";
 import type { Account } from "../../core/accounts";
@@ -29,26 +31,35 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
     "Over 60 days": fill(L("Over {threshold} days"), { threshold: formatNumber(60, locale) }),
     "Net profit": L("Net profit"), "Retained earnings": L("Retained earnings"),
   } as Record<string, string>)[label]
-    ?? label;
+    ?? localiseAccountLabel(locale, label);
   const today = todayIso();
   const pl = profitLoss(entries, chart, "", "", locale);
   const bs = balanceSheet(entries, chart, "", locale);
   const ar = agedReceivables(documents, pack, today);
   const ap = agedPayables(documents, pack, today);
   const balances = [...accountBalances(entries).entries()].sort(([a], [b]) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)));
-  const section = (title: string, rows: [string, bigint][]) => (
+  const section = (title: string, rows: [string, bigint][], summary?: [string, bigint]) => {
+    const capped = capList(rows);
+    return (
     <div className="mt-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       <ul className="mt-1 space-y-1 text-sm">
-        {rows.map(([label, value]) => (
-          <li key={label} className="flex border-t border-hairline py-1">
+        {capped.visible.map(([label, value], i) => (
+          <li key={`${label}-${i}`} className="flex border-t border-hairline py-1">
             <span>{agedLabel(label)}</span><span className="money ms-auto">{money(value)}</span>
           </li>
         ))}
-        {rows.length === 0 && <li className="text-ink-muted">{L("Nothing yet.")}</li>}
+        {rows.length === 0 && !summary && <li className="text-ink-muted">{L("Nothing yet.")}</li>}
+        {summary && (
+          <li className="flex border-t border-hairline py-1 font-semibold">
+            <span>{agedLabel(summary[0])}</span><span className="money ms-auto">{money(summary[1])}</span>
+          </li>
+        )}
       </ul>
+      <ListCapNote capped={capped} locale={locale} />
     </div>
-  );
+    );
+  };
   return (
     <section aria-label={L("Report pack")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Report pack")}</h2>
@@ -74,14 +85,12 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
           {section(L("Profit and loss"), [
             ...pl.income.map((l): [string, bigint] => [l.account, l.amount]),
             ...pl.expenses.map((l): [string, bigint] => [l.account, -l.amount]),
-            ["Net profit", pl.netProfit],
-          ])}
+          ], ["Net profit", pl.netProfit])}
           {section(L("Balance sheet"), [
             ...bs.assets.map((l): [string, bigint] => [l.account, l.amount]),
             ...bs.liabilities.map((l): [string, bigint] => [l.account, l.amount]),
             ...bs.equity.map((l): [string, bigint] => [l.account, l.amount]),
-            ["Retained earnings", bs.retainedEarnings],
-          ])}
+          ], ["Retained earnings", bs.retainedEarnings])}
           {section(L("Aged receivables"), [["Current", ar.current], ["1-30 days", ar.d30], ["31-60 days", ar.d60], ["Over 60 days", ar.d90plus]])}
           {section(L("Aged payables"), [["Current", ap.current], ["1-30 days", ap.d30], ["31-60 days", ap.d60], ["Over 60 days", ap.d90plus]])}
           {section(L("Tax summary"), taxSummary(entries, locale).map((r): [string, bigint] => [fill(L("{name} tax"), { name: r.code }), r.tax]))}

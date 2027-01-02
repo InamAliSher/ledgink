@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { boundedSuggestions, capList } from "../../core/list-cap";
+import { appendRow, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
@@ -98,8 +98,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
             )}
           </span>
         ))}
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
-          onClick={() => setDocLines((prev) => [...prev, { description: "", amount: "", taxCode: "" }])}>
+        <button disabled={docLines.length >= MAX_RENDERED_ROWS} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
+          onClick={() => setDocLines((prev) => appendRow(prev, { description: "", amount: "", taxCode: "" }))}>
           {L("Add line")}
         </button>
         <label className="text-xs text-ink-muted">{L("Currency")} <input maxLength={3} aria-label={L("Document currency")} placeholder={L("Blank = base")} value={docCurrency}
@@ -119,13 +119,14 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{fill(L("{kind} preview"), { kind: kindLabel(kind) })}</p>
         <p className="mt-2 text-lg font-semibold">{contact || L("Contact name")}</p>
         <ul className="mt-2 divide-y divide-hairline text-sm">
-          {docLines.map((line, i) => (
+          {capList(docLines).visible.map((line, i) => (
             <li key={i} className="flex py-1.5">
               <span>{line.description ? localiseMessage(locale, line.description) : L("Line description")}</span>
               <span className="money ms-auto">{(() => { const parsed = line.amount.trim() ? parseMoney(line.amount, currency, locale) : null; return parsed?.ok ? money(parsed.amountMinor) : line.amount || money(0n); })()}</span>
             </li>
           ))}
         </ul>
+        <ListCapNote capped={capList(docLines)} locale={locale} />
         {(() => { const totals = previewTotals(docLines, pack, currency, locale); return (
           <div className="mt-2 space-y-1 border-t border-hairline pt-2 text-sm">
             <p>{L("Subtotal")} <span className="money float-end">{money(totals.netMinor)}</span></p>
@@ -218,7 +219,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           <p className="text-sm text-ink-muted">{fill(L("Issued {issued} · Due {due}"), { issued: formatDate(printing.date, locale), due: formatDate(printing.dueDate, locale) })}</p>
           <table className="mt-4 w-full text-sm">
             <tbody>
-              {printing.lines.map((l, i) => (
+              {capList(printing.lines).visible.map((l, i) => (
                 <tr key={i} className="border-t border-hairline">
                   <td className="py-1">{localiseMessage(locale, l.description)}{l.taxCode ? ` (${l.taxCode})` : ""}</td>
                   <td className="money py-1 text-end">{money(l.amountMinor)}</td>
@@ -234,6 +235,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               </tr>
             </tbody>
           </table>
+          <ListCapNote capped={capList(printing.lines)} locale={locale} />
           <div className="no-print mt-4 flex gap-2">
             <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
               onClick={() => window.print()}>{L("Print / save PDF")}</button>

@@ -20,6 +20,14 @@ export function capList<T>(items: readonly T[], cap: number = MAX_RENDERED_ROWS)
   return { visible, shown: visible.length, total: items.length, hidden: items.length - visible.length };
 }
 
+/** Append one editable row without passing the render bound.
+ *  At the cap the list is returned unchanged, so rapid clicks cannot
+ *  grow an editable list past what the panel can render. */
+export function appendRow<T>(rows: readonly T[], row: T, cap: number = MAX_RENDERED_ROWS): T[] {
+  const limit = Number.isSafeInteger(cap) && cap > 0 ? cap : MAX_RENDERED_ROWS;
+  return rows.length >= limit ? [...rows] : [...rows, row];
+}
+
 export interface SelectOption { value: string; label: string }
 
 /** Bounded select/datalist options that stay reachable: folded

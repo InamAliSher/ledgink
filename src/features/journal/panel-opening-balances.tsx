@@ -4,6 +4,7 @@ import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatNumber } from "../../core/dates";
 
 import { useState } from "react";
+import { appendRow, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { AriaSelect } from "../../ui/AriaSelect";
 
 import { type Account } from "../../core/accounts";
@@ -36,8 +37,8 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
         ))}
       </div>
       <div className="mt-2 flex gap-2">
-        <button className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft"
-          onClick={() => setRows((prev) => [...prev, { account: "", amount: "" }])}>{L("Add row")}</button>
+        <button disabled={rows.length >= MAX_RENDERED_ROWS} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
+          onClick={() => setRows((prev) => appendRow(prev, { account: "", amount: "" }))}>{L("Add row")}</button>
         <button disabled={!rows.some((r) => r.account && r.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
           onClick={() => onPost(rows)}>{L("Post opening balances")}</button>

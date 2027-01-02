@@ -9,6 +9,13 @@ from its first release.
 
 ### Added
 
+- Document and opening-balance editors stop adding rows at the
+  200-row render bound, and document preview/print lines cap
+  rendered rows with a localised hidden count while totals still
+  cover every line. Report pack sections cap rendered rows the
+  same way; net profit and retained earnings always show, and
+  seed account labels read in the interface language.
+
 - Select menus and contact/employee suggestions render at most
   200 options, with folded search inside large menus and
   typed-text matching in suggestion lists, so every option stays

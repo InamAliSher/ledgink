@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { MAX_INPUT_DATE, MAX_INPUT_MONTH, MIN_INPUT_DATE, MIN_INPUT_MONTH } from "./dates";
-import { boundedOptions, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "./list-cap";
+import { appendRow, boundedOptions, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "./list-cap";
 import { pluralText } from "../i18n/plurals";
 
 const tsxSources = import.meta.glob("../**/*.tsx", {
@@ -90,6 +90,31 @@ describe("list render caps", () => {
     }
   });
 
+  it("editable document and opening rows stop at the cap", () => {
+    const full = Array.from({ length: MAX_RENDERED_ROWS }, (_, i) => i);
+    expect(appendRow(full, 999)).toHaveLength(MAX_RENDERED_ROWS);
+    expect(appendRow([1], 2)).toEqual([1, 2]);
+    expect(appendRow(full, 999, 0)).toHaveLength(MAX_RENDERED_ROWS);
+    const documents = sourceOf("../features/journal/panel-documents.tsx");
+    expect(documents).toContain("appendRow(prev, { description:");
+    expect(documents).toContain("docLines.length >= MAX_RENDERED_ROWS");
+    expect(documents).toContain("capList(docLines)");
+    expect(documents).toContain("capList(printing.lines)");
+    expect(documents).toContain("money(docTotal(printing, pack))");
+    const opening = sourceOf("../features/journal/panel-opening-balances.tsx");
+    expect(opening).toContain("appendRow(prev, { account:");
+    expect(opening).toContain("rows.length >= MAX_RENDERED_ROWS");
+  });
+
+  it("report pack preview caps sections but keeps summaries", () => {
+    const pack = sourceOf("../features/journal/panel-report-pack-panel.tsx");
+    expect(pack).toContain("const capped = capList(rows)");
+    expect(pack).toContain("<ListCapNote capped={capped} locale={locale} />");
+    expect(pack).toContain('], ["Net profit", pl.netProfit])');
+    expect(pack).toContain('], ["Retained earnings", bs.retainedEarnings])');
+    expect(pack).toContain("localiseAccountLabel(locale, label)");
+  });
+
   it("every user-data list panel renders through the cap", () => {
     const panels = [
       "panel-posted-entries", "panel-documents", "panel-bank-panel",
@@ -98,7 +123,7 @@ describe("list render caps", () => {
       "panel-bank-rules-panel", "panel-barcode-search-panel",
       "panel-price-list-panel", "panel-leave-panel", "panel-loan-panel",
       "panel-projects-panel", "panel-budgets-panel", "panel-reminders-panel",
-      "panel-recurring-panel",
+      "panel-recurring-panel", "panel-report-pack-panel",
     ];
     for (const panel of panels) {
       const src = sourceOf(`../features/journal/${panel}.tsx`);
