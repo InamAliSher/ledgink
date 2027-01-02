@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { errorAnnouncement } from "../../i18n/catalog";
 import { useEffect, useRef } from "react";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines, demoDocuments } from "../../core/demo-seed";
 import { postEntry, type PostedEntry } from "../../core/ledger";
@@ -49,6 +50,6 @@ export function useDemoSeed(opts: {
       setBankLines(demoBankLines(journalDate.toString(), uuidv7));
       setDocuments(demoDocuments(journalDate.toString(), journalDate.add({ days: 21 }).toString(), journalDate.add({ days: 14 }).toString(), uuidv7));
       setAnnounce("Demo data loaded");
-    })().catch((err: Error) => setAnnounce(err.message));
+    })().catch((err: Error) => setAnnounce(errorAnnouncement(err)));
   }, []);
 }

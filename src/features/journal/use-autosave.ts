@@ -65,8 +65,16 @@ export function useAutosave(opts: {
         setSavedAt(mine?.savedAt ?? "");
       } catch { setAnnounce("Save failed: storage full or blocked. Export a backup now."); setIdbStatus("fallback"); }
       };
-      if (navigator.locks?.request) void navigator.locks.request(`ledgink-save-${company}`, save);
-      else save();
+      // A rejected or throwing lock request must not silently drop
+      // the save: fall back to saving directly, exactly once.
+      let ran = false;
+      const runOnce = () => { if (!ran) { ran = true; save(); } };
+      if (navigator.locks?.request) {
+        try {
+          void navigator.locks.request(`ledgink-save-${company}`, runOnce)
+            .catch(runOnce);
+        } catch { runOnce(); }
+      } else runOnce();
     }, 300);
     return () => window.clearTimeout(timer);
   }, deps);

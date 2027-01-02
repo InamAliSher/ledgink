@@ -332,3 +332,30 @@ export function localiseMessage(locale: string, message: string): string {
   }
   return message;
 }
+
+/** True when an English message resolves through the catalog:
+ *  exact string, {value} template, or a "; "-joined compound whose
+ *  every part resolves. */
+export function isCataloguedMessage(message: string): boolean {
+  if (!message) return false;
+  if (message in urduMessages) return true;
+  if (message.includes("; ")) {
+    return message.split("; ").every((part) => isCataloguedMessage(part));
+  }
+  // Generic hole-only templates ("{value1}: {value2}") would match
+  // any raw error text, so only templates with real literal copy
+  // count as catalogued here.
+  return templatePatterns.some(({ template, pattern }) =>
+    literalLength(template) >= 5 && pattern.test(message));
+}
+/** Announcement text for a caught error. Catalogued core errors
+ *  pass through as English source and localise at render; anything
+ *  else (browser, storage or network error text) is replaced by a
+ *  catalogued fallback, so raw unlocalised error text never shows. */
+export function errorAnnouncement(
+  err: unknown,
+  fallback = "Something went wrong. Nothing was changed; try again.",
+): string {
+  const message = err instanceof Error ? err.message : "";
+  return isCataloguedMessage(message) ? message : fallback;
+}

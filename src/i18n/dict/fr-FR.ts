@@ -979,5 +979,8 @@ const dictionary: Record<string, string> = {
   "Locking failed. Nothing was locked; your plain-text books are unchanged.": "Le verrouillage a échoué. Rien n'a été verrouillé ; vos livres en texte clair sont inchangés.",
   "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "Les livres sont verrouillés, mais certaines copies en texte clair n'ont pas pu être supprimées. Déverrouillez, puis verrouillez à nouveau.",
   "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "Le déverrouillage s'est arrêté pendant la restauration. La copie verrouillée est conservée ; réessayez.",
+  "Something went wrong. Nothing was changed; try again.": "Une erreur s'est produite. Rien n'a été modifié ; réessayez.",
+  "{value} Approvals and inbox were not saved on this device.": "{value} Les approbations et la boîte de réception n'ont pas été enregistrées sur cet appareil.",
+  "{value} A pre-replace snapshot could not be kept on this device.": "{value} Un instantané d'avant remplacement n'a pas pu être conservé sur cet appareil.",
 };
 export default dictionary;

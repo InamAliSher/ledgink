@@ -31,8 +31,19 @@ export function useBackupActions(opts: {
     pluralText(locale, b.approvals, "approvalsCount"), pluralText(locale, b.inbox, "inboxCount"),
   ], locale, "unit") + (b.savedAt ? fill(L(", saved {value}"), { value: formatTimestamp(b.savedAt, locale) }) : ""); };
   const guardCompany = (restored: SavedState) => !restored.company || !company || restored.company === company;
-  const snapshotBeforeReplace = () => { try { localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() })); } catch { /* snapshot best effort */ } };
-  const applyGuarded = (restored: SavedState, message: string) => { snapshotBeforeReplace(); applyRestored({ ...restored, role }, message); };
+  const snapshotBeforeReplace = (): boolean => {
+    try {
+      localStorage.setItem(storageKey + ".pre-replace", JSON.stringify({ at: Date.now(), json: currentJson() }));
+      return true;
+    } catch { return false; }
+  };
+  const applyGuarded = (restored: SavedState, message: string) => {
+    // The confirm text promises a pre-replace snapshot; if it could
+    // not be kept, the restore announcement says so.
+    const kept = snapshotBeforeReplace();
+    applyRestored({ ...restored, role }, kept ? message
+      : `${message} A pre-replace snapshot could not be kept on this device.`);
+  };
   const exportBackup = () => { if (!canManage(role)) { setAnnounce("Viewer role cannot export books."); return; }
     const json = currentJson();
     const dryRun = deserializeState(json);

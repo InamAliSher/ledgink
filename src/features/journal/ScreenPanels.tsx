@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { fill, joinMessages, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, localiseMessage, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatDate, formatTimestamp } from "../../core/dates";
 
@@ -139,7 +139,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
               ? { ...l, matchedEntrySeq: entry.seq } : l));
             setAnnounce(`Coded bank line to ${account}, entry #${entry.seq}`);
             record(`Bank line coded to ${account}`);
-          }).catch((err: Error) => setAnnounce(err.message));
+          }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
       {section === "dashboard" && activity.length > 0 && (
@@ -186,9 +186,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
                 ? { ...i, quantity: i.quantity + delta } : i));
               setAnnounce(`Stock adjusted for ${item.sku}, entry #${entry.seq}`);
               record(`Stock ${delta > 0 ? "+" : ""}${delta} ${item.sku}, entry #${entry.seq}`);
-            }).catch((err: Error) => setAnnounce(err.message));
+            }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
           } catch (err) {
-            setAnnounce(err instanceof Error ? err.message : "Stock adjustment refused");
+            setAnnounce(errorAnnouncement(err, "Stock adjustment refused"));
           }
         }}
         onCount={(item: InventoryItem, countedText: string) => {
@@ -205,9 +205,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
                 ? { ...i, quantity: i.quantity + delta } : i));
               setAnnounce(`Stock count adjusted for ${item.sku}, entry #${entry.seq}`);
               record(`Stock ${delta > 0 ? "+" : ""}${delta} ${item.sku} (count), entry #${entry.seq}`);
-            }).catch((err: Error) => setAnnounce(err.message));
+            }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
           } catch (err) {
-            setAnnounce(err instanceof Error ? err.message : "Stock count refused");
+            setAnnounce(errorAnnouncement(err, "Stock count refused"));
           }
         }} />
       )}
@@ -234,7 +234,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
               lifeYears: life, monthsDepreciated: 0, salvageMinor: salvage?.ok ? salvage.amountMinor : undefined, acquiredOn: acquiredOn || journalDate.toString(),
             }]);
             setAnnounce(`Asset ${name.trim()} acquired from bank, entry #${entry.seq}`);
-          }).catch((err: Error) => setAnnounce(err.message));
+          }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }}
         onDepreciate={(asset: FixedAsset) => {
           try {
@@ -247,9 +247,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
               setAssets((prev) => prev.map((a) => a.id === asset.id
                 ? { ...a, monthsDepreciated: a.monthsDepreciated + 1 } : a));
               setAnnounce(`Depreciation posted for ${asset.name}, entry #${entry.seq}`);
-            }).catch((err: Error) => setAnnounce(err.message));
+            }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
           } catch (err) {
-            setAnnounce(err instanceof Error ? err.message : "Depreciation refused");
+            setAnnounce(errorAnnouncement(err, "Depreciation refused"));
           }
         }} />
       )}

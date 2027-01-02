@@ -137,7 +137,12 @@ export function parseMoney(input: string, currency: string, locale = "en-AU"): P
   try {
     value = new Parser(text).parse();
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Could not parse amount" };
+    // Only the parser's own catalogued messages surface; any other
+    // thrown text becomes the catalogued generic parse error.
+    const raw = e instanceof Error ? e.message : "";
+    const known = raw === "Division by zero" || raw === "Missing closing bracket"
+      || raw === "Amount is empty" || /^Unexpected ".{1,2}"$/u.test(raw);
+    return { ok: false, error: known ? raw : "Could not parse amount" };
   }
   const exp = exponentFor(currency);
   const scaled = value.num * 10n ** BigInt(exp);

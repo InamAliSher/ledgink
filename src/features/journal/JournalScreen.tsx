@@ -126,13 +126,17 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     setDraftId(restored.draftId || uuidv7());
     setReversesSeq(restored.reversesSeq);
     dispatch({ type: "replaceAll", lines: restored.lines.length ? restored.lines : [blank(), blank()] });
+    let workflowSaved = true;
     try {
       localStorage.setItem(workflowKey("ledgink.approvals"),
         JSON.stringify((restored.approvals ?? []).map((a) => ({ ...a, amountMinor: a.amountMinor.toString() }))));
       localStorage.setItem(workflowKey("ledgink.inbox"), JSON.stringify(restored.inbox ?? []));
-    } catch { /* workflow keys unavailable */ }
+    } catch { workflowSaved = false; }
     setSavedAt(restored.savedAt);
-    setAnnounce(message);
+    // A restore whose approvals/inbox could not be written says so
+    // instead of announcing a clean restore that loses them.
+    setAnnounce(workflowSaved ? message
+      : `${message} Approvals and inbox were not saved on this device.`);
   };
   useDemoSeed({ saved, journalDate, currency, setEntries, setContacts, setContactDetails, setItems, setBankLines, setDocuments, setAnnounce });
   useEffect(() => {

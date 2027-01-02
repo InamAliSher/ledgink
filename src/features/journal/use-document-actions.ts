@@ -11,7 +11,7 @@ import { fxPaymentLines } from "../../core/fx";
 import { canPost, type Role } from "../../core/roles";
 import { uuidv7 } from "../../core/id";
 import type { CountryPack } from "../../core/tax";
-import { fill, makeL, type Locale } from "../../i18n/catalog";
+import { fill, makeL, type Locale, errorAnnouncement } from "../../i18n/catalog";
 import { roleAccountLabel, type Account } from "../../core/accounts";
 
 export function useDocumentActions(opts: {
@@ -76,7 +76,7 @@ export function useDocumentActions(opts: {
           if (!item) throw new Error("Invoice item no longer exists");
           lines = [...lines, ...cogsLines(item, (l.qtyMilli ?? 1000) / 1000, uuidv7, accounts)];
         }
-      } catch (err) { setAnnounce(err instanceof Error ? err.message : "Stock refused"); return; }
+      } catch (err) { setAnnounce(errorAnnouncement(err, "Stock refused")); return; }
     }
     void postEntry(entries, {
       id: uuidv7(), idempotencyKey: `doc-${doc.id}`, date: doc.date, lockDate: effectiveLockDate("documents", lockDate, moduleLocks),
@@ -88,7 +88,7 @@ export function useDocumentActions(opts: {
       setDocuments((prev) => prev.map((d) => d.id === doc.id
         ? { ...d, status: "posted" as const, entrySeq: entry.seq } : d));
       setAnnounce(fill(L("{number} posted as entry #{seq}"), { number: doc.number, seq: entry.seq })); record(`${doc.number} posted as entry #${entry.seq}`);
-    }).catch((err: Error) => setAnnounce(err.message));
+    }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
   };
   const payDocument = (doc: Document, amountText: string, payRate = "") => {
     if (!canPost(role)) { setAnnounce(L("Viewer role is read-only. Switch role to pay.")); return; }
@@ -126,7 +126,7 @@ export function useDocumentActions(opts: {
         ? { ...d, paidMinor: d.paidMinor + amount,
             status: d.paidMinor + amount >= docBalance(d, pack) + d.paidMinor ? "paid" as const : "part-paid" as const } : d));
       setAnnounce(amount === balance ? fill(L("{number} paid in full, entry #{seq}"), { number: doc.number, seq: entry.seq }) : fill(L("{number} part payment recorded, entry #{seq}"), { number: doc.number, seq: entry.seq }));
-    }).catch((err: Error) => setAnnounce(err.message));
+    }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
   };
   return { createDocument, postDocument, payDocument };
 }

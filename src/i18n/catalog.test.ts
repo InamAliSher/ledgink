@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { catalog, fill, intlLocale, joinLocalised, localiseMessage, t } from "./catalog";
+import { catalog, errorAnnouncement, fill, intlLocale, isCataloguedMessage, joinLocalised, localiseMessage, t } from "./catalog";
 import { pluralMessages } from "./plurals";
 import { messageTemplates } from "./message-templates";
 import { urduMessages } from "./messages";
@@ -1043,5 +1043,48 @@ describe("currency names and localised manifest", () => {
     expect(MANIFEST_CACHE.startsWith("ledgink-")).toBe(false);
     const app = readFileSync("src/app/App.tsx", "utf8");
     expect(app).toContain("storeLocalisedManifest(locale)");
+  });
+});
+
+describe("error announcement localisation", () => {
+  it("catalogued errors pass, raw error text becomes the fallback", () => {
+    expect(errorAnnouncement(new Error("Journal is unbalanced")))
+      .toBe("Journal is unbalanced");
+    expect(errorAnnouncement(new Error("Period locked to 2026-12-31")))
+      .toBe("Period locked to 2026-12-31");
+    expect(errorAnnouncement(new Error("QuotaExceededError: DOM Exception 22")))
+      .toBe("Something went wrong. Nothing was changed; try again.");
+    expect(errorAnnouncement(new Error("Failed to fetch"), "Stock refused"))
+      .toBe("Stock refused");
+    expect(errorAnnouncement("nope")).toBe(
+      "Something went wrong. Nothing was changed; try again.");
+    expect(isCataloguedMessage("Journal is unbalanced; Amount is zero")).toBe(true);
+    expect(isCataloguedMessage("Journal is unbalanced; Failed to fetch")).toBe(false);
+    // The fallback itself localises in every language.
+    expect(localiseMessage("ur-PK",
+      "Something went wrong. Nothing was changed; try again."))
+      .not.toContain("Something went wrong");
+  });
+
+  it("no status setter receives raw err.message", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(
+            /\bset(?:Announce|Status|Note|CaptureStatus|FileNote|ScanNote|ChainResult|FeedbackStatus)\(([^;]*?)\)/g)) {
+            if (/\.message\b/.test(match[1]!) && !/\.message ===/.test(match[1]!)) offenders.push(`${path}: ${match[0]}`);
+          }
+          if (/setAnnounce\(`[^`]*\$\{err\.message\}/.test(source)) {
+            offenders.push(`${path}: template err.message`);
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(offenders).toEqual([]);
   });
 });

@@ -23,7 +23,7 @@ import { superGuarantee, superLines } from "../../core/super";
 import { convertDocument, type Document } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
 import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
-import { fill, joinMessages, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatMonth } from "../../core/dates";
 export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
@@ -41,8 +41,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
               date: journalDate.toString(), lockDate, currency, lines })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Expense claim posted for ${employee}, entry #${entry.seq}`); })
-              .catch((err: Error) => setAnnounce(err.message));
-          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Claim refused"); }
+              .catch((err: Error) => setAnnounce(errorAnnouncement(err)));
+          } catch (err) { setAnnounce(errorAnnouncement(err, "Claim refused")); }
         }}
         onReimburse={(employee: string, amount: string) => {
           const parsed = parseMoney(amount, currency, locale);
@@ -54,7 +54,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             lines: reimbursementLines(employee, parsed.amountMinor, uuidv7, accounts) })
             .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
               setAnnounce(`Reimbursed ${employee}, entry #${entry.seq}`); })
-            .catch((err: Error) => setAnnounce(err.message));
+            .catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
       {(section === "payroll") && (
@@ -69,8 +69,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
               lines: mileageLines(employee, trip, kmText, amount, uuidv7, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Mileage posted for ${employee}, entry #${entry.seq}`); })
-              .catch((err: Error) => setAnnounce(err.message));
-          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Mileage refused"); }
+              .catch((err: Error) => setAnnounce(errorAnnouncement(err)));
+          } catch (err) { setAnnounce(errorAnnouncement(err, "Mileage refused")); }
         }} />
       )}
       {(section === "orders") && (
@@ -91,7 +91,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
               });
               setAnnounce(`Goods received for ${doc.number}, entry #${entry.seq}, bill draft created`);
               record(`Received ${doc.number}, entry #${entry.seq}`);
-            }).catch((err: Error) => setAnnounce(err.message));
+            }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
       {(section === "inventory") && (
@@ -132,8 +132,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
                 taxMinor: slip.taxMinor, superMinor: slip.superMinor, netMinor: slip.netMinor }], uuidv7, pack.country, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Payroll posted for ${slip.employee}, entry #${entry.seq}`); })
-              .catch((err: Error) => setAnnounce(err.message));
-          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Payslip refused"); }
+              .catch((err: Error) => setAnnounce(errorAnnouncement(err)));
+          } catch (err) { setAnnounce(errorAnnouncement(err, "Payslip refused")); }
         }} />
       )}
       {(section === "payroll") && (
@@ -151,8 +151,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
               lines: superLines(employee, amount, uuidv7, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Super payable posted for ${employee}, entry #${entry.seq}`); })
-              .catch((err: Error) => setAnnounce(err.message));
-          } catch (err) { setAnnounce(err instanceof Error ? err.message : "Super refused"); }
+              .catch((err: Error) => setAnnounce(errorAnnouncement(err)));
+          } catch (err) { setAnnounce(errorAnnouncement(err, "Super refused")); }
         }} />
       )}
       {(section === "tax" && pack.country === "AU") && (
@@ -214,7 +214,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
             record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
           });
-          })().catch((err: Error) => setAnnounce(err.message));
+          })().catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
       {(section === "bills") && (
@@ -249,7 +249,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             : pluralText(locale, rows.length, "payrollPosted", { period: formatMonth(period, locale), seq: entry.seq }));
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         });
-        })().catch((err: Error) => setAnnounce(err.message));
+        })().catch((err: Error) => setAnnounce(errorAnnouncement(err)));
       }} />
       )}
       {(section === "settings") && (
@@ -275,7 +275,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
           setAnnounce(`Opening balances posted as entry #${entry.seq}`); record(`Opening balances posted as entry #${entry.seq}`);
-        }).catch((err: Error) => setAnnounce(err.message));
+        }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
       }} />
       )}
       {(section === "contacts" || section === "accounts") && (

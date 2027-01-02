@@ -979,5 +979,8 @@ const dictionary: Record<string, string> = {
   "Locking failed. Nothing was locked; your plain-text books are unchanged.": "فشل القفل. لم يُقفل شيء؛ دفاترك النصية لم تتغير.",
   "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "الدفاتر مقفلة، لكن تعذّرت إزالة بعض النسخ النصية. افتح القفل ثم اقفل مجدداً.",
   "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "توقف فتح القفل أثناء الاستعادة. النسخة المقفلة محفوظة؛ افتح القفل مجدداً للمحاولة.",
+  "Something went wrong. Nothing was changed; try again.": "حدث خطأ ما. لم يتغير شيء؛ حاول مرة أخرى.",
+  "{value} Approvals and inbox were not saved on this device.": "{value} لم تُحفظ الموافقات وصندوق الوارد على هذا الجهاز.",
+  "{value} A pre-replace snapshot could not be kept on this device.": "{value} تعذّر الاحتفاظ بلقطة ما قبل الاستبدال على هذا الجهاز.",
 };
 export default dictionary;

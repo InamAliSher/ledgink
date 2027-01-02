@@ -979,5 +979,8 @@ const dictionary: Record<string, string> = {
   "Locking failed. Nothing was locked; your plain-text books are unchanged.": "लॉक विफल रहा। कुछ भी लॉक नहीं हुआ; आपकी सादी किताबें वैसी ही हैं।",
   "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "किताबें लॉक हैं, लेकिन कुछ सादी प्रतियाँ हटाई नहीं जा सकीं। अनलॉक करके फिर लॉक करें।",
   "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "पुनर्स्थापना के दौरान अनलॉक रुक गया। लॉक प्रति सुरक्षित है; फिर अनलॉक करके प्रयास करें।",
+  "Something went wrong. Nothing was changed; try again.": "कुछ गलत हो गया। कुछ भी नहीं बदला गया; फिर से कोशिश करें।",
+  "{value} Approvals and inbox were not saved on this device.": "{value} अनुमोदन और इनबॉक्स इस डिवाइस पर सहेजे नहीं गए।",
+  "{value} A pre-replace snapshot could not be kept on this device.": "{value} प्रतिस्थापन से पहले का स्नैपशॉट इस डिवाइस पर नहीं रखा जा सका।",
 };
 export default dictionary;

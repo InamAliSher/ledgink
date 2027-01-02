@@ -23,7 +23,7 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
-import { fill, joinMessages, localiseCountryName, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, localiseCountryName, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { countryMeta } from "../../core/company-profile";
 
@@ -149,7 +149,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
                 amount: minorToDecimal(amount, currency), taxCode: "" };
             });
           } catch (err) {
-            setAnnounce(err instanceof Error ? err.message : "Timesheet needs contact and rows");
+            setAnnounce(errorAnnouncement(err, "Timesheet needs contact and rows"));
             return;
           }
           createDocument("invoice", contact, lines, "", "");
@@ -161,7 +161,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onPostPayment={(row: LoanRow) => {
           let lines;
           try { lines = loanPaymentLines(row, uuidv7, accounts); }
-          catch (err) { setAnnounce(err instanceof Error ? err.message : "Loan payment does not balance"); return; }
+          catch (err) { setAnnounce(errorAnnouncement(err, "Loan payment does not balance")); return; }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `loan-${row.month}-${Date.now()}`,
             date: journalDate.toString(), lockDate, currency,
@@ -169,7 +169,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           }).then(({ entry, duplicate }) => {
             if (!duplicate) setEntries((prev) => [...prev, entry]);
             setAnnounce(`Loan payment month ${formatNumber(row.month, locale)} posted, entry #${entry.seq}`);
-          }).catch((err: Error) => setAnnounce(err.message));
+          }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
       {(section === "reports") && (
@@ -268,7 +268,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             ]);
             setAnnounce("Demo data loaded: 5 entries, invoice and bill drafts, contacts, items and bank lines");
             record("Demo data loaded");
-          })().catch((err: Error) => setAnnounce(err.message));
+          })().catch((err: Error) => setAnnounce(errorAnnouncement(err)));
         }} />
       )}
   </>);

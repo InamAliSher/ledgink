@@ -64,4 +64,24 @@ describe("storage-write failure honesty", () => {
     expect(stored).toBeGreaterThan(-1);
     expect(clear).toBeGreaterThan(stored);
   });
+
+  it("assertion, restore, accepted-log and autosave-lock writes are honest", () => {
+    const tb = read("src/features/journal/panel-trial-balance.tsx");
+    // Write first, show only when saved, failure announced localised.
+    expect(tb.indexOf("localStorage.setItem(assertionsKeyFor(company)"))
+      .toBeLessThan(tb.indexOf("setAssertions(next)"));
+    expect(tb).toContain('role="status"');
+    const journal = read("src/features/journal/JournalScreen.tsx");
+    expect(journal).toContain("Approvals and inbox were not saved on this device.");
+    const backup = read("src/features/journal/use-backup-actions.ts");
+    expect(backup).toContain("A pre-replace snapshot could not be kept on this device.");
+    expect(backup).toContain("const snapshotBeforeReplace = (): boolean");
+    const sync = read("src/features/settings/SyncPanel.tsx");
+    expect(sync).toContain("acceptedSaved");
+    expect(sync).not.toContain("storage unavailable");
+    const autosave = read("src/features/journal/use-autosave.ts");
+    // A rejected lock request falls back to saving directly once.
+    expect(autosave).toContain(".catch(runOnce)");
+    expect(autosave).toContain("const runOnce");
+  });
 });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { fill, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, joinLocalised, localiseMessage, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatList, formatNumber } from "../../core/dates";
 import { useState } from "react";
@@ -56,7 +56,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <button disabled={!ready} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
           onClick={() => void onExport(passphrase)
             .then(() => setStatus(L("Encrypted sync file downloaded")))
-            .catch((err: Error) => setStatus(err.message))}>
+            .catch((err: Error) => setStatus(errorAnnouncement(err)))}>
           {L("Export encrypted books")}
         </button>
         <label className={`rounded-md border border-hairline px-3 py-1.5 text-sm ${ready ? "" : "opacity-50"}`}>
@@ -181,10 +181,10 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           <label className="text-sm">{L("Session token")} <input maxLength={4096} aria-label={L("Relay session token")} type="password" autoComplete="off" placeholder={L("Session token")} value={token}
             onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
           <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
-            onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pushed to relay"))).catch((err: Error) => setStatus(err.message))}>
+            onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pushed to relay"))).catch((err: Error) => setStatus(errorAnnouncement(err)))}>
             {L("Push to relay")}</button>
           <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
-            onClick={() => void onPullRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pulled from relay"))).catch((err: Error) => setStatus(err.message))}>
+            onClick={() => void onPullRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pulled from relay"))).catch((err: Error) => setStatus(errorAnnouncement(err)))}>
             {L("Pull from relay")}</button>
         </div>
       </div>
@@ -204,7 +204,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
             }
             setIncomingText(JSON.stringify(outbox));
             setStatus(pluralText(locale, outbox.length, "outboxBuilt"));
-           } catch (err) { setStatus((err as Error).message); }
+           } catch (err) { setStatus(errorAnnouncement(err)); }
           }}>
           {L("Build command outbox from posted entries")}
         </button>
@@ -225,7 +225,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
               setReviews(reviewCommands(accepted, incoming));
               setDecisions({});
               setStatus("");
-            } catch (err) { setStatus((err as Error).message); }
+            } catch (err) { setStatus(errorAnnouncement(err)); }
           }}>
           {L("Review commands")}
         </button>
@@ -269,13 +269,19 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
               const result = onApplyCommands ? await onApplyCommands(appliedCommands) : { posted: 0, skipped: appliedCommands.length };
               const kept = result.skipped && result.posted === 0 ? accepted : merged;
               setAccepted(kept);
-              try { localStorage.setItem(`ledgink.acceptedCommands.${company}`, JSON.stringify(kept)); } catch { /* storage unavailable */ }
+              let acceptedSaved = true;
+              try { localStorage.setItem(`ledgink.acceptedCommands.${company}`, JSON.stringify(kept)); }
+              catch { acceptedSaved = false; }
               setReviews([]);
-              setStatus(fill(L("{parts}."), { parts: formatList([
+              const summary = fill(L("{parts}."), { parts: formatList([
                 pluralText(locale, applied.length, "commandsMerged"),
                 pluralText(locale, result.posted, "entriesPostedToBooks"),
                 ...(refused.length ? [pluralText(locale, refused.length, "moneyConflictsRefused")] : []),
-              ], locale, "unit") }));
+              ], locale, "unit") });
+              setStatus(acceptedSaved ? summary : joinLocalised(locale, [
+                L("Not saved on this device. Storage is full or unavailable; this change will be lost on reload."),
+                summary,
+              ]));
             }}>
             {L("Apply decisions")}
           </button>

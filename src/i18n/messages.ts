@@ -1354,4 +1354,7 @@ export const urduMessages: Record<string, string> = {
   "Locking failed. Nothing was locked; your plain-text books are unchanged.": "لاک ناکام ہو گیا۔ کچھ لاک نہیں ہوا؛ آپ کی سادہ متن والی کتابیں ویسی ہی ہیں۔",
   "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "کتابیں لاک ہیں، لیکن کچھ سادہ متن والی نقلیں ہٹائی نہیں جا سکیں۔ ان لاک کر کے دوبارہ لاک کریں۔",
   "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "بحالی کے دوران ان لاک رک گیا۔ لاک شدہ نقل محفوظ ہے؛ دوبارہ ان لاک کر کے کوشش کریں۔",
+  "Something went wrong. Nothing was changed; try again.": "کچھ غلط ہو گیا۔ کچھ تبدیل نہیں ہوا؛ دوبارہ کوشش کریں۔",
+  "{value} Approvals and inbox were not saved on this device.": "{value} منظوریاں اور ان باکس اس ڈیوائس پر محفوظ نہیں ہوئے۔",
+  "{value} A pre-replace snapshot could not be kept on this device.": "{value} تبدیلی سے پہلے کا اسنیپ شاٹ اس ڈیوائس پر نہیں رکھا جا سکا۔",
 };

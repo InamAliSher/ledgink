@@ -4,7 +4,7 @@ import { readStored } from "../../core/prefs";
 
 import { capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
-import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, panelTitle, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { formatUnit } from "../../core/dates";
 
 import { useState } from "react";
@@ -40,7 +40,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
       save([...balances.filter((b) => !(b.employee === updated.employee && b.type === updated.type)), updated]);
       setNote(`${updated.employee} ${updated.type}: ${leaveRemaining(updated)} hours remaining`);
     } catch (err) {
-      setNote(err instanceof Error ? err.message : "Leave refused");
+      setNote(errorAnnouncement(err, "Leave refused"));
     }
   };
   return (

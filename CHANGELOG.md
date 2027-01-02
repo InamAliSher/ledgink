@@ -9,6 +9,18 @@ from its first release.
 
 ### Added
 
+- Caught errors now announce through the catalog: catalogued core
+  errors localise as before, while raw browser, storage or network
+  error text is replaced by a localised fallback instead of showing
+  untranslated technical text, and a guard bans raw error messages
+  in status setters. Balance assertions write before they show, a
+  restore whose approvals and inbox could not be saved says so, a
+  missing pre-replace snapshot is announced, the accepted-command
+  log reports when it could not be stored, and a rejected autosave
+  lock falls back to saving directly instead of dropping the save.
+  Three new strings in every language; dictionaries hold 1,470
+  strings each.
+
 - Storage-write failures are now honest and localised: workflow
   approvals and inbox announce when a save could not be stored on
   this device (the typed label stays for a retry, and ids come from

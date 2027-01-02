@@ -8,7 +8,7 @@ import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../co
 import { canPost, type Role } from "../../core/roles";
 import { uuidv7 } from "../../core/id";
 import { blank, type Col } from "./fixtures";
-import type { Locale } from "../../i18n/catalog";
+import { errorAnnouncement, type Locale } from "../../i18n/catalog";
 
 export function usePostActions(opts: {
   role: Role; readOnly: boolean; problems: string[]; locale: Locale;
@@ -54,7 +54,7 @@ export function usePostActions(opts: {
         setAnnounce(`Posted as entry ${entry.seq}. Hash ${entry.hash.slice(0, 12)}. Saving to this device…`);
     }).catch((err: Error) => {
       setStatus("draft");
-      setAnnounce(`Posting failed: ${err.message}`);
+      setAnnounce(`Posting failed: ${errorAnnouncement(err)}`);
     });
   };
   const newEntry = () => {

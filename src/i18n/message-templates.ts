@@ -348,5 +348,8 @@ export const messageTemplates: readonly string[] = [
   "Payroll import stopped at {value} rows. Split the payroll and import the rest",
   "Receipt image is too large to read on this device",
   "Preview limited to the first {value} rows",
+  "Something went wrong. Nothing was changed; try again.",
+  "{value} Approvals and inbox were not saved on this device.",
+  "{value} A pre-replace snapshot could not be kept on this device.",
   "Statement file is too large to import here. Split the statement and import it in parts",
 ];

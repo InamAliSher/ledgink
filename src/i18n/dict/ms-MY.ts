@@ -979,5 +979,8 @@ const dictionary: Record<string, string> = {
   "Locking failed. Nothing was locked; your plain-text books are unchanged.": "Penguncian gagal. Tiada apa yang dikunci; buku teks biasa anda tidak berubah.",
   "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "Buku dikunci, tetapi beberapa salinan teks biasa tidak dapat dialih keluar. Buka kunci, kemudian kunci semula.",
   "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "Buka kunci berhenti semasa memulihkan. Salinan berkunci dikekalkan; buka kunci semula untuk mencuba lagi.",
+  "Something went wrong. Nothing was changed; try again.": "Sesuatu telah tersilap. Tiada apa yang diubah; cuba lagi.",
+  "{value} Approvals and inbox were not saved on this device.": "{value} Kelulusan dan peti masuk tidak disimpan pada peranti ini.",
+  "{value} A pre-replace snapshot could not be kept on this device.": "{value} Petikan sebelum penggantian tidak dapat disimpan pada peranti ini.",
 };
 export default dictionary;

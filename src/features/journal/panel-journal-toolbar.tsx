@@ -9,7 +9,7 @@ import type { JournalCommand, JournalLine } from "../../core/journal";
 import type { CurrencyCode } from "../../core/money";
 import type { ModuleLocks } from "../../core/module-locks";
 import { ModuleLocksMenu } from "./module-locks-menu";
-import { fill, joinMessages, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, makeL, errorAnnouncement } from "../../i18n/catalog";
 import { blank, twentyLines } from "./fixtures";
 import { MAX_TEMPLATE_LINES, MAX_TEMPLATE_NAME_CHARS } from "../../core/storage";
 import { truncateText } from "../../core/share-feedback";
@@ -83,7 +83,7 @@ export function JournalToolbar(props: JournalToolbarProps) {
                 }).then(({ entry }) => {
                   setEntries((prev) => [...prev, entry]);
                   setAnnounce(`Year-end close posted as entry #${entry.seq}. Lock the period to protect it.`); record(`Year-end close posted as entry #${entry.seq}`);
-                }).catch((err: Error) => setAnnounce(err.message));
+                }).catch((err: Error) => setAnnounce(errorAnnouncement(err)));
               }}>
               {L("Year-end close")}
             </button>

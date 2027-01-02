@@ -35,6 +35,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
   const [assertAccount, setAssertAccount] = useState("");
   const [assertDate, setAssertDate] = useState("");
   const [assertAmount, setAssertAmount] = useState("");
+  const [assertNote, setAssertNote] = useState("");
   if (!entries.length) return null;
   const rows = [...accountBalances(entries)]
     .sort(([a], [b]) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)))
@@ -66,10 +67,17 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
             if (!assertAccount.trim() || !assertDate || !parsed.ok) return;
             const next = parseAssertions(serializeAssertions(
               [...assertions, { account: assertAccount.trim(), date: assertDate, expectedMinor: parsed.amountMinor }]));
-            setAssertions(next);
-            try { localStorage.setItem(assertionsKeyFor(company), serializeAssertions(next)); } catch { /* storage unavailable */ }
+            // Write first: an assertion that cannot be saved is not
+            // shown as kept, and the failure is announced localised.
+            try {
+              localStorage.setItem(assertionsKeyFor(company), serializeAssertions(next));
+              setAssertions(next); setAssertNote("");
+            } catch {
+              setAssertNote(L("Not saved on this device. Storage is full or unavailable; this change will be lost on reload."));
+            }
           }}>{L("Add assertion")}</button>
         </div>
+        {assertNote && <p role="status" className="mt-1 text-xs text-proof-bad">{assertNote}</p>}
         <ul className="mt-1 space-y-1 text-xs">
           {keyed(cappedAssertions.visible, ({ assertion }) => [assertion.account, assertion.date, assertion.expectedMinor].join(" ")).map(({ item: { assertion, actualMinor, ok }, key }) => (
             <li key={key} className={ok ? "text-proof-ok" : "text-proof-bad"}>
