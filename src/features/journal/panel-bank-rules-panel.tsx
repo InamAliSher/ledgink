@@ -35,7 +35,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Contains")} <input maxLength={1000} aria-label={L("Rule contains")} placeholder={L("Description contains")} value={contains}
           onChange={(e) => setContains(e.target.value)} className={inputCls} /></label>
-        <AriaSelect label={L("Rule account")} value={account || "none"}
+        <AriaSelect locale={locale} label={L("Rule account")} value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: L("Account") },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />

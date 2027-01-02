@@ -72,7 +72,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
                   onChange={(e) => onContactDetail?.(c, "email", e.target.value)} className={`${inputCls} text-xs`} /></label>
                 <label className="text-xs">{L("Phone")} <input maxLength={50} aria-label={fill(L("Phone for {name}"), { name: c })} placeholder={L("Phone")} value={contactDetails[c]?.phone ?? ""}
                   onChange={(e) => onContactDetail?.(c, "phone", e.target.value)} className={`${inputCls} text-xs`} /></label>
-                <AriaSelect label={fill(L("Type for {name}"), { name: c })} value={contactDetails[c]?.kind ?? "customer"}
+                <AriaSelect locale={locale} label={fill(L("Type for {name}"), { name: c })} value={contactDetails[c]?.kind ?? "customer"}
                   onChange={(value) => onContactDetail?.(c, "kind", value)}
                   options={[{ value: "customer", label: L("Customer") }, { value: "supplier", label: L("Supplier") }, { value: "both", label: L("Both") }]} />
               </span>
@@ -90,7 +90,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             onChange={(e) => setCode(e.target.value)} className={`${inputCls} w-20`} /></label>
           <label className="text-sm">{L("Name")} <input maxLength={200} aria-label={L("Account name")} placeholder={L("Name")} value={name}
             onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-          <AriaSelect label={L("Account role")} value={role} onChange={setRole}
+          <AriaSelect locale={locale} label={L("Account role")} value={role} onChange={setRole}
             options={["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
               "tax_payable", "tax_receivable", "withholding_tax_payable",
               "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"].map((r) => ({ value: r, label: roleLabel(r) }))} />

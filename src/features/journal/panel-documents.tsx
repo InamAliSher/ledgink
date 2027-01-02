@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { boundedSuggestions, capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
@@ -68,15 +68,15 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         </div>
       </div>
       {view === "new" && (<div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
-        <AriaSelect label={L("Document kind")} value={kind}
+        <AriaSelect locale={locale} label={L("Document kind")} value={kind}
           onChange={(value) => setKind(value as DocKind)}
           options={sectionKinds.map((k) => ({ value: k, label: kindLabel(k) }))} />
-        <AriaSelect label={L("Document account")} value={account}
+        <AriaSelect locale={locale} label={L("Document account")} value={account}
           onChange={(value) => setAccount(value)}
           options={[{ value: "", label: L("Default account") }, ...accounts.map((a) => ({ value: a, label: a }))]} />
         <label className="text-xs text-ink-muted">{L("Contact")} <input maxLength={200} aria-label={L("Contact")} placeholder={L("Contact")} value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
-        <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
+        <datalist id="ledgink-contacts">{boundedSuggestions(contacts, contact).visible.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
             <label className="text-xs text-ink-muted">{L("Description")} <input maxLength={1000} aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
@@ -87,7 +87,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               placeholder={L("Amount (net)")} value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
               className={`${inputCls} w-32`} /></label>
-            <AriaSelect label={i === 0 ? L("Document tax code") : fill(L("Document tax code {line}"), { line: formatNumber(i + 1, locale) })}
+            <AriaSelect locale={locale} label={i === 0 ? L("Document tax code") : fill(L("Document tax code {line}"), { line: formatNumber(i + 1, locale) })}
               value={line.taxCode || "none"}
               onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
               options={[{ value: "none", label: L("No tax") }, ...pack.codes.map((c) => ({ value: c.code, label: c.code }))]} />

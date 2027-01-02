@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Select menus and contact/employee suggestions render at most
+  200 options, with folded search inside large menus and
+  typed-text matching in suggestion lists, so every option stays
+  reachable without rendering the whole book. The selected
+  option is always present. Statement previews cap rendered
+  rows with a localised hidden count; the balance due still
+  covers every document.
+
 - User-data lists render at most 200 rows with a localised
   "showing the first N of M" count when more are hidden, so a
   large book cannot freeze a panel; totals and exports still use

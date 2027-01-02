@@ -5,6 +5,7 @@
  *  search/filter stays the way to reach the rest. Totals and
  *  exports always use the full collection, never the capped view. */
 export const MAX_RENDERED_ROWS = 200;
+import { includesFolded } from "./text-fold";
 
 export interface CappedList<T> {
   visible: T[];
@@ -17,4 +18,37 @@ export function capList<T>(items: readonly T[], cap: number = MAX_RENDERED_ROWS)
   const limit = Number.isSafeInteger(cap) && cap > 0 ? cap : MAX_RENDERED_ROWS;
   const visible = items.length > limit ? items.slice(0, limit) : [...items];
   return { visible, shown: visible.length, total: items.length, hidden: items.length - visible.length };
+}
+
+export interface SelectOption { value: string; label: string }
+
+/** Bounded select/datalist options that stay reachable: folded
+ *  search narrows the full set before the render cap, and the
+ *  selected option is always present even when it sorts or
+ *  filters beyond the cap. */
+export function boundedOptions(
+  options: readonly SelectOption[], selected: string, query = "", cap: number = MAX_RENDERED_ROWS,
+): CappedList<SelectOption> & { matched: number } {
+  const limit = Number.isSafeInteger(cap) && cap > 0 ? cap : MAX_RENDERED_ROWS;
+  const seen = new Set<string>();
+  const unique = options.filter((o) => !seen.has(o.value) && seen.add(o.value));
+  const matchedOptions = unique.filter((o) => includesFolded(`${o.label} ${o.value}`, query));
+  const visible = matchedOptions.slice(0, limit);
+  const chosen = unique.find((o) => o.value === selected);
+  if (chosen && !visible.some((o) => o.value === selected)) {
+    if (visible.length >= limit) visible[visible.length - 1] = chosen;
+    else visible.push(chosen);
+  }
+  return { visible, shown: visible.length, total: matchedOptions.length,
+    hidden: Math.max(0, matchedOptions.length - visible.length), matched: matchedOptions.length };
+}
+
+/** Datalist suggestions follow the typed text, so every stored
+ *  name remains reachable by typing, never only the first rows. */
+export function boundedSuggestions(
+  values: readonly string[], typed: string, cap: number = MAX_RENDERED_ROWS,
+): CappedList<string> {
+  const options = boundedOptions(values.map((v) => ({ value: v, label: v })), typed, typed, cap);
+  return { visible: options.visible.map((o) => o.value), shown: options.shown,
+    total: options.total, hidden: options.hidden };
 }

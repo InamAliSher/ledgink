@@ -53,7 +53,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={L("Leave employee")} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <AriaSelect label={L("Leave type")} value={type} onChange={setType}
+        <AriaSelect locale={locale} label={L("Leave type")} value={type} onChange={setType}
           options={["Annual", "Personal", "Sick", "Long service"].map((t) => ({ value: t, label: L(t) }))} />
         <label className="text-sm">{L("Hours")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Leave hours")} placeholder={L("Hours")} value={hours}
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} /></label>

@@ -17,7 +17,7 @@ export function RolesPanel({ role, onChange, locale = "en-AU" }: { role: Role; o
       <p className="mt-1 text-sm text-ink-muted">
         {L("One device, one role at a time. Viewer can read everything and post nothing.")}
       </p>
-      <AriaSelect label={L("Role")} value={role}
+      <AriaSelect locale={locale} label={L("Role")} value={role}
         onChange={(value) => onChange(value as Role)}
         options={(["owner", "bookkeeper", "viewer"] as Role[]).map((r) => ({ value: r, label: label(r) }))} />
     </section>

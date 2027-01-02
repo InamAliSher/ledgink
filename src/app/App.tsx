@@ -181,11 +181,11 @@ export function App() {
           </nav>
           <div className={`mt-4 text-xs md:mt-auto md:space-y-2 ${section === "settings" ? "block space-y-2" : "hidden"}`}>
             <label className="flex items-center justify-between gap-2">{t(locale, "theme")}
-              <AriaSelect dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
+              <AriaSelect locale={locale} dark label={t(locale, "theme")} value={theme} onChange={(value) => setTheme(value as typeof theme)} options={[{ value: "system", label: t(locale, "system") }, { value: "light", label: t(locale, "light") }, { value: "dark", label: t(locale, "dark") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "density")}
-              <AriaSelect dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: L("Compact") }, { value: "comfortable", label: L("Comfortable") }]} /></label>
+              <AriaSelect locale={locale} dark label={t(locale, "density")} value={density} onChange={(value) => setDensity(value as typeof density)} options={[{ value: "compact", label: L("Compact") }, { value: "comfortable", label: L("Comfortable") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "motion")}
-              <AriaSelect dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: L("Reduced") }, { value: "full", label: L("Full") }]} /></label>
+              <AriaSelect locale={locale} dark label={t(locale, "motion")} value={motion} onChange={(value) => setMotion(value as typeof motion)} options={[{ value: "system", label: t(locale, "system") }, { value: "reduced", label: L("Reduced") }, { value: "full", label: L("Full") }]} /></label>
             <label className="flex items-center justify-between gap-2">{t(locale, "privacy")}
               <input type="checkbox" aria-label={t(locale, "privacy")} checked={privacy}
                 onChange={(e) => setPrivacy(e.target.checked)} className="size-4 accent-[var(--accent)]" />

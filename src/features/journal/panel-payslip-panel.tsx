@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
+import { boundedSuggestions, capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
@@ -48,7 +50,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
       <div className="no-print mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={L("Employee name")} placeholder={L("Employee")} value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
+        <datalist id="ledgink-employees">{boundedSuggestions(employees, employee).visible.map((e) => <option key={e} value={e} />)}</datalist>
         <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed" onClick={addEmployee}>{L("Save employee")}</button>
         <label className="text-sm">{L("Gross")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder={L("Gross")} value={gross}
           onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} /></label>
@@ -64,7 +66,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
         {open && <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => window.print()}>{L("Print / save PDF")}</button>}
       </div>
-      {employees.length > 0 && <p className="mt-1 text-sm text-ink-muted">{fill(L("Employees (this session only, names are not stored): {names}"), { names: formatList(employees, locale) })}</p>}
+      {employees.length > 0 && <><p className="mt-1 text-sm text-ink-muted">{fill(L("Employees (this session only, names are not stored): {names}"), { names: formatList(capList(employees).visible, locale) })}</p><ListCapNote capped={capList(employees)} locale={locale} /></>}
       {open && (
         <TrapDialog label={L("Payslip")} onClose={() => setOpen(false)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">
           <div className="flex items-start justify-between gap-3">

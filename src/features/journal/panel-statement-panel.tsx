@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { compareDisplayNames, fill, makeL } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate } from "../../core/dates";
@@ -28,7 +30,7 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
     <section aria-label={title} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{title}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <AriaSelect label={fill(L("{title} contact"), { title })} value={contact || "none"}
+        <AriaSelect locale={locale} label={fill(L("{title} contact"), { title })} value={contact || "none"}
           onChange={(value) => setContact(value === "none" ? "" : value)}
           options={[{ value: "none", label: L("Choose contact") },
             ...contacts.map((c) => ({ value: c, label: c }))]} />
@@ -50,7 +52,7 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
           </div>
           <h3 className="mt-1 text-2xl font-semibold">{contact}</h3>
           <ul className="mt-3 space-y-1 text-sm">
-            {s.rows.map((r) => (
+            {capList(s.rows).visible.map((r) => (
               <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
                 <span>{formatDate(r.doc.date, locale)} · {r.doc.number}</span>
                 <span>{L("total")} <span className="money">{money(r.totalMinor)}</span></span>
@@ -59,6 +61,7 @@ export function StatementPanel({ documents, pack, currency, locale, kind, title 
               </li>
             ))}
           </ul>
+          <ListCapNote capped={capList(s.rows)} locale={locale} />
           <p className="mt-3 flex border-t border-hairline pt-2 text-sm font-semibold">
             {L("Balance due")} <span className="money ms-auto">{money(s.balanceMinor)} {currency}</span>
           </p>

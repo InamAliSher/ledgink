@@ -25,7 +25,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
           <div key={i} className="flex flex-wrap gap-2">
-            <AriaSelect label={fill(L("Opening account {line}"), { line: formatNumber(i + 1, locale) })} value={row.account || "none"}
+            <AriaSelect locale={locale} label={fill(L("Opening account {line}"), { line: formatNumber(i + 1, locale) })} value={row.account || "none"}
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: L("Choose account") },
                 ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />

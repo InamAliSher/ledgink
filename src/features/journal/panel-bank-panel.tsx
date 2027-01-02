@@ -144,7 +144,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
               : <span className="text-xs text-warning">{L("Unmatched")}</span>}
             {line.matchedEntrySeq === null && (
               <span className="ms-auto flex flex-wrap items-center gap-2">
-                <AriaSelect label={fill(L("Code account {description}"), { description: line.description })}
+                <AriaSelect locale={locale} label={fill(L("Code account {description}"), { description: line.description })}
                   value={codeAccounts[line.id] ?? ""}
                   onChange={(value) => setCodeAccounts((prev) => ({ ...prev, [line.id]: value }))}
                   options={[{ value: "", label: L("Choose account") }, ...accounts.map((a) => ({ value: a, label: a }))]} />

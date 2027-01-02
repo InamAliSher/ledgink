@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { MAX_INPUT_DATE, MAX_INPUT_MONTH, MIN_INPUT_DATE, MIN_INPUT_MONTH } from "./dates";
-import { capList, MAX_RENDERED_ROWS } from "./list-cap";
+import { boundedOptions, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "./list-cap";
 import { pluralText } from "../i18n/plurals";
 
 const tsxSources = import.meta.glob("../**/*.tsx", {
@@ -51,6 +51,43 @@ describe("list render caps", () => {
     expect(ur).not.toContain("more rows");
     const ar = pluralText("ar-AE", 2, "hiddenRows", { shown: "200", total: "202" });
     expect(ar).toContain("202");
+  });
+
+  it("select options are bounded but search and selection stay reachable", () => {
+    const options = Array.from({ length: 500 }, (_, i) => ({ value: `v${i}`, label: `Café ${i}` }));
+    const first = boundedOptions(options, "v499");
+    expect(first.visible).toHaveLength(MAX_RENDERED_ROWS);
+    expect(first.visible.some((o) => o.value === "v499")).toBe(true);
+    expect(first).toMatchObject({ total: 500, hidden: 300 });
+    const found = boundedOptions(options, "v0", "cafe 499");
+    expect(found.visible.map((o) => o.value)).toContain("v499");
+    expect(found.total).toBe(1);
+    const dup = boundedOptions([{value:"a",label:"A"},{value:"a",label:"Again"}], "a");
+    expect(dup.visible).toHaveLength(1);
+  });
+
+  it("datalist suggestions follow typed text beyond the first rows", () => {
+    const values = Array.from({ length: 500 }, (_, i) => `Contact ${i}`);
+    expect(boundedSuggestions(values, "").visible).toHaveLength(MAX_RENDERED_ROWS);
+    expect(boundedSuggestions(values, "contact 499").visible).toEqual(["Contact 499"]);
+  });
+
+  it("select, datalist and statement preview render through bounded helpers", () => {
+    const select = sourceOf("../ui/AriaSelect.tsx");
+    expect(select).toContain("boundedOptions(");
+    expect(select).toContain("ListCapNote");
+    for (const file of ["../features/journal/panel-documents.tsx", "../features/journal/panel-payslip-panel.tsx"]) {
+      expect(sourceOf(file), file).toContain("boundedSuggestions(");
+    }
+    const statement = sourceOf("../features/journal/panel-statement-panel.tsx");
+    expect(statement).toContain("capList(s.rows)");
+    expect(statement).toContain("money(s.balanceMinor)");
+    for (const [file, src] of Object.entries(tsxSources)) {
+      for (const m of src.matchAll(/<AriaSelect\b[^>]*>/g)) {
+        expect(m[0], file).toContain("locale={locale}");
+      }
+      expect(src, file).not.toMatch(/<datalist[^>]*>\{\w+\.map\(/);
+    }
   });
 
   it("every user-data list panel renders through the cap", () => {

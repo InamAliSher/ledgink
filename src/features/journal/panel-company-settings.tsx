@@ -67,9 +67,9 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
         {field(L("Phone"), "phone", "tel")}
         {field(L("Email"), "email", "email")}
         {field(`${localiseTaxNumberLabel(locale, meta.taxNumberLabel)} (${localiseCountryName(locale, country, meta.name)})`, "taxNumber")}
-        <AriaSelect label={L("Country")} value={country} onChange={changeCountry}
+        <AriaSelect locale={locale} label={L("Country")} value={country} onChange={changeCountry}
           options={[...COUNTRY_META].sort((a, b) => compareDisplayNames(locale)(localiseCountryName(locale, a.country, a.name), localiseCountryName(locale, b.country, b.name))).map((c) => ({ value: c.country, label: `${localiseCountryName(locale, c.country, c.name)} · ${localiseTaxPackLabel(locale, c.taxPackLabel)}` }))} />
-        <AriaSelect label={L("Base currency")} value={currency}
+        <AriaSelect locale={locale} label={L("Base currency")} value={currency}
           onChange={(value) => {
             if (locked && value !== currency) {
               setAnnounce(L("Base currency is locked after the first posting, otherwise every balance would be relabelled and rescaled."));
@@ -78,7 +78,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
             setCurrency(value as CurrencyCode);
           }}
           options={CURRENCIES.map((c) => ({ value: c, label: currencyLabel(locale, c) }))} />
-        <AriaSelect label={L("Language")} value={locale}
+        <AriaSelect locale={locale} label={L("Language")} value={locale}
           onChange={(value) => window.dispatchEvent(new CustomEvent("ledgink:locale", { detail: value }))}
           options={LOCALES.map((l) => ({ value: l.code, label: l.label }))} />
       </div>

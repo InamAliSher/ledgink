@@ -30,7 +30,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
     <section aria-label={L("Budgets")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Budgets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <AriaSelect label={L("Budget account")} value={account || "none"}
+        <AriaSelect locale={locale} label={L("Budget account")} value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: L("Account") },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
