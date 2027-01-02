@@ -5,9 +5,14 @@ import { formatDate } from "./dates";
 import { fill, makeL } from "../i18n/catalog";
 import type { CountryPack } from "./tax";
 export function isSafePaymentLink(link: string): boolean {
+  // No embedded credentials: the link is stored on the device and copied
+  // into payment requests, so user:pass@ must never ride along. Whitespace
+  // and control characters are refused too; URL parsing would silently
+  // strip some of them and copy a different link than the one shown.
+  if (!link || link.length > 2048 || /\s/.test(link) || [...link].some((ch) => { const c = ch.codePointAt(0) ?? 0; return c < 0x20 || c === 0x7f; })) return false;
   try {
     const url = new URL(link);
-    return url.protocol === "https:";
+    return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
   } catch { return false; }
 }
 export function paymentRequestText(doc: Document, pack: CountryPack, currency: CurrencyCode, locale: string, link: string): string {

@@ -59,3 +59,46 @@ describe("withholding box", () => {
     expect(taxBoxes(entries as never, ["WHT"]).withholdingMinor).toBe(4500n);
   });
 });
+
+describe("tax box reversals", () => {
+  const sale = { seq: 1, date: "2026-12-01", reversesSeq: null, lines: [
+    { account: "1100 Accounts receivable", description: "", amountMinor: 110000n },
+    { account: "4000 Sales", description: "", amountMinor: -100000n, taxCode: "GST" },
+    { account: "2100 Tax payable", description: "GST", amountMinor: -10000n, isTaxLine: true },
+  ] } as never;
+  const reversal = { seq: 2, date: "2026-12-02", reversesSeq: 1, lines: [
+    { account: "1100 Accounts receivable", description: "", amountMinor: -110000n },
+    { account: "4000 Sales", description: "", amountMinor: 100000n, taxCode: "GST" },
+    { account: "2100 Tax payable", description: "GST", amountMinor: 10000n, isTaxLine: true },
+  ] } as never;
+  it("a reversed sale nets sales and output tax to zero, not into purchases/input", () => {
+    const boxes = taxBoxes([sale, reversal], ["GST"]);
+    expect(boxes.salesNetMinor).toBe(0n);
+    expect(boxes.purchasesNetMinor).toBe(0n);
+    expect(boxes.outputTaxMinor).toBe(0n);
+    expect(boxes.inputTaxMinor).toBe(0n);
+  });
+  it("a credit note nets against sales when the chart is known", () => {
+    const accounts = [
+      { code: "4000", name: "Sales", role: "revenue" },
+      { code: "2100", name: "Tax payable", role: "tax_payable" },
+    ] as never[];
+    const boxes = taxBoxes([sale, { ...(reversal as object), reversesSeq: null } as never], ["GST"], "", "", accounts);
+    expect(boxes.salesNetMinor).toBe(0n);
+    expect(boxes.outputTaxMinor).toBe(0n);
+    expect(boxes.purchasesNetMinor).toBe(0n);
+  });
+  it("reversed payroll nets wages and withholding down", () => {
+    const pay = { date: "2026-12-01", reversesSeq: null, lines: [
+      { account: "5100 Salaries", description: "Payroll", amountMinor: 50000n },
+      { account: "2120 Withholding tax payable", description: "PAYG withholding", amountMinor: -8000n },
+    ] } as never;
+    const undo = { date: "2026-12-02", reversesSeq: 1, lines: [
+      { account: "5100 Salaries", description: "Payroll", amountMinor: -50000n },
+      { account: "2120 Withholding tax payable", description: "PAYG withholding", amountMinor: 8000n },
+    ] } as never;
+    const boxes = taxBoxes([pay, undo], ["GST"]);
+    expect(boxes.wagesMinor).toBe(0n);
+    expect(boxes.withholdingMinor).toBe(0n);
+  });
+});

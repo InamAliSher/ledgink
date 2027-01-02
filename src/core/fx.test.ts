@@ -31,3 +31,14 @@ describe("fx payment base amounts", () => {
     expect(lines.reduce((sum, l) => sum + l.amountMinor, 0n)).toBe(0n);
   });
 });
+
+describe("fx borders", () => {
+  it("refuses unreadable exponents, kinds and non-positive payments", () => {
+    expect(() => convertMinor(100n, "2", 2.5)).toThrow(/exponent/);
+    expect(() => convertMinor(100n, "2", 0, 99)).toThrow(/exponent/);
+    expect(convertMinor(100n, "2", 0, 3)).toBe(200000n);
+    expect(() => fxPaymentLines("quote", "Q-1", 100n, "2", "2", () => "x")).toThrow(/invoice or bill/);
+    expect(() => fxPaymentLines("invoice", "INV-1", 0n, "2", "2", () => "x")).toThrow(/positive/);
+    expect(() => fxPaymentLines("bill", "B-1", -100n, "2", "2", () => "x")).toThrow(/positive/);
+  });
+});

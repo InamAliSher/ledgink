@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Tax worksheet boxes net reversals and credit notes against their
+  own box (sales/output, purchases/input, wages, withholding)
+  instead of inflating the opposite box, and the wages box reads
+  the salaries account rather than the first expense account. FX
+  conversion refuses unreadable currency exponents, FX payments
+  refuse non-invoice/bill kinds and non-positive amounts, and an
+  unreadable revaluation rate yields no rows instead of throwing
+  while typing. Payment links with embedded credentials are
+  refused, so a user:password link is never stored or copied into
+  a payment request. A future-stamped hourly snapshot (clock moved
+  back) no longer suppresses new snapshots indefinitely. Three new
+  strings in every language; dictionaries hold 1,437 strings each.
+
 - Posting borders now validate what they post. Loan payments must
   balance with positive principal, mileage and timesheet amounts
   must reach one minor unit at a positive rate, leave balances and

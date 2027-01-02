@@ -9,6 +9,11 @@ export function parseRate(text: string): { num: bigint; den: bigint } | null {
 }
 
 export function convertMinor(amountMinor: bigint, rateText: string, fromExponent = 2, toExponent = 2): bigint {
+  for (const exponent of [fromExponent, toExponent]) {
+    if (!Number.isInteger(exponent) || exponent < 0 || exponent > 6) {
+      throw new Error(`Unreadable currency exponent "${exponent}"`);
+    }
+  }
   const rate = parseRate(rateText);
   if (!rate) throw new Error(`Unreadable exchange rate "${rateText}"`);
   const sign = amountMinor < 0n ? -1n : 1n;
@@ -26,6 +31,8 @@ export function fxPaymentLines(
   kind: string, number: string, foreignMinor: bigint,
   docRate: string, payRate: string, makeId: () => string, accounts?: readonly Account[],
 ): JournalLine[] {
+  if (kind !== "invoice" && kind !== "bill") throw new Error(`FX payment needs an invoice or bill, not "${kind}"`);
+  if (foreignMinor <= 0n) throw new Error("FX payment amount must be positive");
   const atDoc = convertMinor(foreignMinor, docRate);
   const atPay = convertMinor(foreignMinor, payRate);
   const diff = atPay - atDoc;

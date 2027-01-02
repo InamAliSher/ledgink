@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { roleAccountLabel, type Account } from "./accounts";
 import { docBalance, type Document } from "./documents";
-import { convertMinor } from "./fx";
+import { convertMinor, parseRate } from "./fx";
 import type { JournalLine } from "./journal";
 import type { CountryPack } from "./tax";
 export interface Revaluation { doc: Document; diffMinor: bigint }
 export function revaluations(docs: Document[], pack: CountryPack, currency: string, newRate: string): Revaluation[] {
+  if (!parseRate(newRate)) return [];
   return docs
     .filter((d) => (d.kind === "invoice" || d.kind === "bill") && d.status !== "draft"
-      && d.currency === currency && d.rate && docBalance(d, pack) > 0n)
+      && d.currency === currency && d.rate && parseRate(d.carryingRate ?? d.rate) && docBalance(d, pack) > 0n)
     .map((doc) => {
       const balance = docBalance(doc, pack);
       const diff = convertMinor(balance, newRate) - convertMinor(balance, doc.carryingRate ?? doc.rate!);
