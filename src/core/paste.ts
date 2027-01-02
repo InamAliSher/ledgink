@@ -17,7 +17,12 @@ interface PasteRow {
 export interface PastePreview {
   rows: PasteRow[];
   errorCount: number;
+  truncated: boolean;
 }
+export const MAX_PASTE_CHARS = 1_000_000;
+export const MAX_PASTE_ROWS = 10_000;
+const MAX_PASTE_CELLS = 20;
+const capField = (value: string, max: number) => value.slice(0, max);
 
 const HEADER_NAMES = new Set(["account", "description", "debit", "credit", "tax", "amount",
   "konto", "beschreibung", "soll", "haben", "cuenta", "descripcion", "debe", "haber",
@@ -32,12 +37,16 @@ const isHeader = (cells: string[]) =>
  * Parenthesised amounts are negative, as spreadsheets export them.
  */
 export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
-  const delimiter = detectCsvDelimiter(text);
+  let truncated = text.length > MAX_PASTE_CHARS;
+  const input = truncated ? text.slice(0, MAX_PASTE_CHARS) : text;
+  const delimiter = detectCsvDelimiter(input);
   const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
   const rows: PasteRow[] = [];
   let columns: Record<string, number> | null = null;
-  for (const parsed of parseCsvRows(text, delimiter)) {
-    const cells = parsed.map((c) => c.trim());
+  for (const parsed of parseCsvRows(input, delimiter)) {
+    if (rows.length >= MAX_PASTE_ROWS) { truncated = true; break; }
+    if (parsed.length > MAX_PASTE_CELLS) truncated = true;
+    const cells = parsed.slice(0, MAX_PASTE_CELLS).map((c) => c.trim());
     if (!columns && rows.length === 0 && isHeader(cells)) {
       columns = {};
       cells.forEach((cell, index) => {
@@ -54,11 +63,11 @@ export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
     const hasTax = cells.length >= 5;
     const pick = (name: string, fallback: number) =>
       columns && columns[name] !== undefined ? (cells[columns[name]!] ?? "") : (cells[fallback] ?? "");
-    const account = pick("account", 0);
-    const description = pick("description", 1);
-    const taxCode = columns ? pick("taxCode", -1) : (hasTax ? (cells[2] ?? "") : "");
-    let debitText = columns ? pick("debit", -1) : (hasTax ? (cells[3] ?? "") : (cells[2] ?? ""));
-    let creditText = columns ? pick("credit", -1) : (hasTax ? (cells[4] ?? "") : (cells[3] ?? ""));
+    const account = capField(pick("account", 0), 200);
+    const description = capField(pick("description", 1), 1000);
+    const taxCode = capField(columns ? pick("taxCode", -1) : (hasTax ? (cells[2] ?? "") : ""), 32);
+    let debitText = capField(columns ? pick("debit", -1) : (hasTax ? (cells[3] ?? "") : (cells[2] ?? "")), 64);
+    let creditText = capField(columns ? pick("credit", -1) : (hasTax ? (cells[4] ?? "") : (cells[3] ?? "")), 64);
     if (columns?.amount !== undefined && !debitText && !creditText) {
       const amount = cells[columns.amount] ?? "";
       if (amount.startsWith("-") || /^\(.*\)$/.test(amount)) creditText = amount.replace(/^-/, "");
@@ -79,7 +88,8 @@ export function parsePaste(text: string, currency: CurrencyCode): PastePreview {
     if (!account && (debit !== 0n || credit !== 0n)) errors.push("Account missing");
     rows.push({ account, description, taxCode, debit, credit, errors });
   }
-  return { rows, errorCount: rows.reduce((n, r) => n + r.errors.length, 0) };
+  return { rows, truncated,
+    errorCount: rows.reduce((n, r) => n + r.errors.length, 0) + (truncated ? 1 : 0) };
 }
 
 /** Apply a preview at a start row as one undoable replace. */
@@ -90,16 +100,17 @@ export function applyPaste(
   newId: () => string,
 ): JournalLine[] {
   const result = lines.map((l) => ({ ...l }));
-  preview.rows.forEach((row, i) => {
+  const start = Number.isSafeInteger(startRow) && startRow > 0 ? startRow : 0;
+  preview.rows.slice(0, MAX_PASTE_ROWS).forEach((row, i) => {
     const amountMinor = row.debit !== 0n ? row.debit : -row.credit;
     const line: JournalLine = {
-      id: result[startRow + i]?.id ?? newId(),
+      id: result[start + i]?.id ?? newId(),
       account: row.account,
       description: row.description,
       taxCode: row.taxCode || undefined,
       amountMinor,
     };
-    if (startRow + i < result.length) result[startRow + i] = line;
+    if (start + i < result.length) result[start + i] = line;
     else result.push(line);
   });
   return result;

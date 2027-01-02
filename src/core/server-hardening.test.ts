@@ -23,4 +23,13 @@ describe("viewer role", () => {
     expect(server).toContain('["owner","viewer","admin"].includes(role)');
     expect(server).toContain('session.role === "viewer"');
   });
+  it("lock, entry, grants and envelope borders are validated", () => {
+    expect(server).toContain("validDate(lockDate)");
+    expect(server).toContain("entry date must be a real YYYY-MM-DD date");
+    expect(server).toContain("boundedText(viewer,64)");
+    expect(server).toContain("days<1||days>365");
+    expect(server).toContain("validEnvelope(envelope)");
+    expect(server).toContain('keys!=="cipher,iv,salt,v"');
+    expect(server).toContain("bad cursor");
+  });
 });

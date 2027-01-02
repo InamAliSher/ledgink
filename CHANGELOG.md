@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- IndexedDB entry rows now share one validated border: corrupt or
+  duplicate-sequence rows are isolated with the first valid row
+  winning, on save and on load. Attachment blobs saved through the
+  IndexedDB fallback load from IndexedDB when OPFS is unavailable.
+  Local feedback items are length-capped without splitting emoji.
+  Locked payloads refuse prototype keys instead of silently losing
+  rows. The self-hosted server validates real lock and entry dates,
+  entry amounts and identifiers, grant viewer and duration, the
+  exact encrypted-envelope shape and sync cursors. Journal paste is
+  capped by size, rows and field length with a truncated flag.
+
 - Stored preferences, the company list and balance assertions now
   sanitise corrupt records instead of crashing or emptying the
   whole list: a null preferences value falls back to defaults, a

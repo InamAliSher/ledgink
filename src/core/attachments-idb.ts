@@ -13,6 +13,7 @@ export async function saveAttachmentBlob(id: string, blob: Blob): Promise<void> 
     tx.objectStore("blobs").put(blob, id);
     tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error);
   });
+  db.close();
 }
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -31,8 +32,20 @@ export async function loadAttachmentBlob(id: string): Promise<Blob | null> {
   try {
     const root = await navigator.storage.getDirectory();
     const handle = await root.getFileHandle(`attachment-${id}`);
-    return await handle.getFile();
-  } catch { return null; }
+    const file = await handle.getFile();
+    if (file instanceof Blob) return file;
+  } catch { /* OPFS unavailable or missing: IndexedDB fallback */ }
+  // Blobs saved through the IndexedDB fallback must load from there.
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openDb();
+    const value = await new Promise<unknown>((resolve, reject) => {
+      const req = db!.transaction("blobs", "readonly").objectStore("blobs").get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return value instanceof Blob ? value : null;
+  } catch { return null; } finally { db?.close(); }
 }
 
 /** Attachment blobs duplicate the dataUrl kept in the books bundle,

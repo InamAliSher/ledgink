@@ -7,8 +7,17 @@ export interface SharedContent {
   combined: string;
 }
 
+export const MAX_FEEDBACK_LENGTH = 4000;
+/** Truncate without splitting a surrogate pair (emoji stay intact). */
+export function truncateText(value: string, limit: number): string {
+  if (value.length <= limit) return value;
+  let end = limit;
+  const code = value.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end--;
+  return value.slice(0, end);
+}
 const clean = (value: string | null, limit: number) =>
-  (value ?? "").trim().slice(0, limit);
+  truncateText((value ?? "").trim(), limit);
 
 /** Content delivered by the installed app's share target. */
 export function parseSharedContent(search: string): SharedContent | null {
@@ -52,7 +61,7 @@ export function parseFeedback(raw: string | null): string[] {
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((item): item is string => typeof item === "string")
-      .map((item) => item.trim())
+      .map((item) => truncateText(item.trim(), MAX_FEEDBACK_LENGTH))
       .filter(Boolean)
       .slice(-100);
   } catch {
@@ -61,8 +70,9 @@ export function parseFeedback(raw: string | null): string[] {
 }
 
 export function addFeedback(items: string[], value: string): string[] {
-  const next = value.trim();
-  return next ? [...items, next].slice(-100) : items;
+  const next = truncateText(value.trim(), MAX_FEEDBACK_LENGTH);
+  const capped = items.map((item) => truncateText(item, MAX_FEEDBACK_LENGTH));
+  return next ? [...capped, next].slice(-100) : capped;
 }
 
 export function removeFeedback(items: string[], index: number): string[] {

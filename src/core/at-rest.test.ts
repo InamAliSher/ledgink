@@ -59,4 +59,16 @@ describe("encryption at rest borders", () => {
     const autosave = readFileSync(new URL("../features/journal/use-autosave.ts", import.meta.url), "utf8");
     expect(autosave).toContain("hasLockedBooks()");
   });
+  it("prototype keys are refused, never silently dropped or polluting", () => {
+    for (const text of [
+      '{"v":2,"local":{"ledgink.v1":"{}"},"idbBundles":{"__proto__":"x"},"idbEntries":{}}',
+      '{"v":2,"local":{"ledgink.v1":"{}"},"idbBundles":{},"idbEntries":{"__proto__":{"seq":1}}}',
+      '{"v":2,"local":{"ledgink.v1":"{}"},"idbBundles":{"constructor":"x"},"idbEntries":{}}',
+      '{"v":2,"local":{"ledgink.v1":"{}"},"idbBundles":{},"idbEntries":{"prototype":{"seq":1}}}',
+    ]) expect(parseLockedPayload(text)).toBeNull();
+    expect(({} as Record<string, unknown>).seq).toBeUndefined();
+    const payload = { v: 2 as const, local: { "ledgink.v1": "{}" },
+      idbBundles: { v1: "{}" }, idbEntries: { "v1:1": { seq: 1 } } };
+    expect(parseLockedPayload(serializeLockedPayload(payload))).toEqual(payload);
+  });
 });

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { computeTaxLines, divHalfUp, packFor } from "./tax";
-import { applyPaste, parsePaste } from "./paste";
+import { applyPaste, MAX_PASTE_ROWS, parsePaste } from "./paste";
 import type { JournalLine } from "./journal";
 
 const line = (amountMinor: bigint, taxCode?: string): JournalLine =>
@@ -87,5 +87,16 @@ describe("withholding codes", () => {
   it("PK WHT and IN TDS post to 2120", () => {
     expect(computeTaxLines([line(100000n, "WHT")], packFor("PK")).drafts[0]?.account).toBe("2120 Withholding tax payable");
     expect(computeTaxLines([line(100000n, "TDS")], packFor("IN")).drafts[0]?.amountMinor).toBe(2000n);
+  });
+  it("paste caps rows, fields and total size with a truncated flag", () => {
+    const many = Array.from({ length: MAX_PASTE_ROWS + 5 }, () => "5000 Rent\tDec\t1.00\t").join("\n");
+    const preview = parsePaste(many, "PKR");
+    expect(preview.rows).toHaveLength(MAX_PASTE_ROWS);
+    expect(preview.truncated).toBe(true);
+    expect(preview.errorCount).toBeGreaterThan(0);
+    const wide = parsePaste("A".repeat(500) + "\t" + "d".repeat(2000) + "\t1.00\t", "PKR");
+    expect(wide.rows[0]!.account).toHaveLength(200);
+    expect(wide.rows[0]!.description).toHaveLength(1000);
+    expect(parsePaste("5000 Rent\tDec\t1.00\t", "PKR").truncated).toBe(false);
   });
 });

@@ -32,7 +32,10 @@ app.post("/api/auth/register", async (c) => {
 });
 const loginFails=new Map();
 const DUMMY_HASH=hashPassword("dummy-password-for-timing");
-function validateEntry(body){ if(!body||typeof body!=="object"||Array.isArray(body)) return "object body required"; const lines=body.lines; if(!Array.isArray(lines)||lines.length<2) return "entry needs 2+ lines"; let total=0n; for(const l of lines){ if(!l||typeof l!=="object") return "line object required"; try{ total+=BigInt(l.amountMinor); }catch{ return "line amountMinor must be integer minor units"; } if(!l.account||typeof l.account!=="string") return "line account required"; } if(total!==0n) return "entry must balance to zero"; if(body.hash!==undefined&&!/^[0-9a-f]{64}$/.test(body.hash)) return "entry hash must be sha256 hex"; if(body.prevHash!==undefined&&!/^[0-9a-f]{64}$/.test(body.prevHash)) return "entry prevHash must be sha256 hex"; return null; }
+const boundedText=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.length<=max&&![...v].some((ch)=>{const c=ch.codePointAt(0);return c<0x20||c===0x7f;});
+const validDate=(v)=>{ if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false; const [y,m,d]=v.split("-").map(Number); if(m<1||m>12||d<1) return false; const leap=y%4===0&&(y%100!==0||y%400===0); return d<=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1]; };
+const validEnvelope=(e)=>{ if(!e||typeof e!=="object"||Array.isArray(e)) return false; const keys=Object.keys(e).sort().join(","); if(keys!=="cipher,iv,salt,v"||e.v!==1) return false; const b64=/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/; for(const [f,bytes] of [["salt",16],["iv",12]]){ if(typeof e[f]!=="string"||!b64.test(e[f])||Buffer.from(e[f],"base64").length!==bytes) return false; } return typeof e.cipher==="string"&&e.cipher.length>=24&&e.cipher.length<=6_700_000&&b64.test(e.cipher)&&Buffer.from(e.cipher,"base64").length>=17; };
+function validateEntry(body){ if(!body||typeof body!=="object"||Array.isArray(body)) return "object body required"; if(body.id!==undefined&&!boundedText(body.id,200)) return "entry id invalid"; if(!validDate(body.date)) return "entry date must be a real YYYY-MM-DD date"; if(body.seq!==undefined&&(!Number.isSafeInteger(body.seq)||body.seq<1)) return "entry seq invalid"; const lines=body.lines; if(!Array.isArray(lines)||lines.length<2||lines.length>10000) return "entry needs 2+ lines"; let total=0n; for(const l of lines){ if(!l||typeof l!=="object"||Array.isArray(l)) return "line object required"; const amt=l.amountMinor; if(typeof amt==="string"&&/^-?\d{1,30}$/.test(amt)) total+=BigInt(amt); else if(typeof amt==="number"&&Number.isSafeInteger(amt)) total+=BigInt(amt); else return "line amountMinor must be integer minor units"; if(!boundedText(l.account,200)) return "line account required"; if(l.description!==undefined&&(typeof l.description!=="string"||l.description.length>1000)) return "line description too long"; if(l.taxCode!==undefined&&!boundedText(l.taxCode,32)) return "line taxCode invalid"; } if(total!==0n) return "entry must balance to zero"; if(body.hash!==undefined&&(typeof body.hash!=="string"||!/^[0-9a-f]{64}$/.test(body.hash))) return "entry hash must be sha256 hex"; if(body.prevHash!==undefined&&(typeof body.prevHash!=="string"||!/^[0-9a-f]{64}$/.test(body.prevHash))) return "entry prevHash must be sha256 hex"; return null; }
 function upsertDocument(id, stored, owner){ const r=db.prepare("INSERT INTO documents VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body WHERE documents.owner=excluded.owner").run(id, JSON.stringify(stored), owner); return r.changes>0; }
 app.post("/api/auth/login", async (c) => {
   const ip=process.env.LEDGINK_TRUST_PROXY==="1"?(c.req.header("x-forwarded-for")?.split(",")[0]?.trim()??"local"):"local";
@@ -56,9 +59,9 @@ app.post("/api/auth/role", async (c) => {
   db.prepare("UPDATE sessions SET role=? WHERE name=?").run(role, name);
   return c.json({ ok: true, name, role });
 });
-app.post("/api/grants", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { viewer, room, days } = await c.req.json().catch(()=>({})); if(typeof viewer!=="string"||!/^[a-z0-9-]{1,64}$/i.test(room??"")) return c.json({error:"viewer and room required"},400); db.prepare("INSERT INTO grants VALUES (?,?,?,?) ON CONFLICT(owner,viewer,room) DO UPDATE SET expires_at=excluded.expires_at").run(s.name, viewer, room, Date.now() + Math.min(Number(days)||30,365)*86400000); return c.json({ok:true}); });
+app.post("/api/grants", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { viewer, room, days } = await c.req.json().catch(()=>({})); if(!boundedText(viewer,64)||viewer===s.name||typeof room!=="string"||!/^[a-z0-9-]{1,64}$/i.test(room)||(days!==undefined&&(!Number.isSafeInteger(days)||days<1||days>365))) return c.json({error:"viewer, room and days 1-365 required"},400); db.prepare("INSERT INTO grants VALUES (?,?,?,?) ON CONFLICT(owner,viewer,room) DO UPDATE SET expires_at=excluded.expires_at").run(s.name, viewer, room, Date.now() + (days??30)*86400000); return c.json({ok:true}); });
 app.delete("/api/grants/:viewer/:room", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); db.prepare("DELETE FROM grants WHERE owner=? AND viewer=? AND room=?").run(s.name, c.req.param("viewer"), c.req.param("room")); return c.json({ok:true}); });
-app.post("/api/lock", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { lockDate } = await c.req.json().catch(()=>({})); if(lockDate!==null && !/^\d{4}-\d{2}-\d{2}$/.test(lockDate??"")) return c.json({error:"lockDate YYYY-MM-DD or null required"},400); db.prepare("INSERT INTO locks VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET lock_date=excluded.lock_date").run(s.name, lockDate); return c.json({ok:true, lockDate}); });
+app.post("/api/lock", async (c) => { const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"owner login required"},403); const { lockDate } = await c.req.json().catch(()=>({})); if(lockDate!==null && !validDate(lockDate)) return c.json({error:"lockDate must be a real YYYY-MM-DD date or null"},400); db.prepare("INSERT INTO locks VALUES (?,?) ON CONFLICT(owner) DO UPDATE SET lock_date=excluded.lock_date").run(s.name, lockDate); return c.json({ok:true, lockDate}); });
 app.post("/api/auth/logout", (c) => { const t=c.req.header("authorization")?.replace("Bearer ",""); if(t) db.prepare("DELETE FROM sessions WHERE token=?").run(hash(t)); return c.json({ok:true}); });
 const plaintextApi = process.env.LEDGINK_PLAINTEXT_API === "1";
 for (const table of plaintextApi ? ["entries", "documents"] : []) {
@@ -71,6 +74,7 @@ for (const table of plaintextApi ? ["entries", "documents"] : []) {
     if(Number(c.req.header("content-length")??0)>2_000_000) return c.json({error:"body too large"},413); const body = await c.req.json().catch(()=>null);
     if(!body||typeof body!=="object"||Array.isArray(body)) return c.json({error:"object body required"},400);
     if(table==="entries"){ const err=validateEntry(body); if(err) return c.json({error:err},400); const lock=db.prepare("SELECT lock_date FROM locks WHERE owner=?").get(session.name)?.lock_date; if(lock && typeof body.date==="string" && body.date<=lock) return c.json({error:"period locked"},403); const last=db.prepare("SELECT body FROM entries WHERE owner=? ORDER BY rowid DESC LIMIT 1").get(session.name); if(last && body.prevHash){ try{ const prev=JSON.parse(last.body); if(prev.hash && body.prevHash!==prev.hash) return c.json({error:"hash chain prevHash mismatch"},409); }catch{} } }
+    if(body.id!==undefined&&!boundedText(body.id,200)) return c.json({error:"id invalid"},400);
     const id = body.id ?? randomUUID();
     const stored = { ...body, id };
     if (table === "entries") {
@@ -98,12 +102,12 @@ app.post("/api/restore", async (c) => {
   let skipped=0;
   for (const entry of bundle.entries ?? []) {
     if(validateEntry(entry)){skipped++;continue;}
-    const id=typeof entry.id==="string"&&entry.id?entry.id:randomUUID();
+    const id=boundedText(entry.id,200)?entry.id:randomUUID();
     try{db.prepare("INSERT INTO entries VALUES (?,?,?,?)").run(id, JSON.stringify({...entry,id}), hash(JSON.stringify({...entry,id})), s.name);}catch{skipped++;}
   }
   for (const doc of bundle.documents ?? []) {
     if(!doc||typeof doc!=="object"||Array.isArray(doc)){skipped++;continue;}
-    const id=typeof doc.id==="string"&&doc.id?doc.id:randomUUID();
+    const id=boundedText(doc.id,200)?doc.id:randomUUID();
     if(!upsertDocument(id, {...doc,id}, s.name)) skipped++;
   }
   return c.json({ ok: true, skipped });
@@ -116,8 +120,7 @@ app.post("/api/sync/:room", async (c) => { const ip=process.env.LEDGINK_TRUST_PR
   if(!s||s.role==="viewer") return c.json({error:"login required"},401);
   if(!/^[a-z0-9-]{1,64}$/i.test(c.req.param("room"))) return c.json({error:"bad room"},400);
   const envelope = await c.req.json().catch(()=>null);
-  if (envelope?.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher
-    || JSON.stringify(envelope).length > 10_000_000)
+  if (!validEnvelope(envelope))
     return c.json({ error: "encrypted envelope required" }, 400);
   db.prepare("INSERT INTO sync_blobs(room, envelope, owner) VALUES (?,?,?)")
     .run(c.req.param("room"), JSON.stringify(envelope), s.name);
@@ -125,10 +128,12 @@ app.post("/api/sync/:room", async (c) => { const ip=process.env.LEDGINK_TRUST_PR
   return c.json({ ok: true }, 201);
 });
 app.get("/api/sync/:room", (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401);
-  const since = Number(c.req.query("since") ?? 0);
+  if(!/^[a-z0-9-]{1,64}$/i.test(c.req.param("room"))) return c.json({error:"bad room"},400);
+  const sinceRaw=c.req.query("since"); const since = sinceRaw===undefined?0:Number(sinceRaw);
+  if(!Number.isSafeInteger(since)||since<0) return c.json({error:"bad cursor"},400);
   let rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq")
-    .all(c.req.param("room"), s.name, Number.isFinite(since) ? since : 0);
-  if (!rows.length) { const grant = db.prepare("SELECT owner FROM grants WHERE viewer=? AND room=? AND expires_at>?").get(s.name, c.req.param("room"), Date.now()); if (grant) rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq").all(c.req.param("room"), grant.owner, Number.isFinite(since) ? since : 0); }
+    .all(c.req.param("room"), s.name, since);
+  if (!rows.length) { const grant = db.prepare("SELECT owner FROM grants WHERE viewer=? AND room=? AND expires_at>?").get(s.name, c.req.param("room"), Date.now()); if (grant) rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq").all(c.req.param("room"), grant.owner, since); }
   return c.req.query("since") === undefined
     ? c.json(rows.map((row) => JSON.parse(row.envelope)))
     : c.json({ cursor: rows.at(-1)?.seq ?? since, items: rows.map((row) => ({ seq: row.seq, envelope: JSON.parse(row.envelope) })) }); });

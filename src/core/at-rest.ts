@@ -20,6 +20,8 @@ export interface LockedPayload {
   idbEntries: Record<string, unknown>;
 }
 const MAX_KEYS = 5_000;
+const DANGEROUS_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+export const isDangerousKey = (key: string) => DANGEROUS_KEYS.has(key);
 const MAX_VALUE = 32_000_000;
 const rec = (v: unknown): Record<string, unknown> | null =>
   v !== null && typeof v === "object" && !Array.isArray(v)
@@ -29,15 +31,15 @@ function stringRecord(v: unknown, keyOk: (key: string) => boolean): Record<strin
   if (!r) return null;
   const entries = Object.entries(r);
   if (entries.length > MAX_KEYS) return null;
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (const [key, value] of entries) {
-    if (!keyOk(key) || typeof value !== "string" || value.length > MAX_VALUE) return null;
+    if (isDangerousKey(key) || !keyOk(key) || typeof value !== "string" || value.length > MAX_VALUE) return null;
     out[key] = value;
   }
   return out;
 }
 const idbKeyOk = (key: string) =>
-  key.length <= 300 && ![...key].some((ch) => { const c = ch.codePointAt(0)!; return c < 0x20 || c === 0x7f; });
+  !isDangerousKey(key) && key.length > 0 && key.length <= 300 && ![...key].some((ch) => { const c = ch.codePointAt(0)!; return c < 0x20 || c === 0x7f; });
 /** Parse a decrypted locked payload. The legacy shape (a flat record
  *  of localStorage state keys) is still accepted, with the same key
  *  allowlist, so older locked copies remain unlockable. */
@@ -57,7 +59,7 @@ export function parseLockedPayload(text: string): LockedPayload | null {
   if (!local || !idbBundles || !idbEntriesRaw) return null;
   const entryRows = Object.entries(idbEntriesRaw);
   if (entryRows.length > 200_000) return null;
-  const idbEntries: Record<string, unknown> = {};
+  const idbEntries: Record<string, unknown> = Object.create(null);
   for (const [key, value] of entryRows) {
     if (!idbKeyOk(key) || !rec(value)) return null;
     idbEntries[key] = value;
@@ -72,10 +74,10 @@ export function collectLockable(storage: {
   length: number; key: (i: number) => string | null;
   getItem: (key: string) => string | null;
 }): Record<string, string> {
-  const out: Record<string, string> = {};
+  const out: Record<string, string> = Object.create(null);
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
-    if (!key || !isLockableKey(key)) continue;
+    if (!key || isDangerousKey(key) || !isLockableKey(key)) continue;
     const value = storage.getItem(key);
     if (typeof value === "string") out[key] = value;
   }

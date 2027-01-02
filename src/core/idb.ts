@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // IndexedDB bundle store: same versioned JSON as localStorage,
 // larger quota. localStorage remains the synchronous fallback.
+import { validEntryRows } from "./entry-rows";
 const DB_NAME = "ledgink";
 const STORE = "bundle";
 const ENTRIES = "entries";
@@ -22,7 +23,7 @@ export async function idbSave(json: string, key: string = KEY, entriesChanged = 
     tx.objectStore(STORE).put(json, key);
     try {
       if (!entriesChanged) throw new Error("entries unchanged");
-      const parsed = JSON.parse(json) as { entries?: { seq?: number }[] };
+      const parsed = JSON.parse(json) as { entries?: unknown };
       const store = tx.objectStore(ENTRIES);
       // Append-only: insert new sequence rows in the same transaction
       // as the bundle; existing rows are never deleted or overwritten.
@@ -30,8 +31,10 @@ export async function idbSave(json: string, key: string = KEY, entriesChanged = 
       const keysReq = store.getAllKeys(range);
       keysReq.onsuccess = () => {
         const existing = new Set(keysReq.result.map(String));
-        for (const entry of parsed.entries ?? []) {
-          if (typeof entry.seq === "number" && !existing.has(`${key}:${entry.seq}`)) {
+        // First valid row wins; duplicates and corrupt records are
+        // isolated and never overwrite an append-only row.
+        for (const entry of validEntryRows(parsed.entries)) {
+          if (!existing.has(`${key}:${entry.seq}`)) {
             store.put(entry, `${key}:${entry.seq}`);
           }
         }
@@ -62,8 +65,8 @@ export async function idbLoadEntryRows(key: string = KEY): Promise<Record<string
   const rows = await new Promise<Record<string, unknown>[]>((resolve, reject) => {
     const range = IDBKeyRange.bound(`${key}:`, `${key}:\uffff`);
     const req = db.transaction(ENTRIES, "readonly").objectStore(ENTRIES).getAll(range);
-    req.onsuccess = () => resolve((req.result as Record<string, unknown>[])
-      .sort((a, b) => Number(a.seq) - Number(b.seq)));
+    req.onsuccess = () => resolve(validEntryRows(req.result)
+      .sort((a, b) => a.seq - b.seq));
     req.onerror = () => reject(req.error);
   });
   db.close();
@@ -91,11 +94,11 @@ export async function idbExportAll(): Promise<{
     keysReq.onerror = () => reject(keysReq.error);
     valuesReq.onerror = () => reject(valuesReq.error);
   });
-  const bundles: Record<string, string> = {};
+  const bundles: Record<string, string> = Object.create(null);
   for (const [key, value] of await read(STORE)) {
     if (typeof value === "string") bundles[key] = value;
   }
-  const entries: Record<string, unknown> = {};
+  const entries: Record<string, unknown> = Object.create(null);
   for (const [key, value] of await read(ENTRIES)) entries[key] = value;
   db.close();
   return { bundles, entries };

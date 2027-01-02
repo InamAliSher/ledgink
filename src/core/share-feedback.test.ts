@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import {
-  addFeedback, hasSharedContent, parseFeedback, parseSharedContent,
+  addFeedback, hasSharedContent, MAX_FEEDBACK_LENGTH, parseFeedback, parseSharedContent,
   removeFeedback, withoutSharedContent,
 } from "./share-feedback";
 import setupTools from "../features/settings/SetupToolsPanel.tsx?raw";
@@ -41,5 +41,14 @@ describe("share target and local feedback", () => {
     expect(setupTools).toContain('sessionStorage.setItem(RECEIPT_TEXT_KEY, text)');
     expect(receiptPanel).toContain('capture="environment"');
     expect(receiptPanel).toContain("sessionStorage.getItem(RECEIPT_TEXT_KEY)");
+  });
+  it("feedback items are capped without splitting emoji", () => {
+    const long = "x".repeat(MAX_FEEDBACK_LENGTH + 500);
+    expect(parseFeedback(JSON.stringify([long, "ok"]))).toEqual(["x".repeat(MAX_FEEDBACK_LENGTH), "ok"]);
+    expect(addFeedback([], long)[0]).toHaveLength(MAX_FEEDBACK_LENGTH);
+    const emoji = "x".repeat(MAX_FEEDBACK_LENGTH - 1) + "\u{1F600}tail";
+    const capped = addFeedback([], emoji)[0]!;
+    expect(capped).toBe("x".repeat(MAX_FEEDBACK_LENGTH - 1));
+    expect(parseSharedContent("?text=" + "y".repeat(3999) + "\u{1F600}")?.text).toBe("y".repeat(3999));
   });
 });
