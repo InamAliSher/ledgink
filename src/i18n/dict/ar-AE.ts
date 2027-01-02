@@ -893,5 +893,6 @@ const dictionary: Record<string, string> = {
   "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "الصق سجل أوامر واردًا (مصفوفة JSON). تتم مراجعة كل أمر على حدة؛ ولا يمكن أبدًا قبول تعارضات المبالغ فوق نسختك المحلية. تم قبول {count} أمر على هذا الجهاز حتى الآن.",
   "{size} KB": "{size} كيلوبايت",
   "Backdated: latest posted entry is {value1}, this journal is {value2}": "قيد بتاريخ سابق: آخر قيد مرحّل بتاريخ {value1}، وهذا القيد بتاريخ {value2}",
+  "Entry total": "إجمالي القيد",
 };
 export default dictionary;

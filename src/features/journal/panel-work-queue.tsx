@@ -103,11 +103,11 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         {cashMovement(entries, bankAccountLabel(chart)).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
           : <div className="mt-3" role="img" aria-label={L("Cash movement chart, signed amounts, zero line in the middle")}>
-              <div data-cash-plot className="relative flex h-20 gap-2">
+              <div data-cash-plot className="relative flex h-40 gap-2">
                 <div aria-hidden data-cash-zero-line className="absolute inset-x-0 top-1/2 border-t-2 border-ink-muted/60" />
                 {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
                   <div key={move.seq} className="relative min-w-0 flex-1">
-                    <div title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
+                    <div data-cash-bar title={`#${move.seq} ${formatDate(move.date, locale)} ${money(move.amountMinor)}`}
                       className={`absolute inset-x-0 mx-auto w-full max-w-16 ${move.amountMinor >= 0n ? "bottom-1/2 rounded-t" : "top-1/2 rounded-b"}`}
                       style={{ height: `${move.heightPercent / 2}%`, minHeight: "4px",
                         background: move.amountMinor >= 0n ? "var(--brass)" : "var(--proof-bad)" }} />
@@ -128,7 +128,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         <PageHeader title={L("Recent activity")} />
         <table className="mt-1 w-full table-fixed text-sm">
           <colgroup><col className="w-10" /><col className="w-24" /><col /><col className="w-28" /></colgroup>
-          <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description")}</th><th scope="col" className="py-1 text-end font-medium">{L("Amount")}</th></tr></thead>
+          <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description")}</th><th scope="col" className="py-1 text-end font-medium">{L("Entry total")}</th></tr></thead>
           <tbody className="divide-y divide-hairline">
           {entries.slice(-5).reverse().map((e) => (
             <tr key={e.seq}>

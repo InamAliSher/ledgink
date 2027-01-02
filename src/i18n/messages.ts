@@ -48,6 +48,7 @@ export const urduMessages: Record<string, string> = {
   "All dates": "تمام تاریخیں",
   "All statement lines matched. Difference is ledger entries not on this statement, or opening balance.": "تمام اسٹیٹمنٹ لائنز مل گئیں۔ فرق وہ لیجر اندراجات ہیں جو اس اسٹیٹمنٹ میں نہیں، یا ابتدائی بیلنس ہے۔",
   "Amount": "رقم",
+  "Entry total": "اندراج کل",
   "Amount (net)": "رقم (خالص)",
   "Apply decisions": "فیصلے لاگو کریں",
   "Approval": "منظوری",

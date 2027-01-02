@@ -393,7 +393,7 @@ describe("hardcoded display text", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+        else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.ts")) {
           const source = readFileSync(path, "utf8");
           // Display text belongs in the catalog: aria-label/title must
           // resolve through L()/fill(L()), never a literal template.
@@ -415,7 +415,7 @@ describe("hardcoded display text", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+        else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.ts")) {
           const source = readFileSync(path, "utf8");
           for (const match of source.matchAll(/>([^<>{}]+)</g)) {
             const text = match[1]!.trim().replace(/\s+/g, " ");
@@ -443,7 +443,7 @@ describe("localised placeholders and activity log", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+        else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.ts")) {
           const source = readFileSync(path, "utf8");
           for (const match of source.matchAll(/placeholder=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{"((?:[^"\\]|\\.)*)"\})/g)) {
             const text = match[1] ?? match[2] ?? match[3] ?? match[4] ?? "";
@@ -513,7 +513,7 @@ describe("mixed JSX, ternary display text and core label lists", () => {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) walk(path);
-        else if (/\.tsx$/.test(entry.name) && !entry.name.endsWith(".test.ts")) {
+        else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.ts")) {
           const source = readFileSync(path, "utf8");
           for (const line of source.split("\n")) {
             // Display copy belongs in one catalog template: English

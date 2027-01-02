@@ -26,7 +26,7 @@
     "test:keyboard": "node tests/keyboard.mjs",
     "test:a11y": "node tests/a11y.mjs",
     "check:bundle": "node scripts/bundle-budget.mjs",
-    "lint": "oxlint src tests scripts",
+    "lint": "oxlint --deny-warnings src tests scripts",
     "check:links": "node scripts/check-links.mjs",
     "test:e2e": "node tests/e2e-flow.mjs && npm run test:keyboard",
     "test:screens": "node tests/screens.mjs",

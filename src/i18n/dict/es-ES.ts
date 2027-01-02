@@ -893,5 +893,6 @@ const dictionary: Record<string, string> = {
   "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "Pegue un registro de comandos entrante (matriz JSON). Cada comando se revisa por separado; los conflictos de importes nunca pueden aceptarse sobre su versión local. Hasta ahora se han aceptado {count} comandos en este dispositivo.",
   "{size} KB": "{size} KB",
   "Backdated: latest posted entry is {value1}, this journal is {value2}": "Asiento con fecha anterior: el último asiento publicado es del {value1} y este diario es del {value2}",
+  "Entry total": "Total del asiento",
 };
 export default dictionary;

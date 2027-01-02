@@ -7,28 +7,13 @@ from its first release.
 
 ## [Unreleased]
 
-### Fixed
-
-- Recent-activity descriptions no longer clip while the table has
-  spare width; the description column now takes the remaining
-  width and truncates only when genuinely constrained. The cash
-  movement chart description now matches its mid-plot zero line in
-  every language, and displayed counts, quantities, periods and
-  assertion dates are locale-formatted throughout (entry sequence
-  and document numbers stay raw as identifiers).
-
-- The backdated-journal warning, sync outbox/accepted command
-  counts and attachment sizes now read in the interface language
-  with locale-formatted dates and numbers, instead of interpolated
-  English/Urdu pairs and a bare KB suffix. Each on-demand
-  dictionary grows to 1,415 strings.
-- Price-list margin, leave-balance rows and leave types, the
-  retirement-contribution calculator heading, and payroll
-  contribution/tax terms now read in the interface language
-  instead of bare English fragments beside the values. Each
-  on-demand dictionary grows to 1,410 strings.
-
 ### Added
+
+- The recent-activity table header now reads "Entry total" in every
+  interface language, matching the debit total it shows, and the
+  cash movement chart plot is taller so signed bars stay readable
+  and proportional, with a screen check guarding both. Each
+  on-demand dictionary grows to 1,416 strings.
 
 - Country, tax-pack and tax-number labels now read in the
   interface language: country names come from CLDR region names
@@ -40,8 +25,6 @@ from its first release.
   source, and contact, account and country lists sort with a
   locale collator. Each on-demand dictionary grows to 1,403
   strings.
-
-### Added
 
 - Generated journal descriptions now resolve through the message
   catalog at every display site (posted entries, account ledger,
@@ -57,20 +40,6 @@ from its first release.
   sidebar tagline and fold control align with the navigation. Each
   on-demand dictionary grows to 1,374 strings.
 
-### Fixed
-
-- Dashboard panels that never loaded: the cashflow forecast and
-  invoice reminders on the dashboard, the timesheet panel on
-  invoices, the receipt panel on bills, price list and barcode
-  search on inventory, and chart import on accounts now load with
-  their section instead of leaving a loading placeholder on screen.
-  A panel that fails to load says so in the interface language
-  instead of loading for good, and the loading label itself is
-  localised. Screen and end-to-end checks now fail if any loading
-  placeholder remains after a section settles.
-
-### Added
-
 - Peppol, paste-preview and hash-chain localisation: the Peppol
   readiness panel, the journal paste-preview dialog, the hash-chain
   verification result, the report-pack tax label, payslip preview,
@@ -81,8 +50,6 @@ from its first release.
   core label lists rendered through the catalog, and placeholder
   parity in every dictionary. Each on-demand dictionary grows to
   1,291 strings.
-
-### Added
 
 - Placeholder and activity-log localisation: example and required-
   format placeholders (receipt, journal and payroll import,
@@ -208,35 +175,6 @@ from its first release.
   translations, and a test guards that every catalogued string has
   an Urdu entry. Urdu remains in native review.
 
-### Fixed
-
-- Tax pack components carry chart roles instead of fixed account
-  codes, with distinct tax receivable and withholding roles, so
-  renumbered charts post output, input and withholding tax to their
-  own accounts. Payroll tax withheld posts to withholding payable,
-  and bank, asset, FX revaluation, work queue and close checklist
-  accounts resolve from the chart the same way.
-
-- System journal builders (documents, payments, FX, inventory,
-  loans, expenses, mileage, super, receiving, year-end close)
-  resolve accounts by chart role, so renumbered charts post to
-  the right accounts.
-
-- Panels use the local calendar date instead of UTC, tax worksheet
-  resolves wages/withholding accounts by role from the company chart
-  and gains This month / This year period presets, and period/status
-  strings join every interface dictionary.
-
-### Changed
-
-- Company settings now hold country, base currency, tax pack, language
-  and company profile (name, logo, address, phone, tax/business
-  number); journal header shows jurisdiction instead of offering it
-  per entry. Document pages separate Existing from New, home leads
-  with the work queue, and demo/local-first wording is explicit.
-
-### Added
-
 - Keyboard-first double-entry journal: exact bigint money, proof bar,
   append-only posting, hash chain, reversals, period and per-module
   locks, attachments with stored hashes.
@@ -260,3 +198,64 @@ from its first release.
 
 No release has been published yet; the first release will be tagged
 here when it ships.
+
+### Changed
+
+- Company settings now hold country, base currency, tax pack, language
+  and company profile (name, logo, address, phone, tax/business
+  number); journal header shows jurisdiction instead of offering it
+  per entry. Document pages separate Existing from New, home leads
+  with the work queue, and demo/local-first wording is explicit.
+
+### Fixed
+
+- Lint warnings are cleared and now fail the lint step, CI runs the
+  SPDX header check that local verification already ran (with a
+  guard test against the two drifting apart), and browser tests may
+  not hardcode calendar dates that age out of their windows.
+
+- Recent-activity descriptions no longer clip while the table has
+  spare width; the description column now takes the remaining
+  width and truncates only when genuinely constrained. The cash
+  movement chart description now matches its mid-plot zero line in
+  every language, and displayed counts, quantities, periods and
+  assertion dates are locale-formatted throughout (entry sequence
+  and document numbers stay raw as identifiers).
+
+- The backdated-journal warning, sync outbox/accepted command
+  counts and attachment sizes now read in the interface language
+  with locale-formatted dates and numbers, instead of interpolated
+  English/Urdu pairs and a bare KB suffix. Each on-demand
+  dictionary grows to 1,415 strings.
+- Price-list margin, leave-balance rows and leave types, the
+  retirement-contribution calculator heading, and payroll
+  contribution/tax terms now read in the interface language
+  instead of bare English fragments beside the values. Each
+  on-demand dictionary grows to 1,410 strings.
+
+- Dashboard panels that never loaded: the cashflow forecast and
+  invoice reminders on the dashboard, the timesheet panel on
+  invoices, the receipt panel on bills, price list and barcode
+  search on inventory, and chart import on accounts now load with
+  their section instead of leaving a loading placeholder on screen.
+  A panel that fails to load says so in the interface language
+  instead of loading for good, and the loading label itself is
+  localised. Screen and end-to-end checks now fail if any loading
+  placeholder remains after a section settles.
+
+- Tax pack components carry chart roles instead of fixed account
+  codes, with distinct tax receivable and withholding roles, so
+  renumbered charts post output, input and withholding tax to their
+  own accounts. Payroll tax withheld posts to withholding payable,
+  and bank, asset, FX revaluation, work queue and close checklist
+  accounts resolve from the chart the same way.
+
+- System journal builders (documents, payments, FX, inventory,
+  loans, expenses, mileage, super, receiving, year-end close)
+  resolve accounts by chart role, so renumbered charts post to
+  the right accounts.
+
+- Panels use the local calendar date instead of UTC, tax worksheet
+  resolves wages/withholding accounts by role from the company chart
+  and gains This month / This year period presets, and period/status
+  strings join every interface dictionary.

@@ -893,5 +893,6 @@ const dictionary: Record<string, string> = {
   "Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far.": "आने वाला कमांड लॉग चिपकाएँ (JSON array)। हर कमांड की अलग समीक्षा होती है; राशि के टकराव आपके स्थानीय संस्करण पर कभी स्वीकार नहीं किए जा सकते। इस डिवाइस पर अब तक {count} कमांड स्वीकार किए गए हैं।",
   "{size} KB": "{size} KB",
   "Backdated: latest posted entry is {value1}, this journal is {value2}": "पिछली तारीख़ की प्रविष्टि: अंतिम पोस्ट की गई प्रविष्टि {value1} है, यह जर्नल {value2} है",
+  "Entry total": "प्रविष्टि कुल",
 };
 export default dictionary;

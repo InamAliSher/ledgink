@@ -24,6 +24,12 @@ try{
    .filter(td=>td.scrollWidth>td.clientWidth+1).map(td=>td.title));
  if(clipped.length) throw new Error(`dashboard description clipped at desktop width: ${clipped.join(", ")}`);
  console.log("OK dashboard descriptions unclipped");
+ const chart=await page.evaluate(()=>{const plot=document.querySelector("[data-cash-plot]");const bars=[...document.querySelectorAll("[data-cash-bar]")].map(b=>b.getBoundingClientRect().height);return{plot:plot?plot.getBoundingClientRect().height:0,bars};});
+ if(chart.plot<140) throw new Error(`cash chart plot too short ${chart.plot}px`);
+ if(chart.bars.length<2||Math.min(...chart.bars)<8) throw new Error(`cash chart bars unreadable ${chart.bars.join(",")}`);
+ const ratio=Math.max(...chart.bars)/Math.min(...chart.bars);
+ if(ratio<2) throw new Error(`cash chart bars not proportional ratio ${ratio}`);
+ console.log("OK cash chart tall proportional",chart.plot,chart.bars.map(h=>Math.round(h)).join("/"));
  await page.setViewportSize({width:360,height:800});
  for(const s of screens){
   await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(350);
