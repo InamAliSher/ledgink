@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- Restoring saved books now sanitises corrupt records one by one:
+  a single bad entry, document, bank line, stock item, asset,
+  budget, recurring template or approval is dropped instead of
+  making the whole bundle unreadable, non-finite quantities and
+  impossible timestamps are rejected, and activity and attachment
+  hashes survive a restore. A corrupt or far-future last-export
+  timestamp no longer suppresses the weekly backup reminder.
+  Inventory margin is computed exactly from minor units, so very
+  large prices cannot render a NaN margin, and low-stock ignores
+  non-finite quantities and thresholds.
+
 - Chart import now reads role labels and common export type words
   (Expenses, Accounts receivable, Bank), infers seed-chart ranges
   (1010 cash, 1100 receivables, 1200 inventory) instead of calling

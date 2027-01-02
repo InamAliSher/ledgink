@@ -76,3 +76,25 @@ describe("inventory posting border", () => {
     expect(() => weightedAverageCost(item, 1, -100n)).toThrow(/invalid/);
   });
 });
+
+describe("margin and low stock with extreme values", () => {
+  it("margin stays exact beyond Number range, never NaN", () => {
+    const huge = 10n ** 400n;
+    expect(marginPercent({ ...item, unitCostMinor: huge * 3n / 5n, salePriceMinor: huge })).toBe(40);
+    expect(marginPercent({ ...item, unitCostMinor: huge, salePriceMinor: huge })).toBe(0);
+    expect(marginPercent({ ...item, unitCostMinor: 10001n, salePriceMinor: 10000n })).toBe(0);
+    expect(marginPercent({ ...item, unitCostMinor: huge, salePriceMinor: 1n })).toBeNull();
+  });
+  it("low stock ignores non-finite quantities and thresholds", () => {
+    const items = [
+      { ...item, id: "1", sku: "NAN", quantity: Number.NaN },
+      { ...item, id: "2", sku: "INF", quantity: Number.POSITIVE_INFINITY },
+      { ...item, id: "3", sku: "LOW", quantity: 2 },
+      { ...item, id: "4", sku: "NEG", quantity: -1 },
+    ];
+    expect(lowStockItems(items).map((i) => i.sku)).toEqual(["NEG", "LOW"]);
+    expect(lowStockItems(items, Number.NaN)).toEqual([]);
+    expect(lowStockItems(items, Number.POSITIVE_INFINITY)).toEqual([]);
+    expect(() => inventoryValue([{ ...item, quantity: 1e308 }])).toThrow(/must be a number/);
+  });
+});

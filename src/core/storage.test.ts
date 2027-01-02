@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { backupSummary, backupSummaryText, deserializeState, serializeState, stateFingerprint, newerSavedState } from "./storage";
+import { backupSummary, backupSummaryText, deserializeState, exportReminderState, serializeState, stateFingerprint, storedTimestampMs, newerSavedState } from "./storage";
 import { postEntry } from "./ledger";
 
 describe("local persistence bundle", () => {
@@ -125,5 +125,101 @@ describe("contact details in backup", () => {
       status: "draft", draftId: "d", reversesSeq: null,
     });
     expect(deserializeState(json)!.contactDetails?.Acme).toMatchObject({ email: "a@example.com", kind: "supplier" });
+  });
+});
+
+describe("corrupt record sanitisation", () => {
+  it("one bad record does not make the whole bundle unreadable", () => {
+    const restored = deserializeState(JSON.stringify({
+      v: 1, savedAt: "2027-02-31T10:00:00.000Z", rev: "x", country: "pakistan", currency: "rupees",
+      lines: [
+        { id: "a", account: "5000 Rent", description: "", amountMinor: "100" },
+        { id: "b", account: "1010 Bank", description: "", amountMinor: "12.5" },
+        null, "junk",
+      ],
+      entries: [
+        { seq: 1, id: "e1", idempotencyKey: "e1", postedAt: "2027-01-01T00:00:00.000Z",
+          date: "2027-01-01", currency: "PKR", reversesSeq: "x", prevHash: "p", hash: "h",
+          lines: [{ id: "a", account: "5000 Rent", description: "", amountMinor: "100" }],
+          attachments: [null, { id: "f", name: "r.png", mime: "image/png", size: "big",
+            dataUrl: "data:image/png;base64,AA==", hash: "abc" }] },
+        { seq: "two", lines: [] },
+        { seq: 2, lines: [{ id: "x", account: "A", amountMinor: "NaN" }] },
+        null,
+      ],
+      accounts: [null, { code: "1010", name: "Bank", role: 7 }, { code: 5, name: "Bad" }],
+      documents: [
+        { id: "d1", number: "INV-1", kind: "invoice", contact: "Acme", date: "2027-01-01",
+          dueDate: "2027-01-31", status: "posted", paidMinor: "0", entrySeq: 1, received: true,
+          lines: [{ description: "Work", account: "4000 Sales", amountMinor: "1000" }] },
+        { id: "d2", number: "INV-2", paidMinor: "oops", lines: [] },
+      ],
+      bankLines: [
+        { id: "b1", date: "2027-01-02", description: "In", amountMinor: "500",
+          matchedEntrySeq: null, suggestedEntrySeq: 1 },
+        { id: "b2", amountMinor: "1e3" },
+      ],
+      items: [
+        { id: "i1", sku: "A", name: "A", quantity: 2.5, unitCostMinor: "100" },
+        { id: "i2", sku: "B", name: "B", quantity: "many", unitCostMinor: "100" },
+        { id: "i3", sku: "C", name: "C", quantity: 1.0001, unitCostMinor: "100" },
+        { id: "i4", sku: "D", name: "D", quantity: 1, unitCostMinor: "x" },
+      ],
+      assets: [
+        { id: "a1", name: "Laptop", costMinor: "1000", lifeYears: 3, monthsDepreciated: 2 },
+        { id: "a2", name: "Bad", costMinor: "1000", lifeYears: "three", monthsDepreciated: 0 },
+        { id: "a3", name: "Bad", costMinor: "1000", lifeYears: 3, monthsDepreciated: 1.5 },
+      ],
+      budgets: [{ id: "g1", account: "5000 Rent", month: "2027-01", amountMinor: "100" },
+        { id: "g2", account: "5000 Rent", month: "2027-01", amountMinor: null }],
+      projects: ["Alpha", 42, { name: "Beta" }],
+      recurringInvoices: [
+        { id: "r1", contact: "Acme", description: "Retainer", amountMinor: "100",
+          intervalDays: 30, nextDate: "2027-02-01" },
+        { id: "r2", contact: "Acme", description: "Bad", amountMinor: "100",
+          intervalDays: 0, nextDate: "2027-02-01" },
+      ],
+      approvals: [{ id: "p1", kind: "bill", label: "Rent", amountMinor: "100", state: "pending" },
+        { id: "p2", kind: "bill", label: "Bad", amountMinor: "x", state: "pending" }],
+      activity: [{ at: "2027-01-01T00:00:00.000Z", text: "Posted", hash: "h1", prevHash: "genesis" },
+        null, { text: 42 }],
+      contactDetails: { Acme: "junk", Beta: { email: "b@example.com", phone: 5 } },
+    }))!;
+    expect(restored.savedAt).toBe("");
+    expect(restored.country).toBe("PK");
+    expect(restored.currency).toBe("PKR");
+    expect(restored.lines).toHaveLength(1);
+    expect(restored.entries).toHaveLength(1);
+    expect(restored.entries[0]?.reversesSeq).toBeNull();
+    expect(restored.entries[0]?.attachments[0]).toMatchObject({ size: 0, hash: "abc" });
+    expect(restored.accounts).toEqual([{ code: "1010", name: "Bank", role: "expense", archived: undefined }]);
+    expect(restored.documents.map((d) => d.number)).toEqual(["INV-1"]);
+    expect(restored.documents[0]?.received).toBe(true);
+    expect(restored.bankLines).toHaveLength(1);
+    expect(restored.bankLines[0]?.suggestedEntrySeq).toBe(1);
+    expect(restored.items.map((i) => i.sku)).toEqual(["A"]);
+    expect(restored.assets.map((a) => a.id)).toEqual(["a1"]);
+    expect(restored.budgets).toHaveLength(1);
+    expect(restored.projects).toEqual(["Alpha"]);
+    expect(restored.recurringInvoices.map((r) => r.id)).toEqual(["r1"]);
+    expect(restored.approvals).toHaveLength(1);
+    expect(restored.activity).toEqual([
+      { at: "2027-01-01T00:00:00.000Z", text: "Posted", hash: "h1", prevHash: "genesis" },
+    ]);
+    expect(restored.contactDetails?.Beta).toEqual({ email: "b@example.com", phone: undefined, kind: undefined });
+  });
+});
+
+describe("export reminder timestamp", () => {
+  const now = storedTimestampMs("2027-01-15T12:00:00.000Z")!;
+  it("corrupt and far-future stamps never suppress the reminder", () => {
+    expect(exportReminderState("", now)).toBe("never");
+    expect(exportReminderState("not-a-date", now)).toBe("never");
+    expect(exportReminderState("2027-02-31T12:00:00.000Z", now)).toBe("never");
+    expect(exportReminderState("2028-01-15T12:00:00.000Z", now)).toBe("never");
+    expect(exportReminderState("2027-01-15T12:30:00.000Z", now)).toBe("fresh");
+    expect(exportReminderState("2027-01-14T12:00:00.000Z", now)).toBe("fresh");
+    expect(exportReminderState("2027-01-07T11:59:59.000Z", now)).toBe("stale");
+    expect(storedTimestampMs("2027-01-15T17:00:00+05:00")).toBe(now);
   });
 });

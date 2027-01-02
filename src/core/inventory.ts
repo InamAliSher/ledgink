@@ -19,7 +19,9 @@ export interface InventoryItem {
 
 /** Quantities carry at most three decimals (kg, litres, hours of stock). */
 export function quantityMilli(quantity: number): bigint {
-  if (!Number.isFinite(quantity)) throw new Error("Quantity must be a number");
+  if (!Number.isFinite(quantity) || Math.abs(quantity) > 9e12) {
+    throw new Error("Quantity must be a number");
+  }
   const milli = Math.round(quantity * 1000);
   if (Math.abs(quantity * 1000 - milli) > 1e-6) {
     throw new Error("Quantity supports at most three decimal places");
@@ -82,12 +84,23 @@ export function stockHistory(activity: { at: string; text: string }[]) {
 
 export function marginPercent(item: InventoryItem): number | null {
   if (!item.salePriceMinor || item.salePriceMinor <= 0n || item.unitCostMinor < 0n) return null;
-  return Math.round(Number(item.salePriceMinor - item.unitCostMinor) / Number(item.salePriceMinor) * 1000) / 10;
+  // Exact bigint ratio: converting huge minor units to Number can
+  // overflow to Infinity and render a NaN margin. Round the tenth of
+  // a percent half-up, matching the previous display precision.
+  const sale = item.salePriceMinor;
+  const numerator = (sale - item.unitCostMinor) * 2000n + sale;
+  const denominator = sale * 2n;
+  const tenths = numerator >= 0n
+    ? numerator / denominator
+    : -((-numerator + denominator - 1n) / denominator);
+  return tenths < -9007199254740991n ? null : Number(tenths) / 10;
 }
 
 export function lowStockItems(items: readonly InventoryItem[], threshold = 5, locale?: string): InventoryItem[] {
-  return items.filter((item) => item.quantity <= threshold)
-    .sort((a, b) => a.quantity - b.quantity || compareNames(locale)(a.sku, b.sku));
+  if (!Number.isFinite(threshold)) return [];
+  return items.filter((item) => Number.isFinite(item.quantity) && item.quantity <= threshold)
+    .sort((a, b) => (a.quantity < b.quantity ? -1 : a.quantity > b.quantity ? 1 : 0)
+      || compareNames(locale)(a.sku, b.sku));
 }
 
 /** Cost of goods sold lines for selling qty units of an item. */

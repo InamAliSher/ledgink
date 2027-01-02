@@ -4,6 +4,7 @@ import { formatDate, formatUnit } from "../../core/dates";
 import type { Attachment, EntryStatus, PostedEntry } from "../../core/ledger";
 import type { JournalCommand, JournalLine } from "../../core/journal";
 import { uuidv7 } from "../../core/id";
+import { exportReminderState } from "../../core/storage";
 import { blank, type Col } from "./fixtures";
 import { fill, localiseMessage, makeL, type Locale } from "../../i18n/catalog";
 
@@ -25,9 +26,9 @@ export function JournalNotices(props: {
   const L = makeL(locale);
   const latestPosted = entries.reduce((max, e) => (e.date > max ? e.date : max), "");
   return (<>
-{entries.length > 0 && (!lastExportAt || Date.now() - Date.parse(lastExportAt) > 7 * 86400000) && (
+{entries.length > 0 && exportReminderState(lastExportAt) !== "fresh" && (
   <p className="mt-3 rounded-md border border-warning px-3 py-1 text-sm text-warning">
-    {lastExportAt ? L("Last backup export was over a week ago.") : L("No backup exported yet.")}{" "}
+    {exportReminderState(lastExportAt) === "stale" ? L("Last backup export was over a week ago.") : L("No backup exported yet.")}{" "}
     {fill(L("Books live only in this browser ({size}). Export a backup from More."), { size: formatUnit(storageKb, "kilobyte", locale) })}
   </p>
 )}

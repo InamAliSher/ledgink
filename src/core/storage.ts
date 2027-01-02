@@ -53,6 +53,73 @@ export interface SavedState {
   contactDetails?: Record<string, { email?: string | undefined; phone?: string | undefined; kind?: string | undefined }>;
 }
 
+type Rec = Record<string, unknown>;
+const rec = (v: unknown): Rec | null =>
+  v !== null && typeof v === "object" && !Array.isArray(v) ? v as Rec : null;
+const records = (v: unknown): Rec[] =>
+  Array.isArray(v) ? v.map(rec).filter((r): r is Rec => r !== null) : [];
+const str = (v: unknown, fallback = ""): string => typeof v === "string" ? v : fallback;
+const optStr = (v: unknown): string | undefined =>
+  typeof v === "string" && v ? v : undefined;
+const big = (v: unknown): bigint | null => {
+  if (typeof v === "bigint") return v;
+  if (typeof v === "number" && Number.isSafeInteger(v)) return BigInt(v);
+  return typeof v === "string" && /^-?\d+$/.test(v.trim()) ? BigInt(v.trim()) : null;
+};
+const int = (v: unknown, min = 0): number | null =>
+  typeof v === "number" && Number.isInteger(v) && v >= min ? v : null;
+const finite = (v: unknown): number | null =>
+  typeof v === "number" && Number.isFinite(v) ? v : null;
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+
+/** Milliseconds for a stored ISO timestamp, or null when it is not a
+ *  real calendar date/time. Lenient parsing alone rolls 2027-02-31 into
+ *  March, which would let a corrupt timestamp look recent. */
+export function storedTimestampMs(value: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:?\d{2})$/.exec(value);
+  if (!m) return null;
+  const [year, month, day, hour, minute, second] = m.slice(1, 7).map(Number);
+  const d = new Date(Date.UTC(2000, month! - 1, day!, hour!, minute!, second || 0));
+  d.setUTCFullYear(year!);
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month! - 1 || d.getUTCDate() !== day
+    || d.getUTCHours() !== hour || d.getUTCMinutes() !== minute || d.getUTCSeconds() !== (second || 0)) return null;
+  const fraction = m[7] ? Number(m[7].padEnd(3, "0")) : 0;
+  let ms = d.getTime() + fraction;
+  if (m[8] !== "Z") {
+    const offset = /^([+-])(\d{2}):?(\d{2})$/.exec(m[8]!);
+    if (!offset || Number(offset[2]) > 23 || Number(offset[3]) > 59) return null;
+    const sign = offset[1] === "+" ? 1 : -1;
+    ms -= sign * (Number(offset[2]) * 60 + Number(offset[3])) * 60_000;
+  }
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export type ExportReminderState = "never" | "stale" | "fresh";
+/** A corrupt or far-future export timestamp must not suppress the
+ *  backup reminder forever; a small clock skew still counts fresh. */
+export function exportReminderState(lastExportAt: string, now = Date.now()): ExportReminderState {
+  if (!lastExportAt) return "never";
+  const at = storedTimestampMs(lastExportAt);
+  if (at === null || !Number.isFinite(now)) return "never";
+  if (at - now > 3_600_000) return "never";
+  return now - at > 7 * 86_400_000 ? "stale" : "fresh";
+}
+
+const attachmentIn = (raw: unknown): Attachment | null => {
+  const a = rec(raw);
+  if (!a || typeof a.name !== "string" || !a.name || typeof a.dataUrl !== "string"
+    || !/^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,/.test(a.dataUrl)) return null;
+  const size = finite(a.size);
+  return {
+    id: str(a.id, a.name), name: a.name, mime: str(a.mime),
+    size: size !== null && size >= 0 ? size : 0, dataUrl: a.dataUrl,
+    hash: optStr(a.hash),
+  };
+};
+const attachmentsIn = (v: unknown): Attachment[] =>
+  Array.isArray(v) ? v.map(attachmentIn).filter((a): a is Attachment => a !== null) : [];
+
 const lineOut = (l: JournalLine) => ({
   id: l.id, account: l.account, description: l.description,
   amountMinor: l.amountMinor.toString(), taxCode: l.taxCode ?? null,
@@ -61,19 +128,26 @@ const lineOut = (l: JournalLine) => ({
   foreignMinor: l.foreignMinor === undefined ? null : l.foreignMinor.toString(),
   fxRate: l.fxRate ?? null,
 });
-const lineIn = (raw: unknown): JournalLine => {
-  const l = raw as Record<string, unknown>;
+const lineIn = (raw: unknown): JournalLine | null => {
+  const l = rec(raw);
+  if (!l) return null;
+  const amountMinor = big(l.amountMinor);
+  const foreignMinor = l.foreignMinor === null || l.foreignMinor === undefined
+    ? undefined : big(l.foreignMinor);
+  if (amountMinor === null || foreignMinor === null) return null;
   return {
-    id: String(l.id), account: String(l.account ?? ""),
-    description: String(l.description ?? ""),
-    amountMinor: BigInt(String(l.amountMinor ?? "0")),
-    taxCode: l.taxCode ? String(l.taxCode) : undefined,
+    id: str(l.id), account: str(l.account),
+    description: str(l.description), amountMinor,
+    taxCode: optStr(l.taxCode),
     isTaxLine: l.isTaxLine === true ? true : undefined,
-    project: l.project ? String(l.project) : undefined,
-    accountId: l.accountId ? String(l.accountId) : undefined,
-    foreignMinor: l.foreignMinor === null || l.foreignMinor === undefined ? undefined : BigInt(String(l.foreignMinor)),
-    fxRate: l.fxRate ? String(l.fxRate) : undefined,
+    project: optStr(l.project), accountId: optStr(l.accountId),
+    foreignMinor, fxRate: optStr(l.fxRate),
   };
+};
+const linesIn = (v: unknown): JournalLine[] | null => {
+  if (!Array.isArray(v)) return null;
+  const lines = v.map(lineIn);
+  return lines.every((l): l is JournalLine => l !== null) ? lines : null;
 };
 
 export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string {
@@ -118,160 +192,165 @@ export function serializeState(state: Omit<SavedState, "v" | "savedAt">): string
   });
 }
 
-/** Returns null on anything corrupt or from a newer version. Never throws. */
+/** Corrupt individual records are dropped or sanitised so one bad
+ *  row cannot make the whole bundle unreadable; a bundle that is not
+ *  a v1 saved state at all still returns null. Never throws. */
 export function deserializeState(json: string): SavedState | null {
   try {
-    const raw = JSON.parse(json) as Record<string, unknown>;
-    if (raw.v !== 1 || !Array.isArray(raw.lines) || !Array.isArray(raw.entries)) return null;
+    const raw = rec(JSON.parse(json));
+    if (!raw || raw.v !== 1 || !Array.isArray(raw.lines) || !Array.isArray(raw.entries)) return null;
+    const entries: PostedEntry[] = [];
+    for (const e of records(raw.entries)) {
+      const seq = int(e.seq, 1);
+      const lines = linesIn(e.lines);
+      if (seq === null || !lines) continue;
+      entries.push({
+        seq, id: str(e.id), idempotencyKey: str(e.idempotencyKey),
+        postedAt: str(e.postedAt), date: str(e.date), currency: str(e.currency),
+        lines, attachments: attachmentsIn(e.attachments),
+        reversesSeq: int(e.reversesSeq, 1),
+        prevHash: str(e.prevHash), hash: str(e.hash),
+        hashVersion: e.hashVersion === 1 || e.hashVersion === 2 ? e.hashVersion : undefined,
+      });
+    }
+    const documents: Document[] = [];
+    for (const d of records(raw.documents)) {
+      const paidMinor = big(d.paidMinor);
+      if (paidMinor === null || !Array.isArray(d.lines)) continue;
+      const lines: Document["lines"] = [];
+      let valid = true;
+      for (const l of records(d.lines)) {
+        const amountMinor = big(l.amountMinor);
+        if (amountMinor === null) { valid = false; break; }
+        lines.push({
+          description: str(l.description), account: str(l.account), amountMinor,
+          taxCode: optStr(l.taxCode),
+        });
+      }
+      if (!valid || lines.length !== d.lines.length) continue;
+      documents.push({
+        id: str(d.id), number: str(d.number),
+        kind: (["invoice", "bill", "quote", "po", "so"].includes(str(d.kind)) ? str(d.kind) : "invoice") as Document["kind"],
+        contact: str(d.contact), date: str(d.date), dueDate: str(d.dueDate), lines,
+        status: (["draft", "posted", "part-paid", "paid"].includes(str(d.status))
+          ? str(d.status) : "draft") as Document["status"],
+        paidMinor, entrySeq: int(d.entrySeq, 1),
+        currency: optStr(d.currency), rate: optStr(d.rate), carryingRate: optStr(d.carryingRate),
+        received: d.received === true ? true : undefined,
+      });
+    }
+    const items: InventoryItem[] = [];
+    for (const i of records(raw.items)) {
+      const quantity = finite(i.quantity);
+      const unitCostMinor = big(i.unitCostMinor);
+      const salePriceMinor = i.salePriceMinor === null || i.salePriceMinor === undefined
+        ? undefined : big(i.salePriceMinor);
+      // Quantities carry at most three decimals; anything else would
+      // throw in valuation and take the inventory panel down.
+      if (quantity === null || Math.abs(quantity) > 9e12
+        || Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-6
+        || unitCostMinor === null || salePriceMinor === null) continue;
+      items.push({
+        id: str(i.id), sku: str(i.sku), name: str(i.name), quantity, unitCostMinor,
+        salePriceMinor, unit: optStr(i.unit), category: optStr(i.category),
+        location: optStr(i.location),
+      });
+    }
+    const assets: FixedAsset[] = [];
+    for (const a of records(raw.assets)) {
+      const costMinor = big(a.costMinor);
+      const salvageMinor = a.salvageMinor === null || a.salvageMinor === undefined
+        ? undefined : big(a.salvageMinor);
+      const lifeYears = finite(a.lifeYears);
+      const monthsDepreciated = int(a.monthsDepreciated);
+      if (costMinor === null || salvageMinor === null || lifeYears === null
+        || lifeYears <= 0 || monthsDepreciated === null) continue;
+      assets.push({
+        id: str(a.id), name: str(a.name), costMinor, lifeYears, monthsDepreciated,
+        salvageMinor, acquiredOn: optStr(a.acquiredOn),
+      });
+    }
+    const savedAt = str(raw.savedAt);
     return {
       v: 1,
-      savedAt: String(raw.savedAt ?? ""),
-      company: typeof raw.company === "string" ? raw.company : undefined,
-      rev: typeof raw.rev === "number" ? raw.rev : undefined,
-      writer: typeof raw.writer === "string" ? raw.writer : undefined,
-      lines: (raw.lines as unknown[]).map(lineIn),
-      entries: (raw.entries as Record<string, unknown>[]).map((e) => ({
-        seq: Number(e.seq), id: String(e.id),
-        idempotencyKey: String(e.idempotencyKey),
-        postedAt: String(e.postedAt), date: String(e.date ?? ""),
-        currency: String(e.currency),
-        lines: (e.lines as unknown[]).map(lineIn),
-        attachments: Array.isArray(e.attachments) ? (e.attachments as Attachment[]) : [],
-        reversesSeq: e.reversesSeq === null ? null : Number(e.reversesSeq),
-        prevHash: String(e.prevHash), hash: String(e.hash), hashVersion: typeof e.hashVersion === "number" ? e.hashVersion : undefined,
-      })),
-      accounts: Array.isArray(raw.accounts)
-        ? (raw.accounts as Record<string, unknown>[])
-            .filter((a) => typeof a.code === "string" && typeof a.name === "string")
-            .map((a) => ({ code: String(a.code), name: String(a.name), role: String(a.role ?? "expense"), archived: a.archived === true ? true : undefined }))
-        : [],
-      recent: Array.isArray(raw.recent)
-        ? (raw.recent as unknown[]).filter((r): r is string => typeof r === "string")
-        : [],
-      country: String(raw.country ?? "PK"),
-      currency: String(raw.currency ?? "PKR"),
-      date: String(raw.date ?? ""),
-      lockDate: typeof raw.lockDate === "string" ? raw.lockDate : null,
+      savedAt: storedTimestampMs(savedAt) === null ? "" : savedAt,
+      company: optStr(raw.company),
+      rev: int(raw.rev) ?? undefined,
+      writer: optStr(raw.writer),
+      lines: (raw.lines as unknown[]).map(lineIn)
+        .filter((l): l is JournalLine => l !== null),
+      entries,
+      accounts: records(raw.accounts)
+        .filter((a) => typeof a.code === "string" && a.code && typeof a.name === "string" && a.name)
+        .map((a) => ({ code: str(a.code), name: str(a.name), role: str(a.role, "expense") || "expense", archived: a.archived === true ? true : undefined })),
+      recent: strings(raw.recent),
+      country: /^[A-Z]{2}$/.test(str(raw.country)) ? str(raw.country) : "PK",
+      currency: /^[A-Z]{3}$/.test(str(raw.currency)) ? str(raw.currency) : "PKR",
+      date: str(raw.date),
+      lockDate: optStr(raw.lockDate) ?? null,
       moduleLocks: sanitizeModuleLocks(raw.moduleLocks),
-      attachments: Array.isArray(raw.attachments)
-        ? (raw.attachments as Record<string, unknown>[])
-            .filter((a) => typeof a.name === "string" && typeof a.dataUrl === "string"
-              && /^data:(image\/(png|jpeg|webp|gif)|application\/pdf);base64,/.test(String(a.dataUrl)))
-            .map((a) => ({ id: String(a.id), name: String(a.name), mime: String(a.mime ?? ""),
-              size: Number(a.size ?? 0), dataUrl: String(a.dataUrl) }))
-        : [],
-      documents: Array.isArray(raw.documents)
-        ? (raw.documents as Record<string, unknown>[]).map((d) => ({
-            id: String(d.id), number: String(d.number),
-            kind: (["invoice", "bill", "quote", "po", "so"].includes(String(d.kind)) ? String(d.kind) : "invoice") as Document["kind"],
-            contact: String(d.contact ?? ""), date: String(d.date ?? ""),
-            dueDate: String(d.dueDate ?? ""),
-            lines: Array.isArray(d.lines) ? (d.lines as Record<string, unknown>[]).map((l) => ({
-              description: String(l.description ?? ""), account: String(l.account ?? ""),
-              amountMinor: BigInt(String(l.amountMinor ?? "0")),
-              taxCode: l.taxCode ? String(l.taxCode) : undefined,
-            })) : [],
-            status: (["draft", "posted", "part-paid", "paid"].includes(String(d.status))
-              ? String(d.status) : "draft") as Document["status"],
-            paidMinor: BigInt(String(d.paidMinor ?? "0")),
-            entrySeq: d.entrySeq === null || d.entrySeq === undefined ? null : Number(d.entrySeq),
-            currency: d.currency ? String(d.currency) : undefined,
-            rate: d.rate ? String(d.rate) : undefined,
-            carryingRate: d.carryingRate ? String(d.carryingRate) : undefined,
-          }))
-        : [],
-      contacts: Array.isArray(raw.contacts)
-        ? (raw.contacts as unknown[]).filter((c): c is string => typeof c === "string")
-        : [],
-      bankLines: Array.isArray(raw.bankLines)
-        ? (raw.bankLines as Record<string, unknown>[]).map((l) => ({
-            id: String(l.id), date: String(l.date ?? ""),
-            description: String(l.description ?? ""),
-            amountMinor: BigInt(String(l.amountMinor ?? "0")),
-            matchedEntrySeq: l.matchedEntrySeq === null || l.matchedEntrySeq === undefined
-              ? null : Number(l.matchedEntrySeq),
-          }))
-        : [],
-      templates: Array.isArray(raw.templates)
-        ? (raw.templates as Record<string, unknown>[]).map((t) => ({
-            id: String(t.id), name: String(t.name ?? "Template"),
-            lines: Array.isArray(t.lines) ? (t.lines as unknown[]).map(lineIn) : [],
-          }))
-        : [],
-      activity: Array.isArray(raw.activity)
-        ? (raw.activity as Record<string, unknown>[])
-            .map((a) => ({ at: String(a.at ?? ""), text: String(a.text ?? "") }))
-            .filter((a) => a.text)
-        : [],
-      items: Array.isArray(raw.items)
-        ? (raw.items as Record<string, unknown>[]).map((i) => ({
-            id: String(i.id), sku: String(i.sku ?? ""), name: String(i.name ?? ""),
-            quantity: Number(i.quantity ?? 0),
-            unitCostMinor: BigInt(String(i.unitCostMinor ?? "0")),
-            salePriceMinor: i.salePriceMinor ? BigInt(String(i.salePriceMinor)) : undefined,
-            unit: typeof i.unit === "string" && i.unit ? i.unit : undefined,
-            category: typeof i.category === "string" && i.category ? i.category : undefined,
-            location: typeof i.location === "string" && i.location ? i.location : undefined,
-          }))
-        : [],
-      assets: Array.isArray(raw.assets)
-        ? (raw.assets as Record<string, unknown>[]).map((a) => ({
-            id: String(a.id), name: String(a.name ?? ""),
-            costMinor: BigInt(String(a.costMinor ?? "0")),
-            lifeYears: Number(a.lifeYears ?? 1),
-            monthsDepreciated: Number(a.monthsDepreciated ?? 0),
-            salvageMinor: a.salvageMinor ? BigInt(String(a.salvageMinor)) : undefined,
-            acquiredOn: typeof a.acquiredOn === "string" && a.acquiredOn ? a.acquiredOn : undefined,
-          }))
-        : [],
-      budgets: Array.isArray(raw.budgets)
-        ? (raw.budgets as Record<string, unknown>[]).map((b) => ({
-            id: String(b.id), account: String(b.account ?? ""), month: String(b.month ?? ""),
-            amountMinor: BigInt(String(b.amountMinor ?? "0")),
-          }))
-        : [],
-      projects: Array.isArray(raw.projects) ? raw.projects.map(String) : [],
+      attachments: attachmentsIn(raw.attachments),
+      documents,
+      contacts: strings(raw.contacts),
+      bankLines: records(raw.bankLines).flatMap((l) => {
+        const amountMinor = big(l.amountMinor);
+        return amountMinor === null ? [] : [{
+          id: str(l.id), date: str(l.date), description: str(l.description),
+          amountMinor, matchedEntrySeq: int(l.matchedEntrySeq, 1),
+          suggestedEntrySeq: int(l.suggestedEntrySeq, 1),
+        }];
+      }),
+      templates: records(raw.templates).map((t) => ({
+        id: str(t.id), name: str(t.name, "Template") || "Template",
+        lines: Array.isArray(t.lines)
+          ? t.lines.map(lineIn).filter((l): l is JournalLine => l !== null) : [],
+      })),
+      activity: records(raw.activity)
+        .map((a) => ({ at: str(a.at), text: str(a.text), hash: optStr(a.hash), prevHash: optStr(a.prevHash) }))
+        .filter((a) => a.text),
+      items, assets,
+      budgets: records(raw.budgets).flatMap((b) => {
+        const amountMinor = big(b.amountMinor);
+        return amountMinor === null ? [] : [{
+          id: str(b.id), account: str(b.account), month: str(b.month), amountMinor,
+        }];
+      }),
+      projects: strings(raw.projects),
       role: raw.role === "bookkeeper" || raw.role === "viewer" ? raw.role : "owner",
-      bankRules: Array.isArray(raw.bankRules)
-        ? (raw.bankRules as Record<string, unknown>[]).map((r) => ({
-            id: String(r.id), contains: String(r.contains ?? ""), account: String(r.account ?? ""),
-          }))
-        : [],
-      recurringInvoices: Array.isArray(raw.recurringInvoices)
-        ? (raw.recurringInvoices as Record<string, unknown>[]).map((r) => ({
-            id: String(r.id), contact: String(r.contact ?? ""), description: String(r.description ?? ""),
-            amountMinor: BigInt(String(r.amountMinor ?? "0")),
-            taxCode: typeof r.taxCode === "string" ? r.taxCode : undefined,
-            intervalDays: Number(r.intervalDays ?? 30), nextDate: String(r.nextDate ?? ""),
-          }))
-        : [],
+      bankRules: records(raw.bankRules).map((r) => ({
+        id: str(r.id), contains: str(r.contains), account: str(r.account),
+      })),
+      recurringInvoices: records(raw.recurringInvoices).flatMap((r) => {
+        const amountMinor = big(r.amountMinor);
+        const intervalDays = int(r.intervalDays, 1);
+        return amountMinor === null || intervalDays === null ? [] : [{
+          id: str(r.id), contact: str(r.contact), description: str(r.description),
+          amountMinor, taxCode: optStr(r.taxCode), intervalDays, nextDate: str(r.nextDate),
+        }];
+      }),
       status: raw.status === "posted" ? "posted" : "draft",
-      draftId: String(raw.draftId ?? ""),
-      reversesSeq: raw.reversesSeq === null || raw.reversesSeq === undefined
-        ? null : Number(raw.reversesSeq),
-      approvals: Array.isArray(raw.approvals)
-        ? (raw.approvals as Record<string, unknown>[]).map((a) => ({
-            id: String(a.id), kind: a.kind === "invoice" ? "invoice" : "bill",
-            label: String(a.label ?? ""), amountMinor: BigInt(String(a.amountMinor ?? "0")),
-            state: (["pending", "approved", "rejected"].includes(String(a.state)) ? String(a.state) : "pending") as ApprovalItem["state"],
-            decidedBy: String(a.decidedBy ?? ""), decidedAt: String(a.decidedAt ?? ""),
-          }))
-        : [],
-      inbox: Array.isArray(raw.inbox)
-        ? (raw.inbox as Record<string, unknown>[]).map((i) => ({
-            id: String(i.id), name: String(i.name ?? ""),
-            kind: (["receipt", "invoice", "bill", "other"].includes(String(i.kind)) ? String(i.kind) : "other") as InboxItem["kind"],
-            receivedAt: String(i.receivedAt ?? ""), done: i.done === true,
-          }))
-        : [],
-      profile: sanitizeProfile(raw.profile, typeof raw.company === "string" ? raw.company : ""),
-      contactDetails: raw.contactDetails && typeof raw.contactDetails === "object"
-        ? Object.fromEntries(Object.entries(raw.contactDetails as Record<string, unknown>).map(([name, v]) => {
-            const d = (v ?? {}) as Record<string, unknown>;
+      draftId: str(raw.draftId),
+      reversesSeq: int(raw.reversesSeq, 1),
+      approvals: records(raw.approvals).flatMap((a) => {
+        const amountMinor = big(a.amountMinor);
+        return amountMinor === null ? [] : [{
+          id: str(a.id), kind: a.kind === "invoice" ? "invoice" as const : "bill" as const,
+          label: str(a.label), amountMinor,
+          state: (["pending", "approved", "rejected"].includes(str(a.state)) ? str(a.state) : "pending") as ApprovalItem["state"],
+          decidedBy: str(a.decidedBy), decidedAt: str(a.decidedAt),
+        }];
+      }),
+      inbox: records(raw.inbox).map((i) => ({
+        id: str(i.id), name: str(i.name),
+        kind: (["receipt", "invoice", "bill", "other"].includes(str(i.kind)) ? str(i.kind) : "other") as InboxItem["kind"],
+        receivedAt: str(i.receivedAt), done: i.done === true,
+      })),
+      profile: sanitizeProfile(raw.profile, str(raw.company)),
+      contactDetails: rec(raw.contactDetails)
+        ? Object.fromEntries(Object.entries(raw.contactDetails as Rec).map(([name, v]) => {
+            const d = rec(v) ?? {};
             return [name, {
-              email: typeof d.email === "string" ? d.email : undefined,
-              phone: typeof d.phone === "string" ? d.phone : undefined,
-              kind: typeof d.kind === "string" ? d.kind : undefined,
+              email: optStr(d.email), phone: optStr(d.phone), kind: optStr(d.kind),
             }];
           }))
         : {},
@@ -318,7 +397,12 @@ export function newerSavedState(
 ): SavedState | null {
   if (!local) return indexedDb;
   if (!indexedDb) return local;
-  return indexedDb.savedAt >= local.savedAt ? indexedDb : local;
+  const rank = (state: SavedState) => {
+    const at = storedTimestampMs(state.savedAt);
+    // A corrupt or far-future stamp must not win over real books.
+    return at === null || at - Date.now() > 3_600_000 ? -Infinity : at;
+  };
+  return rank(indexedDb) >= rank(local) ? indexedDb : local;
 }
 
 /** Restore check: every attachment with a stored hash must match its bytes. */
