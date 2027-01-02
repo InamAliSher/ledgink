@@ -19,7 +19,8 @@ import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBank
 
 import { nextDocNumber } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
-import { fill, localiseCountryName, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, localiseCountryName, makeL } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
 import { countryMeta } from "../../core/company-profile";
 
 export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
@@ -90,17 +91,16 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <ImportJournalPanel locale={locale} onImport={(text: string) => {
           const result = parseJournalCsv(text, currency, uuidv7);
           if (!result.lines.length) {
-            setAnnounce(result.errors.join("; ") || "No journal lines found");
+            setAnnounce(result.errors.length ? joinMessages(locale, result.errors) : L("No journal lines found"));
             return;
           }
           dispatch({ type: "replaceAll", lines: result.lines });
+          const loaded = result.date
+            ? pluralText(locale, result.lines.length, "journalLoadedDated", { source: result.source, date: formatDate(result.date, locale) })
+            : pluralText(locale, result.lines.length, "journalLoaded", { source: result.source });
           setAnnounce(result.errors.length
-            ? (result.date
-              ? `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines, ${formatDate(result.date, locale)}. Skipped: ${result.errors.join("; ")}`
-              : `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines. Skipped: ${result.errors.join("; ")}`)
-            : (result.date
-              ? `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines, ${formatDate(result.date, locale)}`
-              : `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines`));
+            ? `${loaded}. ${fill(L("Skipped: {value}"), { value: joinMessages(locale, result.errors) })}`
+            : loaded);
         }} />
       )}
       {(section === "settings") && (
@@ -126,7 +126,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "invoices") && (
       <TimesheetPanel locale={locale} onCreate={(contact: string, text: string) => {
           const { rows, errors } = parseTimesheet(text, locale);
-          const localErrors = errors.map((e) => localiseMessage(locale, e)).join("; ");
+          const localErrors = joinMessages(locale, errors);
           if (!contact.trim() || !rows.length) {
             setAnnounce(localErrors || L("Timesheet needs contact and rows"));
             return;
@@ -192,7 +192,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             return docs;
           });
           setRecurringInvoices((prev) => prev.map((r) => due.some((d) => d.id === r.id) ? advance(r) : r));
-          setAnnounce(`${formatNumber(due.length, locale)} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
+          setAnnounce(pluralText(locale, due.length, "recurringDraftsCreated"));
         }}
         onRemove={(id: string) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       )}

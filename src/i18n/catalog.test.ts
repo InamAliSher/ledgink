@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { catalog, intlLocale, localiseMessage, t } from "./catalog";
+import { catalog, intlLocale, joinLocalised, localiseMessage, t } from "./catalog";
+import { pluralMessages } from "./plurals";
 import { messageTemplates } from "./message-templates";
 import { urduMessages } from "./messages";
 
@@ -298,7 +299,7 @@ describe("localised announcements and core errors", () => {
     // Compound refusals localise part by part, never as English whole.
     expect(localiseMessage("ur-PK", "Posting failed: Journal is unbalanced; Amount is zero"))
       .toBe(`${urduMessages["Posting failed: {value}"]!.replace("{value}",
-        `${urduMessages["Journal is unbalanced"]}; ${urduMessages["Amount is zero"]}`)}`);
+        joinLocalised("ur-PK", [urduMessages["Journal is unbalanced"]!, urduMessages["Amount is zero"]!]))}`);
     expect(localiseMessage("ur-PK", "Row 2: unreadable amount; Row 3: missing account"))
       .toContain(urduMessages["Row {value}: unreadable amount"]!.replace("{value}", "2"));
   });
@@ -308,7 +309,11 @@ describe("localised announcements and core errors", () => {
     // holes as {value}/{value1}...) must be a message template.
     const templates = new Set(messageTemplates);
     // Internal control-flow signal, caught in idb.ts, never displayed.
-    const internal = new Set(["entries unchanged", "", "draft", "posted"]);
+    // Plural ids are keys into pluralMessages (guarded there for
+    // every locale/category), and "{value1}. {value2}" composes two
+    // already-localised parts (plural announcement + joined errors).
+    const internal = new Set(["entries unchanged", "", "draft", "posted",
+      "{value1}. {value2}", ...Object.keys(pluralMessages)]);
     const normalise = (raw: string) => {
       const parts = raw.split(/\$\{(?:[^{}]|\{[^{}]*\})*\}/);
       const joined = parts.map((part, i) => (i === 0 ? part
@@ -754,8 +759,8 @@ describe("interpolated counts, backdate warning and unit suffixes", () => {
     expect(notices).toContain('fill(L("{size} KB")');
     expect(notices).not.toContain("backdateWarning(entries");
     const sync = readFileSync("src/features/settings/SyncPanel.tsx", "utf8");
-    expect(sync).toContain('fill(L("{count} outbox commands built');
-    expect(sync).toContain("{count} commands accepted on this device so far.");
+    expect(sync).toContain('pluralText(locale, outbox.length, "outboxBuilt")');
+    expect(sync).toContain('pluralText(locale, accepted.length, "commandsAccepted")');
     // The core-generated backdate string is catalogued as a template too.
     expect(messageTemplates).toContain(
       "Backdated: latest posted entry is {value1}, this journal is {value2}");
@@ -774,7 +779,7 @@ describe("timesheet handler localisation", () => {
     const handler = tail.slice(tail.indexOf("<TimesheetPanel"), tail.indexOf('section === "assets"'));
     expect(handler).toContain('L("Timesheet needs contact and rows")');
     expect(handler).toContain('fill(L("Skipped: {value}")');
-    expect(handler).toContain("localiseMessage(locale, e)");
+    expect(handler).toContain("joinMessages(locale, errors)");
     expect(handler).not.toMatch(/setAnnounce\((?:"|`)/);
     expect(handler).toContain("minorToDecimal(amount, currency)");
   });
@@ -841,11 +846,17 @@ describe("announcement localisation audit", () => {
           for (const match of source.matchAll(/\bsetAnnounce\(/g)) {
             sites++;
             const arg = extractArg(source, match.index + match[0].length - 1);
+            // Announcements composed from pluralText/joinMessages are
+            // localised at the call site; the throw/announcement guard
+            // above still audits every other literal in the call.
+            if (arg.includes("pluralText(") || arg.includes("joinMessages(")) continue;
             for (const lit of arg.matchAll(/("(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)/g)) {
               const before = arg.slice(Math.max(0, lit.index - 6), lit.index);
               if (before.endsWith("L(") || before.endsWith("fill(L(")) continue;
               // Comparison operands (role enums) are not display text.
               if (/[!=]==\s*$/.test(before)) continue;
+              // Intl.ListFormat type argument, not display text.
+              if (lit[1] === '"unit"') continue;
               const text = normalise(lit[1]!.slice(1, -1).replace(/\\"/g, '"'));
               if (!/[A-Za-z]{2,}/.test(text.replace(/\{value\d*\}/g, ""))) continue;
               const generic = text.replace(/\{value\d+\}/g, "{value}");

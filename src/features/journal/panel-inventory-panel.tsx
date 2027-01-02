@@ -33,8 +33,8 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         {L("Inventory")} <span className="font-normal text-ink-muted">{fill(L("value {amount}"), { amount: money(inventoryValue(items)) })}</span>
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStockItems(items).length
-          ? fill(L("Low stock: {items}"), { items: formatList(lowStockItems(items).map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`), locale, "unit") })
+        {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStockItems(items, 5, locale).length
+          ? fill(L("Low stock: {items}"), { items: formatList(lowStockItems(items, 5, locale).map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`), locale, "unit") })
           : L("No low-stock items at 5 or fewer.")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">

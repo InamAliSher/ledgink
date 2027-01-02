@@ -3,6 +3,7 @@ import { roleAccountLabel, type Account } from "./accounts";
 // Inventory basics: items, quantity on hand, weighted value,
 // stock adjustments that post real journals.
 import type { JournalLine } from "./journal";
+import { compareNames } from "./collate";
 
 export interface InventoryItem {
   id: string;
@@ -71,9 +72,9 @@ export function marginPercent(item: InventoryItem): number | null {
   return Math.round(Number(item.salePriceMinor - item.unitCostMinor) / Number(item.salePriceMinor) * 1000) / 10;
 }
 
-export function lowStockItems(items: readonly InventoryItem[], threshold = 5): InventoryItem[] {
+export function lowStockItems(items: readonly InventoryItem[], threshold = 5, locale?: string): InventoryItem[] {
   return items.filter((item) => item.quantity <= threshold)
-    .sort((a, b) => a.quantity - b.quantity || a.sku.localeCompare(b.sku, undefined, { numeric: true, sensitivity: "base" }));
+    .sort((a, b) => a.quantity - b.quantity || compareNames(locale)(a.sku, b.sku));
 }
 
 /** Cost of goods sold lines for selling qty units of an item. */

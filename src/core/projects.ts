@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PostedEntry } from "./ledger";
+import { compareNames } from "./collate";
 export interface ProjectTotal { project: string; incomeMinor: bigint; expenseMinor: bigint; netMinor: bigint }
-export function projectTotals(entries: PostedEntry[]): ProjectTotal[] {
+export function projectTotals(entries: PostedEntry[], locale?: string): ProjectTotal[] {
   const map = new Map<string, ProjectTotal>();
   for (const e of entries) for (const l of e.lines) {
     if (!l.project) continue;
@@ -10,5 +11,5 @@ export function projectTotals(entries: PostedEntry[]): ProjectTotal[] {
     row.netMinor = row.incomeMinor - row.expenseMinor;
     map.set(l.project, row);
   }
-  return [...map.values()].sort((a, b) => a.project.localeCompare(b.project, undefined, { numeric: true, sensitivity: "base" }));
+  return [...map.values()].sort((a, b) => compareNames(locale)(a.project, b.project));
 }

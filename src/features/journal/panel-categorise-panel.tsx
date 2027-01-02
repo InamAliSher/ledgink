@@ -14,7 +14,7 @@ import { suggestCategory } from "../../core/categorise";
 export function CategorisePanel({ entries, locale = "en-AU" }: { entries: PostedEntry[]; locale?: string }) {
   const L = makeL(locale);
   const [description, setDescription] = useState("");
-  const suggestion = suggestCategory(entries, description);
+  const suggestion = suggestCategory(entries, description, undefined, locale);
   return (
     <section aria-label={L("Categorise suggestions")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Categorise suggestion (no AI)")}</h2>

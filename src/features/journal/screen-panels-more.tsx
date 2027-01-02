@@ -22,8 +22,9 @@ import { superGuarantee, superLines } from "../../core/super";
 import { convertDocument, type Document } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
 import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
-import { makeL } from "../../i18n/catalog";
-import { formatMonth, formatNumber } from "../../core/dates";
+import { fill, joinMessages, makeL } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
+import { formatMonth } from "../../core/dates";
 export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
   const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, moduleLocks, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
   const L = makeL(locale);
@@ -222,7 +223,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         const refusal = moduleLockRefusal("payroll", journalDate.toString(), lockDate, moduleLocks, locale);
         if (refusal) { setAnnounce(refusal); return; }
         const { rows, errors } = parsePayrollCsv(text, currency);
-        if (!rows.length) { setAnnounce(errors.join("; ") || "No payroll rows"); return; }
+        if (!rows.length) { setAnnounce(errors.length ? joinMessages(locale, errors) : L("No payroll rows")); return; }
         void postEntry(entries, {
           id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
           date: journalDate.toString(), lockDate: effectiveLockDate("payroll", lockDate, moduleLocks), currency,
@@ -230,8 +231,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
           setAnnounce(errors.length
-            ? `Payroll ${formatMonth(period, locale)} posted for ${formatNumber(rows.length, locale)} employees, entry #${entry.seq}. Skipped: ${errors.join("; ")}`
-            : `Payroll ${formatMonth(period, locale)} posted for ${formatNumber(rows.length, locale)} employees, entry #${entry.seq}`);
+            ? `${pluralText(locale, rows.length, "payrollPosted", { period: formatMonth(period, locale), seq: entry.seq })}. ${fill(L("Skipped: {value}"), { value: joinMessages(locale, errors) })}`
+            : pluralText(locale, rows.length, "payrollPosted", { period: formatMonth(period, locale), seq: entry.seq }));
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
@@ -284,8 +285,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(errors.length
-            ? (added.length === 1 ? `${formatNumber(added.length, locale)} account imported. ${errors.join("; ")}` : `${formatNumber(added.length, locale)} accounts imported. ${errors.join("; ")}`)
-            : (added.length === 1 ? `${formatNumber(added.length, locale)} account imported` : `${formatNumber(added.length, locale)} accounts imported`));
+            ? `${pluralText(locale, added.length, "accountsImported")}. ${joinMessages(locale, errors)}`
+            : pluralText(locale, added.length, "accountsImported"));
         }} />
       )}
   </>);

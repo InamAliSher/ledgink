@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import { ScreenPanels } from "./ScreenPanels";
-import { formatNumber } from "../../core/dates";
 import { JournalToolbar } from "./panel-journal-toolbar";
 import { JournalHeader } from "./panel-journal-header";
 import { JournalNotices } from "./panel-journal-notices";
@@ -43,6 +42,8 @@ import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, COLS, seed, type Col } from "./fixtures";
 import { fill, localiseCountryName, localiseMessage, makeL, t, type Locale, type MessageKey } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
+import { formatList } from "../../core/dates";
 import { countryMeta } from "../../core/company-profile";
 import { isRtlLocale } from "../../i18n/locales";
 export function JournalScreen({ locale, section = "journal" }: { locale: Locale; section?: string }) {
@@ -171,7 +172,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const currentEntry = entries.find((e) => e.idempotencyKey === draftId);
   const addTaxLines = () => {
     const { drafts, unknownCodes } = computeTaxLines(lines, pack, accounts);
-    if (unknownCodes.length) { setAnnounce(`Unknown tax codes: ${unknownCodes.join(", ")}`); return; }
+    if (unknownCodes.length) { setAnnounce(fill(L("Unknown tax codes: {value}"), { value: formatList(unknownCodes, locale, "unit") })); return; }
     if (!drafts.length) { setAnnounce("No tax to add. Set a tax code on a line first."); return; }
     // Replace, never stack: existing tax lines are regenerated.
     const kept = lines.filter((l) => !l.isTaxLine && (l.account.trim() || l.amountMinor !== 0n));
@@ -266,7 +267,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       const code = editTextRef.current.trim().toUpperCase();
       if (code && !pack.codes.some((t) => t.code === code)) {
         setErrors((e) => ({ ...e, [line.id]: `Unknown tax code: ${code}` }));
-        setAnnounce(`Unknown ${localiseCountryName(locale, country, countryMeta(country).name)} tax code ${code}. Codes: ${pack.codes.map((t) => t.code).join(", ")}`);
+        setAnnounce(fill(L("Unknown {country} tax code {code}. Codes: {codes}"), { country: localiseCountryName(locale, country, countryMeta(country).name), code, codes: formatList(pack.codes.map((t) => t.code), locale, "unit") }));
         return false;
       }
       setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
@@ -583,7 +584,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           onApply={() => {
             if (pastePreview.errorCount > 0 && !pasteConfirmErrors) { setPasteConfirmErrors(true); return; }
             dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
-            setAnnounce(`Pasted ${formatNumber(pastePreview.rows.length, locale)} rows`);
+            setAnnounce(pluralText(locale, pastePreview.rows.length, "pastedRows"));
             setPastePreview(null);
             focusCell(focus.r, 0);
           }} />

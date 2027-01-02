@@ -4,6 +4,7 @@
 import type { PostedEntry } from "./ledger";
 import { SEED_ACCOUNTS, type Account } from "./accounts";
 import { foldText } from "./text-fold";
+import { compareNames } from "./collate";
 const STOP = new Set(["the", "and", "for", "payment", "paid", "bank", "transfer",
   "january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december", "jan", "feb", "mar", "apr",
@@ -14,7 +15,7 @@ const tokens = (s: string) => foldText(s).split(" ")
 export interface CategorySuggestion {
   account: string; score: number; confidence: number; matchedWords: string[];
 }
-export function suggestCategory(entries: readonly PostedEntry[], description: string, chart: readonly Account[] = SEED_ACCOUNTS):
+export function suggestCategory(entries: readonly PostedEntry[], description: string, chart: readonly Account[] = SEED_ACCOUNTS, locale?: string):
   CategorySuggestion | null {
   const wanted = new Set(tokens(description));
   if (!wanted.size) return null;
@@ -41,6 +42,6 @@ export function suggestCategory(entries: readonly PostedEntry[], description: st
     account: best[0],
     score: Math.round(best[1].score * 10) / 10,
     confidence: Math.round((best[1].score / total) * 100),
-    matchedWords: [...best[1].words].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    matchedWords: [...best[1].words].sort(compareNames(locale)),
   };
 }

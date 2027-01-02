@@ -29,8 +29,8 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
   } as Record<string, string>)[label]
     ?? label;
   const today = todayIso();
-  const pl = profitLoss(entries, chart);
-  const bs = balanceSheet(entries, chart);
+  const pl = profitLoss(entries, chart, "", "", locale);
+  const bs = balanceSheet(entries, chart, "", locale);
   const ar = agedReceivables(documents, pack, today);
   const ap = agedPayables(documents, pack, today);
   const balances = [...accountBalances(entries).entries()].sort(([a], [b]) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)));
@@ -82,7 +82,7 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
           ])}
           {section(L("Aged receivables"), [["Current", ar.current], ["1-30 days", ar.d30], ["31-60 days", ar.d60], ["Over 60 days", ar.d90plus]])}
           {section(L("Aged payables"), [["Current", ap.current], ["1-30 days", ap.d30], ["31-60 days", ap.d60], ["Over 60 days", ap.d90plus]])}
-          {section(L("Tax summary"), taxSummary(entries).map((r): [string, bigint] => [fill(L("{name} tax"), { name: r.code }), r.tax]))}
+          {section(L("Tax summary"), taxSummary(entries, locale).map((r): [string, bigint] => [fill(L("{name} tax"), { name: r.code }), r.tax]))}
           <p className="mt-4 text-xs text-ink-muted">
             {bs.balances ? L("Balance sheet balances.") : L("Balance sheet does not balance. Investigate.")}
             {" "}{L("Generated locally by Ledgink.")}

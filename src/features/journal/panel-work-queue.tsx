@@ -2,6 +2,7 @@
 import { fill, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 
 import { EmptyState } from "../../ui/EmptyState";
+import { Bidi } from "../../ui/Bidi";
 import { PageHeader } from "../../ui/PageHeader";
 import { Toolbar } from "../../ui/Toolbar";
 import { cashMovement } from "../../core/cash-chart";
@@ -134,7 +135,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
             <tr key={e.seq}>
               <td className="py-2 pe-3 text-ink-muted">#{e.seq}</td>
               <td className="whitespace-nowrap py-2 pe-3">{formatDate(e.date, locale)}</td>
-              <td className="max-w-0 truncate py-2 pe-3" title={e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}>{e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}</td>
+              <td className="max-w-0 truncate py-2 pe-3" title={e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}><Bidi>{e.lines[0]?.description ? localiseMessage(locale, e.lines[0].description) : localiseAccountLabel(locale, e.lines[0]?.account ?? "")}</Bidi></td>
               <td className="money py-2 text-end">{money(e.lines.reduce((n, l) => n + (l.amountMinor > 0n ? l.amountMinor : 0n), 0n))}</td>
             </tr>
           ))}

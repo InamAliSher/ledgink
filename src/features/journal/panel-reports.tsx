@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
+import { Bidi } from "../../ui/Bidi";
 import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -46,8 +47,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   if (!entries.length) return null;
   const invalidRange = Boolean(from && to && from > to);
   const inPeriod = entries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to));
-  const pl = profitLoss(entries, chart, from, to);
-  const bs = balanceSheet(entries, chart, to);
+  const pl = profitLoss(entries, chart, from, to, locale);
+  const bs = balanceSheet(entries, chart, to, locale);
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const L = makeL(locale);
   const checkLabel = (label: string) => ({
@@ -171,7 +172,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
           </ul> ); })()}
         <h2 className="mt-4 text-sm font-semibold">{L("Tax summary")}</h2>
         <ul className="mt-2 space-y-1 text-sm">
-          {taxSummary(inPeriod).map((row) => (
+          {taxSummary(inPeriod, locale).map((row) => (
             <li key={row.code} className="flex flex-wrap gap-x-3 gap-y-1">
               <span className="font-mono">{row.code}</span>
               <span className="text-ink-muted">{fill(L("net {amount}"), { amount: money(row.net) })}</span>
@@ -215,7 +216,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             <tbody>
               {accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount).map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
-                  <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td>{localiseMessage(locale, row.description)}</td>
+                  <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td><Bidi>{localiseMessage(locale, row.description)}</Bidi></td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
                   <td className="money">{row.credit ? money(row.credit) : ""}</td>
                   <td className="money">{money(row.running)}</td>

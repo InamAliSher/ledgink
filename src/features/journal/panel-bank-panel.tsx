@@ -6,6 +6,7 @@ import type { PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
+import { Bidi } from "../../ui/Bidi";
 
 import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
 import { formatDate, formatNumber } from "../../core/dates";
@@ -122,7 +123,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="text-ink-muted">{formatDate(line.date, locale)}</span>
-            <span>{localiseMessage(locale, line.description)}</span>
+            <span><Bidi>{localiseMessage(locale, line.description)}</Bidi></span>
             <span className="money">{money(line.amountMinor)}</span>
             {line.matchedEntrySeq !== null
               ? <span className="text-xs text-proof-ok">{fill(L("Matched entry #{seq}"), { seq: line.matchedEntrySeq })}</span>

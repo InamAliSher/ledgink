@@ -6,6 +6,7 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
+import { Bidi } from "../../ui/Bidi";
 
 import { accountRoleLabel, type Account } from "../../core/accounts";
 import { docBalance, type DocKind, type Document } from "../../core/documents";
@@ -57,7 +58,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
         <ul className="mt-2 space-y-1 text-sm">
           {[...contacts].sort(compareDisplayNames(locale)).filter((c) => matchesLocalisedText(locale, search, [c])).map((c) => (
             <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-              <span>{c}</span>
+              <span><Bidi>{c}</Bidi></span>
               <span className="ms-auto text-xs text-ink-muted">
                 {fill(L("owes {amount}"), { amount: money(openFor(c, "invoice")) })}
                 {" · "}{fill(L("owed {amount}"), { amount: money(openFor(c, "bill")) })}

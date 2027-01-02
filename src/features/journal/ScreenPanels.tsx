@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, localiseMessage, makeL } from "../../i18n/catalog";
-import { formatDate, formatNumber, formatTimestamp } from "../../core/dates";
+import { fill, joinMessages, localiseMessage, makeL } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
+import { formatDate, formatTimestamp } from "../../core/dates";
 
 
 import { parseMoney } from "../../core/money";
@@ -97,8 +98,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, bankAccountLabel(accounts)));
           setAnnounce(errors.length
-            ? `Imported ${formatNumber(lines.length, locale)} bank lines (${format}). ${errors.join("; ")}`
-            : `Imported ${formatNumber(lines.length, locale)} bank lines (${format})`);
+            ? `${pluralText(locale, lines.length, "bankLinesImported", { format })}. ${joinMessages(locale, errors)}`
+            : pluralText(locale, lines.length, "bankLinesImported", { format }));
         }}
         onCreateDraft={(line: BankLine) => {
           setStatus("draft");

@@ -9,7 +9,7 @@ import type { JournalCommand, JournalLine } from "../../core/journal";
 import type { CurrencyCode } from "../../core/money";
 import type { ModuleLocks } from "../../core/module-locks";
 import { ModuleLocksMenu } from "./module-locks-menu";
-import { fill, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, makeL } from "../../i18n/catalog";
 import { blank, twentyLines } from "./fixtures";
 
 export interface JournalToolbarProps {
@@ -51,7 +51,7 @@ export function JournalToolbar(props: JournalToolbarProps) {
           {L("Shortcuts")} <kbd className="text-xs text-ink-muted">?</kbd>
         </button>
         <button disabled={readOnly} className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
-          onClick={post} title={problems.length ? problems.map((problem) => localiseMessage(locale, problem)).join("; ") : L("Post this journal")}>
+          onClick={post} title={problems.length ? joinMessages(locale, problems) : L("Post this journal")}>
           {status === "queued" ? (L("Queued…")) : L("Post entry")}
         </button>
         <button className="rounded-md border border-hairline px-3 py-1 hover:bg-accent-soft" onClick={newEntry}>{L("New entry")}</button>

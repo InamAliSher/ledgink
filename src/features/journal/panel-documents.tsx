@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
+import { Bidi } from "../../ui/Bidi";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
@@ -153,7 +154,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         {visibleDocs.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
-            <span>{doc.contact}</span>
+            <span><Bidi>{doc.contact}</Bidi></span>
             <span className="text-ink-muted">{formatDate(doc.date, locale)} · {L("due")}{" "}{formatDate(doc.dueDate, locale)}</span>
             <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
@@ -209,7 +210,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           <h3 className="mt-1 text-2xl font-semibold">
             {{ invoice: L("Tax invoice"), bill: kindLabel("bill"), quote: kindLabel("quote"), po: kindLabel("po"), so: kindLabel("so") }[printing.kind]} {printing.number}
           </h3>
-          <p className="mt-2 text-sm">{printing.contact}</p>
+          <p className="mt-2 text-sm"><Bidi>{printing.contact}</Bidi></p>
           <p className="text-sm text-ink-muted">{fill(L("Issued {issued} · Due {due}"), { issued: formatDate(printing.date, locale), due: formatDate(printing.dueDate, locale) })}</p>
           <table className="mt-4 w-full text-sm">
             <tbody>

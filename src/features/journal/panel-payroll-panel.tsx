@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { currentMonthIso, formatMonth, formatNumber } from "../../core/dates";
 
-import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
+import { fill, joinMessages, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -39,7 +39,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
       {text.trim() && (
         <p className="mt-2 text-sm" role="status">
           {fill(L("Preview {when}: {employees} employees · gross {gross} · {taxLabel} {tax} · {contributionLabel} {contribution} · net {net}"), { when: formatMonth(period, locale), employees: formatNumber(summary.employees, locale), gross: money(summary.grossMinor), taxLabel: L(terms.tax), tax: money(summary.taxMinor), contributionLabel: L(terms.contribution), contribution: money(summary.superMinor), net: money(summary.netMinor) })}
-          {preview.errors.length ? ` · ${preview.errors.map((error) => localiseMessage(locale, error)).join("; ")}` : ""}
+          {preview.errors.length ? ` · ${joinMessages(locale, preview.errors)}` : ""}
         </p>
       )}
     </section>

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, intlLocale, localiseMessage, makeL } from "../../i18n/catalog";
+import { fill, localiseMessage, makeL } from "../../i18n/catalog";
+import { pluralText } from "../../i18n/plurals";
+import { formatList } from "../../core/dates";
 import { useState } from "react";
 import {
   applyCommandDecisions, parseCommandLog, reviewCommands,
@@ -33,7 +35,6 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
   const [reviews, setReviews] = useState<CommandReview[]>([]);
   const [decisions, setDecisions] = useState<Record<string, "accept" | "reject">>({});
   const L = makeL(locale);
-  const num = (n: number) => new Intl.NumberFormat(intlLocale(locale)).format(n);
   return (
     <section aria-label={L("Encrypted sync file")} className="mt-4 rounded-xl border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{L("Encrypted sync file")}</h2>
@@ -124,12 +125,12 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
                 { id: `entry-${entry.seq}`, device: "this-device", clock: entry.seq, company, parentHash: outboxHead(outbox) }));
             }
             setIncomingText(JSON.stringify(outbox));
-            setStatus(fill(L("{count} outbox commands built from posted entries. Copy them to the other device for merge review."), { count: num(outbox.length) }));
+            setStatus(pluralText(locale, outbox.length, "outboxBuilt"));
           }}>
           {L("Build command outbox from posted entries")}
         </button>
         <p className="mt-1 text-xs text-ink-muted">
-          {fill(L("Paste an incoming command log (JSON array). Each command is reviewed on its own; money conflicts can never be accepted over your local version. {count} commands accepted on this device so far."), { count: num(accepted.length) })}
+          {pluralText(locale, accepted.length, "commandsAccepted")}
         </p>
         <label className="mt-2 block text-xs text-ink-muted">{L("Incoming command log JSON")}
           <textarea aria-label={L("Incoming command log JSON")} rows={3} value={incomingText}
@@ -140,8 +141,8 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"
           onClick={() => {
             try {
-              const incoming = parseCommandLog(incomingText); const foreign = incoming.filter((c) => c.company && company && c.company !== company); if (foreign.length) { setStatus(`Refused ${num(foreign.length)} commands for another company.`); return; } const ancestry = checkAncestry(new Set(accepted.map((c) => c.headHash).filter(Boolean) as string[]), incoming);
-              if (!ancestry.ok) { setStatus(`Refused: ancestry gap or tampered hash in ${[...ancestry.gaps, ...ancestry.badHashes].join(", ")}.`); return; }
+              const incoming = parseCommandLog(incomingText); const foreign = incoming.filter((c) => c.company && company && c.company !== company); if (foreign.length) { setStatus(pluralText(locale, foreign.length, "refusedForeignCommands")); return; } const ancestry = checkAncestry(new Set(accepted.map((c) => c.headHash).filter(Boolean) as string[]), incoming);
+              if (!ancestry.ok) { setStatus(fill(L("Refused: ancestry gap or tampered hash in {value}."), { value: formatList([...ancestry.gaps, ...ancestry.badHashes], locale, "unit") })); return; }
               setReviews(reviewCommands(accepted, incoming));
               setDecisions({});
               setStatus("");

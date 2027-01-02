@@ -5,6 +5,7 @@ import type { JournalLine } from "./journal";
 // unknown accounts fall back to the leading code digit convention.
 import { accountBalances, type PostedEntry } from "./ledger";
 import { roleAccountLabel, type Account } from "./accounts";
+import { compareNames } from "./collate";
 
 export type Role = "asset" | "liability" | "equity" | "income" | "expense";
 
@@ -41,10 +42,10 @@ export interface BalanceSheet {
   retainedEarnings: bigint; balances: boolean;
 }
 
-const sorted = (lines: ReportLine[]) => lines.sort((a, b) => a.account.localeCompare(b.account, undefined, { numeric: true, sensitivity: "base" }));
+const sorted = (lines: ReportLine[], locale?: string) => lines.sort((a, b) => compareNames(locale)(a.account, b.account));
 
 export function profitLoss(
-  allEntries: readonly PostedEntry[], chart: readonly Account[], from = "", to = "",
+  allEntries: readonly PostedEntry[], chart: readonly Account[], from = "", to = "", locale?: string,
 ): ProfitLoss {
   const entries = allEntries.filter((e) => (!from || e.date >= from) && (!to || e.date <= to) && !e.idempotencyKey.startsWith("close-"));
   const income: ReportLine[] = [];
@@ -57,13 +58,13 @@ export function profitLoss(
   const totalIncome = income.reduce((n, l) => n + l.amount, 0n);
   const totalExpenses = expenses.reduce((n, l) => n + l.amount, 0n);
   return {
-    income: sorted(income), expenses: sorted(expenses),
+    income: sorted(income, locale), expenses: sorted(expenses, locale),
     totalIncome, totalExpenses, netProfit: totalIncome - totalExpenses,
   };
 }
 
 export function balanceSheet(
-  allEntries: readonly PostedEntry[], chart: readonly Account[], asAt = "",
+  allEntries: readonly PostedEntry[], chart: readonly Account[], asAt = "", locale?: string,
 ): BalanceSheet {
   const entries = asAt ? allEntries.filter((e) => e.date <= asAt) : allEntries;
   const assets: ReportLine[] = [];
@@ -87,7 +88,7 @@ export function balanceSheet(
     .reduce((n, l) => n - l.amountMinor, 0n);
   const retainedEarnings = profitLoss(entries, chart).netProfit - closedIntoEquity;
   return {
-    assets: sorted(assets), liabilities: sorted(liabilities), equity: sorted(equity),
+    assets: sorted(assets, locale), liabilities: sorted(liabilities, locale), equity: sorted(equity, locale),
     totalAssets, totalLiabilities, totalEquity, retainedEarnings,
     balances: totalAssets === totalLiabilities + totalEquity + retainedEarnings,
   };
@@ -162,7 +163,7 @@ export function balancesByCurrency(entries: readonly PostedEntry[]): Map<string,
 }
 export interface TaxSummaryRow { code: string; net: bigint; tax: bigint; output: bigint; input: bigint }
 
-export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
+export function taxSummary(entries: readonly PostedEntry[], locale?: string): TaxSummaryRow[] {
   const byCode = new Map<string, TaxSummaryRow>();
   const rowFor = (code: string) => {
     const row = byCode.get(code) ?? { code, net: 0n, tax: 0n, output: 0n, input: 0n };
@@ -179,7 +180,7 @@ export function taxSummary(entries: readonly PostedEntry[]): TaxSummaryRow[] {
       }
     }
   }
-  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
+  return [...byCode.values()].sort((a, b) => compareNames(locale)(a.code, b.code));
 }
 
 export function reportCsv(rows: readonly { account: string; amount: bigint }[], exponent: number): string {
@@ -222,9 +223,9 @@ export function closingLines(
   return lines;
 }
 
-export function comparativeReport(current: Map<string, bigint>, prior: Map<string, bigint>) {
+export function comparativeReport(current: Map<string, bigint>, prior: Map<string, bigint>, locale?: string) {
   const keys = new Set([...current.keys(), ...prior.keys()]);
-  return [...keys].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" })).map((account) => {
+  return [...keys].sort(compareNames(locale)).map((account) => {
     const cur = current.get(account) ?? 0n;
     const prev = prior.get(account) ?? 0n;
     return { account, currentMinor: cur, priorMinor: prev, changeMinor: cur - prev };

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { TrapDialog } from "../../ui/TrapDialog";
+import { Bidi } from "../../ui/Bidi";
 import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate, formatNumber } from "../../core/dates";
@@ -30,7 +31,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
             <h2 className="text-sm font-semibold">{panelTitle("Posted entries")}</h2>
             <button className="text-xs underline" onClick={() => {
               void verifyChain(entries).then((r) =>
-                setChainResult(r.ok ? `Chain verified: ${formatNumber(entries.length, locale)} entries, hashes link` : `Chain broken at entry ${r.brokenAtSeq}`));
+                setChainResult(r.ok ? pluralText(locale, entries.length, "chainVerified") : `Chain broken at entry ${r.brokenAtSeq}`));
             }}>{L("Verify hash chain")}</button>
             {chainResult && <span className="text-xs text-proof-ok">{localiseMessage(locale, chainResult)}</span>}
             <label className="ms-auto text-sm">{L("Search")} <input aria-label={L("Search posted entries")} placeholder={L("Search account, description, date")}
@@ -80,7 +81,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
               <tbody>
                 {pastePreview.rows.map((row, i) => (
                   <tr key={i} className="border-t border-hairline">
-                    <td>{row.account}</td><td>{row.description}</td><td>{row.taxCode}</td>
+                    <td><Bidi>{row.account}</Bidi></td><td><Bidi>{row.description}</Bidi></td><td>{row.taxCode}</td>
                     <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
                     <td className="money">{row.credit ? formatMoney(row.credit, currency, locale) : ""}</td>
                   </tr>

@@ -9,6 +9,23 @@ from its first release.
 
 ### Added
 
+- Count announcements now select plural forms too: pasted rows,
+  bank lines imported, payroll employees, accounts imported,
+  journal lines loaded, recurring drafts created, sync outbox and
+  accepted/refused commands, and the hash-chain entry count use
+  Intl.PluralRules in every language instead of an English noun
+  with a formatted count. Error lists join with the language's own
+  list separator (Intl.ListFormat) after each error localises, so
+  no hardcoded "; " or ", " join remains in display code. Core
+  display sorts (report lines, project totals, low-stock SKUs,
+  categorise matched words, tax codes) take the interface locale
+  and collate by it; ISO-date and identifier sorts stay
+  deterministic. User-typed names and descriptions render inside
+  <bdi> isolation and mono codes isolate in RTL, so trailing
+  numbers no longer jump ends in Urdu/Arabic. Guard tests cover
+  each class. Dictionaries consolidate to 1,392 strings each as
+  announcement templates move into plural forms.
+
 - Count messages now use each language's own plural rules
   (Intl.PluralRules): attachments, journal lines, drafts,
   unmatched and overdue counts, loan payments, audit/activity

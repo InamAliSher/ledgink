@@ -242,6 +242,18 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
   }
   return value;
 }
+/** Join already-localised message parts with the language's own
+ *  list separator (Intl.ListFormat unit style), so an error list
+ *  reads "A, B, C" in English and with the Arabic comma in Arabic
+ *  instead of a hardcoded "; " everywhere. */
+export function joinLocalised(locale: string, parts: readonly string[]): string {
+  return new Intl.ListFormat(intlLocale(locale), { style: "long", type: "unit" }).format(parts);
+}
+/** Localise a list of canonical English errors and join them in the
+ *  interface language; the stored/thrown source stays English. */
+export function joinMessages(locale: string, messages: readonly string[]): string {
+  return joinLocalised(locale, messages.map((m) => localiseMessage(locale, m)));
+}
 /** Resolve an English announcement or core error message into the
  *  selected language. Exact catalog hit first, then {value} template
  *  match; unknown text (names, numbers) passes through unchanged. */
@@ -256,7 +268,7 @@ export function localiseMessage(locale: string, message: string): string {
   // runs before template matching so a generic template cannot
   // swallow the whole joined string as one value.
   if (message.includes("; ")) {
-    return message.split("; ").map((part) => localiseMessage(locale, part)).join("; ");
+    return joinLocalised(locale, message.split("; ").map((part) => localiseMessage(locale, part)));
   }
   for (const { template, pattern, names } of templatePatterns) {
     const match = pattern.exec(message);
