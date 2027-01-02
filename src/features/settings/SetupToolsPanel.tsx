@@ -12,6 +12,10 @@ import {
   addFeedback, MAX_FEEDBACK_LENGTH, parseFeedback, parseSharedContent, removeFeedback,
   withoutSharedContent,
 } from "../../core/share-feedback";
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
+import { ListSearch } from "../../ui/ListSearch";
+import { matchesLocalisedText } from "../../i18n/catalog";
 import { readReceiptImage, RECEIPT_TEXT_KEY, RECEIPT_TOO_LARGE } from "../../core/receipt-ocr";
 import { parseReceiptText } from "../../core/receipt";
 
@@ -24,6 +28,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
   const [csv, setCsv] = useState("Date,Description,Amount\n2026-01-01,Sale,100");
   const [shared] = useState(() => parseSharedContent(location.search));
   const [feedback, setFeedback] = useState(() => shared?.combined ?? "");
+  const [feedbackSearch, setFeedbackSearch] = useState("");
   const [feedbackStatus, setFeedbackStatus] = useState(() =>
     shared ? "Shared content added below. Review it before saving." : "");
   const [savedFeedback, setSavedFeedback] = useState<string[]>(() => {
@@ -119,9 +124,10 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
         {feedbackStatus && <p role="status" className="mt-1 text-sm">{localiseMessage(locale, feedbackStatus)}</p>}
       </form>
       <h3 className="mt-3 text-sm font-semibold">{L("Saved feedback")}</h3>
+      {savedFeedback.length > 20 && <ListSearch locale={locale} label={`${L("Search")} — ${L("Saved feedback")}`} value={feedbackSearch} onChange={setFeedbackSearch} />}
       {savedFeedback.length ? (
         <ul className="mt-1 space-y-1 text-sm">
-          {savedFeedback.map((item, index) => (
+          {capList(savedFeedback.map((item, index) => ({ item, index })).filter(({ item }) => matchesLocalisedText(locale, feedbackSearch, [item])), 20).visible.map(({ item, index }) => (
             <li key={`${index}-${item}`} className="flex items-start gap-2">
               <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{item}</span>
               <button className="rounded-md border border-hairline px-2 py-0.5 text-sm"
@@ -136,6 +142,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
           ))}
         </ul>
       ) : <p className="mt-1 text-sm text-ink-muted">{L("No saved feedback yet.")}</p>}
+      <ListCapNote capped={capList(savedFeedback.filter((item) => matchesLocalisedText(locale, feedbackSearch, [item])), 20)} locale={locale} />
     </section>
   );
 }

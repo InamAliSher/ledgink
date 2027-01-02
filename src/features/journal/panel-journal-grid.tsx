@@ -96,7 +96,7 @@ export function JournalGrid(props: {
                   {c === 0 && suggestions.length > 0 && (
                     <ul role="listbox" aria-label={L("Account suggestions")}
                       className="absolute start-0 top-full z-20 mt-1 w-[min(18rem,calc(100vw-3rem))] rounded-lg border border-hairline bg-paper-raised p-1 shadow-lg">
-                      {suggestions.map((a, i) => (
+                      {suggestions.slice(0, 8).map((a, i) => (
                         <li key={accountLabel(a)} role="option" aria-selected={i === highlight}
                           className={`cursor-pointer rounded px-2 py-2 text-sm ${i === highlight ? "bg-accent-soft" : ""}`}
                           onMouseDown={(e) => {

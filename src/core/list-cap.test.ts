@@ -249,3 +249,16 @@ describe("date/month input bounds", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("uncapped renders stay capped", () => {
+  it("palette, document editor, suggestions and feedback render bounded", () => {
+    const all = Object.values(tsxSources).join("\n");
+    expect(all).not.toContain("{paletteCommands.map(");
+    expect(all).not.toContain("{docLines.map((line");
+    expect(all).not.toContain("{suggestions.map(");
+    expect(all).not.toContain("{savedFeedback.map(");
+    expect(all).toContain("paletteVisible.map(");
+    expect(all).toContain("capList(docLines).visible.map(");
+    expect(all).toContain("suggestions.slice(0, 8).map(");
+  });
+});

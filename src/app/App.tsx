@@ -122,6 +122,7 @@ export function App() {
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
   const L = makeL(locale);
   const paletteCommands = filterCommands(paletteQuery, L);
+  const paletteVisible = paletteCommands.slice(0, 200);
 
   useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
   useEffect(() => {
@@ -254,7 +255,7 @@ export function App() {
               }}
               className="w-full rounded-md border border-hairline bg-paper-raised px-3 py-2 text-sm" />
             <ul role="listbox" aria-label={L("Commands")} className="mt-2 max-h-72 overflow-auto">
-              {paletteCommands.map((c, index) => (
+              {paletteVisible.map((c, index) => (
                 <li key={c.id} role="option" aria-selected={index === paletteIndex}>
                   <button className={`flex w-full gap-x-3 rounded-md px-3 py-2 text-start text-sm hover:bg-paper ${index === paletteIndex ? "bg-accent-soft font-medium" : ""}`}
                     onMouseEnter={() => setPaletteIndex(index)} onClick={() => runCommand(c.id)}>

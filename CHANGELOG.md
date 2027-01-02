@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- The command palette, document line editor, account suggestions
+  and saved feedback list render bounded rows (feedback searches
+  before its cap, so every item stays deletable), low-stock items
+  are computed once per render, and a guard now proves every
+  string that reaches the localisation helper through a variable
+  (palette, module, payroll, Peppol, leave, help and proposal
+  strings) is in the catalog.
+
 - FX revaluation and payroll idempotency keys are now bounded
   fingerprints (prefix plus a 128-bit SHA-256 digest) instead of
   joining every document id or employee name, so keys no longer

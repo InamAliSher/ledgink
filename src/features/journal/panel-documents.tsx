@@ -77,7 +77,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <label className="text-xs text-ink-muted">{L("Contact")} <input maxLength={200} aria-label={L("Contact")} placeholder={L("Contact")} value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{boundedSuggestions(contacts, contact).visible.map((c) => <option key={c} value={c} />)}</datalist>
-        {docLines.map((line, i) => (
+        {capList(docLines).visible.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
             <label className="text-xs text-ink-muted">{L("Description")} <input maxLength={1000} aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Description")} value={line.description}

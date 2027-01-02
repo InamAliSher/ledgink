@@ -29,6 +29,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
   const [deltas, setDeltas] = useState<Record<string, string>>({});
   const [counts, setCounts] = useState<Record<string, string>>({});
   const [search, setSearch] = useState("");
+  const lowStock = lowStockItems(items, 5, locale);
   const history = stockHistory(activity);
   const cappedItems = capList(items.filter((i) => matchesLocalisedText(locale, search, [i.sku, i.name, i.category ?? "", i.location ?? "", i.unit ?? ""])));
   const cappedHistory = capList(history.filter((a) => matchesLocalisedText(locale, search, [a.text])));
@@ -40,8 +41,8 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
         {L("Inventory")} <span className="font-normal text-ink-muted">{fill(L("value {amount}"), { amount: money(inventoryValue(items)) })}</span>
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
-        {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStockItems(items, 5, locale).length
-          ? fill(L("Low stock: {items}"), { items: formatList(lowStockItems(items, 5, locale).map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`), locale, "unit") })
+        {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStock.length
+          ? fill(L("Low stock: {items}"), { items: formatList(lowStock.map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`), locale, "unit") })
           : fill(L("No low-stock items at {count} or fewer."), { count: formatNumber(5, locale) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
