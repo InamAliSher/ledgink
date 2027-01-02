@@ -239,6 +239,7 @@ export const messageTemplates: readonly string[] = [
   "Could not read that image locally. Paste OCR text instead.",
   "Shared content added below. Review it before saving.",
   "Receipt text captured. Open the receipt draft to review it.",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.",
   "Chain broken at entry {value}",
   "Accounts payable",
   "Accounts receivable",

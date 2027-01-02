@@ -1349,4 +1349,9 @@ export const urduMessages: Record<string, string> = {
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "ٹائم شیٹ درآمد {value} قطاروں پر رک گئی۔ ٹائم شیٹ تقسیم کر کے باقی درآمد کریں",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "لوگو پڑھا نہیں جا سکا۔ PNG، JPEG، WebP یا SVG تصویر منتخب کریں۔",
   "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "قطاریں {from} تا {to}، کل {total}۔ ہر قطار تک پہنچنے کے لیے تیر والی کلیدیں یا Page Up اور Page Down استعمال کریں۔",
+  "Not saved on this device. Storage is full or unavailable; this change will be lost on reload.": "اس ڈیوائس پر محفوظ نہیں ہوا۔ اسٹوریج بھری ہوئی یا دستیاب نہیں؛ یہ تبدیلی دوبارہ لوڈ پر ختم ہو جائے گی۔",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.": "رسید کا متن پڑھ لیا گیا، لیکن رسید کے مسودے کے لیے رکھا نہیں جا سکا۔ اسے بلز میں چسپاں کریں۔",
+  "Locking failed. Nothing was locked; your plain-text books are unchanged.": "لاک ناکام ہو گیا۔ کچھ لاک نہیں ہوا؛ آپ کی سادہ متن والی کتابیں ویسی ہی ہیں۔",
+  "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "کتابیں لاک ہیں، لیکن کچھ سادہ متن والی نقلیں ہٹائی نہیں جا سکیں۔ ان لاک کر کے دوبارہ لاک کریں۔",
+  "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "بحالی کے دوران ان لاک رک گیا۔ لاک شدہ نقل محفوظ ہے؛ دوبارہ ان لاک کر کے کوشش کریں۔",
 };

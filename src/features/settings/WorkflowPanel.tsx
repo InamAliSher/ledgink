@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { companyScopedKey } from "../../core/companies";
 import { readStored } from "../../core/prefs";
+import { uuidv7 } from "../../core/id";
 import { capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { downloadBlob } from "../../ui/download";
@@ -30,16 +31,31 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
   });
   const [label, setLabel] = useState("");
   const [docName, setDocName] = useState("");
-  const save = (next: ApprovalItem[]) => {
+  const [saveStatus, setSaveStatus] = useState("");
+  // A storage failure (quota, private mode) must not escape the click
+  // handler or leave the list looking saved: the change stays visible
+  // for this session, the failure is announced, and callers keep the
+  // typed label so the user can retry.
+  const persist = (key: string, value: string): boolean => {
+    try {
+      localStorage.setItem(companyKey(key), value);
+      setSaveStatus("");
+      return true;
+    } catch {
+      setSaveStatus(L("Not saved on this device. Storage is full or unavailable; this change will be lost on reload."));
+      return false;
+    }
+  };
+  const save = (next: ApprovalItem[]): boolean => {
     next = next.slice(0, MAX_WORKFLOW_ITEMS);
     setApprovals(next);
-    localStorage.setItem(companyKey("ledgink.approvals"),
+    return persist("ledgink.approvals",
       JSON.stringify(next.map((a) => ({ ...a, amountMinor: a.amountMinor.toString() }))));
   };
-  const saveInbox = (next: InboxItem[]) => {
+  const saveInbox = (next: InboxItem[]): boolean => {
     next = next.slice(0, MAX_WORKFLOW_ITEMS);
     setInbox(next);
-    localStorage.setItem(companyKey("ledgink.inbox"), JSON.stringify(next));
+    return persist("ledgink.inbox", JSON.stringify(next));
   };
   const download = (name: string, text: string, type = "text/plain") => {
     downloadBlob(new Blob([text], { type }), name);
@@ -50,28 +66,27 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
       <p className="mt-1 text-sm text-ink-muted">
         {L("Queue bills and invoices for approval, and documents waiting to be entered. Local only.")}
       </p>
+      {saveStatus && <p role="status" className="mt-1 text-sm">{saveStatus}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Approval")} <input maxLength={MAX_WORKFLOW_LABEL_CHARS} aria-label={L("Approval label")} placeholder={L("Bill or invoice label")} value={label}
           onChange={(e) => setLabel(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!label.trim() || approvals.length >= MAX_WORKFLOW_ITEMS} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => {
             if (!label.trim()) return;
-            save([...approvals, {
-              id: crypto.randomUUID(), kind: "bill", label: label.trim(), amountMinor: 0n,
+            if (save([...approvals, {
+              id: uuidv7(), kind: "bill", label: label.trim(), amountMinor: 0n,
               state: "pending", decidedBy: "", decidedAt: "",
-            }]);
-            setLabel("");
+            }])) setLabel("");
           }}>{L("Queue for approval")}</button>
         <label className="text-sm">{L("Document")} <input maxLength={MAX_WORKFLOW_LABEL_CHARS} aria-label={L("Inbox document name")} placeholder={L("Document name")} value={docName}
           onChange={(e) => setDocName(e.target.value)} className="rounded-md border border-hairline px-2 py-1 text-sm" /></label>
         <button disabled={!docName.trim() || inbox.length >= MAX_WORKFLOW_ITEMS} className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => {
             if (!docName.trim()) return;
-            saveInbox([...inbox, {
-              id: crypto.randomUUID(), name: docName.trim(), kind: "other",
+            if (saveInbox([...inbox, {
+              id: uuidv7(), name: docName.trim(), kind: "other",
               receivedAt: todayIso(), done: false,
-            }]);
-            setDocName("");
+            }])) setDocName("");
           }}>{L("Add to inbox")}</button>
       </div>
       <ul className="mt-2 text-sm">

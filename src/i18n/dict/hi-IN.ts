@@ -974,5 +974,10 @@ const dictionary: Record<string, string> = {
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "समय-पत्रक आयात {value} पंक्तियों पर रुक गया। समय-पत्रक विभाजित करके शेष आयात करें",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "लोगो पढ़ा नहीं जा सका। PNG, JPEG, WebP या SVG छवि चुनें।",
   "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "पंक्तियाँ {from} से {to}, कुल {total}। हर पंक्ति तक पहुँचने के लिए तीर कुंजियाँ या Page Up और Page Down उपयोग करें।",
+  "Not saved on this device. Storage is full or unavailable; this change will be lost on reload.": "इस डिवाइस पर सहेजा नहीं गया। स्टोरेज भरा है या उपलब्ध नहीं; यह बदलाव फिर लोड करने पर खो जाएगा।",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.": "रसीद का टेक्स्ट पढ़ा गया, लेकिन रसीद ड्राफ्ट के लिए रखा नहीं जा सका। इसे बिल्स में चिपकाएँ।",
+  "Locking failed. Nothing was locked; your plain-text books are unchanged.": "लॉक विफल रहा। कुछ भी लॉक नहीं हुआ; आपकी सादी किताबें वैसी ही हैं।",
+  "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "किताबें लॉक हैं, लेकिन कुछ सादी प्रतियाँ हटाई नहीं जा सकीं। अनलॉक करके फिर लॉक करें।",
+  "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "पुनर्स्थापना के दौरान अनलॉक रुक गया। लॉक प्रति सुरक्षित है; फिर अनलॉक करके प्रयास करें।",
 };
 export default dictionary;

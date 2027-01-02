@@ -41,9 +41,15 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
     if (!shared) return;
     history.replaceState(null, "", `${location.pathname}${withoutSharedContent(location.search)}${location.hash}`);
   }, [shared]);
-  const persistFeedback = (items: string[]) => {
-    localStorage.setItem("ledgink.feedback", JSON.stringify(items));
+  // Returns false instead of throwing on a storage failure, and only
+  // updates the visible list once the write has landed, so the panel
+  // never shows feedback as saved when it was not.
+  const persistFeedback = (items: string[]): boolean => {
+    try {
+      localStorage.setItem("ledgink.feedback", JSON.stringify(items));
+    } catch { return false; }
     setSavedFeedback(items);
+    return true;
   };
   const captureReceipt = async (file: File) => {
     setCapturedReceipt(false);
@@ -51,7 +57,14 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
     try {
       const text = await readReceiptImage(file);
       if (!text.trim()) { setCaptureStatus("No text found in image."); return; }
-      sessionStorage.setItem(RECEIPT_TEXT_KEY, text);
+      // The stash is best-effort and separate from OCR: a storage
+      // failure here must not be reported as an unreadable image.
+      try {
+        sessionStorage.setItem(RECEIPT_TEXT_KEY, text);
+      } catch {
+        setCaptureStatus("Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.");
+        return;
+      }
       const draft = parseReceiptText(text);
       setCaptureStatus(draft.vendor || draft.total
         ? "Receipt text captured. Open the receipt draft to review it."
@@ -110,11 +123,10 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
     <form className="mt-3" onSubmit={(e) => {
         e.preventDefault();
         if (!feedback.trim()) return;
-        try {
-          persistFeedback(addFeedback(savedFeedback, feedback));
+        if (persistFeedback(addFeedback(savedFeedback, feedback))) {
           setFeedbackStatus(L("Feedback saved in this browser."));
           setFeedback("");
-        } catch { setFeedbackStatus(L("Feedback could not be saved in this browser.")); }
+        } else setFeedbackStatus(L("Feedback could not be saved in this browser."));
       }}>
         <label className="text-sm">{L("Feedback (local only)")}
           <input maxLength={MAX_FEEDBACK_LENGTH} name="feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)}
@@ -133,10 +145,9 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
               <button className="rounded-md border border-hairline px-2 py-0.5 text-sm"
                 aria-label={fill(L("Delete feedback: {value}"), { value: item })}
                 onClick={() => {
-                  try {
-                    persistFeedback(removeFeedback(savedFeedback, index));
-                    setFeedbackStatus(L("Feedback deleted."));
-                  } catch { setFeedbackStatus(L("Feedback could not be saved in this browser.")); }
+                  setFeedbackStatus(persistFeedback(removeFeedback(savedFeedback, index))
+                    ? L("Feedback deleted.")
+                    : L("Feedback could not be saved in this browser."));
                 }}>{L("Delete")}</button>
             </li>
           ))}

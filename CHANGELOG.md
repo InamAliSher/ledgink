@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Storage-write failures are now honest and localised: workflow
+  approvals and inbox announce when a save could not be stored on
+  this device (the typed label stays for a retry, and ids come from
+  the app helper so they work on non-secure self-host origins),
+  feedback persistence reports failure without showing unsaved items
+  as saved, and a receipt whose text cannot be stashed for the
+  draft says so instead of blaming the image. Locking never shows
+  a raw storage error and verifies the encrypted copy before plain
+  copies are removed; unlocking distinguishes a wrong passphrase
+  from a restore failure and keeps the locked copy until the plain
+  restore reads back exactly. Five new strings in every language;
+  dictionaries hold 1,467 strings each.
+
 - Per-company storage keys now all derive through the validated
   company-key helper, so a corrupt active-company value cannot
   become part of a key; a guard bans local reimplementations.

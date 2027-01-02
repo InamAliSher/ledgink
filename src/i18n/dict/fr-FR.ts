@@ -974,5 +974,10 @@ const dictionary: Record<string, string> = {
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "L'import des heures s'est arrêté à {value} lignes ; divisez la feuille et importez le reste",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "Le logo n'a pas pu être lu. Choisissez une image PNG, JPEG, WebP ou SVG.",
   "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "Lignes {from} à {to} sur {total}. Déplacez-vous avec les flèches ou Page haut et Page bas pour atteindre chaque ligne.",
+  "Not saved on this device. Storage is full or unavailable; this change will be lost on reload.": "Non enregistré sur cet appareil. Le stockage est plein ou indisponible ; ce changement sera perdu au rechargement.",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.": "Texte du reçu lu, mais impossible de le conserver pour le brouillon. Collez-le plutôt dans Factures fournisseurs.",
+  "Locking failed. Nothing was locked; your plain-text books are unchanged.": "Le verrouillage a échoué. Rien n'a été verrouillé ; vos livres en texte clair sont inchangés.",
+  "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "Les livres sont verrouillés, mais certaines copies en texte clair n'ont pas pu être supprimées. Déverrouillez, puis verrouillez à nouveau.",
+  "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "Le déverrouillage s'est arrêté pendant la restauration. La copie verrouillée est conservée ; réessayez.",
 };
 export default dictionary;

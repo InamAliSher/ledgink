@@ -974,5 +974,10 @@ const dictionary: Record<string, string> = {
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "توقف استيراد جدول الساعات عند {value} صف. قسّم الجدول واستورد الباقي",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "تعذّرت قراءة الشعار. اختر صورة PNG أو JPEG أو WebP أو SVG.",
   "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "الصفوف {from} إلى {to} من {total}. تنقّل بمفاتيح الأسهم أو Page Up وPage Down للوصول إلى كل صف.",
+  "Not saved on this device. Storage is full or unavailable; this change will be lost on reload.": "لم يُحفظ على هذا الجهاز. التخزين ممتلئ أو غير متاح؛ ستفقد هذا التغيير عند إعادة التحميل.",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.": "قُرئ نص الإيصال، لكن تعذّر الاحتفاظ به لمسودة الإيصال. الصقه في الفواتير بدلاً من ذلك.",
+  "Locking failed. Nothing was locked; your plain-text books are unchanged.": "فشل القفل. لم يُقفل شيء؛ دفاترك النصية لم تتغير.",
+  "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "الدفاتر مقفلة، لكن تعذّرت إزالة بعض النسخ النصية. افتح القفل ثم اقفل مجدداً.",
+  "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "توقف فتح القفل أثناء الاستعادة. النسخة المقفلة محفوظة؛ افتح القفل مجدداً للمحاولة.",
 };
 export default dictionary;

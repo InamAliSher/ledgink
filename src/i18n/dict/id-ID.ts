@@ -974,5 +974,10 @@ const dictionary: Record<string, string> = {
   "Timesheet import stopped at {value} rows. Split the timesheet and import the rest": "Impor lembar waktu berhenti pada {value} baris. Bagi lembar waktu dan impor sisanya",
   "Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.": "Logo tidak dapat dibaca. Pilih gambar PNG, JPEG, WebP, atau SVG.",
   "Rows {from} to {to} of {total}. Move with arrow keys or Page Up and Page Down to reach every row.": "Baris {from} sampai {to} dari {total}. Bergerak dengan tombol panah atau Page Up dan Page Down untuk mencapai setiap baris.",
+  "Not saved on this device. Storage is full or unavailable; this change will be lost on reload.": "Tidak tersimpan di perangkat ini. Penyimpanan penuh atau tidak tersedia; perubahan ini akan hilang saat dimuat ulang.",
+  "Receipt text read, but it could not be kept for the receipt draft. Paste it in Bills instead.": "Teks struk terbaca, tetapi tidak dapat disimpan untuk draf struk. Tempelkan di Tagihan.",
+  "Locking failed. Nothing was locked; your plain-text books are unchanged.": "Penguncian gagal. Tidak ada yang terkunci; buku teks biasa Anda tidak berubah.",
+  "Books are locked, but some plain-text copies could not be removed. Unlock, then lock again.": "Buku terkunci, tetapi beberapa salinan teks biasa tidak dapat dihapus. Buka kunci, lalu kunci lagi.",
+  "Unlock stopped while restoring. The locked copy is kept; unlock again to retry.": "Buka kunci berhenti saat memulihkan. Salinan terkunci tetap ada; buka kunci lagi untuk mencoba.",
 };
 export default dictionary;
