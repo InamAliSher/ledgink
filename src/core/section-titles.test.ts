@@ -21,7 +21,8 @@ import { roleForCode } from "./chart-import";
 import { DEFAULT_COMPANY } from "./companies";
 describe("chart roles", () => {
   it("role by first digit", () => {
-    expect(roleForCode("1000")).toBe("fixed_asset");
+    expect(roleForCode("1000")).toBe("cash");
+    expect(roleForCode("1500")).toBe("fixed_asset");
     expect(roleForCode("4000")).toBe("revenue");
     expect(DEFAULT_COMPANY).toBe("My books");
   });

@@ -25,4 +25,18 @@ describe("setup tools", () => {
     expect(merged.map((c) => c.id)).toEqual(["2", "1"]);
     expect(timingProxy(20, 50).note).toContain("human");
   });
+  it("pay page link border and exact scenarios", () => {
+    expect(payPagePayload("INV-1", 1000n, "https://user:secret@pay.example/x").qrText).toBe("");
+    expect(payPagePayload("INV-1", 0n, "https://pay.example/x").qrText).toBe("");
+    expect(payPagePayload("  ", 1000n, "https://pay.example/x").qrText).toBe("");
+    const url = new URL(payPagePayload("INV 1", 1000n, "https://pay.example/x?ref=a#frag").qrText);
+    expect(url.searchParams.get("ref")).toBe("a");
+    expect(url.searchParams.get("invoice")).toBe("INV 1");
+    expect(url.searchParams.get("amount")).toBe("1000");
+    expect(url.hash).toBe("#frag");
+    // Exact cumulative rounding: 1/week upside is 15.6 over 13 weeks.
+    expect(cashflowScenarios(0n, 1n).map((s) => s.endingMinor)).toEqual([13n, 16n, 9n]);
+    // A losing week loses less on the upside, more on the downside.
+    expect(cashflowScenarios(0n, -100n).map((s) => s.endingMinor)).toEqual([-1300n, -910n, -1560n]);
+  });
 });

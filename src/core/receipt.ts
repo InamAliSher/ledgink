@@ -52,16 +52,17 @@ const TOTAL_FOLDED = TOTAL_LABELS.map(foldText).filter(Boolean);
 
 /** Last readable amount on a line, canonical two-decimal text. */
 function amountFrom(line: string): string {
-  const tokens = [...line.matchAll(/\d[\d\s.,'’]*\d|\d/g)].map((m) => m[0].trim());
+  const tokens = [...line.matchAll(/-?\d[\d\s.,'’]*\d|-?\d/g)].map((m) => m[0].trim());
   for (const token of tokens.reverse()) {
     // A lone 4-digit token beside others is a year or code, not a total.
-    if (/^\d{4}$/.test(token) && tokens.length > 1) continue;
+    if (/^-?\d{4}$/.test(token) && tokens.length > 1) continue;
     const cleaned = token.replace(/\s/g, "");
     const canonical = canonicalDecimal(/^\d{1,3}(\.\d{3})+\.\d{2}$/.test(cleaned) ? cleaned.replace(/\.(?=\d{3}\.)/g, "") : cleaned);
-    if (canonical === null || canonical.startsWith("-")) continue;
-    const [whole = "0", fraction = ""] = canonical.split(".");
+    if (canonical === null) continue;
+    const negative = canonical.startsWith("-");
+    const [whole = "0", fraction = ""] = canonical.replace("-", "").split(".");
     if (fraction.length > 2) continue;
-    return `${whole}.${fraction.padEnd(2, "0")}`;
+    return `${negative && (whole !== "0" || /[1-9]/.test(fraction)) ? "-" : ""}${whole}.${fraction.padEnd(2, "0")}`;
   }
   return "";
 }
@@ -78,25 +79,41 @@ export function parseReceiptText(text: string): ReceiptDraft {
   const vendor = labelled
     ? labelled.replace(/^[^:：]+[:：]\s*/, "").trim()
     : lines.find((l) => !HEADING_FOLDED.has(foldText(l))) ?? "";
-  const dateMatch = normalised.match(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
+  // Every date candidate is considered: an impossible or expiry/due
+  // date early in the text must not hide the receipt date after it,
+  // and a date-labelled line wins over an unlabelled one.
   let date = "";
-  if (dateMatch?.[1]) {
-    const [y, m, d] = [Number(dateMatch[1]), Number(dateMatch[2]), Number(dateMatch[3])];
-    if (validDate(y, m, d)) date = dateMatch[0];
-  } else if (dateMatch) {
-    const [d, m, y] = [Number(dateMatch[4]), Number(dateMatch[5]), Number(dateMatch[6])];
-    if (validDate(y, m, d)) {
-      date = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  let labelledDate = "";
+  for (const line of lines) {
+    const folded = foldText(line);
+    if (/expiry|expires|valid until|due date|card/.test(folded)) continue;
+    for (const m of line.matchAll(/(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/g)) {
+      const [y, mo, d] = m[1]
+        ? [Number(m[1]), Number(m[2]), Number(m[3])]
+        : [Number(m[6]), Number(m[5]), Number(m[4])];
+      if (!validDate(y, mo, d)) continue;
+      const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      if (!date) date = iso;
+      if (!labelledDate && /date|تاریخ|تاريخ|तारीख|tanggal|tarikh|fecha|datum|data/.test(folded)) labelledDate = iso;
     }
   }
+  date = labelledDate || date;
+  // Strongest label wins, not the last line: "Total tax", "Total
+  // items", cash/change and discount lines after the grand total must
+  // not replace it. Within one strength the last readable line wins.
   let total = "";
+  let totalStrength = -1;
   for (const line of lines) {
     const folded = foldText(line);
     if (SUBTOTAL_FOLDED.some((label) => folded.includes(label))) continue;
-    if (TOTAL_FOLDED.some((label) => folded.includes(label))) {
-      const amount = amountFrom(line.replace(/\/-\s*$/, ""));
-      if (amount) total = amount;
-    }
+    if (/total (tax|vat|gst|items?|qty|quantity|discount|paid|cash|change|savings?)\b/.test(folded)) continue;
+    const label = TOTAL_FOLDED.find((l) => folded.includes(l));
+    if (!label) continue;
+    const amount = amountFrom(line.replace(/\/-\s*$/, ""));
+    if (!amount) continue;
+    const strength = /grand|due|payable|overall|keseluruhan|gesamt|إجمالي|اجمالي|کل/.test(label) ? 2
+      : label === "total" || label === "t0tal" ? 1 : 2;
+    if (strength >= totalStrength) { total = amount; totalStrength = strength; }
   }
   if (!total) {
     // Largest decimal amount anywhere, compared exactly in minor units.

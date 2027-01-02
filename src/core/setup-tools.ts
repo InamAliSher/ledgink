@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { foldText, includesFolded } from "./text-fold";
 import { parseCsvRows } from "./csv";
+import { isSafePaymentLink } from "./payment-link";
 export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> = {
   soleTrader: [
     { code: "1010", name: "Bank — Main" }, { code: "4000", name: "Sales" },
@@ -29,15 +30,35 @@ export function migrationPreview(source: MigrationSource, csv: string) {
   return { source, rows: Math.max(0, lines.length - 1), mapped, ready: mapped.length >= 2 };
 }
 export function payPagePayload(invoice: string, amountMinor: bigint, link: string) {
-  const safe = link.startsWith("https://") ? link : "";
-  return { invoice, amountMinor: amountMinor.toString(), link: safe,
-    qrText: safe ? `${safe}?invoice=${encodeURIComponent(invoice)}&amount=${amountMinor}` : "" };
+  // Same link border as payment requests: https only, no embedded
+  // credentials, no whitespace/control characters. The invoice and
+  // amount ride as query parameters on the parsed URL, so an existing
+  // query string or fragment cannot corrupt or swallow them, and a
+  // non-positive amount or blank invoice never produces a pay link.
+  const name = invoice.trim();
+  const safe = name && amountMinor > 0n && isSafePaymentLink(link) ? link : "";
+  let qrText = "";
+  if (safe) {
+    const url = new URL(safe);
+    url.searchParams.set("invoice", name);
+    url.searchParams.set("amount", amountMinor.toString());
+    qrText = url.toString();
+  }
+  return { invoice: name, amountMinor: amountMinor.toString(), link: safe, qrText };
 }
 export function cashflowScenarios(openingMinor: bigint, weeklyNetMinor: bigint) {
   return (["base", "upside", "downside"] as const).map((name) => {
-    const factor = name === "upside" ? 120n : name === "downside" ? 70n : 100n;
-    const weeks = Array.from({ length: 13 }, (_, i) =>
-      openingMinor + ((weeklyNetMinor * factor) / 100n) * BigInt(i + 1));
+    // Upside improves the weekly net and downside worsens it, whichever
+    // sign the net carries: a losing week loses less on the upside.
+    // The cumulative total is exact rational arithmetic rounded half
+    // away from zero, never a truncated weekly step repeated 13 times.
+    const factor = name === "base" ? 100n
+      : (name === "upside") === (weeklyNetMinor >= 0n) ? 120n : 70n;
+    const weeks = Array.from({ length: 13 }, (_, i) => {
+      const scaled = weeklyNetMinor * factor * BigInt(i + 1);
+      const rounded = scaled >= 0n ? (scaled + 50n) / 100n : -((-scaled + 50n) / 100n);
+      return openingMinor + rounded;
+    });
     return { name, weeks, endingMinor: weeks[12] };
   });
 }

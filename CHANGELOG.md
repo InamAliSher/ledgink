@@ -9,6 +9,27 @@ from its first release.
 
 ### Added
 
+- Chart import now reads role labels and common export type words
+  (Expenses, Accounts receivable, Bank), infers seed-chart ranges
+  (1010 cash, 1100 receivables, 1200 inventory) instead of calling
+  every 1xxx account a fixed asset, and skips unknown roles and
+  second control/tax accounts with a reported reason instead of
+  silently reclassifying or shadowing them; codes compare
+  numerically, so 01010 cannot shadow 1010. The pay-page payload
+  uses the same https/no-credentials link border as payment
+  requests, carries invoice and amount as query parameters that
+  survive an existing query string or fragment, and refuses blank
+  invoices and non-positive amounts; cashflow scenarios round the
+  exact cumulative total and improve/worsen a losing week in the
+  right direction. Receipt parsing keeps the grand total when
+  total-tax, total-items or cash/change lines follow it, reads a
+  later valid date past an impossible or card-expiry date, prefers
+  a date-labelled line, and keeps a refund total negative. Relay
+  borders refuse credential/query/fragment server addresses, bad
+  room, token or cursor values and malformed envelopes or
+  responses before anything is sent or applied. Four new strings
+  in every language; dictionaries hold 1,441 strings each.
+
 - Tax worksheet boxes net reversals and credit notes against their
   own box (sales/output, purchases/input, wages, withholding)
   instead of inflating the opposite box, and the wages box reads

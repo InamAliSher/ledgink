@@ -121,14 +121,15 @@ export function useBackupActions(opts: {
 
   const pushEncryptedRelay = async (server: string, token: string, passphrase: string) => {
     if (!canManage(role)) throw new Error("Only the owner can push books to the relay.");
-    await pushRelay(server, token, await encryptedEnvelope(passphrase), fetch, relayRoom(company || "books"));
+    await pushRelay(server.trim(), token.trim(), await encryptedEnvelope(passphrase), fetch, relayRoom(company || "books"));
     setAnnounce("Encrypted books pushed to relay");
   };
   const pullEncryptedRelay = async (server: string, token: string, passphrase: string) => {
     const room = relayRoom(company || "books");
     const cursorKey = `ledgink.relayCursor.${room}`;
-    const since = Number(localStorage.getItem(cursorKey) ?? 0) || 0;
-    const { cursor, envelopes } = await pullRelaySince(server, token, since, fetch, room);
+    const storedSince = Number(localStorage.getItem(cursorKey) ?? 0);
+    const since = Number.isSafeInteger(storedSince) && storedSince > 0 ? storedSince : 0;
+    const { cursor, envelopes } = await pullRelaySince(server.trim(), token.trim(), since, fetch, room);
     const latest = envelopes.at(-1);
     if (!latest) { setAnnounce("Relay is already up to date for this company."); return; }
     await applyEncryptedEnvelope(latest, passphrase);

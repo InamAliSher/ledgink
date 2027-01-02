@@ -96,3 +96,14 @@ describe("receipt localised digits and labels", () => {
     expect(parseReceiptText("रसीद\nविक्रेता: मेट्रो\n१०/१२/२०२६\nकुल राशि १,१८०.००").total).toBe("1180.00");
   });
 });
+
+describe("receipt total and date priority", () => {
+  it("grand total survives later total-tax/items/cash lines", () => {
+    const draft = parseReceiptText("City Supplies\nCard expiry 31/12/2028\nDate: 24/12/2026\nGrand total 1,180.00\nTotal tax 180.00\nTotal items 3\nCash 2,000.00\nChange 820.00");
+    expect(draft).toEqual({ vendor: "City Supplies", date: "2026-12-24", total: "1180.00" });
+  });
+  it("invalid first date does not hide a later valid date; refund total stays negative", () => {
+    expect(parseReceiptText("Metro\n31/02/2026\n24/12/2026\nTOTAL -250.00"))
+      .toEqual({ vendor: "Metro", date: "2026-12-24", total: "-250.00" });
+  });
+});
