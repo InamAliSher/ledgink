@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 
@@ -79,8 +79,8 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         {queue.length === 0
           ? <EmptyState>{L("Nothing waiting. Books are clear.")}</EmptyState>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
-              {capList(queue).visible.map((q, i) => (
-                <li key={i} className="flex items-center gap-3 py-2">
+              {keyed(capList(queue).visible, (q) => `${q.section} ${q.label} ${q.value}`).map(({ item: q, key }) => (
+                <li key={key} className="flex items-center gap-3 py-2">
                   <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
                   <a className="underline-offset-2 hover:underline" href={`#/${q.section}`}>{queueLabel(q.label)}</a>
                   <span className="money ms-auto font-medium">{q.value}</span>

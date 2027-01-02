@@ -19,5 +19,5 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => { /* offline shell is progressive */ });
     navigator.storage?.persist?.().catch(() => { /* export remains the backup */ });
-  });
+  }, { once: true });
 }

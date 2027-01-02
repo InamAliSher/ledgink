@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { capList, keyed, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { ListSearch } from "../../ui/ListSearch";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
+import { downloadBlob } from "../../ui/download";
 import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { exponentFor, formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
@@ -205,10 +206,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         <ListCapNote capped={cappedTax} locale={locale} />
         <button className="mt-3 text-xs underline" onClick={() => {
           const csv = reportCsv([...balancesOf(asAtEntries)].map(([account, amount]) => ({ account: localiseAccountLabel(locale, account), amount })), exponentFor(currency), [L("Account"), L("Amount")], locale);
-          const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-          const a = document.createElement("a");
-          a.href = url; a.download = "ledgink-trial-balance.csv"; a.click();
-          URL.revokeObjectURL(url);
+          downloadBlob(new Blob([csv], { type: "text/csv" }), "ledgink-trial-balance.csv");
         }}>{to ? fill(L("Download trial balance CSV as at {date}"), { date: formatDate(to, locale) }) : L("Download trial balance CSV")}</button>
       </div>
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
@@ -237,8 +235,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               <th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th><th className="text-end">{L("Balance")}</th>
             </tr></thead>
             <tbody>
-              {cappedLedger.visible.map((row, i) => (
-                <tr key={i} className="border-t border-hairline">
+              {keyed(cappedLedger.visible, (row) => [row.seq, row.date, row.description, row.debit, row.credit, row.running].join(" ")).map(({ item: row, key }) => (
+                <tr key={key} className="border-t border-hairline">
                   <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td><Bidi>{localiseMessage(locale, row.description)}</Bidi></td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
                   <td className="money">{row.credit ? money(row.credit) : ""}</td>

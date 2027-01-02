@@ -5,10 +5,11 @@ import { backupFileTooLarge, backupSummary, deserializeState, type SavedState } 
 import { readStored, writeStored } from "../../core/prefs";
 import { parseSnapshot } from "../../core/snapshot";
 import { pullRelaySince, pushRelay, relayRoom } from "../../core/relay";
-import { decryptSyncText, encryptSyncText, type SyncEnvelope } from "../../core/sync";
+import { decryptSyncText, encryptSyncText, parseEnvelopeText, type SyncEnvelope } from "../../core/sync";
 import { verifyChain } from "../../core/ledger";
 import { canManage, type Role } from "../../core/roles";
 import { fill, makeL } from "../../i18n/catalog";
+import { downloadBlob } from "../../ui/download";
 
 export function useBackupActions(opts: {
   currentJson: () => string;
@@ -39,12 +40,8 @@ export function useBackupActions(opts: {
       setAnnounce("Backup dry-run failed. Nothing was exported.");
       return;
     }
-    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ledgink-backup-${todayIso()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([json], { type: "application/json" }),
+      `ledgink-backup-${todayIso()}.json`);
     const now = new Date().toISOString();
     writeStored("ledgink.lastExport", now);
     setLastExportAt(now);
@@ -93,19 +90,14 @@ export function useBackupActions(opts: {
   const exportEncryptedBooks = async (passphrase: string) => {
     if (!canManage(role)) { setAnnounce("Only the owner can export encrypted books."); return; }
     const envelope = await encryptedEnvelope(passphrase);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `ledgink-sync-${todayIso()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([JSON.stringify(envelope)], { type: "application/json" }),
+      `ledgink-sync-${todayIso()}.json`);
     setAnnounce("Encrypted sync file downloaded");
   };
   const importEncryptedBooks = async (file: File, passphrase: string) => {
     if (backupFileTooLarge(file.size)) throw new Error("That file is not a Ledgink sync file");
-    let envelope: SyncEnvelope;
-    try { envelope = JSON.parse(await file.text()) as SyncEnvelope; }
-    catch { throw new Error("That file is not a Ledgink sync file"); }
+    const envelope = parseEnvelopeText(await file.text());
+    if (!envelope) throw new Error("That file is not a Ledgink sync file");
     await applyEncryptedEnvelope(envelope, passphrase);
   };
   const applyEncryptedEnvelope = async (envelope: SyncEnvelope, passphrase: string) => {

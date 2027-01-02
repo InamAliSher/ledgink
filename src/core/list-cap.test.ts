@@ -96,13 +96,13 @@ describe("list render caps", () => {
     expect(appendRow([1], 2)).toEqual([1, 2]);
     expect(appendRow(full, 999, 0)).toHaveLength(MAX_RENDERED_ROWS);
     const documents = sourceOf("../features/journal/panel-documents.tsx");
-    expect(documents).toContain("appendRow(prev, { description:");
+    expect(documents).toContain("appendRow(prev, { id: uuidv7(), description:");
     expect(documents).toContain("docLines.length >= MAX_RENDERED_ROWS");
     expect(documents).toContain("capList(docLines)");
     expect(documents).toContain("capList(printing.lines)");
     expect(documents).toContain("money(docTotal(printing, pack))");
     const opening = sourceOf("../features/journal/panel-opening-balances.tsx");
-    expect(opening).toContain("appendRow(prev, { account:");
+    expect(opening).toContain("appendRow(prev, { id: uuidv7(), account:");
     expect(opening).toContain("rows.length >= MAX_RENDERED_ROWS");
   });
 
@@ -179,7 +179,7 @@ describe("list render caps", () => {
     const reports = sourceOf("../features/journal/panel-reports.tsx");
     expect(reports.match(/accountLedger\(asAtEntries/g)).toHaveLength(1);
     expect(reports.match(/closeChecklist\(entries/g)).toHaveLength(1);
-    expect(reports).toContain("cappedLedger.visible.map");
+    expect(reports).toContain("keyed(cappedLedger.visible,");
     expect(reports).not.toContain("capList(accountLedger(");
   });
 

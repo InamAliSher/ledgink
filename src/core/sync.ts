@@ -51,6 +51,19 @@ export function validEnvelope(v: unknown): v is SyncEnvelope {
   try { return unb64(cipher).length >= 17; } catch { return false; }
 }
 
+/** Whole-envelope text cap, checked before JSON.parse ever runs:
+ *  the cipher cap plus salt/iv/JSON overhead. */
+export const MAX_ENVELOPE_TEXT_CHARS = 65_000_000;
+/** Parse an encrypted envelope from text (sync file, locked books).
+ *  Oversize, corrupt or wrong-shape text returns null instead of
+ *  throwing a raw SyntaxError at the caller. */
+export function parseEnvelopeText(text: unknown): SyncEnvelope | null {
+  if (typeof text !== "string" || text.length > MAX_ENVELOPE_TEXT_CHARS) return null;
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); } catch { return null; }
+  return validEnvelope(parsed) ? parsed : null;
+}
+
 async function keyFor(passphrase: string, salt: Uint8Array) {
   const material = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);

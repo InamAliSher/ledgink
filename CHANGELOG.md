@@ -9,6 +9,24 @@ from its first release.
 
 ### Added
 
+- JSON parsing now sits behind audited borders only: encrypted
+  sync files and locked books parse through one capped envelope
+  parser that refuses corrupt or wrong-shape text cleanly, the
+  server skips corrupt stored rows instead of failing whole list,
+  backup and sync responses (the sync cursor still advances), and
+  autosave no longer re-parses its own serialised books twice per
+  save. A guard pins the parse sites to the audited modules.
+  Editable document and opening-balance rows carry their own ids,
+  and read-only lists key rows by identity instead of render
+  index, so removing or reordering a row cannot shift another
+  row's input state onto it; a guard bans index keys. Resource
+  cleanup is centralised and guarded: downloads share one helper
+  that revokes its object URL after the click, the camera stops
+  even when barcode detection throws, the relay timeout covers
+  the response body (not just headers) with the reader lock
+  released and unread bodies cancelled, and event listeners are
+  removed or registered once.
+
 - Thrown-error localisation now covers non-literal throws too:
   a named-constant throw must hold a catalogued message, ternary
   branches must each be catalogued, and silent empty errors and

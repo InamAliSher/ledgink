@@ -6,7 +6,7 @@ import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
-import { capList } from "../../core/list-cap";
+import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { formatDate, formatNumber, formatRange, todayIso } from "../../core/dates";
 import { agedPayables, agedReceivables, balanceSheet, profitLoss, taxSummary } from "../../core/reports";
@@ -44,8 +44,8 @@ export function ReportPackPanel({ entries, chart, documents, pack, currency, loc
     <div className="mt-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       <ul className="mt-1 space-y-1 text-sm">
-        {capped.visible.map(([label, value], i) => (
-          <li key={`${label}-${i}`} className="flex border-t border-hairline py-1">
+        {keyed(capped.visible, ([label]) => label).map(({ item: [label, value], key }) => (
+          <li key={key} className="flex border-t border-hairline py-1">
             <span>{agedLabel(label)}</span><span className="money ms-auto">{money(value)}</span>
           </li>
         ))}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
+import { downloadBlob } from "../../ui/download";
 import { fill, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { type CurrencyCode } from "../../core/money";
@@ -44,10 +45,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
     localStorage.setItem(companyKey("ledgink.inbox"), JSON.stringify(next));
   };
   const download = (name: string, text: string, type = "text/plain") => {
-    const url = URL.createObjectURL(new Blob([text], { type }));
-    const a = document.createElement("a");
-    a.href = url; a.download = name; a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([text], { type }), name);
   };
   return (
     <section aria-label={L("Approvals and inbox")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

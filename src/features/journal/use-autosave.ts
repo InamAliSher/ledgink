@@ -36,10 +36,10 @@ export function useAutosave(opts: {
       try {
         const json = currentJson();
         if (stateFingerprint(json) === externalFingerprintRef.current) return;
+        const mine = deserializeState(json);
         try {
           const existingRaw = localStorage.getItem(storageKey);
           const existing = existingRaw ? deserializeState(existingRaw) : null;
-          const mine = deserializeState(json);
           if (existing && mine && (existing.rev ?? 0) >= (mine.rev ?? 0)
             && existing.writer && existing.writer !== tabIdRef.current
             && stateFingerprint(existingRaw!) !== stateFingerprint(json)) {
@@ -55,12 +55,14 @@ export function useAutosave(opts: {
         } catch { /* storage event fallback stands */ }
         try { const snapKey = storageKey + ".snapshot"; if (shouldSnapshot(localStorage.getItem(snapKey), Date.now())) localStorage.setItem(snapKey, JSON.stringify({ at: Date.now(), json })); } catch { setAnnounce("Hourly snapshot could not be saved. Export a backup."); }
         setIdbStatus("saving");
-        const entriesFp = stateFingerprint(JSON.stringify((JSON.parse(json) as { entries?: unknown }).entries ?? [])); const entriesChanged = entriesFp !== lastEntriesRef.current; lastEntriesRef.current = entriesFp;
+        const entriesFp = stateFingerprint(JSON.stringify(mine?.entries ?? [],
+          (_key, value: unknown) => typeof value === "bigint" ? value.toString() : value));
+        const entriesChanged = entriesFp !== lastEntriesRef.current; lastEntriesRef.current = entriesFp;
         void idbSave(json, idbKeyFor(company), entriesChanged)
           .then(() => setIdbStatus("saved"))
           .catch(() => setIdbStatus("fallback"));
         setStorageKb(Math.round(json.length / 1024));
-        setSavedAt(JSON.parse(json).savedAt as string);
+        setSavedAt(mine?.savedAt ?? "");
       } catch { setAnnounce("Save failed: storage full or blocked. Export a backup now."); setIdbStatus("fallback"); }
       };
       if (navigator.locks?.request) void navigator.locks.request(`ledgink-save-${company}`, save);

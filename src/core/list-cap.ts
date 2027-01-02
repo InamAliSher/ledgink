@@ -20,6 +20,26 @@ export function capList<T>(items: readonly T[], cap: number = MAX_RENDERED_ROWS)
   return { visible, shown: visible.length, total: items.length, hidden: items.length - visible.length };
 }
 
+/** Stable React keys from row identity, never the render index:
+ *  removing or reordering a row must not shift another row's DOM
+ *  state onto it. Exact-duplicate identities (indistinguishable
+ *  rows) get an occurrence suffix so keys stay unique. */
+function stableKeys<T>(items: readonly T[], identity: (item: T) => string): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = identity(item);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    return count === 1 ? base : `${base}#${count}`;
+  });
+}
+
+/** Pair each row with its stable key for rendering. */
+export function keyed<T>(items: readonly T[], identity: (item: T) => string): { item: T; key: string }[] {
+  const keys = stableKeys(items, identity);
+  return items.map((item, i) => ({ item, key: keys[i]! }));
+}
+
 /** Append one editable row without passing the render bound.
  *  At the cap the list is returned unchanged, so rapid clicks cannot
  *  grow an editable list past what the panel can render. */

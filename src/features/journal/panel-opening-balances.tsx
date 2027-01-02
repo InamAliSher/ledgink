@@ -8,6 +8,7 @@ import { appendRow, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { AriaSelect } from "../../ui/AriaSelect";
 
 import { type Account } from "../../core/accounts";
+import { uuidv7 } from "../../core/id";
 
 
 export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
@@ -15,7 +16,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
   onPost: (rows: { account: string; amount: string }[]) => void;
 }) {
   const L = makeL(locale);
-  const [rows, setRows] = useState([{ account: "", amount: "" }]);
+  const [rows, setRows] = useState([{ id: uuidv7(), account: "", amount: "" }]);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   return (
     <section aria-label={L("Opening balances")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -25,7 +26,7 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
       </p>
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
-          <div key={i} className="flex flex-wrap gap-2">
+          <div key={row.id} className="flex flex-wrap gap-2">
             <AriaSelect locale={locale} label={fill(L("Opening account {line}"), { line: formatNumber(i + 1, locale) })} value={row.account || "none"}
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: L("Choose account") },
@@ -38,10 +39,10 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
       </div>
       <div className="mt-2 flex gap-2">
         <button disabled={rows.length >= MAX_RENDERED_ROWS} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
-          onClick={() => setRows((prev) => appendRow(prev, { account: "", amount: "" }))}>{L("Add row")}</button>
+          onClick={() => setRows((prev) => appendRow(prev, { id: uuidv7(), account: "", amount: "" }))}>{L("Add row")}</button>
         <button disabled={!rows.some((r) => r.account && r.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => onPost(rows)}>{L("Post opening balances")}</button>
+          onClick={() => onPost(rows.map(({ account, amount }) => ({ account, amount })))}>{L("Post opening balances")}</button>
       </div>
     </section>
   );

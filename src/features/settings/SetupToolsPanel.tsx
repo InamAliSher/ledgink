@@ -12,7 +12,7 @@ import {
   addFeedback, MAX_FEEDBACK_LENGTH, parseFeedback, parseSharedContent, removeFeedback,
   withoutSharedContent,
 } from "../../core/share-feedback";
-import { capList } from "../../core/list-cap";
+import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { ListSearch } from "../../ui/ListSearch";
 import { matchesLocalisedText } from "../../i18n/catalog";
@@ -127,8 +127,8 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
       {savedFeedback.length > 20 && <ListSearch locale={locale} label={`${L("Search")} — ${L("Saved feedback")}`} value={feedbackSearch} onChange={setFeedbackSearch} />}
       {savedFeedback.length ? (
         <ul className="mt-1 space-y-1 text-sm">
-          {capList(savedFeedback.map((item, index) => ({ item, index })).filter(({ item }) => matchesLocalisedText(locale, feedbackSearch, [item])), 20).visible.map(({ item, index }) => (
-            <li key={`${index}-${item}`} className="flex items-start gap-2">
+          {keyed(capList(savedFeedback.map((item, index) => ({ item, index })).filter(({ item }) => matchesLocalisedText(locale, feedbackSearch, [item])), 20).visible, ({ item }) => item).map(({ item: { item, index }, key }) => (
+            <li key={key} className="flex items-start gap-2">
               <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{item}</span>
               <button className="rounded-md border border-hairline px-2 py-0.5 text-sm"
                 aria-label={fill(L("Delete feedback: {value}"), { value: item })}

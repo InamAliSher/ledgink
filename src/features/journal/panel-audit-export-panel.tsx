@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { todayIso } from "../../core/dates";
+import { downloadBlob } from "../../ui/download";
 import { pluralText } from "../../i18n/plurals";
 
 import { panelTitle, makeL } from "../../i18n/catalog";
@@ -15,10 +16,7 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
 }) {
   const L = makeL(locale);
   const download = (name: string, text: string) => {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url; a.download = name; a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([text], { type: "text/csv" }), name);
   };
   const today = todayIso();
   return (

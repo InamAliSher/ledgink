@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { appendRow, boundedSuggestions, capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { appendRow, boundedSuggestions, capList, keyed, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
@@ -15,6 +15,7 @@ import type { CountryPack } from "../../core/tax";
 
 import { documentMailto } from "../../core/email-draft";
 import { formatDate, formatNumber } from "../../core/dates";
+import { uuidv7 } from "../../core/id";
 
 export function Documents({ documents, pack, currency, locale, contacts, accounts = [], company = "", initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
@@ -28,7 +29,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
 }) {
   const [kind, setKind] = useState<DocKind>(initialKind);
   const [contact, setContact] = useState("");
-  const [docLines, setDocLines] = useState([{ description: "", amount: "", taxCode: "" }]);
+  const [docLines, setDocLines] = useState([{ id: uuidv7(), description: "", amount: "", taxCode: "" }]);
   const [payAmounts, setPayAmounts] = useState<Record<string, string>>({});
   const [payRates, setPayRates] = useState<Record<string, string>>({});
   const [printing, setPrinting] = useState<Document | null>(null);
@@ -78,7 +79,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{boundedSuggestions(contacts, contact).visible.map((c) => <option key={c} value={c} />)}</datalist>
         {capList(docLines).visible.map((line, i) => (
-          <span key={i} className="flex flex-wrap gap-2">
+          <span key={line.id} className="flex flex-wrap gap-2">
             <label className="text-xs text-ink-muted">{L("Description")} <input maxLength={1000} aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Description")} value={line.description}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
@@ -99,7 +100,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           </span>
         ))}
         <button disabled={docLines.length >= MAX_RENDERED_ROWS} className="rounded-md border border-hairline px-3 py-1 text-sm hover:bg-accent-soft disabled:cursor-not-allowed"
-          onClick={() => setDocLines((prev) => appendRow(prev, { description: "", amount: "", taxCode: "" }))}>
+          onClick={() => setDocLines((prev) => appendRow(prev, { id: uuidv7(), description: "", amount: "", taxCode: "" }))}>
           {L("Add line")}
         </button>
         <label className="text-xs text-ink-muted">{L("Currency")} <input maxLength={3} aria-label={L("Document currency")} placeholder={L("Blank = base")} value={docCurrency}
@@ -108,7 +109,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => { onCreate(kind, contact, docLines.map((l) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ description: "", amount: "", taxCode: "" }]); setView("existing"); }}>
+          onClick={() => { onCreate(kind, contact, docLines.map(({ id: _id, ...l }) => ({ ...l, account: account || undefined })), docCurrency, rate); setDocLines([{ id: uuidv7(), description: "", amount: "", taxCode: "" }]); setView("existing"); }}>
           {fill(L("Add {kind}"), { kind: kindLabel(kind) })}
         </button>
         {(!contact.trim() || !docLines.some((l) => l.amount.trim())) && (
@@ -119,8 +120,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{fill(L("{kind} preview"), { kind: kindLabel(kind) })}</p>
         <p className="mt-2 text-lg font-semibold">{contact || L("Contact name")}</p>
         <ul className="mt-2 divide-y divide-hairline text-sm">
-          {capList(docLines).visible.map((line, i) => (
-            <li key={i} className="flex py-1.5">
+          {capList(docLines).visible.map((line) => (
+            <li key={line.id} className="flex py-1.5">
               <span>{line.description ? localiseMessage(locale, line.description) : L("Line description")}</span>
               <span className="money ms-auto">{(() => { const parsed = line.amount.trim() ? parseMoney(line.amount, currency, locale) : null; return parsed?.ok ? money(parsed.amountMinor) : line.amount || money(0n); })()}</span>
             </li>
@@ -219,8 +220,8 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           <p className="text-sm text-ink-muted">{fill(L("Issued {issued} · Due {due}"), { issued: formatDate(printing.date, locale), due: formatDate(printing.dueDate, locale) })}</p>
           <table className="mt-4 w-full text-sm">
             <tbody>
-              {capList(printing.lines).visible.map((l, i) => (
-                <tr key={i} className="border-t border-hairline">
+              {keyed(capList(printing.lines).visible, (l) => `${l.description} ${l.taxCode ?? ""} ${l.amountMinor}`).map(({ item: l, key }) => (
+                <tr key={key} className="border-t border-hairline">
                   <td className="py-1">{localiseMessage(locale, l.description)}{l.taxCode ? ` (${l.taxCode})` : ""}</td>
                   <td className="money py-1 text-end">{money(l.amountMinor)}</td>
                 </tr>

@@ -47,15 +47,27 @@ export const MAX_RELAY_RESPONSE_BYTES = 80_000_000;
 export const MAX_RELAY_ITEMS = 1_000;
 export const RELAY_TIMEOUT_MS = 30_000;
 
-async function relayFetch(fetchFn: typeof fetch, url: string, init: RequestInit): Promise<Response> {
+/** One timeout covers headers and body: clearing it when headers
+ *  arrive would let a slow-drip body hang the pull forever. The
+ *  consume callback runs inside the timeout, and any unread body
+ *  is cancelled so the connection is released. */
+async function relayFetch<T>(
+  fetchFn: typeof fetch, url: string, init: RequestInit,
+  consume: (response: Response) => Promise<T>,
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), RELAY_TIMEOUT_MS);
+  let response: Response | undefined;
   try {
-    return await fetchFn(url, { ...init, signal: controller.signal });
+    response = await fetchFn(url, { ...init, signal: controller.signal });
+    return await consume(response);
   } catch (err) {
     if (controller.signal.aborted) throw new Error("Relay request timed out");
     throw err;
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+    await response?.body?.cancel().catch(() => undefined);
+  }
 }
 
 /** Read a relay JSON body with a hard byte cap: content-length is
@@ -70,16 +82,18 @@ async function relayJson(response: Response): Promise<unknown> {
   if (response.body) {
     const reader = response.body.getReader();
     const chunks: Uint8Array[] = []; let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_RELAY_RESPONSE_BYTES) {
-        await reader.cancel().catch(() => undefined);
-        throw new Error("Relay response is not valid");
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_RELAY_RESPONSE_BYTES) {
+          await reader.cancel().catch(() => undefined);
+          throw new Error("Relay response is not valid");
+        }
+        chunks.push(value);
       }
-      chunks.push(value);
-    }
+    } finally { reader.releaseLock(); }
     const bytes = new Uint8Array(total); let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     text = new TextDecoder().decode(bytes);
@@ -103,22 +117,24 @@ export async function pushRelay(
   server: string, token: string, envelope: SyncEnvelope, fetchFn: typeof fetch = fetch, room = "books",
 ): Promise<void> {
   if (!validEnvelope(envelope)) throw new Error("Relay details are not valid");
-  const response = await relayFetch(fetchFn, relayUrl(server, room), {
+  await relayFetch(fetchFn, relayUrl(server, room), {
     method: "POST",
     headers: { "content-type": "application/json", authorization: bearer(token) },
     body: JSON.stringify(envelope),
+  }, async (response) => {
+    if (!response.ok) throw new Error(`Relay push refused (${response.status})`);
   });
-  if (!response.ok) throw new Error(`Relay push refused (${response.status})`);
 }
 
 export async function pullRelay(
   server: string, token: string, fetchFn: typeof fetch = fetch, room = "books",
 ): Promise<SyncEnvelope> {
-  const response = await relayFetch(fetchFn, relayUrl(server, room), {
+  const envelopes = await relayFetch(fetchFn, relayUrl(server, room), {
     headers: { authorization: bearer(token) },
+  }, async (response) => {
+    if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);
+    return relayJson(response);
   });
-  if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);
-  const envelopes = await relayJson(response);
   if (!Array.isArray(envelopes) || envelopes.length > MAX_RELAY_ITEMS) throw new Error("Relay response is not valid");
   const latest = envelopes.at(-1) as unknown;
   if (!latest) throw new Error("No encrypted books on relay yet");
@@ -128,9 +144,11 @@ export async function pullRelay(
 
 export async function pullRelaySince(server: string, token: string, since: number, fetchFn: typeof fetch = fetch, room = "books"): Promise<{ cursor: number; envelopes: SyncEnvelope[] }> {
   if (!Number.isSafeInteger(since) || since < 0) throw new Error("Relay details are not valid");
-  const response = await relayFetch(fetchFn, `${relayUrl(server, room)}?since=${since}`, { headers: { authorization: bearer(token) } });
-  if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);
-  const data = await relayJson(response) as { cursor?: unknown; items?: unknown };
+  const data = await relayFetch(fetchFn, `${relayUrl(server, room)}?since=${since}`,
+    { headers: { authorization: bearer(token) } }, async (response) => {
+      if (!response.ok) throw new Error(`Relay pull refused (${response.status})`);
+      return relayJson(response);
+    }) as { cursor?: unknown; items?: unknown };
   if (!data || typeof data !== "object" || !Number.isSafeInteger(data.cursor)
     || (data.cursor as number) < since || !Array.isArray(data.items)
     || data.items.length > MAX_RELAY_ITEMS) {

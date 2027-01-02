@@ -10,6 +10,7 @@ import { useState } from "react";
 
 
 import { saftXml } from "../../core/saft";
+import { downloadBlob } from "../../ui/download";
 
 
 
@@ -25,10 +26,7 @@ export function SaftPanel({ accounts, entries, currency, locale = "en-AU" }: {
   const invalidRange = Boolean(from && to && from > to);
   const download = () => {
     const blob = new Blob([saftXml(accounts as never, entries, L("My books"), currency, from, to)], { type: "application/xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "ledgink-saft.xml"; a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, "ledgink-saft.xml");
   };
   return (
     <section aria-label={L("SAF-T export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

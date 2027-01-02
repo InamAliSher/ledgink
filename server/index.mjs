@@ -28,6 +28,11 @@ async function readJson(c, max = 5_000_000) {
     chunks.push(value); }
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { return null; }
 }
+// A corrupt stored row must not crash the whole list/backup/sync
+// response: it is skipped, valid rows still return, and the sync
+// cursor still advances past it.
+const storedJson=(text)=>{ try { const v=JSON.parse(text); return v&&typeof v==="object"&&!Array.isArray(v)?v:null; } catch { return null; } };
+const storedRows=(rows)=>rows.map((row)=>storedJson(row.body)).filter(Boolean);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const auth=(c)=>{const t=c.req.header("authorization")?.replace("Bearer ","");const s=t?db.prepare("SELECT name,role,expires_at FROM sessions WHERE token=?").get(hash(t)):null;return s&&(!s.expires_at||s.expires_at>Date.now())?s:null};
 app.get("/api/health", (c) => c.json({ ok: true, server: "hono-sqlite" }));
@@ -78,7 +83,7 @@ app.post("/api/lock", async (c) => { const s=auth(c); if(!s||s.role==="viewer") 
 app.post("/api/auth/logout", (c) => { const t=c.req.header("authorization")?.replace("Bearer ",""); if(t) db.prepare("DELETE FROM sessions WHERE token=?").run(hash(t)); return c.json({ok:true}); });
 const plaintextApi = process.env.LEDGINK_PLAINTEXT_API === "1";
 for (const table of plaintextApi ? ["entries", "documents"] : []) {
-  app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name).map((row)=>JSON.parse(row.body))); });
+  app.get(`/api/${table}`, (c) => { const s=auth(c); if(!s) return c.json({error:"login required"},401); return c.json(storedRows(db.prepare(`SELECT body FROM ${table} WHERE owner=?`).all(s.name))); });
   app.post(`/api/${table}`, async (c) => {
     const token = c.req.header("authorization")?.replace("Bearer ", "");
     const session = auth(c);
@@ -106,7 +111,7 @@ for (const table of plaintextApi ? ["entries", "documents"] : []) {
     return c.json({ ok: true });
   });
 }
-app.get("/api/backup", (c) => { const s=auth(c); if(!plaintextApi) return c.json({error:"plaintext API disabled; relay ciphertext only"},404); if(!s||s.role==="viewer") return c.json({error:"login required"},401); return c.json({entries: db.prepare("SELECT body FROM entries WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body)), documents: db.prepare("SELECT body FROM documents WHERE owner=?").all(s.name).map((r)=>JSON.parse(r.body))}); });
+app.get("/api/backup", (c) => { const s=auth(c); if(!plaintextApi) return c.json({error:"plaintext API disabled; relay ciphertext only"},404); if(!s||s.role==="viewer") return c.json({error:"login required"},401); return c.json({entries: storedRows(db.prepare("SELECT body FROM entries WHERE owner=?").all(s.name)), documents: storedRows(db.prepare("SELECT body FROM documents WHERE owner=?").all(s.name))}); });
 app.post("/api/restore", async (c) => {
   if(!plaintextApi) return c.json({error:"plaintext API disabled; relay ciphertext only"},404);
   const s=auth(c); if(!s||s.role==="viewer") return c.json({error:"login required"},401);
@@ -148,9 +153,11 @@ app.get("/api/sync/:room", (c) => { const s=auth(c); if(!s) return c.json({error
   let rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq")
     .all(c.req.param("room"), s.name, since);
   if (!rows.length) { const grant = db.prepare("SELECT owner FROM grants WHERE viewer=? AND room=? AND expires_at>?").get(s.name, c.req.param("room"), Date.now()); if (grant) rows = db.prepare("SELECT seq, envelope FROM sync_blobs WHERE room=? AND owner=? AND seq>? ORDER BY seq").all(c.req.param("room"), grant.owner, since); }
+  const items = rows.map((row) => ({ seq: row.seq, envelope: storedJson(row.envelope) }))
+    .filter((item) => item.envelope && validEnvelope(item.envelope));
   return c.req.query("since") === undefined
-    ? c.json(rows.map((row) => JSON.parse(row.envelope)))
-    : c.json({ cursor: rows.at(-1)?.seq ?? since, items: rows.map((row) => ({ seq: row.seq, envelope: JSON.parse(row.envelope) })) }); });
+    ? c.json(items.map((item) => item.envelope))
+    : c.json({ cursor: rows.at(-1)?.seq ?? since, items }); });
 app.use("/*", serveStatic({ root: "./dist" }));
 serve({ fetch: app.fetch, port: Number(process.env.PORT ?? 8080) });
 console.log("Ledgink Hono SQLite server listening");

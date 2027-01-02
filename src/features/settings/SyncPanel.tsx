@@ -8,7 +8,7 @@ import { useState } from "react";
 import {
   applyCommandDecisions, MAX_COMMAND_LOG_CHARS, parseCommandLog, reviewCommands,
   type CommandReview, type SyncCommand,
-  encryptSyncText, decryptSyncText,
+  encryptSyncText, decryptSyncText, parseEnvelopeText,
 } from "../../core/sync";
 import { checkAncestry, enqueueCommand, outboxHead, produceEntryCommand } from "../../core/outbox";
 import { AT_REST_KEY, collectLockable, parseLockedPayload, serializeLockedPayload } from "../../core/at-rest";
@@ -105,8 +105,10 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
             onClick={() => void (async () => {
               const raw = localStorage.getItem(AT_REST_KEY);
               if (!raw || raw.length > 70_000_000) { setStatus(L("No locked books on this device.")); return; }
+              const envelope = parseEnvelopeText(raw);
+              if (!envelope) throw new Error("Unlock refused: wrong passphrase.");
               const payload = parseLockedPayload(
-                await decryptSyncText(JSON.parse(raw), passphrase));
+                await decryptSyncText(envelope, passphrase));
               if (!payload) throw new Error("Unlock refused: wrong passphrase.");
               const plain = collectLockable(localStorage);
               const plainIdb = await idbExportAll();

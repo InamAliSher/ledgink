@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { capList, keyed, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListSearch } from "../../ui/ListSearch";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { localiseMessage, makeL, fill, matchesLocalisedText } from "../../i18n/catalog";
@@ -101,8 +101,8 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
       <ListCapNote capped={cappedItems} locale={locale} />
       <h3 className="mt-3 text-xs font-semibold">{L("Adjustment history")}</h3>
       <ul className="mt-1 space-y-1 text-sm text-ink-muted">
-        {cappedHistory.visible.map((a, i) => (
-          <li key={i}>{formatTimestamp(a.at, locale)} · {localiseMessage(locale, a.text)}</li>
+        {keyed(cappedHistory.visible, (a) => [a.at, a.text].join(" ")).map(({ item: a, key }) => (
+          <li key={key}>{formatTimestamp(a.at, locale)} · {localiseMessage(locale, a.text)}</li>
         ))}
         {history.length === 0 && <li>{L("No stock adjustments yet.")}</li>}
       </ul>

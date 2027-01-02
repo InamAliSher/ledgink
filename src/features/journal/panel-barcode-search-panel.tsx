@@ -31,18 +31,22 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
       setScanNote(L("Camera barcode scanning is not supported in this browser. Type or paste the barcode, most scanners type it like a keyboard."));
       return;
     }
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       const video = document.createElement("video");
       video.srcObject = stream;
       await video.play();
       const detector = new Detector();
       const codes = await detector.detect(video);
-      stream.getTracks().forEach((t) => t.stop());
-      if (codes[0]) setQuery(codes[0].rawValue);
+      if (codes[0]) setQuery(codes[0].rawValue.slice(0, 200));
       else setScanNote(L("No barcode seen. Try again closer, or type it."));
+      video.srcObject = null;
     } catch {
       setScanNote(L("Camera unavailable or permission denied. Type or paste the barcode."));
+    } finally {
+      // The camera must turn off even when play/detect throws.
+      stream?.getTracks().forEach((t) => t.stop());
     }
   };
   return (

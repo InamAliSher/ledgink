@@ -13,6 +13,7 @@ import type { CountryPack } from "../../core/tax";
 
 
 import { ublInvoice } from "../../core/ubl";
+import { downloadBlob } from "../../ui/download";
 
 
 
@@ -29,10 +30,7 @@ export function UblPanel({ documents, pack, currency, locale = "en-AU" }: {
   const capped = capList(invoices.filter((d) => matchesLocalisedText(locale, search, [d.number, d.contact])));
   const download = (doc: Document) => {
     const blob = new Blob([ublInvoice(doc, pack, supplier || L("My books"), currency, { supplierId: supplierId || undefined, buyerId: buyerId || undefined })], { type: "application/xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `${doc.number}.xml`; a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, `${doc.number}.xml`);
   };
   return (
     <section aria-label={L("E-invoice UBL export")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

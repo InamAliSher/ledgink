@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
@@ -86,8 +86,8 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-start text-xs text-ink-muted"><th>{L("Account")}</th><th>{L("Description")}</th><th>{L("Tax")}</th><th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th></tr></thead>
               <tbody>
-                {cappedRows.visible.map((row, i) => (
-                  <tr key={i} className="border-t border-hairline">
+                {keyed(cappedRows.visible, (row) => `${row.account} ${row.description} ${row.taxCode} ${row.debit} ${row.credit}`).map(({ item: row, key }) => (
+                  <tr key={key} className="border-t border-hairline">
                     <td><Bidi>{row.account}</Bidi></td><td><Bidi>{row.description}</Bidi></td><td>{row.taxCode}</td>
                     <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
                     <td className="money">{row.credit ? formatMoney(row.credit, currency, locale) : ""}</td>
@@ -96,8 +96,8 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
               </tbody>
             </table>
             <ListCapNote capped={cappedRows} locale={locale} />
-            {cappedErrors.visible.map((err, i) => (
-              <p key={i} className="mt-1 text-sm text-proof-bad">{localiseMessage(locale, err)}</p>
+            {keyed(cappedErrors.visible, (err) => err).map(({ item: err, key }) => (
+              <p key={key} className="mt-1 text-sm text-proof-bad">{localiseMessage(locale, err)}</p>
             ))}
             <ListCapNote capped={cappedErrors} locale={locale} />
             <div className="mt-4 flex gap-2">

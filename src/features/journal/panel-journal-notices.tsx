@@ -7,7 +7,7 @@ import { uuidv7 } from "../../core/id";
 import { exportReminderState } from "../../core/storage";
 import { blank, type Col } from "./fixtures";
 import { fill, localiseMessage, makeL, matchesLocalisedText, type Locale } from "../../i18n/catalog";
-import { capList, MAX_RENDERED_ROWS } from "../../core/list-cap";
+import { capList, keyed, MAX_RENDERED_ROWS } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { ListSearch } from "../../ui/ListSearch";
 
@@ -85,8 +85,8 @@ export function JournalNotices(props: {
 
 {(issues.length > 0 || Object.keys(errors).length > 0) && (
   <div role="alert" className="mt-3 rounded-lg border border-warning/50 bg-paper-raised px-4 py-2 text-sm">
-    {[...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4).map((msg, i) => (
-      <p key={i} className="text-proof-bad">{localiseMessage(locale, msg)}</p>
+    {keyed([...Object.values(errors), ...issues.map((i) => i.message)].slice(0, 4), (msg) => msg).map(({ item: msg, key }) => (
+      <p key={key} className="text-proof-bad">{localiseMessage(locale, msg)}</p>
     ))}
     <button className="mt-1 text-xs underline" onClick={jumpToError}>{L("Jump to error (F8)")}</button>
   </div>

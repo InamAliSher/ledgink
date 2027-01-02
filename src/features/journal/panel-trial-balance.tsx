@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { capList } from "../../core/list-cap";
+import { capList, keyed } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
 import { compareDisplayNames, fill, makeL, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { useState } from "react";
@@ -71,8 +71,8 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
           }}>{L("Add assertion")}</button>
         </div>
         <ul className="mt-1 space-y-1 text-xs">
-          {cappedAssertions.visible.map(({ assertion, actualMinor, ok }, i) => (
-            <li key={i} className={ok ? "text-proof-ok" : "text-proof-bad"}>
+          {keyed(cappedAssertions.visible, ({ assertion }) => [assertion.account, assertion.date, assertion.expectedMinor].join(" ")).map(({ item: { assertion, actualMinor, ok }, key }) => (
+            <li key={key} className={ok ? "text-proof-ok" : "text-proof-bad"}>
               {ok ? "✓" : "✕"} {fill(L("{account} at {date}: expected {expected}, actual {actual}"), { account: assertion.account, date: formatDate(assertion.date, locale), expected: money(assertion.expectedMinor), actual: money(actualMinor) })}
             </li>
           ))}
