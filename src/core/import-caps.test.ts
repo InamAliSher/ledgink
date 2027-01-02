@@ -60,3 +60,68 @@ describe("backup/server borders", () => {
     expect(server.match(/validateDocument\(/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });
+
+import {
+  MAX_COMMAND_LOG_CHARS, MAX_SYNC_COMMANDS, mergeSyncLogs, parseCommandLog,
+  reviewCommands, type SyncCommand,
+} from "./sync";
+import { checkAncestry, enqueueCommand } from "./outbox";
+// @ts-expect-error node types are not bundled; vitest runs this in node
+import { readdirSync, readFileSync } from "node:fs";
+
+describe("sync command-log caps", () => {
+  const cmd = (id: string): SyncCommand =>
+    ({ id, device: "d", clock: 1, kind: "note", payload: "x" });
+  it("refuses oversize log text before parsing, normal log unchanged", () => {
+    expect(() => parseCommandLog("x".repeat(MAX_COMMAND_LOG_CHARS + 1)))
+      .toThrow("Command log is too large");
+    expect(parseCommandLog(JSON.stringify([cmd("1")]))).toHaveLength(1);
+  });
+  it("merge/review/enqueue/ancestry refuse past the command cap", () => {
+    const many = Array.from({ length: MAX_SYNC_COMMANDS + 1 }, (_, i) => cmd(String(i)));
+    expect(() => mergeSyncLogs(many, [])).toThrow("Command log is too large");
+    expect(() => reviewCommands([], many)).toThrow("Command log is too large");
+    expect(() => checkAncestry(new Set(), many)).toThrow("Command log is too large");
+    expect(() => enqueueCommand(many.slice(0, MAX_SYNC_COMMANDS), cmd("new")))
+      .toThrow("Command log is too large");
+    // Duplicate at cap is a no-op, not an error.
+    expect(enqueueCommand(many.slice(0, MAX_SYNC_COMMANDS), cmd("0")))
+      .toHaveLength(MAX_SYNC_COMMANDS);
+  });
+});
+
+describe("panel input maxLength sweep", () => {
+  it("every text input and textarea carries a maxLength", () => {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${name.name}`;
+        if (name.isDirectory()) walk(path);
+        else if (name.name.endsWith(".tsx")) files.push(path);
+      }
+    };
+    walk("src");
+    expect(files.length).toBeGreaterThan(20);
+    const offenders: string[] = [];
+    for (const file of files) {
+      const text = readFileSync(file, "utf8") as string;
+      for (const match of text.matchAll(/<(input|textarea)\b/g)) {
+        // Scan to the tag end, respecting quotes and brace depth.
+        let j = match.index; let depth = 0; let quote = "";
+        while (j < text.length) {
+          const ch = text[j]!;
+          if (quote) { if (ch === quote) quote = ""; }
+          else if (ch === '"' || ch === "'") quote = ch;
+          else if (ch === "{") depth++;
+          else if (ch === "}") depth--;
+          else if (ch === ">" && depth === 0) break;
+          j++;
+        }
+        const tag = text.slice(match.index, j + 1);
+        if (/type="(file|checkbox|radio|date|month|color|hidden)"/.test(tag)) continue;
+        if (!tag.includes("maxLength")) offenders.push(`${file}: ${tag.slice(0, 80)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

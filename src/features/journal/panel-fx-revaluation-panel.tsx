@@ -28,8 +28,8 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
     <section aria-label={L("FX revaluation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("FX revaluation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Currency")} <input aria-label={L("Revaluation currency")} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} /></label>
-        <label className="text-sm">{L("New rate")} <input inputMode="decimal" autoComplete="off" aria-label={L("New exchange rate")} placeholder={L("New rate")} value={rate}
+        <label className="text-sm">{L("Currency")} <input maxLength={3} aria-label={L("Revaluation currency")} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${inputCls} w-24`} /></label>
+        <label className="text-sm">{L("New rate")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("New exchange rate")} placeholder={L("New rate")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!rate.trim() || rows.length === 0}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

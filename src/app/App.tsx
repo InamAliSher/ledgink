@@ -241,7 +241,7 @@ export function App() {
           onClick={() => setPaletteOpen(false)}>
           <TrapDialog label={L("Command palette")} onClose={() => setPaletteOpen(false)}
             className="w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-hairline bg-paper-raised p-3 shadow-xl">
-            <input autoFocus aria-label={L("Command search")} placeholder={L("Commands… (Esc closes)")}
+            <input maxLength={200} autoFocus aria-label={L("Command search")} placeholder={L("Commands… (Esc closes)")}
               value={paletteQuery} onChange={(e) => { setPaletteQuery(e.target.value); setPaletteIndex(0); }}
               onKeyDown={(e) => {
                 const commands = paletteCommands;

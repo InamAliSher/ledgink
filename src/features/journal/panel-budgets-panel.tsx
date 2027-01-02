@@ -32,9 +32,9 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
           onChange={(value) => setAccount(value === "none" ? "" : value)}
           options={[{ value: "none", label: L("Account") },
             ...chart.map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-        <label className="text-sm">{L("Month")} <input aria-label={L("Budget month")} placeholder="2026-12" value={month}
+        <label className="text-sm">{L("Month")} <input maxLength={7} aria-label={L("Budget month")} placeholder="2026-12" value={month}
           onChange={(e) => setMonth(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">{L("Amount")} <input inputMode="decimal" autoComplete="off" aria-label={L("Budget amount")} placeholder={L("Amount")} value={amount}
+        <label className="text-sm">{L("Amount")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Budget amount")} placeholder={L("Amount")} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-32`} /></label>
         <button disabled={!account || !month.trim() || !amount.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

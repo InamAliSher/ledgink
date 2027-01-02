@@ -26,11 +26,11 @@ export function ExpenseClaimsPanel({ chart, onClaim, onReimburse, locale = "en-A
       <h2 className="text-sm font-semibold">{panelTitle("Expense claims")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("Claim posts expense against Employee reimbursements. Reimburse pays it from bank.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Employee")} <input aria-label={L("Claim employee")} placeholder={L("Employee")} value={employee}
+        <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={L("Claim employee")} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Description")} <input aria-label={L("Claim description")} placeholder={L("Description")} value={description}
+        <label className="text-sm">{L("Description")} <input maxLength={1000} aria-label={L("Claim description")} placeholder={L("Description")} value={description}
           onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Amount")} <input inputMode="decimal" autoComplete="off" aria-label={L("Claim amount")} placeholder={L("Amount")} value={amount}
+        <label className="text-sm">{L("Amount")} <input maxLength={1000} inputMode="decimal" autoComplete="off" aria-label={L("Claim amount")} placeholder={L("Amount")} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
         <AriaSelect label={L("Claim account")} value={account}
           onChange={setAccount}

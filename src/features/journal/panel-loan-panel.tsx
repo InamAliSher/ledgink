@@ -32,13 +32,13 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
     <section aria-label={L("Loan amortisation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Loan amortisation")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Lender")} <input aria-label={L("Loan lender")} placeholder={L("Lender")} value={lender}
+        <label className="text-sm">{L("Lender")} <input maxLength={200} aria-label={L("Loan lender")} placeholder={L("Lender")} value={lender}
           onChange={(e) => setLender(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Principal")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan principal")} placeholder={L("Principal")} value={principal}
+        <label className="text-sm">{L("Principal")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Loan principal")} placeholder={L("Principal")} value={principal}
           onChange={(e) => setPrincipal(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">{L("Rate")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan annual rate percent")} placeholder={L("Rate % p.a.")} value={rate}
+        <label className="text-sm">{L("Rate")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Loan annual rate percent")} placeholder={L("Rate % p.a.")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">{L("Months")} <input inputMode="decimal" autoComplete="off" aria-label={L("Loan months")} placeholder={L("Months")} value={months}
+        <label className="text-sm">{L("Months")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Loan months")} placeholder={L("Months")} value={months}
           onChange={(e) => setMonths(e.target.value)} className={`${inputCls} w-24`} /></label>
       </div>
       {rows.length > 0 && (

@@ -3,7 +3,7 @@
 // command carrying its parent head hash, so a receiver can verify
 // ancestry before review. Money commands are never auto-merged;
 // review/apply rules live in sync.ts.
-import type { SyncCommand } from "./sync";
+import { MAX_SYNC_COMMANDS, type SyncCommand } from "./sync";
 export function commandHeadHash(command: Omit<SyncCommand, "headHash">): string {
   const text = `${command.parentHash ?? ""}|${command.id}|${command.clock}|${command.kind}|${command.payload}`;
   let h1 = 0x811c9dc5; let h2 = 0x01000193;
@@ -21,7 +21,7 @@ export function produceEntryCommand(
   entry: OutboxEntry, opts: { id: string; device: string; clock: number; company: string; parentHash?: string | undefined },
 ): SyncCommand {
   const total = entry.lines.reduce((n, l) => n + l.amountMinor, 0n);
-  if (entry.lines.length < 2 || total !== 0n) throw new Error("Outbox entry must balance");
+  if (entry.lines.length < 2 || entry.lines.length > 500 || total !== 0n) throw new Error("Outbox entry must balance");
   const base: Omit<SyncCommand, "headHash"> = {
     id: opts.id, device: opts.device, clock: opts.clock, kind: "post", company: opts.company,
     parentHash: opts.parentHash,
@@ -35,6 +35,7 @@ export function produceEntryCommand(
 /** Append to the outbox, deduplicating by id; returns the new head. */
 export function enqueueCommand(outbox: readonly SyncCommand[], command: SyncCommand): SyncCommand[] {
   if (outbox.some((c) => c.id === command.id)) return [...outbox];
+  if (outbox.length >= MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   return [...outbox, command].sort((a, b) => a.clock - b.clock || a.id.localeCompare(b.id));
 }
 export const outboxHead = (outbox: readonly SyncCommand[]): string | undefined =>
@@ -46,6 +47,7 @@ export const pendingSince = (outbox: readonly SyncCommand[], clock: number): Syn
 export function checkAncestry(
   knownHeads: ReadonlySet<string>, incoming: readonly SyncCommand[],
 ): { ok: boolean; gaps: string[]; badHashes: string[] } {
+  if (incoming.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   const heads = new Set(knownHeads); const gaps: string[] = []; const badHashes: string[] = [];
   for (const command of [...incoming].sort((a, b) => a.clock - b.clock)) {
     if (command.headHash && command.headHash !== commandHeadHash(command)) badHashes.push(command.id);

@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Sync command logs are capped by total text size before parsing
+  and by command count in merge, review, ancestry and outbox
+  paths, so an oversize log is refused rather than buffered. Bank
+  statement paste, migration preview and every other panel text
+  input and textarea now carry a length cap matched to the value
+  they hold (names, descriptions, amounts, searches, links and
+  credentials), enforced by a guard test over all panels.
+
 - Payroll and timesheet imports are capped by size, row count, field
   length and error-list length, with truncation reported, and their
   textareas are bounded; the receipt text area is capped at the

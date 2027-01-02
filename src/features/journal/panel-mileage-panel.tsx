@@ -23,13 +23,13 @@ export function MileagePanel({ onPost, locale = "en-AU" }: {
       <h2 className="text-sm font-semibold">{panelTitle("Mileage log")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("Kilometres at your rate per km, posted as travel owed to the employee.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Employee")} <input aria-label={L("Mileage employee")} placeholder={L("Employee")} value={employee}
+        <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={L("Mileage employee")} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Trip")} <input aria-label={L("Mileage trip")} placeholder={L("Trip purpose")} value={trip}
+        <label className="text-sm">{L("Trip")} <input maxLength={1000} aria-label={L("Mileage trip")} placeholder={L("Trip purpose")} value={trip}
           onChange={(e) => setTrip(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Km")} <input inputMode="decimal" autoComplete="off" aria-label={L("Mileage kilometres")} placeholder={L("Km")} value={km}
+        <label className="text-sm">{L("Km")} <input maxLength={1000} inputMode="decimal" autoComplete="off" aria-label={L("Mileage kilometres")} placeholder={L("Km")} value={km}
           onChange={(e) => setKm(e.target.value)} className={`${inputCls} w-24`} /></label>
-        <label className="text-sm">{L("Rate")} <input inputMode="decimal" autoComplete="off" aria-label={L("Mileage rate per km")} placeholder={L("Rate per km")} value={rate}
+        <label className="text-sm">{L("Rate")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Mileage rate per km")} placeholder={L("Rate per km")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!employee.trim() || !km.trim() || !rate.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onPost(employee, trip, km, rate)}>{L("Post mileage")}</button>

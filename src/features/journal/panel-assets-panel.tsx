@@ -27,13 +27,13 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
     <section aria-label={L("Fixed assets")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Fixed assets")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Name")} <input aria-label={L("Asset name")} placeholder={L("Name")} value={name}
+        <label className="text-sm">{L("Name")} <input maxLength={200} aria-label={L("Asset name")} placeholder={L("Name")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Cost")} <input inputMode="decimal" autoComplete="off" aria-label={L("Asset cost")} placeholder={L("Cost")} value={cost}
+        <label className="text-sm">{L("Cost")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Asset cost")} placeholder={L("Cost")} value={cost}
           onChange={(e) => setCost(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">{L("Life")} <input inputMode="decimal" autoComplete="off" aria-label={L("Asset life years")} placeholder={L("Life (years)")} value={life}
+        <label className="text-sm">{L("Life")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Asset life years")} placeholder={L("Life (years)")} value={life}
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">{L("Salvage")} <input inputMode="decimal" autoComplete="off" aria-label={L("Asset salvage value")} placeholder={L("Salvage (optional)")} value={salvage}
+        <label className="text-sm">{L("Salvage")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Asset salvage value")} placeholder={L("Salvage (optional)")} value={salvage}
           onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} /></label>
         <label className="text-sm">{L("Acquired")} <input type="date" lang={locale} aria-label={L("Asset acquired date")} value={acquiredOn}
           onChange={(e) => setAcquiredOn(e.target.value)} className={inputCls} /></label>

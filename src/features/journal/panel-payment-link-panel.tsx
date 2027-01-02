@@ -30,7 +30,7 @@ export function PaymentLinkPanel({ documents, pack, currency, locale }: {
       <p className="mt-1 text-sm text-ink-muted">
         {L("Paste your own https payment link from your provider. Ledgink never takes payments or a cut.")}
       </p>
-      <label className="mt-2 block text-sm">{L("Your payment link")} <input aria-label={L("Your payment link")} placeholder="https://…" value={link}
+      <label className="mt-2 block text-sm">{L("Your payment link")} <input maxLength={2048} aria-label={L("Your payment link")} placeholder="https://…" value={link}
         onChange={(e) => { const value = e.target.value; setLink(value);
           // Persist only a safe link: credentials or an unsafe value
           // being typed must never reach storage.

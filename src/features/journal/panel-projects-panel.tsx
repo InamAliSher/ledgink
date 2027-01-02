@@ -23,7 +23,7 @@ export function ProjectsPanel({ projects, entries, currency, locale, onAdd, onTa
     <section aria-label={L("Projects")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Projects")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Project")} <input aria-label={L("Project name")} placeholder={L("Project name")} value={name}
+        <label className="text-sm">{L("Project")} <input maxLength={200} aria-label={L("Project name")} placeholder={L("Project name")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
         <button title={!name.trim() ? L("Enter a name first") : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

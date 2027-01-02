@@ -47,7 +47,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
     <section aria-label={L("Barcode SKU search")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Barcode / SKU search")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Barcode / SKU")} <input aria-label={L("Barcode or SKU")} placeholder={L("Scan or type barcode / SKU")} value={query}
+        <label className="text-sm">{L("Barcode / SKU")} <input maxLength={200} aria-label={L("Barcode or SKU")} placeholder={L("Scan or type barcode / SKU")} value={query}
           autoComplete="off" onChange={(e) => setQuery(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-sm" /></label>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm" onClick={() => void scan()}>

@@ -3,6 +3,8 @@
 // Relay and file carry ciphertext only; passphrase never leaves device.
 export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string; company?: string | undefined; parentHash?: string | undefined; headHash?: string | undefined }
 export const MAX_SYNC_COMMANDS = 10_000;
+/** Whole-log text cap, checked before JSON.parse ever runs. */
+export const MAX_COMMAND_LOG_CHARS = 50_000_000;
 export const MAX_COMMAND_PAYLOAD = 1_000_000;
 const boundedText = (v: unknown, max: number): v is string =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max
@@ -79,8 +81,12 @@ export async function decryptSyncText(envelope: SyncEnvelope, passphrase: string
   return new TextDecoder().decode(plain);
 }
 
-export const encryptSyncLog = (commands: SyncCommand[], passphrase: string) =>
-  encryptSyncText(JSON.stringify(commands), passphrase);
+export const encryptSyncLog = (commands: SyncCommand[], passphrase: string) => {
+  if (commands.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
+  const text = JSON.stringify(commands);
+  if (text.length > MAX_COMMAND_LOG_CHARS) throw new Error("Command log is too large");
+  return encryptSyncText(text, passphrase);
+};
 export async function decryptSyncLog(envelope: SyncEnvelope, passphrase: string): Promise<SyncCommand[]> {
   return parseCommandLog(await decryptSyncText(envelope, passphrase));
 }
@@ -88,6 +94,7 @@ export async function decryptSyncLog(envelope: SyncEnvelope, passphrase: string)
 // Union merge by id. Same id, different payload = conflict, never
 // silent winner: both kept flagged for needs-attention.
 export function mergeSyncLogs(a: SyncCommand[], b: SyncCommand[]) {
+  if (a.length > MAX_SYNC_COMMANDS || b.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   const byId = new Map<string, SyncCommand>();
   const conflicts: SyncCommand[] = [];
   for (const command of [...a, ...b].filter(validCommand)) {
@@ -120,6 +127,7 @@ export function isMoneyCommand(command: SyncCommand): boolean {
 type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
 export interface CommandReview { command: SyncCommand; status: CommandReviewStatus; canAccept: boolean }
 export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): CommandReview[] {
+  if (local.length > MAX_SYNC_COMMANDS || incoming.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   const byId = new Map(local.filter(validCommand).map((c) => [c.id, c]));
   const seenIncoming = new Map<string, SyncCommand>();
   return incoming.map((command) => {
@@ -149,6 +157,7 @@ export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): C
 export function applyCommandDecisions(
   local: SyncCommand[], reviews: CommandReview[], acceptedIds: ReadonlySet<string>,
 ): { merged: SyncCommand[]; applied: string[]; refused: string[] } {
+  if (local.length > MAX_SYNC_COMMANDS || reviews.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   const byId = new Map(local.filter(validCommand).map((c) => [c.id, c]));
   const applied: string[] = [];
   const refused: string[] = [];
@@ -166,6 +175,9 @@ export function applyCommandDecisions(
   return { merged, applied, refused };
 }
 export function parseCommandLog(text: string): SyncCommand[] {
+  if (typeof text !== "string" || text.length > MAX_COMMAND_LOG_CHARS) {
+    throw new Error("Command log is too large");
+  }
   const raw = JSON.parse(text) as unknown;
   if (!Array.isArray(raw)) throw new Error("Command log must be a JSON array");
   if (raw.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");

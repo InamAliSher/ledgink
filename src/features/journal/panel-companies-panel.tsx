@@ -28,7 +28,7 @@ export function CompaniesPanel({ companies, active, onSwitch, onAdd, locale = "e
             className="rounded-md border border-hairline px-3 py-1 text-sm disabled:font-semibold"
             onClick={() => onSwitch(c)}>{c}</button>
         ))}
-        <label className="text-sm">{L("Company")} <input aria-label={L("New company name")} placeholder={L("New company")} value={name}
+        <label className="text-sm">{L("Company")} <input maxLength={120} aria-label={L("New company name")} placeholder={L("New company")} value={name}
           onChange={(e) => setName(e.target.value)} className={inputCls} /></label>
         <button title={!name.trim() ? L("Enter a name first") : undefined} disabled={!name.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"

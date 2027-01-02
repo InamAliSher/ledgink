@@ -35,11 +35,11 @@ export function SuperPanel({ currency, locale, country, onPost }: {
         {fill(L("Default {percent} of qualifying earnings. Check the current rate and payday timing for your country; this is a calculator, not filing advice."), { percent: formatPercent(12, locale, 0) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Employee")} <input aria-label={fill(L("{term} employee"), { term })} placeholder={L("Employee")} value={employee}
+        <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={fill(L("{term} employee"), { term })} placeholder={L("Employee")} value={employee}
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Earnings")} <input inputMode="decimal" autoComplete="off" aria-label={L("Qualifying earnings")} placeholder={L("Qualifying earnings")} value={earnings}
+        <label className="text-sm">{L("Earnings")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Qualifying earnings")} placeholder={L("Qualifying earnings")} value={earnings}
           onChange={(e) => setEarnings(e.target.value)} className={`${inputCls} w-44`} /></label>
-        <label className="text-sm">{L("Rate %")} <input inputMode="decimal" autoComplete="off" aria-label={fill(L("{term} rate percent"), { term })} placeholder={L("Rate %")} value={rate}
+        <label className="text-sm">{L("Rate %")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("{term} rate percent"), { term })} placeholder={L("Rate %")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-24`} /></label>
         <span className="self-center text-sm">{term}{" "}<span className="money font-medium">{money(amount)}</span></span>
         <button disabled={!employee.trim() || !earnings.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"

@@ -30,13 +30,13 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
       <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{pluralText(locale, due.length, "dueToday")}{" "}{L("Generating creates drafts only. Add needs contact, amount and interval.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Contact")} <input aria-label={L("Recurring contact")} placeholder={L("Contact")} value={contact}
+        <label className="text-sm">{L("Contact")} <input maxLength={200} aria-label={L("Recurring contact")} placeholder={L("Contact")} value={contact}
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Description")} <input aria-label={L("Recurring description")} placeholder={L("Description")} value={description}
+        <label className="text-sm">{L("Description")} <input maxLength={1000} aria-label={L("Recurring description")} placeholder={L("Description")} value={description}
           onChange={(e) => setDescription(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Amount")} <input inputMode="decimal" autoComplete="off" aria-label={L("Recurring amount")} placeholder={L("Amount")} value={amount}
+        <label className="text-sm">{L("Amount")} <input maxLength={1000} inputMode="decimal" autoComplete="off" aria-label={L("Recurring amount")} placeholder={L("Amount")} value={amount}
           onChange={(e) => setAmount(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">{L("Every days")} <input inputMode="decimal" autoComplete="off" aria-label={L("Recurring interval days")} placeholder={L("Every days")} value={interval}
+        <label className="text-sm">{L("Every days")} <input maxLength={10} inputMode="decimal" autoComplete="off" aria-label={L("Recurring interval days")} placeholder={L("Every days")} value={interval}
           onChange={(e) => setInterval(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!contact.trim() || !amount.trim() || !interval.trim()} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => onAdd(contact, description, amount, interval)}>{L("Add recurring")}</button>

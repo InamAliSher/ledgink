@@ -4,7 +4,7 @@ import { pluralText } from "../../i18n/plurals";
 import { formatList, formatNumber } from "../../core/dates";
 import { useState } from "react";
 import {
-  applyCommandDecisions, parseCommandLog, reviewCommands,
+  applyCommandDecisions, MAX_COMMAND_LOG_CHARS, parseCommandLog, reviewCommands,
   type CommandReview, type SyncCommand,
   encryptSyncText, decryptSyncText,
 } from "../../core/sync";
@@ -45,7 +45,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         {L("Move these books to another device as ciphertext only. The passphrase never leaves this device and cannot be recovered.")}
       </p>
       <label className="mt-3 block text-sm">{L("Sync passphrase")}
-        <input type="password" autoComplete="new-password" value={passphrase}
+        <input maxLength={1024} type="password" autoComplete="new-password" value={passphrase}
           onChange={(e) => setPassphrase(e.target.value)}
           className="ms-2 rounded-md border border-hairline bg-paper px-2 py-1" />
       </label>
@@ -127,9 +127,9 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <p className="mt-1 text-xs text-ink-muted">{L("Command log: whole encrypted bundle for books; per-command merge review below for command logs.")}</p>
         <p className="mt-1 text-sm text-ink-muted">{L("Ciphertext only. Session token is used once here and never stored.")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <label className="text-sm">{L("Server")} <input aria-label={L("Relay server")} placeholder="https://books.example" value={server}
+          <label className="text-sm">{L("Server")} <input maxLength={2048} aria-label={L("Relay server")} placeholder="https://books.example" value={server}
             onChange={(e) => setServer(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
-          <label className="text-sm">{L("Session token")} <input aria-label={L("Relay session token")} type="password" autoComplete="off" placeholder={L("Session token")} value={token}
+          <label className="text-sm">{L("Session token")} <input maxLength={4096} aria-label={L("Relay session token")} type="password" autoComplete="off" placeholder={L("Session token")} value={token}
             onChange={(e) => setToken(e.target.value)} className="rounded-md border border-hairline bg-paper px-2 py-1 text-sm" /></label>
           <button disabled={!ready || !server.trim() || !token.trim()} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void onPushRelay(server, token, passphrase).then(() => setStatus(L("Encrypted books pushed to relay"))).catch((err: Error) => setStatus(err.message))}>
@@ -146,6 +146,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <p className="text-sm font-medium">{L("Per-command merge review")}</p>
         <button disabled={!entries.length} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"
           onClick={() => {
+           try {
             let outbox: SyncCommand[] = [];
             for (const entry of entries) {
               outbox = enqueueCommand(outbox, produceEntryCommand(
@@ -154,6 +155,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
             }
             setIncomingText(JSON.stringify(outbox));
             setStatus(pluralText(locale, outbox.length, "outboxBuilt"));
+           } catch (err) { setStatus((err as Error).message); }
           }}>
           {L("Build command outbox from posted entries")}
         </button>
@@ -161,7 +163,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
           {pluralText(locale, accepted.length, "commandsAccepted")}
         </p>
         <label className="mt-2 block text-xs text-ink-muted">{L("Incoming command log JSON")}
-          <textarea aria-label={L("Incoming command log JSON")} rows={3} value={incomingText}
+          <textarea maxLength={MAX_COMMAND_LOG_CHARS} aria-label={L("Incoming command log JSON")} rows={3} value={incomingText}
             onChange={(e) => setIncomingText(e.target.value)}
             placeholder={L("Example only: [{\"id\":\"1\",\"device\":\"phone\",\"clock\":1,\"kind\":\"note\",\"payload\":\"hello\"}]")}
             className="mt-1 w-full max-w-xl rounded-md border border-hairline bg-paper px-2 py-1 font-mono text-xs" />

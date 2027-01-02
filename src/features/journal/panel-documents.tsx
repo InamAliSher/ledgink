@@ -71,16 +71,16 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <AriaSelect label={L("Document account")} value={account}
           onChange={(value) => setAccount(value)}
           options={[{ value: "", label: L("Default account") }, ...accounts.map((a) => ({ value: a, label: a }))]} />
-        <label className="text-xs text-ink-muted">{L("Contact")} <input aria-label={L("Contact")} placeholder={L("Contact")} value={contact} list="ledgink-contacts"
+        <label className="text-xs text-ink-muted">{L("Contact")} <input maxLength={200} aria-label={L("Contact")} placeholder={L("Contact")} value={contact} list="ledgink-contacts"
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
-            <label className="text-xs text-ink-muted">{L("Description")} <input aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
+            <label className="text-xs text-ink-muted">{L("Description")} <input maxLength={1000} aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Description")} value={line.description}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
               className={inputCls} /></label>
-            <label className="text-xs text-ink-muted">{L("Amount")} <input aria-label={i === 0 ? L("Document amount") : fill(L("Document amount {line}"), { line: formatNumber(i + 1, locale) })}
+            <label className="text-xs text-ink-muted">{L("Amount")} <input maxLength={64} aria-label={i === 0 ? L("Document amount") : fill(L("Document amount {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Amount (net)")} value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
               className={`${inputCls} w-32`} /></label>
@@ -99,9 +99,9 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           onClick={() => setDocLines((prev) => [...prev, { description: "", amount: "", taxCode: "" }])}>
           {L("Add line")}
         </button>
-        <label className="text-xs text-ink-muted">{L("Currency")} <input aria-label={L("Document currency")} placeholder={L("Blank = base")} value={docCurrency}
+        <label className="text-xs text-ink-muted">{L("Currency")} <input maxLength={3} aria-label={L("Document currency")} placeholder={L("Blank = base")} value={docCurrency}
           onChange={(e) => setDocCurrency(e.target.value.toUpperCase())} className={`${inputCls} w-28`} /></label>
-        <label className="text-xs text-ink-muted">{L("Rate")} <input inputMode="decimal" autoComplete="off" aria-label={L("Exchange rate")} placeholder={L("Rate to base")} value={rate}
+        <label className="text-xs text-ink-muted">{L("Rate")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Exchange rate")} placeholder={L("Rate to base")} value={rate}
           onChange={(e) => setRate(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button disabled={!contact.trim() || !docLines.some((l) => l.amount.trim())}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
@@ -144,7 +144,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           </button>
         ))}
         <label className="ms-auto text-xs text-ink-muted">{L("Search")}
-          <input aria-label={L("Search documents")} value={docSearch}
+          <input maxLength={200} aria-label={L("Search documents")} value={docSearch}
             onChange={(e) => setDocSearch(e.target.value)}
             className="ms-1 rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" />
         </label>
@@ -183,12 +183,12 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               )}
               {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
                 <span className="flex items-center gap-1">
-                  <label className="text-xs">{L("Amount")} <input aria-label={fill(L("Payment amount {number}"), { number: doc.number })} placeholder={L("Full balance")}
+                  <label className="text-xs">{L("Amount")} <input maxLength={64} aria-label={fill(L("Payment amount {number}"), { number: doc.number })} placeholder={L("Full balance")}
                     value={payAmounts[doc.id] ?? ""}
                     onChange={(e) => setPayAmounts((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                     className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>
                   {doc.currency && (
-                    <label className="text-xs">{L("Rate")} <input aria-label={fill(L("Payment rate {number}"), { number: doc.number })} placeholder={L("Pay rate")}
+                    <label className="text-xs">{L("Rate")} <input maxLength={64} aria-label={fill(L("Payment rate {number}"), { number: doc.number })} placeholder={L("Pay rate")}
                       value={payRates[doc.id] ?? ""}
                       onChange={(e) => setPayRates((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                       className="w-20 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>

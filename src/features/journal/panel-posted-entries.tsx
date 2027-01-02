@@ -34,7 +34,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
                 setChainResult(r.ok ? pluralText(locale, entries.length, "chainVerified") : `Chain broken at entry ${r.brokenAtSeq}`));
             }}>{L("Verify hash chain")}</button>
             {chainResult && <span className="text-xs text-proof-ok">{localiseMessage(locale, chainResult)}</span>}
-            <label className="ms-auto text-sm">{L("Search")} <input aria-label={L("Search posted entries")} placeholder={L("Search account, description, date")}
+            <label className="ms-auto text-sm">{L("Search")} <input maxLength={1000} aria-label={L("Search posted entries")} placeholder={L("Search account, description, date")}
               value={query} onChange={(e) => setQuery(e.target.value)}
               className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
           </div>

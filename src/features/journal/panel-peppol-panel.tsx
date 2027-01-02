@@ -22,11 +22,11 @@ export function PeppolPanel({ documents, locale = "en-AU" }: { documents: Docume
     <section aria-label={L("Peppol readiness")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Peppol readiness check")}</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Supplier")} <input aria-label={L("Peppol supplier name")} placeholder={L("Supplier name")} value={supplier}
+        <label className="text-sm">{L("Supplier")} <input maxLength={200} aria-label={L("Peppol supplier name")} placeholder={L("Supplier name")} value={supplier}
           onChange={(e) => setSupplier(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Supplier ID")} <input aria-label={L("Supplier Peppol ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
+        <label className="text-sm">{L("Supplier ID")} <input maxLength={200} aria-label={L("Supplier Peppol ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)} className={inputCls} /></label>
-        <label className="text-sm">{L("Buyer ID")} <input aria-label={L("Buyer Peppol ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
+        <label className="text-sm">{L("Buyer ID")} <input maxLength={200} aria-label={L("Buyer Peppol ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)} className={inputCls} /></label>
       </div>
       {doc ? (

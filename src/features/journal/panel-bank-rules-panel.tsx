@@ -31,7 +31,7 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
         {fill(L("Auto-categorise unmatched bank lines. {match}"), { match: pluralText(locale, unmatched.length, "bankRulesMatch", { matched: formatNumber(categorisedCount(lines, rules), locale), total: formatNumber(unmatched.length, locale) }) })}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Contains")} <input aria-label={L("Rule contains")} placeholder={L("Description contains")} value={contains}
+        <label className="text-sm">{L("Contains")} <input maxLength={1000} aria-label={L("Rule contains")} placeholder={L("Description contains")} value={contains}
           onChange={(e) => setContains(e.target.value)} className={inputCls} /></label>
         <AriaSelect label={L("Rule account")} value={account || "none"}
           onChange={(value) => setAccount(value === "none" ? "" : value)}

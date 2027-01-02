@@ -9,7 +9,7 @@ import {
   MAX_MIGRATION_PREVIEW_CHARS, MAX_MIGRATION_PREVIEW_ROWS, migrationPreview, type MigrationSource,
 } from "../../core/setup-tools";
 import {
-  addFeedback, parseFeedback, parseSharedContent, removeFeedback,
+  addFeedback, MAX_FEEDBACK_LENGTH, parseFeedback, parseSharedContent, removeFeedback,
   withoutSharedContent,
 } from "../../core/share-feedback";
 import { readReceiptImage, RECEIPT_TEXT_KEY, RECEIPT_TOO_LARGE } from "../../core/receipt-ocr";
@@ -84,7 +84,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
         ))}
       </div>
       <label className="mt-2 block text-sm">{L("Migration CSV (example shown, replace with yours)")}
-      <textarea aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value.slice(0, MAX_MIGRATION_PREVIEW_CHARS))}
+      <textarea maxLength={MAX_MIGRATION_PREVIEW_CHARS} aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value.slice(0, MAX_MIGRATION_PREVIEW_CHARS))}
         className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
       <p className="text-sm">{fill(L("{preview}, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { preview: pluralText(locale, preview.rows, "setupPreviewRows"), mapped: formatList(preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field), locale) || L("none"), ready: preview.ready ? L("yes") : L("no") })}{preview.truncated ? ` ${fill(L("Preview limited to the first {value} rows"), { value: formatNumber(MAX_MIGRATION_PREVIEW_ROWS, locale) })}` : ""}</p>
       
@@ -112,7 +112,7 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
         } catch { setFeedbackStatus(L("Feedback could not be saved in this browser.")); }
       }}>
         <label className="text-sm">{L("Feedback (local only)")}
-          <input name="feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)}
+          <input maxLength={MAX_FEEDBACK_LENGTH} name="feedback" value={feedback} onChange={(e) => setFeedback(e.target.value)}
             className="ms-2 rounded-md border border-hairline px-2 py-1" />
         </label>
         <button disabled={!feedback.trim()} className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm">{L("Save feedback")}</button>

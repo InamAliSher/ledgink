@@ -525,7 +525,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
                   className={`relative min-w-0 rounded px-1 text-sm outline-none ${c >= 3 ? "money" : ""} ${isFocus && mode === "nav" ? "shadow-[inset_0_0_0_2px_var(--accent)]" : ""}`}>
                   {editing ? (
                     <>
-                      <input data-edit-input aria-label={`${t(locale, "edit")} ${t(locale, COLS[c].toLowerCase() as MessageKey)}`} value={editText}
+                      <input maxLength={1000} data-edit-input aria-label={`${t(locale, "edit")} ${t(locale, COLS[c].toLowerCase() as MessageKey)}`} value={editText}
                         inputMode={c >= 3 ? "decimal" : c === 2 ? "text" : undefined}
                         autoCapitalize={c === 2 ? "characters" : undefined}
                         autoComplete="off" enterKeyHint="next"

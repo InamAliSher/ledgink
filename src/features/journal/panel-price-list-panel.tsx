@@ -30,7 +30,7 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
             <span>{L("price")}{" "}<span className="money">{item.salePriceMinor ? money(item.salePriceMinor) : L("not set")}</span></span>
             {marginPercent(item) !== null && <span className="text-proof-ok">{fill(L("margin {percent}"), { percent: formatPercent(marginPercent(item) ?? 0, locale) })}</span>}
             <span className="ms-auto flex items-center gap-1">
-              <label className="text-xs">{L("Sale price")} <input inputMode="decimal" autoComplete="off" aria-label={fill(L("Sale price {sku}"), { sku: item.sku })} placeholder={L("Sale price")}
+              <label className="text-xs">{L("Sale price")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("Sale price {sku}"), { sku: item.sku })} placeholder={L("Sale price")}
                 value={prices[item.id] ?? ""}
                 onChange={(e) => setPrices((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 className="w-24 rounded-md border border-hairline bg-paper-raised px-1 py-0.5 text-xs" /></label>

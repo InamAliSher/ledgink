@@ -46,15 +46,15 @@ export function PayslipPanel({ currency, locale, onPost }: {
     <section aria-label={L("Employees and payslips")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Employees and payslips")}</h2>
       <div className="no-print mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Employee")} <input aria-label={L("Employee name")} placeholder={L("Employee")} value={employee} list="ledgink-employees"
+        <label className="text-sm">{L("Employee")} <input maxLength={200} aria-label={L("Employee name")} placeholder={L("Employee")} value={employee} list="ledgink-employees"
           onChange={(e) => setEmployee(e.target.value)} className={inputCls} /></label>
         <datalist id="ledgink-employees">{employees.map((e) => <option key={e} value={e} />)}</datalist>
         <button disabled={!employee.trim()} className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed" onClick={addEmployee}>{L("Save employee")}</button>
-        <label className="text-sm">{L("Gross")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder={L("Gross")} value={gross}
+        <label className="text-sm">{L("Gross")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Payslip gross")} placeholder={L("Gross")} value={gross}
           onChange={(e) => setGross(e.target.value)} className={`${inputCls} w-28`} /></label>
-        <label className="text-sm">{L("Tax")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip tax withheld")} placeholder={L("Tax withheld")} value={tax}
+        <label className="text-sm">{L("Tax")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Payslip tax withheld")} placeholder={L("Tax withheld")} value={tax}
           onChange={(e) => setTax(e.target.value)} className={`${inputCls} w-32`} /></label>
-        <label className="text-sm">{L("Super")} <input inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder={L("Super")} value={superAmt}
+        <label className="text-sm">{L("Super")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Payslip super")} placeholder={L("Super")} value={superAmt}
           onChange={(e) => setSuperAmt(e.target.value)} className={`${inputCls} w-28`} /></label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => setOpen((v) => !v)}>{open ? L("Hide payslip") : L("Preview payslip")}</button>

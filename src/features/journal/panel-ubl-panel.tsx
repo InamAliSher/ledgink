@@ -34,13 +34,13 @@ export function UblPanel({ documents, pack, currency, locale = "en-AU" }: {
       <h2 className="text-sm font-semibold">{panelTitle("E-invoice UBL export")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("UBL 2.1 Peppol BIS shape. Validate with your access point before sending; party IDs and tax scheme fields may be required.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <label className="text-sm">{L("Business")} <input aria-label={L("Supplier name")} placeholder={L("Your business name")} value={supplier}
+        <label className="text-sm">{L("Business")} <input maxLength={200} aria-label={L("Supplier name")} placeholder={L("Your business name")} value={supplier}
           onChange={(e) => setSupplier(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">{L("Supplier ID")} <input aria-label={L("Supplier party ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
+        <label className="text-sm">{L("Supplier ID")} <input maxLength={200} aria-label={L("Supplier party ID")} placeholder={L("Supplier ID scheme:value")} value={supplierId}
           onChange={(e) => setSupplierId(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
-        <label className="text-sm">{L("Buyer ID")} <input aria-label={L("Buyer party ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
+        <label className="text-sm">{L("Buyer ID")} <input maxLength={200} aria-label={L("Buyer party ID")} placeholder={L("Buyer ID scheme:value")} value={buyerId}
           onChange={(e) => setBuyerId(e.target.value)}
           className="rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm" /></label>
       </div>
