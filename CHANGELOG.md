@@ -9,6 +9,15 @@ from its first release.
 
 ### Added
 
+- FX revaluation and payroll idempotency keys are now bounded
+  fingerprints (prefix plus a 128-bit SHA-256 digest) instead of
+  joining every document id or employee name, so keys no longer
+  grow with the batch. Entries posted under the old unbounded keys
+  are still recognised as duplicates, and a duplicate payroll
+  import now announces instead of appending the same entry again.
+  One new string in every language; dictionaries hold 1,461
+  strings each.
+
 - The journal grid rendering moved into its own component, so the
   journal screen keeps headroom under its size guard (tightened
   from 600 to 540 lines) without changing behaviour. Announcement

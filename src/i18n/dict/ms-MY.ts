@@ -428,6 +428,7 @@ const dictionary: Record<string, string> = {
   "FX payment needs an invoice or bill, not \"{value}\"": "Bayaran FX memerlukan invois atau bil, bukan \"{value}\"",
   "FX payment amount must be positive": "Amaun bayaran FX mesti positif",
   "FX revaluation already posted as entry #{value}": "Penilaian semula FX sudah diposkan sebagai entri #{value}",
+  "Payroll already posted as entry #{value}": "Penggajian telah diposkan sebagai entri #{value}",
   "FX revaluation posted, entry #{value}": "Penilaian semula FX diposkan, entri #{value}",
   "Goods received for {value1}, entry #{value2}, bill draft created": "Barang diterima untuk {value1}, entri #{value2}, draf bil dicipta",
   "Hourly snapshot could not be saved. Export a backup.": "Snapshot setiap jam tidak dapat disimpan. Eksport sandaran.",

@@ -428,6 +428,7 @@ const dictionary: Record<string, string> = {
   "FX payment needs an invoice or bill, not \"{value}\"": "دفعة FX تحتاج فاتورة أو فاتورة شراء، لا \"{value}\"",
   "FX payment amount must be positive": "يجب أن يكون مبلغ دفعة FX موجبًا",
   "FX revaluation already posted as entry #{value}": "تم ترحيل إعادة تقييم العملات الأجنبية مسبقاً كقيد رقم {value}",
+  "Payroll already posted as entry #{value}": "تم ترحيل الرواتب مسبقاً كقيد رقم {value}",
   "FX revaluation posted, entry #{value}": "تم ترحيل إعادة تقييم العملات الأجنبية، القيد رقم {value}",
   "Goods received for {value1}, entry #{value2}, bill draft created": "تم استلام البضائع لـ {value1}، القيد رقم {value2}، وتم إنشاء مسودة فاتورة الشراء",
   "Hourly snapshot could not be saved. Export a backup.": "تعذر حفظ اللقطة كل ساعة. صدّر نسخة احتياطية.",

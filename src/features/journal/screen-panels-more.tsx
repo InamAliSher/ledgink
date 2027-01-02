@@ -10,6 +10,7 @@ import { postEntry as postEntryCore } from "../../core/ledger";
 
 import { type InventoryItem } from "../../core/inventory";
 import { parsePayrollCsv, payrollLines } from "../../core/payroll";
+import { findIdempotentEntry, fxRevaluationKey, legacyFxRevaluationKey, legacyPayrollKey, payrollKey } from "../../core/idempotency";
 import { revaluationLines, type Revaluation } from "../../core/fx-revaluation";
 import { parseChartCsv } from "../../core/chart-import";
 import { expenseClaimLines, reimbursementLines } from "../../core/expenses";
@@ -196,8 +197,14 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onPost={(rows: Revaluation[], rawRate: string) => {
           const rate = canonicalDecimal(rawRate, locale) ?? rawRate;
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
-          void postEntry(entries, {
-            id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${journalDate.toString()}-${rows.map((r) => r.doc.id).join("-")}`,
+          void (async () => {
+            const docIds = rows.map((r) => r.doc.id);
+            const key = await fxRevaluationKey(rate, journalDate.toString(), docIds);
+            const already = findIdempotentEntry(entries, key,
+              legacyFxRevaluationKey(rate, journalDate.toString(), docIds));
+            if (already) { setAnnounce(`FX revaluation already posted as entry #${already.seq}`); return; }
+            return postEntry(entries, {
+            id: uuidv7(), idempotencyKey: key,
             date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
             lines: revaluationLines(rows, rate, uuidv7, accounts),
           }).then(({ entry, duplicate }) => {
@@ -206,7 +213,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             setDocuments((prev) => prev.map((d) => rows.some((r) => r.doc.id === d.id) ? { ...d, carryingRate: rate } : d));
             setAnnounce(`FX revaluation posted, entry #${entry.seq}`);
             record(`FX revaluation @ ${rate}, entry #${entry.seq}`);
-          }).catch((err: Error) => setAnnounce(err.message));
+          });
+          })().catch((err: Error) => setAnnounce(err.message));
         }} />
       )}
       {(section === "bills") && (
@@ -224,17 +232,24 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         if (refusal) { setAnnounce(refusal); return; }
         const { rows, errors } = parsePayrollCsv(text, currency);
         if (!rows.length) { setAnnounce(errors.length ? joinMessages(locale, errors) : L("No payroll rows")); return; }
-        void postEntry(entries, {
-          id: uuidv7(), idempotencyKey: `payroll-${period}-${rows.map((r) => r.employee).join("-")}`,
+        void (async () => {
+          const employees = rows.map((r) => r.employee);
+          const key = await payrollKey(period, employees);
+          const already = findIdempotentEntry(entries, key, legacyPayrollKey(period, employees));
+          if (already) { setAnnounce(`Payroll already posted as entry #${already.seq}`); return; }
+          return postEntry(entries, {
+          id: uuidv7(), idempotencyKey: key,
           date: journalDate.toString(), lockDate: effectiveLockDate("payroll", lockDate, moduleLocks), currency,
           lines: payrollLines(rows, uuidv7, pack.country, accounts),
-        }).then(({ entry }) => {
+        }).then(({ entry, duplicate }) => {
+          if (duplicate) { setAnnounce(`Payroll already posted as entry #${entry.seq}`); return; }
           setEntries((prev) => [...prev, entry]);
           setAnnounce(errors.length
             ? `${pluralText(locale, rows.length, "payrollPosted", { period: formatMonth(period, locale), seq: entry.seq })}. ${fill(L("Skipped: {value}"), { value: joinMessages(locale, errors) })}`
             : pluralText(locale, rows.length, "payrollPosted", { period: formatMonth(period, locale), seq: entry.seq }));
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
-        }).catch((err: Error) => setAnnounce(err.message));
+        });
+        })().catch((err: Error) => setAnnounce(err.message));
       }} />
       )}
       {(section === "settings") && (

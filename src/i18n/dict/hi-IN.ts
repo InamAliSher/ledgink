@@ -428,6 +428,7 @@ const dictionary: Record<string, string> = {
   "FX payment needs an invoice or bill, not \"{value}\"": "FX भुगतान के लिए चालान या बिल चाहिए, \"{value}\" नहीं",
   "FX payment amount must be positive": "FX भुगतान राशि धनात्मक होनी चाहिए",
   "FX revaluation already posted as entry #{value}": "FX पुनर्मूल्यांकन पहले ही प्रविष्टि #{value} के रूप में पोस्ट किया जा चुका है",
+  "Payroll already posted as entry #{value}": "पेरोल पहले ही प्रविष्टि #{value} के रूप में पोस्ट किया जा चुका है",
   "FX revaluation posted, entry #{value}": "FX पुनर्मूल्यांकन पोस्ट किया गया, प्रविष्टि #{value}",
   "Goods received for {value1}, entry #{value2}, bill draft created": "{value1} के लिए माल प्राप्त हुआ, प्रविष्टि #{value2}, बिल ड्राफ्ट बनाया गया",
   "Hourly snapshot could not be saved. Export a backup.": "प्रति घंटा स्नैपशॉट सहेजा नहीं जा सका। बैकअप निर्यात करें।",

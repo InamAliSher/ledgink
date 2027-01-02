@@ -840,6 +840,7 @@ export const urduMessages: Record<string, string> = {
   "FX payment needs an invoice or bill, not \"{value}\"": "FX ادائیگی کے لیے انوائس یا بل چاہیے، \"{value}\" نہیں",
   "FX payment amount must be positive": "FX ادائیگی کی رقم مثبت ہونی چاہیے",
   "FX revaluation already posted as entry #{value}": "FX ری ویلیوایشن پہلے ہی اندراج #{value} کے طور پر پوسٹ ہو چکی ہے",
+  "Payroll already posted as entry #{value}": "پے رول پہلے ہی اندراج #{value} کے طور پر پوسٹ ہو چکا ہے",
   "FX revaluation posted, entry #{value}": "FX ری ویلیوایشن پوسٹ کر دی گئی، اندراج #{value}",
   "Goods received for {value1}, entry #{value2}, bill draft created": "{value1} کے لیے سامان موصول ہوا، اندراج #{value2}، بل ڈرافٹ بن گیا",
   "Hourly snapshot could not be saved. Export a backup.": "گھنٹہ وار اسنیپ شاٹ محفوظ نہیں ہو سکا۔ بیک اپ ایکسپورٹ کریں۔",

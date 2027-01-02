@@ -69,6 +69,7 @@ export const messageTemplates: readonly string[] = [
   "FX payment needs an invoice or bill, not \"{value}\"",
   "FX payment amount must be positive",
   "FX revaluation already posted as entry #{value}",
+  "Payroll already posted as entry #{value}",
   "FX revaluation posted, entry #{value}",
   "Goods received for {value1}, entry #{value2}, bill draft created",
   "Hourly snapshot could not be saved. Export a backup.",
