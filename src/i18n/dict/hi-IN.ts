@@ -982,5 +982,8 @@ const dictionary: Record<string, string> = {
   "Something went wrong. Nothing was changed; try again.": "कुछ गलत हो गया। कुछ भी नहीं बदला गया; फिर से कोशिश करें।",
   "{value} Approvals and inbox were not saved on this device.": "{value} अनुमोदन और इनबॉक्स इस डिवाइस पर सहेजे नहीं गए।",
   "{value} A pre-replace snapshot could not be kept on this device.": "{value} प्रतिस्थापन से पहले का स्नैपशॉट इस डिवाइस पर नहीं रखा जा सका।",
+  "Language could not be loaded. English is shown for now; reload to try again.": "भाषा लोड नहीं हो सकी। अभी अंग्रेज़ी दिखाई जा रही है; फिर कोशिश करने के लिए पुनः लोड करें।",
+  "Statement file could not be read. Nothing was imported; choose the file again.": "विवरण फ़ाइल पढ़ी नहीं जा सकी। कुछ भी आयात नहीं हुआ; फ़ाइल फिर से चुनें।",
+  "Hash chain could not be verified. Try again.": "हैश श्रृंखला सत्यापित नहीं हो सकी। फिर कोशिश करें।",
 };
 export default dictionary;

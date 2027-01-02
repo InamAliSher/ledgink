@@ -34,8 +34,10 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
           <div className="flex items-center gap-3">
             <h2 className="text-sm font-semibold">{panelTitle("Posted entries")}</h2>
             <button className="text-xs underline" onClick={() => {
-              void verifyChain(entries).then((r) =>
-                setChainResult(r.ok ? pluralText(locale, entries.length, "chainVerified") : `Chain broken at entry ${r.brokenAtSeq}`));
+              setChainResult("");
+              void verifyChain(entries)
+                .then((r) => setChainResult(r.ok ? pluralText(locale, entries.length, "chainVerified") : `Chain broken at entry ${r.brokenAtSeq}`))
+                .catch(() => setChainResult("Hash chain could not be verified. Try again."));
             }}>{L("Verify hash chain")}</button>
             {chainResult && <span className="text-xs text-proof-ok">{localiseMessage(locale, chainResult)}</span>}
             <label className="ms-auto text-sm">{L("Search")} <input maxLength={200} type="search" autoComplete="off" aria-label={L("Search posted entries")} placeholder={L("Search account, description, date")}

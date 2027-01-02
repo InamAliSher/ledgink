@@ -9,6 +9,15 @@ from its first release.
 
 ### Added
 
+- User-facing promise failures are no longer silent: a language
+  dictionary that fails to load retries a bounded number of times
+  and then announces that English is shown for now, the Urdu font
+  chunk falls back quietly, a bank statement file that cannot be
+  read says nothing was imported, and a hash-chain verification
+  that fails replaces any stale result with a localised failure.
+  Three new strings in every language; dictionaries hold 1,473
+  strings each.
+
 - Caught errors now announce through the catalog: catalogued core
   errors localise as before, while raw browser, storage or network
   error text is replaced by a localised fallback instead of showing

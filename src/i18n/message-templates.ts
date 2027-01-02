@@ -352,4 +352,7 @@ export const messageTemplates: readonly string[] = [
   "{value} Approvals and inbox were not saved on this device.",
   "{value} A pre-replace snapshot could not be kept on this device.",
   "Statement file is too large to import here. Split the statement and import it in parts",
+  "Language could not be loaded. English is shown for now; reload to try again.",
+  "Statement file could not be read. Nothing was imported; choose the file again.",
+  "Hash chain could not be verified. Try again.",
 ];

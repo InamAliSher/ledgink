@@ -982,5 +982,8 @@ const dictionary: Record<string, string> = {
   "Something went wrong. Nothing was changed; try again.": "Sesuatu telah tersilap. Tiada apa yang diubah; cuba lagi.",
   "{value} Approvals and inbox were not saved on this device.": "{value} Kelulusan dan peti masuk tidak disimpan pada peranti ini.",
   "{value} A pre-replace snapshot could not be kept on this device.": "{value} Petikan sebelum penggantian tidak dapat disimpan pada peranti ini.",
+  "Language could not be loaded. English is shown for now; reload to try again.": "Bahasa tidak dapat dimuatkan. Bahasa Inggeris dipaparkan buat masa ini; muat semula untuk mencuba lagi.",
+  "Statement file could not be read. Nothing was imported; choose the file again.": "Fail penyata tidak dapat dibaca. Tiada apa yang diimport; pilih fail semula.",
+  "Hash chain could not be verified. Try again.": "Rantaian hash tidak dapat disahkan. Cuba lagi.",
 };
 export default dictionary;

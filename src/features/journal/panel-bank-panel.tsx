@@ -65,8 +65,9 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
               if (f && f.size > MAX_BANK_IMPORT_CHARS) {
                 setFileNote("Statement file is too large to import here. Split the statement and import it in parts");
               } else if (f) {
-                setFileNote("");
-                void f.text().then((value) => setText(value.slice(0, MAX_BANK_IMPORT_CHARS)));
+                void f.text()
+                  .then((value) => { setText(value.slice(0, MAX_BANK_IMPORT_CHARS)); setFileNote(""); })
+                  .catch(() => setFileNote("Statement file could not be read. Nothing was imported; choose the file again."));
               }
               e.target.value = "";
             }} />

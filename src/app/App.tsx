@@ -8,7 +8,7 @@ import { TrapDialog } from "../ui/TrapDialog";
 import { isPlaygroundHash, isSection, sectionFromHash, sectionTitle } from "../core/section-titles";
 import { pluralText } from "../i18n/plurals";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
-import { loadDictionary } from "../i18n/dictionaries";
+import { loadDictionaryWithRetry } from "../i18n/dictionaries";
 import { storeLocalisedManifest } from "../core/pwa-manifest";
 import { filterCommands } from "../core/palette";
 import { hasSharedContent } from "../core/share-feedback";
@@ -37,9 +37,17 @@ export function App() {
     return isKnownLocale(wanted) ? wanted : "en-AU";
   });
   const [dictionaryTick, setDictionaryTick] = useState(0);
+  const [dictionaryFailed, setDictionaryFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    void loadDictionary(locale).then(() => { if (live) setDictionaryTick((v) => v + 1); });
+    setDictionaryFailed(false);
+    void loadDictionaryWithRetry(locale)
+      .then((loaded) => {
+        if (!live) return;
+        if (loaded) setDictionaryTick((v) => v + 1);
+        else setDictionaryFailed(true);
+      })
+      .catch(() => { if (live) setDictionaryFailed(true); });
     return () => { live = false; };
   }, [locale]);
   useEffect(() => {
@@ -124,7 +132,11 @@ export function App() {
   const paletteCommands = filterCommands(paletteQuery, L);
   const paletteVisible = paletteCommands.slice(0, 200);
 
-  useEffect(() => { if (locale === "ur-PK") void import("../design/fonts-urdu.css"); }, [locale]);
+  useEffect(() => {
+    // A failed font chunk keeps the fallback fonts; it must never
+    // surface as an unhandled rejection.
+    if (locale === "ur-PK") void import("../design/fonts-urdu.css").catch(() => {});
+  }, [locale]);
   useEffect(() => {
     const root = document.documentElement;
     root.lang = locale;
@@ -146,6 +158,7 @@ export function App() {
       <div className="flex min-h-screen flex-col bg-paper text-ink md:flex-row">
         <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}
           className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper-raised focus:px-3 focus:py-2">{L("Skip to content")}</a>
+        {dictionaryFailed && <p role="status" className="bg-paper-raised px-3 py-2 text-sm text-proof-bad md:fixed md:bottom-3 md:end-3 md:z-50 md:rounded-lg md:border md:border-hairline">{L("Language could not be loaded. English is shown for now; reload to try again.")}</p>}
         <aside className={`flex shrink-0 flex-col bg-[var(--sidebar)] p-3 sm:p-4 text-[var(--sidebar-text)] md:sticky md:top-0 md:h-screen ${folded ? "md:w-16" : "md:w-60"} md:overflow-y-auto`}>
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
           <svg aria-hidden width="22" height="22" viewBox="0 0 32 32">

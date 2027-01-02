@@ -32,3 +32,27 @@ export async function loadDictionary(locale: string): Promise<Record<string, str
   loadedDictionaries[locale] = dictionary;
   return dictionary;
 }
+
+/** Load with a bounded retry: a chunk-load failure (offline, stale
+ *  deploy) must not leave the interface silently on English. Returns
+ *  true when the dictionary is available, false after the last
+ *  attempt so the caller can announce it. */
+export async function loadDictionaryWithRetry(
+  locale: string,
+  load: (locale: string) => Promise<Record<string, string>> = loadDictionary,
+  attempts = 3,
+  delayMs = 400,
+): Promise<boolean> {
+  const tries = Math.max(1, Math.min(5, Math.floor(attempts) || 1));
+  for (let attempt = 0; attempt < tries; attempt++) {
+    try {
+      await load(locale);
+      return true;
+    } catch {
+      if (attempt + 1 < tries && delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)));
+      }
+    }
+  }
+  return false;
+}
