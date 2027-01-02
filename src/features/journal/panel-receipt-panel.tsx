@@ -2,10 +2,11 @@
 
 import {fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 
 import { parseReceiptText } from "../../core/receipt";
+import { readReceiptImage, RECEIPT_TEXT_KEY } from "../../core/receipt-ocr";
 import { formatDate } from "../../core/dates";
 
 
@@ -14,35 +15,22 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
   onDraft: (vendor: string, total: string, date: string) => void; locale?: string;
 }) {
   const L = makeL(locale);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => {
+    try { return sessionStorage.getItem(RECEIPT_TEXT_KEY) ?? ""; } catch { return ""; }
+  });
   const [note, setNote] = useState("");
+  useEffect(() => {
+    try { sessionStorage.removeItem(RECEIPT_TEXT_KEY); } catch { /* private mode */ }
+  }, []);
   const draft = parseReceiptText(text);
   const scanImage = async (file: File) => {
-    const Detector = (window as unknown as { TextDetector?: new () => {
-      detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]>;
-    } }).TextDetector;
-    if (!Detector) {
-      try {
-        setNote("Reading locally with on-device OCR…");
-        const { createWorker, PSM } = await import("tesseract.js");
-        const worker = await createWorker("eng", undefined, { workerPath: "/ocr/worker.min.js", corePath: "/ocr", langPath: "/ocr", workerBlobURL: false, gzip: true });
-        await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK });
-        const { data } = await worker.recognize(file);
-        await worker.terminate();
-        setText(data.text);
-        setNote(data.text.trim() ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
-      } catch {
-        setNote("Could not read that image locally. Paste OCR text instead.");
-      }
-      return;
-    }
     try {
-      const bitmap = await createImageBitmap(file);
-      const found = await new Detector().detect(bitmap);
-      setText(found.map((f) => f.rawValue).join("\n"));
-      setNote(found.length ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
+      setNote("Reading locally with on-device OCR…");
+      const read = await readReceiptImage(file);
+      setText(read);
+      setNote(read.trim() ? "Text read locally. Check vendor, date and total before drafting." : "No text found in image.");
     } catch {
-      setNote(L("Could not read that image locally. Paste OCR text instead."));
+      setNote("Could not read that image locally. Paste OCR text instead.");
     }
   };
   return (
@@ -50,7 +38,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
       <h2 className="text-sm font-semibold">{panelTitle("Receipt draft (local OCR)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("Image stays on this device. Review every field; OCR guesses are never posted silently.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <input type="file" accept="image/*" aria-label={L("Receipt image")}
+        <input type="file" accept="image/*" capture="environment" aria-label={L("Receipt image")}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />
       </div>
       <label className="mt-2 block text-sm">{L("Receipt text")} <textarea aria-label={L("Receipt OCR text")} placeholder={L("Example only:\nVendor name\nDate\nTOTAL 1,180.00")} value={text}

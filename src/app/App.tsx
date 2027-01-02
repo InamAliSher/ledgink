@@ -11,6 +11,7 @@ import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
 import { storeLocalisedManifest } from "../core/pwa-manifest";
 import { filterCommands } from "../core/palette";
+import { hasSharedContent } from "../core/share-feedback";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
   Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
@@ -26,7 +27,7 @@ type Route = "journal" | "playground";
 
 export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
-  const [section, setSectionState] = useState(() => location.hash.replace("#/", "") || "dashboard");
+  const [section, setSectionState] = useState(() => hasSharedContent(location.search) ? "settings" : location.hash.replace("#/", "") || "dashboard");
   const params = new URLSearchParams(location.search);
   const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem("ledgink.prefs") ?? "{}") as Record<string, unknown>; } catch { return {}; } })();
   const [locale, setLocale] = useState<string>(() => {

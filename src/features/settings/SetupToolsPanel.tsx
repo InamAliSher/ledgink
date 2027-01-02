@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import { fill, localiseAccountLabel, makeL } from "../../i18n/catalog";
+import { fill, localiseAccountLabel, localiseMessage, makeL } from "../../i18n/catalog";
 import { formatList, formatUnit } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
   migrationPreview, type MigrationSource,
 } from "../../core/setup-tools";
+import {
+  addFeedback, parseFeedback, parseSharedContent, removeFeedback,
+  withoutSharedContent,
+} from "../../core/share-feedback";
+import { readReceiptImage, RECEIPT_TEXT_KEY } from "../../core/receipt-ocr";
+import { parseReceiptText } from "../../core/receipt";
 
 export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale?: string; currency?: CurrencyCode }) {
   const L = makeL(locale);
@@ -16,8 +22,40 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
   const [template, setTemplate] = useState("soleTrader");
   const [source, setSource] = useState<MigrationSource>("xero");
   const [csv, setCsv] = useState("Date,Description,Amount\n2026-01-01,Sale,100");
-  const [feedback, setFeedback] = useState("");
-  const [feedbackStatus, setFeedbackStatus] = useState("");
+  const [shared] = useState(() => parseSharedContent(location.search));
+  const [feedback, setFeedback] = useState(() => shared?.combined ?? "");
+  const [feedbackStatus, setFeedbackStatus] = useState(() =>
+    shared ? "Shared content added below. Review it before saving." : "");
+  const [savedFeedback, setSavedFeedback] = useState<string[]>(() => {
+    try { return parseFeedback(localStorage.getItem("ledgink.feedback")); }
+    catch { return []; }
+  });
+  const [captureStatus, setCaptureStatus] = useState("");
+  const [capturedReceipt, setCapturedReceipt] = useState(false);
+  useEffect(() => {
+    if (!shared) return;
+    history.replaceState(null, "", `${location.pathname}${withoutSharedContent(location.search)}${location.hash}`);
+  }, [shared]);
+  const persistFeedback = (items: string[]) => {
+    localStorage.setItem("ledgink.feedback", JSON.stringify(items));
+    setSavedFeedback(items);
+  };
+  const captureReceipt = async (file: File) => {
+    setCapturedReceipt(false);
+    setCaptureStatus("Reading locally with on-device OCR…");
+    try {
+      const text = await readReceiptImage(file);
+      if (!text.trim()) { setCaptureStatus("No text found in image."); return; }
+      sessionStorage.setItem(RECEIPT_TEXT_KEY, text);
+      const draft = parseReceiptText(text);
+      setCaptureStatus(draft.vendor || draft.total
+        ? "Receipt text captured. Open the receipt draft to review it."
+        : "Text read locally. Check vendor, date and total before drafting.");
+      setCapturedReceipt(true);
+    } catch {
+      setCaptureStatus("Could not read that image locally. Paste OCR text instead.");
+    }
+  };
   const preview = migrationPreview(source, csv);
   const scenarios = cashflowScenarios(100000n, 10000n);
   const proposal = aiProposeOnly("monthly rent");
@@ -53,14 +91,20 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
       <p className="text-sm">{L("Sync merge order is deterministic and conflicts stay visible; money never uses last-write-wins.")}</p>
       
       <label className="mt-2 block text-sm">{L("Capture inbox camera")}
-        <input type="file" accept="image/*" capture="environment" className="ms-2" />
+        <input type="file" accept="image/*" capture="environment" className="ms-2"
+          aria-label={L("Capture inbox camera")}
+          onChange={(e) => { const file = e.target.files?.[0]; if (file) void captureReceipt(file); e.target.value = ""; }} />
       </label>
+      {captureStatus && <p role="status" className="mt-1 text-sm">{localiseMessage(locale, captureStatus)}</p>}
+      {capturedReceipt && (
+        <button className="mt-2 rounded-md border border-hairline px-2 py-1 text-sm"
+          onClick={() => { location.hash = "#/bills"; }}>{L("Open receipt draft")}</button>
+      )}
     <form className="mt-3" onSubmit={(e) => {
         e.preventDefault();
         if (!feedback.trim()) return;
         try {
-          const prior = JSON.parse(localStorage.getItem("ledgink.feedback") ?? "[]") as string[];
-          localStorage.setItem("ledgink.feedback", JSON.stringify([...prior, feedback.trim()]));
+          persistFeedback(addFeedback(savedFeedback, feedback));
           setFeedbackStatus(L("Feedback saved in this browser."));
           setFeedback("");
         } catch { setFeedbackStatus(L("Feedback could not be saved in this browser.")); }
@@ -70,8 +114,26 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
             className="ms-2 rounded-md border border-hairline px-2 py-1" />
         </label>
         <button disabled={!feedback.trim()} className="ms-2 rounded-md border border-hairline px-2 py-1 text-sm">{L("Save feedback")}</button>
-        {feedbackStatus && <p role="status" className="mt-1 text-sm">{feedbackStatus}</p>}
+        {feedbackStatus && <p role="status" className="mt-1 text-sm">{localiseMessage(locale, feedbackStatus)}</p>}
       </form>
+      <h3 className="mt-3 text-sm font-semibold">{L("Saved feedback")}</h3>
+      {savedFeedback.length ? (
+        <ul className="mt-1 space-y-1 text-sm">
+          {savedFeedback.map((item, index) => (
+            <li key={`${index}-${item}`} className="flex items-start gap-2">
+              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{item}</span>
+              <button className="rounded-md border border-hairline px-2 py-0.5 text-sm"
+                aria-label={fill(L("Delete feedback: {value}"), { value: item })}
+                onClick={() => {
+                  try {
+                    persistFeedback(removeFeedback(savedFeedback, index));
+                    setFeedbackStatus(L("Feedback deleted."));
+                  } catch { setFeedbackStatus(L("Feedback could not be saved in this browser.")); }
+                }}>{L("Delete")}</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-1 text-sm text-ink-muted">{L("No saved feedback yet.")}</p>}
     </section>
   );
 }

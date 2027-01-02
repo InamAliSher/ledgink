@@ -217,6 +217,8 @@ export const messageTemplates: readonly string[] = [
   "Year-end close posted as entry #{value}",
   "Reading locally with on-device OCR…",
   "Could not read that image locally. Paste OCR text instead.",
+  "Shared content added below. Review it before saving.",
+  "Receipt text captured. Open the receipt draft to review it.",
   "Chain broken at entry {value}",
   "Accounts payable",
   "Accounts receivable",

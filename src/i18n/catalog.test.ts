@@ -364,7 +364,7 @@ describe("localised announcements and core errors", () => {
           // branches, must be catalogued. setCopied stores a
           // document number, not display text, and stays excluded.
           for (const match of source.matchAll(
-            /set(?:Announce|Status|Note|ScanNote|ChainResult|FeedbackStatus|Errors)\(/g)) {
+            /set(?:Announce|Status|Note|ScanNote|ChainResult|FeedbackStatus|CaptureStatus|Errors)\(/g)) {
             let depth = 1; let i = match.index + match[0].length;
             const start = i;
             while (i < source.length && depth > 0) {

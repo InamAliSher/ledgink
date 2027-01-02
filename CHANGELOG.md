@@ -9,6 +9,18 @@ from its first release.
 
 ### Added
 
+- The installed app's share target now lands somewhere useful:
+  shared title, text and a safe web link open Settings, prefill the
+  local feedback box for review, and are removed from the address
+  bar so a reload cannot duplicate them. The Settings capture camera
+  reads a receipt image on-device and hands the text to the Bills
+  receipt draft (which also offers camera capture directly), instead
+  of accepting a file and doing nothing. Saved local feedback is now
+  listed under the form and each item can be deleted; corrupt stored
+  feedback is ignored rather than breaking the panel. Seven new
+  strings in every language; dictionaries grow to 1,413 strings
+  each.
+
 - Dictionary parity is now exact and guard-enforced: the keyboard
   help action descriptors and key names (arrows, type, editing,
   delete, backspace, at last cell) localise in every language, two
