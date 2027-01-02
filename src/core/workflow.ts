@@ -47,8 +47,11 @@ export interface WebhookEvent {
   payload: Record<string, string>;
 }
 
-export function webhookLogCsv(events: WebhookEvent[]): string {
-  const rows = ["id,type,at,payload"];
+/** Webhook log CSV: headers localise; id, type, timestamp and the
+ *  JSON payload are machine values and stay unchanged. */
+export function webhookLogCsv(events: WebhookEvent[], locale = "en-AU"): string {
+  const L = makeL(locale);
+  const rows = [[L("ID"), L("Type"), L("Time"), L("Payload")].map(csvCell).join(",")];
   for (const e of events) {
     rows.push([e.id, e.type, e.at, JSON.stringify(e.payload)].map(csvCell).join(","));
   }

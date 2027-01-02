@@ -37,6 +37,7 @@ export function ReceiptPanel({ onDraft, locale = "en-AU" }: {
     <section aria-label={L("Receipt OCR draft")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Receipt draft (local OCR)")}</h2>
       <p className="mt-1 text-sm text-ink-muted">{L("Image stays on this device. Review every field; OCR guesses are never posted silently.")}</p>
+      <p className="mt-1 text-sm text-ink-muted">{L("On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input type="file" accept="image/*" capture="environment" aria-label={L("Receipt image")}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void scanImage(f); }} />

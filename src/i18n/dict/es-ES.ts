@@ -926,5 +926,16 @@ const dictionary: Record<string, string> = {
   "Delete": "Suprimir", "Backspace": "Retroceso",
   "at last cell": "en la última celda", "New journal entry": "Nuevo asiento contable",
   "Ledgink dashboard, light theme": "Panel de Ledgink, tema claro", "Ledgink dashboard, dark theme": "Panel de Ledgink, tema oscuro",
+  "Sequence": "Secuencia",
+  "Tax code": "Código fiscal",
+  "Amount (minor units)": "Importe (unidades menores)",
+  "Entry hash": "Hash del asiento",
+  "Previous hash": "Hash anterior",
+  "Reverses entry": "Revierte el asiento",
+  "Time": "Hora",
+  "Event": "Evento",
+  "ID": "ID",
+  "Payload": "Contenido de datos",
+  "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "El OCR en el dispositivo solo lee texto en inglés. Para otros idiomas, pega el texto del recibo; el analizador sigue entendiendo las etiquetas de total y proveedor en cada idioma de la interfaz.",
 };
 export default dictionary;

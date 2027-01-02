@@ -926,5 +926,16 @@ const dictionary: Record<string, string> = {
   "Delete": "Delete", "Backspace": "Backspace",
   "at last cell": "pada sel terakhir", "New journal entry": "Catatan jurnal baharu",
   "Ledgink dashboard, light theme": "Papan pemuka Ledgink, tema cerah", "Ledgink dashboard, dark theme": "Papan pemuka Ledgink, tema gelap",
+  "Sequence": "Urutan",
+  "Tax code": "Kod cukai",
+  "Amount (minor units)": "Amaun (unit kecil)",
+  "Entry hash": "Hash entri",
+  "Previous hash": "Hash sebelumnya",
+  "Reverses entry": "Membalikkan entri",
+  "Time": "Masa",
+  "Event": "Peristiwa",
+  "ID": "ID",
+  "Payload": "Kandungan data",
+  "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "OCR pada peranti hanya membaca teks bahasa Inggeris. Untuk bahasa lain, tampal teks resit; penghurai masih memahami label jumlah dan penjual dalam setiap bahasa antara muka.",
 };
 export default dictionary;

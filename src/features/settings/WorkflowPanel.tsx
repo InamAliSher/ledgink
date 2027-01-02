@@ -100,7 +100,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("ledgink-webhook-log.csv", webhookLogCsv(approvals.map((a) => ({
             id: a.id, type: `approval.${a.state}`, at: a.decidedAt, payload: { label: a.label },
-          }))), "text/csv")}>{L("Webhook event log")}</button>
+          })), locale), "text/csv")}>{L("Webhook event log")}</button>
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("statement.html", statementPortalHtml(L("Client"),
             approvals.map((a) => ({ date: a.decidedAt, label: a.label, amountMinor: a.amountMinor })), locale, currency),

@@ -926,5 +926,16 @@ const dictionary: Record<string, string> = {
   "Delete": "हटाएँ", "Backspace": "बैकस्पेस",
   "at last cell": "अंतिम सेल पर", "New journal entry": "नई जर्नल प्रविष्टि",
   "Ledgink dashboard, light theme": "Ledgink डैशबोर्ड, हल्की थीम", "Ledgink dashboard, dark theme": "Ledgink डैशबोर्ड, गहरी थीम",
+  "Sequence": "क्रम",
+  "Tax code": "कर कोड",
+  "Amount (minor units)": "राशि (छोटी इकाइयाँ)",
+  "Entry hash": "प्रविष्टि हैश",
+  "Previous hash": "पिछला हैश",
+  "Reverses entry": "जिस प्रविष्टि को उलटता है",
+  "Time": "समय",
+  "Event": "घटना",
+  "ID": "पहचान",
+  "Payload": "डेटा सामग्री",
+  "On-device OCR reads English text only. For other languages, paste the receipt text instead; the parser still understands total and vendor labels in every interface language.": "डिवाइस पर OCR केवल अंग्रेज़ी पाठ पढ़ता है। अन्य भाषाओं के लिए रसीद का पाठ चिपकाएँ; पार्सर हर इंटरफ़ेस भाषा में कुल और विक्रेता लेबल समझता है।",
 };
 export default dictionary;

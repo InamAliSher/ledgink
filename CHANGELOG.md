@@ -9,6 +9,20 @@ from its first release.
 
 ### Added
 
+- First paint now respects the saved language: the pre-paint script
+  validates the saved locale against the known-locale table and sets
+  lang/dir before the bundle loads, so a returning Urdu or Arabic
+  reader no longer sees an English left-to-right shell. The page
+  carries a loading placeholder and a no-JavaScript message stating
+  that books stay on the device. Audit, activity and webhook-log
+  CSV exports localise their headers (and stored activity and
+  generated description text) in every interface language, while
+  machine values such as hashes, ISO dates and amount_minor
+  integers stay byte-identical. The receipt panel now states
+  plainly that on-device OCR reads English text only and that
+  pasted text is the route for other languages. Eleven new strings
+  in every language; dictionaries grow to 1,424 strings each.
+
 - The installed app's share target now lands somewhere useful:
   shared title, text and a safe web link open Settings, prefill the
   local feedback box for review, and are removed from the address

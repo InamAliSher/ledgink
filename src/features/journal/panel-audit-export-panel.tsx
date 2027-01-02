@@ -29,11 +29,11 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button disabled={entries.length === 0} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
-          onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries))}>
+          onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries, locale))}>
           {pluralText(locale, entries.length, "auditEntries")}
         </button>
         <button disabled={activity.length === 0} className="rounded-md border border-hairline px-3 py-1 text-sm"
-          onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
+          onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity, locale))}>
           {pluralText(locale, activity.length, "activityEvents")}
         </button>
       </div>

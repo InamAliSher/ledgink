@@ -22,7 +22,11 @@ Parser hardening from this run: dotted dates (`28.12.2026`), integer
 totals, `Rs 1,180/-` suffix, thousand-dot totals (`1.180.00`), and the
 common `T0TAL` OCR confusion.
 
-Honest limit: this closes the OCR **code path** only. A real paper
+Honest limits: on-device OCR reads **English text only** (the shipped
+tesseract model is `eng`); the receipt panel says so in every
+interface language and invites pasting receipt text for other
+languages, which the parser reads with total and vendor labels in
+all ten interface languages. This closes the OCR **code path** only. A real paper
 receipt photographed on a phone (glare, crumple, faded thermal print,
 Urdu-only vendor) is still unproven and remains unproven alongside issue #3. OCR output is always shown for review and never posted
 silently.
