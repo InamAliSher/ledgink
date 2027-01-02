@@ -227,11 +227,11 @@ export function allocatePayment(
 
 export function previewTotals(
   lines: readonly { description: string; amount: string; taxCode: string }[],
-  pack: CountryPack, currency: CurrencyCode,
+  pack: CountryPack, currency: CurrencyCode, locale = "en-AU",
 ): { netMinor: bigint; taxMinor: bigint; totalMinor: bigint; invalid: boolean } {
   let invalid = false;
   const docLines: DocLine[] = lines.map((line) => {
-    const parsed = line.amount.trim() ? parseMoney(line.amount, currency) : null;
+    const parsed = line.amount.trim() ? parseMoney(line.amount, currency, locale) : null;
     if (parsed && !parsed.ok) invalid = true;
     return {
       description: line.description, account: "4000 Sales",

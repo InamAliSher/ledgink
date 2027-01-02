@@ -25,7 +25,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let rows: LoanRow[] = [];
   try {
-    const parsedPrincipal = parseMoney(principal, currency);
+    const parsedPrincipal = parseMoney(principal, currency, locale);
     if (parsedPrincipal.ok && months) rows = amortisation(parsedPrincipal.amountMinor, parseDecimal(rate || "0", locale) ?? Number.NaN, parseDecimal(months, locale) ?? Number.NaN);
   } catch { rows = []; }
   return (

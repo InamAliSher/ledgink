@@ -24,7 +24,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
   const L = makeL(locale);
   const summary = bankSummary(lines, ledgerBalance);
   const [openingText, setOpeningText] = useState("");
-  const openingParsed = openingText.trim() ? parseMoney(openingText, currency) : null;
+  const openingParsed = openingText.trim() ? parseMoney(openingText, currency, locale) : null;
   const openingMinor = openingParsed?.ok ? openingParsed.amountMinor : 0n;
   const report = reconciliationReport(lines, entries, bankAccount, openingMinor);
   const matched = summary.matchedCount;

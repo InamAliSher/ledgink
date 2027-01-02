@@ -34,7 +34,7 @@ export function useDocumentActions(opts: {
     if (!contact.trim()) { setAnnounce(L("Contact is required")); return; }
     const parsedLines = rawLines
       .filter((l) => l.amount.trim())
-      .map((l) => ({ ...l, parsed: parseMoney(l.amount, (docCurrency.trim().toUpperCase() || currency) as CurrencyCode) }));
+      .map((l) => ({ ...l, parsed: parseMoney(l.amount, (docCurrency.trim().toUpperCase() || currency) as CurrencyCode, locale) }));
     if (!parsedLines.length || parsedLines.some((l) => l.amountMinor === undefined && (!l.parsed.ok || l.parsed.amountMinor <= 0n))) {
       setAnnounce(L("Enter a positive net amount on every line"));
       return;
@@ -106,7 +106,7 @@ export function useDocumentActions(opts: {
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
-      const parsed = parseMoney(amountText, currency);
+      const parsed = parseMoney(amountText, currency, locale);
       if (!parsed.ok || parsed.amountMinor <= 0n || parsed.amountMinor > balance) {
         setAnnounce(L("Payment must be positive and no more than the balance"));
         return;

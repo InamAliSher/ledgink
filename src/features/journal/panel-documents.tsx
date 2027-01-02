@@ -119,11 +119,11 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           {docLines.map((line, i) => (
             <li key={i} className="flex py-1.5">
               <span>{line.description ? localiseMessage(locale, line.description) : L("Line description")}</span>
-              <span className="money ms-auto">{(() => { const parsed = line.amount.trim() ? parseMoney(line.amount, currency) : null; return parsed?.ok ? money(parsed.amountMinor) : line.amount || money(0n); })()}</span>
+              <span className="money ms-auto">{(() => { const parsed = line.amount.trim() ? parseMoney(line.amount, currency, locale) : null; return parsed?.ok ? money(parsed.amountMinor) : line.amount || money(0n); })()}</span>
             </li>
           ))}
         </ul>
-        {(() => { const totals = previewTotals(docLines, pack, currency); return (
+        {(() => { const totals = previewTotals(docLines, pack, currency, locale); return (
           <div className="mt-2 space-y-1 border-t border-hairline pt-2 text-sm">
             <p>{L("Subtotal")} <span className="money float-end">{money(totals.netMinor)}</span></p>
             <p>{L("Tax")} <span className="money float-end">{money(totals.taxMinor)}</span></p>

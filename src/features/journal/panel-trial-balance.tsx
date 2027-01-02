@@ -45,7 +45,7 @@ export function TrialBalance({ entries, currency, locale }: {
           <input aria-label={L("Assertion date")} type="date" lang={locale} value={assertDate} onChange={(e) => setAssertDate(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <input aria-label={L("Expected balance")} placeholder="0.00" value={assertAmount} onChange={(e) => setAssertAmount(e.target.value)} className="w-28 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <button className="rounded-md border border-hairline px-2 py-1" onClick={() => {
-            const parsed = parseMoney(assertAmount, currency);
+            const parsed = parseMoney(assertAmount, currency, locale);
             if (!assertAccount.trim() || !assertDate || !parsed.ok) return;
             const next = [...assertions, { account: assertAccount.trim(), date: assertDate, expectedMinor: parsed.amountMinor }];
             setAssertions(next);

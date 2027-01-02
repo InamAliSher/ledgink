@@ -152,7 +152,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       {(section === "inventory") && (
       <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
         onAdd={(sku: string, name: string, quantity: string, unitCost: string, unit: string, category: string, location: string) => {
-          const cost = parseMoney(unitCost, currency);
+          const cost = parseMoney(unitCost, currency, locale);
           const qty = parseDecimal(quantity, locale) ?? Number.NaN;
           if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
             setAnnounce("Item needs SKU, name, quantity and unit cost");
@@ -205,9 +205,9 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       {(section === "assets") && (
       <AssetsPanel assets={assets} currency={currency} locale={locale}
         onAdd={(name: string, costText: string, lifeText: string, salvageText: string, acquiredOn: string) => {
-          const cost = parseMoney(costText, currency);
+          const cost = parseMoney(costText, currency, locale);
           const life = parseDecimal(lifeText, locale) ?? Number.NaN;
-          const salvage = salvageText.trim() ? parseMoney(salvageText, currency) : null;
+          const salvage = salvageText.trim() ? parseMoney(salvageText, currency, locale) : null;
           if (!name.trim() || !cost.ok || cost.amountMinor <= 0n || !Number.isFinite(life) || life <= 0
             || (salvage && (!salvage.ok || salvage.amountMinor < 0n || salvage.amountMinor >= cost.amountMinor))) {
             setAnnounce("Asset needs name, positive cost, life in years and salvage below cost");

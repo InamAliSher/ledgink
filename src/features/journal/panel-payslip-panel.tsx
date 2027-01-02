@@ -34,7 +34,7 @@ export function PayslipPanel({ currency, locale, onPost }: {
   const [tax, setTax] = useState("");
   const [superAmt, setSuperAmt] = useState("");
   const [open, setOpen] = useState(false);
-  const minor = (v: string) => { const r = parseMoney(v || "0", currency); return r.ok ? r.amountMinor : 0n; };
+  const minor = (v: string) => { const r = parseMoney(v || "0", currency, locale); return r.ok ? r.amountMinor : 0n; };
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   const addEmployee = () => {

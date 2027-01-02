@@ -32,7 +32,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "payroll") && (
       <ExpenseClaimsPanel locale={locale} chart={accounts}
         onClaim={(employee: string, description: string, amount: string, account: string) => {
-          const parsed = parseMoney(amount, currency);
+          const parsed = parseMoney(amount, currency, locale);
           try {
             if (!parsed.ok) throw new Error("Claim amount invalid");
             const lines = expenseClaimLines(employee, description, parsed.amountMinor, account, uuidv7, accounts);
@@ -44,7 +44,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           } catch (err) { setAnnounce(err instanceof Error ? err.message : "Claim refused"); }
         }}
         onReimburse={(employee: string, amount: string) => {
-          const parsed = parseMoney(amount, currency);
+          const parsed = parseMoney(amount, currency, locale);
           if (!parsed.ok || parsed.amountMinor <= 0n || !employee.trim()) {
             setAnnounce("Reimbursement needs employee and positive amount"); return;
           }
@@ -58,7 +58,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "payroll") && (
       <MileagePanel locale={locale} onPost={(employee: string, trip: string, km: string, rate: string) => {
-          const parsedRate = parseMoney(rate, currency);
+          const parsedRate = parseMoney(rate, currency, locale);
           try {
             if (!parsedRate.ok || !employee.trim()) throw new Error("Mileage needs employee, km and rate");
             const amount = mileageAmountMinor(km, parsedRate.amountMinor);
@@ -96,7 +96,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "inventory") && (
       <PriceListPanel items={items} currency={currency} locale={locale}
         onSetPrice={(item: InventoryItem, price: string) => {
-          const parsed = parseMoney(price, currency);
+          const parsed = parseMoney(price, currency, locale);
           if (!parsed.ok || parsed.amountMinor <= 0n) { setAnnounce("Sale price must be positive"); return; }
           setItems((prev) => prev.map((i) => i.id === item.id ? { ...i, salePriceMinor: parsed.amountMinor } : i));
           setAnnounce(`Price set for ${item.sku}`);
@@ -120,8 +120,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "payroll") && (
       <PayslipPanel currency={currency} locale={locale}
         onPost={(employee: string, gross: string, tax: string, superAmt: string) => {
-          const g = parseMoney(gross, currency); const t = parseMoney(tax || "0", currency);
-          const sup = parseMoney(superAmt || "0", currency);
+          const g = parseMoney(gross, currency, locale); const t = parseMoney(tax || "0", currency, locale);
+          const sup = parseMoney(superAmt || "0", currency, locale);
           try {
             if (!g.ok || !t.ok || !sup.ok) throw new Error("Payslip amounts invalid");
             const slip = makePayslip(employee, g.amountMinor, t.amountMinor, sup.amountMinor);
@@ -141,7 +141,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "payroll") && (
       <SuperPanel currency={currency} locale={locale} country={pack.country}
         onPost={(employee: string, earnings: string, rate: string) => {
-          const parsed = parseMoney(earnings, currency);
+          const parsed = parseMoney(earnings, currency, locale);
           try {
             if (!parsed.ok || !employee.trim()) throw new Error("Super needs employee and earnings");
             const amount = superGuarantee(parsed.amountMinor, parseDecimal(rate, locale) ?? Number.NaN);
@@ -240,7 +240,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "settings") && (
       <OpeningBalances chart={accounts} locale={locale} onPost={(rows: { account: string; amount: string }[]) => {
         const parsed = rows.filter((r) => r.account && r.amount.trim())
-          .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency) }));
+          .map((r) => ({ account: r.account, parsed: parseMoney(r.amount, currency, locale) }));
         if (!parsed.length || parsed.some((r) => !r.parsed.ok)) {
           setAnnounce("Opening balances need an account and a valid amount on every row");
           return;

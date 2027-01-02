@@ -30,7 +30,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "reports") && (
       <BudgetsPanel budgets={budgets} entries={entries} chart={accounts} currency={currency} locale={locale}
         onAdd={(account: string, month: string, amountText: string) => {
-          const amount = parseMoney(amountText, currency);
+          const amount = parseMoney(amountText, currency, locale);
           if (!account || !/^\d{4}-\d{2}$/.test(month) || !amount.ok) {
             setAnnounce("Budget needs account, month YYYY-MM and a valid amount");
             return;
@@ -132,7 +132,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             return;
           }
           const lines = rows.map((r) => {
-            const rate = parseMoney(r.rate, currency);
+            const rate = parseMoney(r.rate, currency, locale);
             const amount = rate.ok ? timesheetAmountMinor(r.hours, rate.amountMinor) : 0n;
             return { description: `${r.description} (${r.hours}h @ ${r.rate})`,
               amount: minorToDecimal(amount, currency), taxCode: "" };
@@ -160,7 +160,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "invoices") && (
       <RecurringPanel list={recurringInvoices} currency={currency} locale={locale}
         onAdd={(contact: string, description: string, amount: string, intervalDays: string) => {
-          const parsed = parseMoney(amount, currency);
+          const parsed = parseMoney(amount, currency, locale);
           const days = parseDecimal(intervalDays, locale) ?? Number.NaN;
           if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !Number.isInteger(days) || !(days > 0)) {
             setAnnounce("Recurring needs contact, positive amount and interval");

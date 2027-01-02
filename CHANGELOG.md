@@ -9,6 +9,14 @@ from its first release.
 
 ### Added
 
+- Typed money now parses in the interface language everywhere:
+  every amount field passes its locale to the money parser, so a
+  German reader typing 1.234,56 (or an expression such as
+  120*1,1) gets the amount they meant instead of a regrouped one,
+  and the same comma stays grouping in decimal-point locales.
+  Document preview totals follow the same rule, and a guard test
+  keeps every UI money parse locale-aware.
+
 - European spreadsheet CSV now works end to end. One CSV parser
   serves bank, journal, paste, payroll, chart, timesheet and
   migration imports: it strips a BOM, detects comma, semicolon or

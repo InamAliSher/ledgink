@@ -280,7 +280,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
       return true;
     }
-    const parsed = parseMoney(editTextRef.current, currency);
+    const parsed = parseMoney(editTextRef.current, currency, locale);
     if (!parsed.ok) {
       setErrors((e) => ({ ...e, [line.id]: parsed.error }));
       setAnnounce(parsed.error);
