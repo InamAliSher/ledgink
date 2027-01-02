@@ -9,6 +9,17 @@ from its first release.
 
 ### Added
 
+- UBL e-invoice export now reconciles for every tax kind. Inclusive
+  lines export their tax-exclusive net amount, reverse charge
+  exports category AE at 0% with the VATEX-EU-AE reason and no VAT
+  charged, withholding sits in WithholdingTaxTotal outside VAT and
+  only reduces the payable amount, negative (credit) lines carry
+  signed net and tax (and a negative inclusive line now posts
+  balanced), and part payments export as PrepaidAmount. Line,
+  tax-subtotal and monetary totals share the same per-code tax
+  breakdown as document totals, with a guard test covering every
+  shipped country-pack code, positive and negative.
+
 - Typed money now parses in the interface language everywhere:
   every amount field passes its locale to the money parser, so a
   German reader typing 1.234,56 (or an expression such as

@@ -74,18 +74,70 @@ export function docTotal(doc: Document, pack: CountryPack): bigint {
 }
 function inclusiveShare(doc: Document, pack: CountryPack, index: number): bigint {
   const drafts = taxDrafts(doc, pack).filter((d) => pack.codes.find((c) => c.code === d.taxCode)?.inclusive);
-  // taxDrafts aggregates per code; allocate each code's tax across its lines by amount.
+  // taxDrafts aggregates per code; allocate each code's tax across its
+  // lines by amount. The share is signed like the line itself, so a
+  // negative (credit) inclusive line carries negative contained tax
+  // and the posting still balances; the last line takes the remainder
+  // so shares always sum to the group tax exactly.
   let share = 0n;
   for (const d of drafts) {
     const idx = doc.lines.map((l, i) => l.taxCode === d.taxCode ? i : -1).filter((i) => i >= 0);
     const totalAmt = idx.reduce((n, i) => n + doc.lines[i]!.amountMinor, 0n);
-    const taxAbs = d.amountMinor < 0n ? -d.amountMinor : d.amountMinor;
+    const tax = doc.kind === "invoice" ? -d.amountMinor : d.amountMinor;
     if (!idx.includes(index) || totalAmt === 0n) continue;
-    const before = idx.filter((i) => i < index).reduce((n, i) => n + (taxAbs * doc.lines[i]!.amountMinor) / totalAmt, 0n);
+    const before = idx.filter((i) => i < index).reduce((n, i) => n + (tax * doc.lines[i]!.amountMinor) / totalAmt, 0n);
     const isLast = idx[idx.length - 1] === index;
-    share += isLast ? taxAbs - before : (taxAbs * doc.lines[index]!.amountMinor) / totalAmt;
+    share += isLast ? tax - before : (tax * doc.lines[index]!.amountMinor) / totalAmt;
   }
   return share;
+}
+
+/** Line amount excluding any tax contained in it (inclusive codes). */
+export function docLineNetMinor(doc: Document, pack: CountryPack, index: number): bigint {
+  return doc.lines[index]!.amountMinor - inclusiveShare(doc, pack, index);
+}
+
+export interface DocTaxBreakdown {
+  taxCode: string | undefined;
+  kind: "standard" | "zero" | "exempt" | "out_of_scope" | "reverse_charge" | "withholding" | "none";
+  rateBps: number;
+  /** Amount excluding VAT: the taxable base for this code. */
+  taxableMinor: bigint;
+  /** VAT charged on the document for this code, signed like the lines.
+   *  Reverse charge charges none here (buyer self-accounts). */
+  taxMinor: bigint;
+  /** Withholding deducted from the amount payable, signed like the
+   *  lines. Withholding is not VAT and never enters taxMinor. */
+  withholdingMinor: bigint;
+}
+
+/** Per-tax-code breakdown shared by posting totals and UBL export, so
+ *  the two can never disagree: docTotal = sum(taxable + tax -
+ *  withholding) for invoices and bills alike. */
+export function docTaxBreakdown(doc: Document, pack: CountryPack): DocTaxBreakdown[] {
+  const drafts = taxDrafts(doc, pack);
+  const groups = new Map<string, bigint>();
+  for (const l of doc.lines) {
+    const key = l.taxCode ?? "";
+    groups.set(key, (groups.get(key) ?? 0n) + l.amountMinor);
+  }
+  return [...groups.entries()].map(([key, amount]) => {
+    const code = pack.codes.find((c) => c.code === key);
+    const draftSum = drafts.filter((d) => d.taxCode === key)
+      .reduce((n, d) => n + d.amountMinor, 0n);
+    const signedTax = doc.kind === "invoice" ? -draftSum : draftSum;
+    if (!code) return { taxCode: undefined, kind: "none" as const, rateBps: 0,
+      taxableMinor: amount, taxMinor: 0n, withholdingMinor: 0n };
+    const rateBps = code.components.reduce((n, c) => n + c.rateBps, 0);
+    if (code.kind === "withholding") return { taxCode: key, kind: code.kind, rateBps,
+      taxableMinor: amount, taxMinor: 0n, withholdingMinor: -signedTax };
+    if (code.kind === "reverse_charge") return { taxCode: key, kind: code.kind, rateBps,
+      taxableMinor: amount, taxMinor: 0n, withholdingMinor: 0n };
+    if (code.inclusive) return { taxCode: key, kind: code.kind, rateBps,
+      taxableMinor: amount - signedTax, taxMinor: signedTax, withholdingMinor: 0n };
+    return { taxCode: key, kind: code.kind, rateBps,
+      taxableMinor: amount, taxMinor: signedTax, withholdingMinor: 0n };
+  });
 }
 export function docBalance(doc: Document, pack: CountryPack): bigint {
   return docTotal(doc, pack) - doc.paidMinor;
