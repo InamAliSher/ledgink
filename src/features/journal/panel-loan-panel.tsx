@@ -7,6 +7,7 @@ import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 import { useState } from "react";
 
 import { amortisation, type LoanRow } from "../../core/loan";
+import { parseDecimal } from "../../core/decimal";
 
 
 
@@ -24,7 +25,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
   let rows: LoanRow[] = [];
   try {
     const parsedPrincipal = parseMoney(principal, currency);
-    if (parsedPrincipal.ok && months) rows = amortisation(parsedPrincipal.amountMinor, Number(rate || 0), Number(months));
+    if (parsedPrincipal.ok && months) rows = amortisation(parsedPrincipal.amountMinor, parseDecimal(rate || "0", locale) ?? Number.NaN, parseDecimal(months, locale) ?? Number.NaN);
   } catch { rows = []; }
   return (
     <section aria-label={L("Loan amortisation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

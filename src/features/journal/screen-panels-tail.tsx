@@ -2,6 +2,7 @@
 
 
 import { minorToDecimal, parseMoney } from "../../core/money";
+import { parseDecimal } from "../../core/decimal";
 import { bankAccountLabel } from "../../core/accounts";
 import { formatDate, formatMonth, formatNumber } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
@@ -124,7 +125,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "invoices") && (
       <TimesheetPanel locale={locale} onCreate={(contact: string, text: string) => {
-          const { rows, errors } = parseTimesheet(text);
+          const { rows, errors } = parseTimesheet(text, locale);
           const localErrors = errors.map((e) => localiseMessage(locale, e)).join("; ");
           if (!contact.trim() || !rows.length) {
             setAnnounce(localErrors || L("Timesheet needs contact and rows"));
@@ -160,8 +161,8 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       <RecurringPanel list={recurringInvoices} currency={currency} locale={locale}
         onAdd={(contact: string, description: string, amount: string, intervalDays: string) => {
           const parsed = parseMoney(amount, currency);
-          const days = Number(intervalDays);
-          if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !(days > 0)) {
+          const days = parseDecimal(intervalDays, locale) ?? Number.NaN;
+          if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !Number.isInteger(days) || !(days > 0)) {
             setAnnounce("Recurring needs contact, positive amount and interval");
             return;
           }

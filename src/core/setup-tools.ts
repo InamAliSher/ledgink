@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { foldText, includesFolded } from "./text-fold";
 export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> = {
   soleTrader: [
     { code: "1010", name: "Bank — Main" }, { code: "4000", name: "Sales" },
@@ -16,14 +17,14 @@ export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> =
 export type MigrationSource = "xero" | "qbo" | "zoho" | "wave" | "myob" | "sage" | "tally";
 export function migrationPreview(source: MigrationSource, csv: string) {
   const lines = csv.trim().split(/\r?\n/).filter(Boolean);
-  const header = (lines[0] ?? "").toLowerCase();
+  const header = foldText(lines[0] ?? "");
   const known: Record<MigrationSource, string[]> = {
     xero: ["date", "description", "amount"], qbo: ["date", "name", "amount"],
     zoho: ["date", "customer", "total"], wave: ["date", "description", "amount"],
     myob: ["date", "account", "amount"], sage: ["date", "nominal", "amount"],
     tally: ["date", "ledger", "amount"],
   };
-  const mapped = known[source].filter((field) => header.includes(field));
+  const mapped = known[source].filter((field) => header.includes(foldText(field)));
   return { source, rows: Math.max(0, lines.length - 1), mapped, ready: mapped.length >= 2 };
 }
 export function payPagePayload(invoice: string, amountMinor: bigint, link: string) {
@@ -41,9 +42,8 @@ export function cashflowScenarios(openingMinor: bigint, weeklyNetMinor: bigint) 
 }
 export interface AiProposal { account: string; reason: string; confidence: number }
 export function aiProposeOnly(description: string): AiProposal {
-  const text = description.toLowerCase();
-  if (text.includes("rent")) return { account: "5000 Rent", reason: "word rent", confidence: 0.9 };
-  if (text.includes("salary") || text.includes("payroll"))
+  if (includesFolded(description, "rent")) return { account: "5000 Rent", reason: "word rent", confidence: 0.9 };
+  if (includesFolded(description, "salary") || includesFolded(description, "payroll"))
     return { account: "5100 Salaries", reason: "payroll word", confidence: 0.85 };
   return { account: "4000 Sales", reason: "default, review required", confidence: 0.4 };
 }

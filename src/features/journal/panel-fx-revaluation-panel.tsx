@@ -9,6 +9,7 @@ import { type Document } from "../../core/documents";
 import type { CountryPack } from "../../core/tax";
 
 import { revaluations, type Revaluation } from "../../core/fx-revaluation";
+import { canonicalDecimal } from "../../core/decimal";
 
 
 
@@ -22,7 +23,7 @@ export function FxRevaluationPanel({ documents, pack, currency, locale, onPost }
   const [rate, setRate] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
-  const rows = rate ? revaluations(documents, pack, code.toUpperCase(), rate) : [];
+  const rows = rate ? revaluations(documents, pack, code.toUpperCase(), canonicalDecimal(rate, locale) ?? rate) : [];
   return (
     <section aria-label={L("FX revaluation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("FX revaluation")}</h2>

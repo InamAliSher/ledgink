@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
+import { parseCsvRows } from "./csv";
+import { canonicalDecimal, parseDecimal, parseDecimalRational } from "./decimal";
 export interface TimesheetRow { description: string; hours: string; rate: string }
-export function parseTimesheet(text: string): { rows: TimesheetRow[]; errors: string[] } {
+export function parseTimesheet(text: string, locale = "en-AU"): { rows: TimesheetRow[]; errors: string[] } {
   const rows: TimesheetRow[] = []; const errors: string[] = [];
-  text.split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
-    const cells = row.split(/[,\t]/).map((c) => c.trim());
-    if (i === 0 && /description|hours/i.test(row)) return;
+  parseCsvRows(text).forEach((cells, i) => {
+    if (i === 0 && /description|hours/i.test(cells.join(","))) return;
     if (cells.length < 3) { errors.push(`Row ${i + 1}: needs description, hours, rate`); return; }
-    const [description, hours, rate] = [cells.slice(0, -2).join(", "), cells[cells.length - 2]!, cells[cells.length - 1]!];
-    if (!description || !(Number(hours) > 0) || !(Number(rate) > 0)) {
+    const description = cells.slice(0, -2).join(", ");
+    // Canonicalise at the border: Urdu digits and a decimal comma
+    // (quoted in CSV, plain in tab-separated rows) store as the
+    // same Latin dot-decimal every other surface reads.
+    const hours = canonicalDecimal(cells[cells.length - 2]!, locale);
+    const rate = canonicalDecimal(cells[cells.length - 1]!, locale);
+    if (!description || !hours || !rate
+      || !(parseDecimal(hours)! > 0) || !(parseDecimal(rate)! > 0)) {
       errors.push(`Row ${i + 1}: invalid hours or rate`); return;
     }
     rows.push({ description, hours, rate });
@@ -15,7 +22,8 @@ export function parseTimesheet(text: string): { rows: TimesheetRow[]; errors: st
   return { rows, errors };
 }
 export function timesheetAmountMinor(hours: string, rateMinor: bigint): bigint {
-  const [whole, frac = ""] = hours.split(".");
-  const scaled = BigInt(whole || "0") * 100n + BigInt((frac + "00").slice(0, 2));
-  return (scaled * rateMinor + 50n) / 100n;
+  const parsed = parseDecimalRational(hours);
+  if (!parsed || parsed.num <= 0n) throw new Error("Quantity must be a number");
+  // Exact rational hours, rounded half-up once at the amount.
+  return (parsed.num * rateMinor * 2n + parsed.den) / (parsed.den * 2n);
 }

@@ -3,11 +3,12 @@
 // history, with the matched words shown. Nothing leaves the device.
 import type { PostedEntry } from "./ledger";
 import { SEED_ACCOUNTS, type Account } from "./accounts";
+import { foldText } from "./text-fold";
 const STOP = new Set(["the", "and", "for", "payment", "paid", "bank", "transfer",
   "january", "february", "march", "april", "may", "june", "july", "august",
   "september", "october", "november", "december", "jan", "feb", "mar", "apr",
   "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
-const tokens = (s: string) => s.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u)
+const tokens = (s: string) => foldText(s).split(" ")
   .filter((t) => t.length > 2 && !STOP.has(t) && !/^\d+$/.test(t));
 
 export interface CategorySuggestion {

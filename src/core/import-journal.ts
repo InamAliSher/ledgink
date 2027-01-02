@@ -4,6 +4,7 @@
 // columns wherever they sit. Rows become one draft for review; nothing
 // posts silently.
 import { parseMoney, type CurrencyCode } from "./money";
+import { foldText } from "./text-fold";
 import type { JournalLine } from "./journal";
 
 export interface ImportResult { lines: JournalLine[]; date: string | null; errors: string[]; source: string }
@@ -41,7 +42,7 @@ export function parseJournalCsv(text: string, currency: CurrencyCode, makeId: ()
   const rows = text.split(/\r?\n/).filter((r) => r.trim()).map(splitCsvLine);
   const errors: string[] = [];
   if (!rows.length) return { lines: [], date: null, errors: ["No rows"], source: "unknown" };
-  const header = rows[0]!.map((c) => c.toLowerCase());
+  const header = rows[0]!.map((c) => foldText(c));
   const find = (...names: string[]) => header.findIndex((h) => names.some((n) => h.includes(n)));
   const accountIdx = find("account");
   const debitIdx = find("debit");

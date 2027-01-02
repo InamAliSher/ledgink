@@ -2,7 +2,7 @@
 import { roleAccountLabel, type Account } from "./accounts";
 import type { JournalLine } from "./journal";
 export function superGuarantee(qualifyingEarningsMinor: bigint, ratePercent = 12): bigint {
-  if (qualifyingEarningsMinor < 0n || ratePercent < 0) throw new Error("Super needs non-negative earnings and rate");
+  if (qualifyingEarningsMinor < 0n || !Number.isFinite(ratePercent) || ratePercent < 0) throw new Error("Super needs non-negative earnings and rate");
   const scaled = BigInt(Math.round(ratePercent * 100));
   return (qualifyingEarningsMinor * scaled + 5000n) / 10000n;
 }

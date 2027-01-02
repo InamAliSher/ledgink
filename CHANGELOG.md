@@ -9,6 +9,23 @@ from its first release.
 
 ### Added
 
+- Non-money decimal inputs (quantities, hours, rates, counts,
+  asset life, recurring interval) now share one parser: Urdu,
+  Arabic-Indic and Devanagari digits, the Arabic decimal
+  separator, grouping spaces and a decimal comma all read
+  correctly, with comma-versus-grouping resolved by the
+  interface locale. FX rates, timesheet hours and mileage
+  kilometres parse as exact rationals and store canonical
+  Latin dot-decimal text; plain money amounts with a decimal
+  comma ("12,50") read as twelve fifty, never 1250. Search and
+  matching fold Unicode text — accents, ß, Arabic-keyboard
+  ي/ك/ه variants, harakat and non-Latin digits — across account
+  ranking, SKU/barcode search, the command palette, bank rules
+  and matching, categorisation, contacts, documents, posted
+  entries and trial-balance filters, with guard tests keeping
+  raw `Number()` parsing and lower-case-only search out.
+
+
 - Bank matching and categorisation now tokenise Unicode text, so
   Urdu, Arabic and accented descriptions match on whole words
   instead of ASCII fragments. Paste header matching and company

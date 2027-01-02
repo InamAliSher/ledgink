@@ -1,15 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { roleAccountLabel, type Account } from "./accounts";
+import { parseDecimalRational } from "./decimal";
 // Exact exchange-rate conversion: rate is base currency per 1 unit
 // of document currency, parsed as a rational, rounded half-up once.
 export function parseRate(text: string): { num: bigint; den: bigint } | null {
-  const match = text.trim().match(/^(\d+)(?:\.(\d+))?$/);
-  if (!match) return null;
-  const frac = match[2] ?? "";
-  const den = 10n ** BigInt(frac.length);
-  const num = BigInt(match[1]!) * den + (frac ? BigInt(frac) : 0n);
-  if (num <= 0n) return null;
-  return { num, den };
+  const rate = parseDecimalRational(text);
+  return rate && rate.num > 0n ? rate : null;
 }
 
 export function convertMinor(amountMinor: bigint, rateText: string, fromExponent = 2, toExponent = 2): bigint {

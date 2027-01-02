@@ -3,6 +3,7 @@
 import type { PostedEntry } from "./ledger";
 import { parseMoney, type CurrencyCode } from "./money";
 import { parseCsvRows } from "./csv";
+import { foldText } from "./text-fold";
 
 export interface BankLine {
   id: string;
@@ -74,7 +75,7 @@ export function matchBankLines(
   bankLines: readonly BankLine[], entries: readonly PostedEntry[], bankAccount: string,
 ): BankLine[] {
   const used = new Set<number>();
-  const tokens = (text: string) => new Set(text.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
+  const tokens = (text: string) => new Set(foldText(text).split(" ").filter((w) => w.length > 2));
   return bankLines.map((line) => {
     if (line.matchedEntrySeq !== null) { used.add(line.matchedEntrySeq); return line; }
     const lineTokens = tokens(line.description);
@@ -165,7 +166,7 @@ export function reconciliationReport(
 /** Re-importing the same statement must not double lines: identity is
  *  date + amount + description (ids are fresh on every parse). */
 export function dedupeBankLines(existing: BankLine[], incoming: BankLine[]): BankLine[] {
-  const key = (l: BankLine) => `${l.date}|${l.amountMinor}|${l.description.trim().toLowerCase()}`;
+  const key = (l: BankLine) => `${l.date}|${l.amountMinor}|${foldText(l.description)}`;
   const seen = new Set(existing.map(key));
   return incoming.filter((l) => !seen.has(key(l)));
 }

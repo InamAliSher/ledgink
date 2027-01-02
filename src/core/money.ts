@@ -2,6 +2,7 @@
 // Ledgink money core. Pure TypeScript, zero React/DOM imports.
 // Signed bigint amount_minor: debit +, credit -. Never Number() on money.
 import { localeMeta } from "../i18n/locales";
+import { canonicalDecimal } from "./decimal";
 export const CURRENCY_EXPONENTS = {
   JPY: 0,
   PKR: 2,
@@ -119,7 +120,10 @@ class Parser {
  * Excess precision is flagged, never rounded silently.
  */
 export function parseMoney(input: string, currency: string): ParseResult {
-  const text = normaliseDigits(input).trim();
+  // Plain amounts canonicalise first, so a decimal comma reads
+  // as one ("12,50" is twelve fifty, never 1250); expressions
+  // keep the grouping-comma path below.
+  const text = canonicalDecimal(input) ?? normaliseDigits(input).trim();
   if (!text) return { ok: false, error: "Amount is empty" };
   let value: Rational;
   try {

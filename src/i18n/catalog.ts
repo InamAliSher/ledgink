@@ -133,6 +133,7 @@ export const fill = (template: string, vars: Record<string, string | number>) =>
     name in vars ? String(vars[name]) : match);
 
 import { messageTemplates } from "./message-templates";
+import { includesFolded } from "../core/text-fold";
 import { SEED_ACCOUNTS, accountLabel } from "../core/accounts";
 /** Display-localise a seed chart account label ("1010 Bank — Main").
  *  Stored identity is never touched: only an exact seed label maps,
@@ -182,13 +183,12 @@ export function compareDisplayNames(locale: string): (a: string, b: string) => n
   return (a, b) => collator.compare(a, b);
 }
 /** Search matches what the user sees: the stored English source and
- *  its localised display text both count, case-insensitively in the
- *  interface locale, so searching the translated account or
- *  description on screen finds the row. */
-export function matchesLocalisedText(locale: string, query: string, texts: readonly string[]): boolean {
-  const q = query.trim().toLocaleLowerCase(intlLocale(locale));
-  if (!q) return true;
-  return texts.some((text) => text.toLocaleLowerCase(intlLocale(locale)).includes(q));
+ *  its localised display text both count, Unicode-folded (accents,
+ *  Arabic-script variants and non-Latin digits included), so
+ *  searching the translated account or description on screen
+ *  finds the row however it was typed. */
+export function matchesLocalisedText(_locale: string, query: string, texts: readonly string[]): boolean {
+  return texts.some((text) => includesFolded(text, query));
 }
 const templatePatterns = messageTemplates
   .filter((template) => template.includes("{value"))

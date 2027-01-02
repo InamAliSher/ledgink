@@ -4,6 +4,7 @@ import { formatDate, formatNumber } from "../../core/dates";
 
 
 import { parseMoney } from "../../core/money";
+import { parseDecimal } from "../../core/decimal";
 import { bankAccountLabel } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
@@ -151,7 +152,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <InventoryPanel items={items} activity={activity} currency={currency} locale={locale}
         onAdd={(sku: string, name: string, quantity: string, unitCost: string, unit: string, category: string, location: string) => {
           const cost = parseMoney(unitCost, currency);
-          const qty = Number(quantity);
+          const qty = parseDecimal(quantity, locale) ?? Number.NaN;
           if (!sku.trim() || !name.trim() || !Number.isFinite(qty) || qty < 0 || !cost.ok) {
             setAnnounce("Item needs SKU, name, quantity and unit cost");
             return;
@@ -163,7 +164,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           setAnnounce(`Item ${sku.trim()} added`);
         }}
         onAdjust={(item: InventoryItem, deltaText: string) => {
-          const delta = Number(deltaText);
+          const delta = parseDecimal(deltaText, locale) ?? Number.NaN;
           try {
             const lines = stockAdjustmentLines(item, delta, uuidv7, accounts);
             void postEntry(entries, {
@@ -182,7 +183,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         }}
         onCount={(item: InventoryItem, countedText: string) => {
           try {
-            const delta = stockCountDelta(item, Number(countedText));
+            const delta = stockCountDelta(item, parseDecimal(countedText, locale) ?? Number.NaN);
             if (delta === 0) { setAnnounce(`Stock count matches for ${item.sku}`); return; }
             const lines = stockAdjustmentLines(item, delta, uuidv7, accounts);
             void postEntry(entries, {
@@ -204,7 +205,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       <AssetsPanel assets={assets} currency={currency} locale={locale}
         onAdd={(name: string, costText: string, lifeText: string, salvageText: string, acquiredOn: string) => {
           const cost = parseMoney(costText, currency);
-          const life = Number(lifeText);
+          const life = parseDecimal(lifeText, locale) ?? Number.NaN;
           const salvage = salvageText.trim() ? parseMoney(salvageText, currency) : null;
           if (!name.trim() || !cost.ok || cost.amountMinor <= 0n || !Number.isFinite(life) || life <= 0
             || (salvage && (!salvage.ok || salvage.amountMinor < 0n || salvage.amountMinor >= cost.amountMinor))) {

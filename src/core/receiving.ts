@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { roleAccountLabel, type Account } from "./accounts";
+import { convertMinor } from "./fx";
 import { docNet, docTax, docTotal, type Document } from "./documents";
 import type { JournalLine } from "./journal";
 import type { CountryPack } from "./tax";
@@ -10,9 +11,7 @@ export function receivingLines(doc: Document, pack: CountryPack, makeId: () => s
   if (doc.kind !== "po") throw new Error("Only purchase orders can be received");
   const inclusive = docTotal(doc, pack) === docNet(doc) && docTax(doc, pack) > 0n;
   const net = inclusive ? docNet(doc) - docTax(doc, pack) : docNet(doc);
-  const converted = doc.rate && doc.rate !== "1"
-    ? (() => { const [w, f = ""] = doc.rate.split("."); const scale = 10n ** BigInt(f.length); return (net * (BigInt(w || "0") * scale + BigInt(f || "0")) + scale / 2n) / scale; })()
-    : net;
+  const converted = doc.rate && doc.rate !== "1" ? convertMinor(net, doc.rate) : net;
   return [
     { id: makeId(), account: roleAccountLabel(accounts, "inventory", "1200 Inventory"), description: `Goods received ${doc.number} ${doc.contact}`, amountMinor: converted, ...(doc.rate && doc.rate !== "1" ? { foreignMinor: net, fxRate: doc.rate } : {}) },
     { id: makeId(), account: GRNI_ACCOUNT, description: `Goods received ${doc.number}`, amountMinor: -converted, ...(doc.rate && doc.rate !== "1" ? { foreignMinor: -net, fxRate: doc.rate } : {}) },

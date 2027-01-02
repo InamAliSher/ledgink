@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { roleAccountLabel, type Account } from "./accounts";
+import { parseDecimalRational } from "./decimal";
 import type { JournalLine } from "./journal";
 export function mileageAmountMinor(km: string, rateMinorPerKm: bigint): bigint {
-  const [whole, frac = ""] = km.split(".");
-  const scaled = BigInt(whole || "0") * 100n + BigInt((frac + "00").slice(0, 2));
-  if (scaled <= 0n || rateMinorPerKm <= 0n) throw new Error("Mileage needs positive km and rate");
-  return (scaled * rateMinorPerKm + 50n) / 100n;
+  const distance = parseDecimalRational(km);
+  if (!distance || distance.num <= 0n || rateMinorPerKm <= 0n) {
+    throw new Error("Mileage needs positive km and rate");
+  }
+  // Exact rational kilometres, rounded half-up once at the amount.
+  return (distance.num * rateMinorPerKm * 2n + distance.den) / (distance.den * 2n);
 }
 export function mileageLines(employee: string, trip: string, km: string, amountMinor: bigint, makeId: () => string, accounts?: readonly Account[]): JournalLine[] {
   return [

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Account } from "./accounts";
+import { normaliseDecimalDigits } from "./decimal";
+import { foldText } from "./text-fold";
 const ROLES = ["cash", "ar_control", "inventory", "fixed_asset", "ap_control", "liability",
   "tax_payable", "tax_receivable", "withholding_tax_payable",
   "withholding_tax_receivable", "equity", "retained_earnings", "revenue", "expense"];
@@ -13,12 +15,13 @@ export function parseChartCsv(text: string, existing: Account[]) {
   const seen = new Set(existing.map((a) => a.code));
   text.split(/\r?\n/).filter((r) => r.trim()).forEach((row, i) => {
     const cells = row.split(/[,\t]/).map((c) => c.trim().replace(/^"|"$/g, ""));
-    if (i === 0 && /code|account/i.test(row) && !/^\d/.test(cells[0] ?? "")) return;
-    const [code, name, role] = cells;
+    if (i === 0 && /code|account/i.test(row) && !/^\d/.test(normaliseDecimalDigits(cells[0] ?? ""))) return;
+    const [rawCode, name, role] = cells;
+    const code = normaliseDecimalDigits(rawCode ?? "");
     if (!code || !/^\d+$/.test(code) || !name) { errors.push(`Row ${i + 1}: needs numeric code and name`); return; }
     if (seen.has(code)) { errors.push(`Row ${i + 1}: code ${code} already exists, skipped`); return; }
     seen.add(code);
-    accounts.push({ code, name, role: role && ROLES.includes(role) ? role : roleForCode(code) });
+    accounts.push({ code, name, role: ROLES.find((r) => foldText(r) === foldText(role ?? "")) ?? roleForCode(code) });
   });
   return { accounts, errors };
 }

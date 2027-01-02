@@ -9,6 +9,7 @@ import { AriaSelect } from "../../ui/AriaSelect";
 
 
 import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
+import { parseDecimal } from "../../core/decimal";
 
 const companyKey = (name: string) => {
   try {
@@ -56,10 +57,10 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
           onChange={(e) => setHours(e.target.value)} className={`${inputCls} w-24`} /></label>
         <button disabled={!employee.trim() || !hours.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
-          onClick={() => apply((b) => accrue(b, Number(hours)))}>{L("Accrue")}</button>
+          onClick={() => apply((b) => accrue(b, parseDecimal(hours, locale) ?? Number.NaN))}>{L("Accrue")}</button>
         <button disabled={!employee.trim() || !hours.trim()}
           className="rounded-md border border-hairline px-3 py-1 text-sm disabled:cursor-not-allowed"
-          onClick={() => apply((b) => takeLeave(b, Number(hours)))}>{L("Take leave")}</button>
+          onClick={() => apply((b) => takeLeave(b, parseDecimal(hours, locale) ?? Number.NaN))}>{L("Take leave")}</button>
       </div>
       {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <ul className="mt-2 space-y-1 text-sm">

@@ -2,6 +2,7 @@
 
 
 import { parseMoney } from "../../core/money";
+import { canonicalDecimal, parseDecimal } from "../../core/decimal";
 import { roleAccountLabel } from "../../core/accounts";
 import { uuidv7 } from "../../core/id";
 import { postEntry as postEntryCore } from "../../core/ledger";
@@ -60,9 +61,10 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           try {
             if (!parsedRate.ok || !employee.trim()) throw new Error("Mileage needs employee, km and rate");
             const amount = mileageAmountMinor(km, parsedRate.amountMinor);
+            const kmText = canonicalDecimal(km, locale) ?? km;
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `mileage-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency,
-              lines: mileageLines(employee, trip, km, amount, uuidv7, accounts) })
+              lines: mileageLines(employee, trip, kmText, amount, uuidv7, accounts) })
               .then(({ entry }) => { setEntries((prev) => [...prev, entry]);
                 setAnnounce(`Mileage posted for ${employee}, entry #${entry.seq}`); })
               .catch((err: Error) => setAnnounce(err.message));
@@ -141,7 +143,7 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           const parsed = parseMoney(earnings, currency);
           try {
             if (!parsed.ok || !employee.trim()) throw new Error("Super needs employee and earnings");
-            const amount = superGuarantee(parsed.amountMinor, Number(rate));
+            const amount = superGuarantee(parsed.amountMinor, parseDecimal(rate, locale) ?? Number.NaN);
             void postEntry(entries, { id: uuidv7(), idempotencyKey: `super-${Date.now()}`,
               date: journalDate.toString(), lockDate, currency,
               lines: superLines(employee, amount, uuidv7, accounts) })
@@ -190,7 +192,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       )}
       {(section === "tax") && (
       <FxRevaluationPanel documents={documents} pack={pack} currency={currency} locale={locale}
-        onPost={(rows: Revaluation[], rate: string) => {
+        onPost={(rows: Revaluation[], rawRate: string) => {
+          const rate = canonicalDecimal(rawRate, locale) ?? rawRate;
           if (!rows.length) { setAnnounce("Nothing to revalue at that rate"); return; }
           void postEntry(entries, {
             id: uuidv7(), idempotencyKey: `fx-reval-${rate}-${journalDate.toString()}-${rows.map((r) => r.doc.id).join("-")}`,

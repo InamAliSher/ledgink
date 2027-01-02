@@ -8,6 +8,7 @@ import { useState } from "react";
 
 
 import { superGuarantee } from "../../core/super";
+import { parseDecimal } from "../../core/decimal";
 import { payrollTerms } from "../../core/payroll";
 
 
@@ -25,7 +26,7 @@ export function SuperPanel({ currency, locale, country, onPost }: {
   const inputCls = "rounded-md border border-hairline bg-paper-raised px-2 py-1 text-sm";
   let amount = 0n;
   try { const parsed = parseMoney(earnings || "0", currency);
-    amount = parsed.ok ? superGuarantee(parsed.amountMinor, Number(rate || 0)) : 0n; } catch { amount = 0n; }
+    amount = parsed.ok ? superGuarantee(parsed.amountMinor, parseDecimal(rate || "0", locale) ?? Number.NaN) : 0n; } catch { amount = 0n; }
   return (
     <section aria-label={fill(L("{term} calculator"), { term })} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{fill(L("{term} calculator"), { term })}</h2>

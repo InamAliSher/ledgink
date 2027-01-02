@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { foldText, includesFolded } from "./text-fold";
 export interface PaletteCommand { id: string; label: string; hint: string }
 export const PALETTE_COMMANDS: PaletteCommand[] = [
   { id: "dashboard", label: "Dashboard", hint: "Work queue" },
@@ -25,9 +26,8 @@ export const PALETTE_COMMANDS: PaletteCommand[] = [
   { id: "urdu", label: "Toggle Urdu RTL", hint: "Locale" },
 ];
 export function filterCommands(query: string, localise: (text: string) => string = (text) => text): PaletteCommand[] {
-  const q = query.trim().toLocaleLowerCase();
-  if (!q) return PALETTE_COMMANDS;
+  if (!foldText(query)) return PALETTE_COMMANDS;
   return PALETTE_COMMANDS.filter((c) =>
     [c.label, c.hint, localise(c.label), localise(c.hint)]
-      .some((value) => value.toLocaleLowerCase().includes(q)));
+      .some((value) => includesFolded(value, query)));
 }

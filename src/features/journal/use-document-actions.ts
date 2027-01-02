@@ -2,6 +2,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { parseDate, type CalendarDate } from "@internationalized/date";
 import { parseMoney, type CurrencyCode } from "../../core/money";
+import { canonicalDecimal } from "../../core/decimal";
 import { postEntry, type PostedEntry } from "../../core/ledger";
 import { cogsLines, type InventoryItem } from "../../core/inventory";
 import { effectiveLockDate, moduleLockRefusal, type ModuleLocks } from "../../core/module-locks";
@@ -38,6 +39,11 @@ export function useDocumentActions(opts: {
       setAnnounce(L("Enter a positive net amount on every line"));
       return;
     }
+    const rateText = rate.trim() ? canonicalDecimal(rate, locale) ?? undefined : undefined;
+    if (rate.trim() && (!rateText || /^0(\.0*)?$/.test(rateText) || rateText.startsWith("-"))) {
+      setAnnounce(`Unreadable exchange rate "${rate.trim()}"`);
+      return;
+    }
     let start = journalDate;
     try { if (docDate) start = parseDate(docDate); } catch { /* keep journal date */ }
     const due = start.add({ days: 30 }).toString();
@@ -52,7 +58,7 @@ export function useDocumentActions(opts: {
       })),
       status: "draft", paidMinor: 0n, entrySeq: null,
       currency: docCurrency.trim() || undefined,
-      rate: rate.trim() || undefined,
+      rate: rateText,
     };
     setDocuments((prev) => [...prev, doc]);
     setContacts((prev) => prev.includes(doc.contact) ? prev : [...prev, doc.contact]);
@@ -92,6 +98,11 @@ export function useDocumentActions(opts: {
       setAnnounce(fill(L("{number} is in {currency}. Enter the payment exchange rate first, otherwise the receipt would post at the wrong amount."), { number: doc.number, currency: doc.currency }));
       return;
     }
+    const payRateText = payRate.trim() ? canonicalDecimal(payRate, locale) ?? "" : "";
+    if (payRate.trim() && (!payRateText || /^0(\.0*)?$/.test(payRateText) || payRateText.startsWith("-"))) {
+      setAnnounce(`Unreadable exchange rate "${payRate.trim()}"`);
+      return;
+    }
     const balance = docBalance(doc, pack);
     let amount = balance;
     if (amountText.trim()) {
@@ -106,7 +117,7 @@ export function useDocumentActions(opts: {
       id: uuidv7(), idempotencyKey: `pay-${doc.id}-${doc.paidMinor.toString()}`,
       date: journalDate.toString(), lockDate: effectiveLockDate("documents", lockDate, moduleLocks), currency,
       lines: doc.currency && doc.rate && payRate.trim()
-        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRate.trim(), uuidv7, accounts)
+        ? fxPaymentLines(doc.kind, doc.number, amount, doc.carryingRate ?? doc.rate, payRateText, uuidv7, accounts)
         : paymentLines(doc, amount, roleAccountLabel(accounts?.filter((a) => /bank/i.test(a.name)), "cash", "1010 Bank — Main"), uuidv7, accounts),
     }).then(({ entry, duplicate }) => {
       if (duplicate) { setAnnounce(`${doc.number} payment already recorded as entry #${entry.seq}`); return; }

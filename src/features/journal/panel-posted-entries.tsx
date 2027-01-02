@@ -4,6 +4,7 @@ import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel, matchesL
 import { formatMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { formatDate, formatNumber } from "../../core/dates";
 import { verifyChain, type PostedEntry } from "../../core/ledger";
+import { foldText } from "../../core/text-fold";
 import type { PastePreview } from "../../core/paste";
 import { useState } from "react";
 
@@ -19,7 +20,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   if (!entries.length) return null;
   const q = query.trim();
   const visible = q ? entries.filter((e) =>
-    e.date.includes(q) || String(e.seq) === q ||
+    foldText(e.date).includes(foldText(q)) || String(e.seq) === foldText(q) ||
     e.lines.some((l) => matchesLocalisedText(locale, q,
       [l.account, localiseAccountLabel(locale, l.account), l.description, localiseMessage(locale, l.description)]))) : entries;
   return (
