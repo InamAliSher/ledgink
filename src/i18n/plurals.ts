@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { numberFormat } from "../core/intl-cache";
 // Plural messages selected with Intl.PluralRules, so each language
 // uses its own categories (Arabic zero/one/two/few/many/other,
 // Indonesian/Malay other only) instead of an English one/other
@@ -2138,6 +2139,6 @@ export function pluralText(locale: string, count: number, id: PluralId, vars: Re
   const byLocale = pluralMessages[id] as Record<string, Forms>;
   const forms = byLocale[locale] ?? byLocale["en-AU"]!;
   const template = forms[pluralCategory(locale, count)] ?? forms.other;
-  const formatted = new Intl.NumberFormat(intlLocale(locale)).format(count);
+  const formatted = numberFormat(intlLocale(locale)).format(count);
   return fill(template, { count: formatted, ...vars });
 }

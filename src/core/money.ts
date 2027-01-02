@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { numberFormat } from "./intl-cache";
 // Ledgink money core. Pure TypeScript, zero React/DOM imports.
 // Signed bigint amount_minor: debit +, credit -. Never Number() on money.
 import { localeMeta } from "../i18n/locales";
@@ -154,11 +155,11 @@ export function formatMoney(amountMinor: bigint, currency: string, locale = "en"
   const whole = exp === 0 ? abs : abs / scale;
   const frac = exp === 0 ? 0n : abs % scale;
   const intl = localeMeta(locale).intl;
-  const wholeText = new Intl.NumberFormat(intl, { useGrouping: true }).format(whole);
+  const wholeText = numberFormat(intl, { useGrouping: true }).format(whole);
   if (exp === 0) return `${negative ? "-" : ""}${wholeText}`;
   // Decimal separator from the locale, fraction digits kept Latin for the grid
   // (bidi-isolated by the caller); grouping above follows the locale.
-  const sep = new Intl.NumberFormat(intl).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
+  const sep = numberFormat(intl).formatToParts(1.1).find((p) => p.type === "decimal")?.value ?? ".";
   return `${negative ? "-" : ""}${wholeText}${sep}${frac.toString().padStart(exp, "0")}`;
 }
 

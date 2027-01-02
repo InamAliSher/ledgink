@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { numberFormat } from "./intl-cache";
 import { localeMeta } from "../i18n/locales";
 
 export type CsvDelimiter = "," | ";" | "\t";
@@ -15,7 +16,7 @@ export const csvRaw = (value: string): CsvRaw => ({ csvRaw: value });
  *  carry a decimal comma unquoted. Other locales use commas. */
 export function csvDelimiterForLocale(locale: string): CsvDelimiter {
   try {
-    const sep = new Intl.NumberFormat(localeMeta(locale).intl)
+    const sep = numberFormat(localeMeta(locale).intl)
       .formatToParts(1.1).find((p) => p.type === "decimal")?.value;
     return sep === "," ? ";" : ",";
   } catch {

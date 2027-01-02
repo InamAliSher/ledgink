@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { dateTimeFormat, listFormat, numberFormat } from "../core/intl-cache";
 // Message catalog: en-AU source, ur-PK professional loanword register.
 // Urdu is in native review; see docs/URDU-GLOSSARY.md. Digits stay Western
 // (latn) per CLDR ur-PK; Eastern digits normalise on input in core/money.
@@ -262,13 +263,13 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
   const intl = intlLocale(locale);
   const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (date && isCalendarDate(Number(date[1]), Number(date[2]), Number(date[3]))) {
-    return new Intl.DateTimeFormat(intl, {
+    return dateTimeFormat(intl, {
       day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
     }).format(utcDate(Number(date[1]), Number(date[2]), Number(date[3])));
   }
   const month = /^(\d{4})-(\d{2})$/.exec(value);
   if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) {
-    return new Intl.DateTimeFormat(intl, {
+    return dateTimeFormat(intl, {
       month: "short", year: "numeric", timeZone: "UTC",
     }).format(utcDate(Number(month[1]), Number(month[2]), 1));
   }
@@ -276,7 +277,7 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
   if (template.startsWith("Attachment too large:") && name === "value2" && size) {
     // Canonical size ("1.5 MB") renders with the interface
     // language's unit name, digits and decimal separator.
-    return new Intl.NumberFormat(intl, {
+    return numberFormat(intl, {
       style: "unit", unit: size[2] === "MB" ? "megabyte" : "kilobyte", unitDisplay: "short",
     }).format(Number(size[1]));
   }
@@ -285,7 +286,7 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
     // Preserve the stored precision: the default three fraction
     // digits would round an exchange rate such as 0.0066.
     const decimals = value.split(".")[1]?.length ?? 0;
-    return sign + new Intl.NumberFormat(intl, {
+    return sign + numberFormat(intl, {
       maximumFractionDigits: Math.max(3, decimals),
     }).format(Number(value));
   }
@@ -296,7 +297,7 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
  *  reads "A, B, C" in English and with the Arabic comma in Arabic
  *  instead of a hardcoded "; " everywhere. */
 export function joinLocalised(locale: string, parts: readonly string[]): string {
-  return new Intl.ListFormat(intlLocale(locale), { style: "long", type: "unit" }).format(parts);
+  return listFormat(intlLocale(locale), { style: "long", type: "unit" }).format(parts);
 }
 /** Localise a list of canonical English errors and join them in the
  *  interface language; the stored/thrown source stays English. */

@@ -602,6 +602,7 @@ export const urduMessages: Record<string, string> = {
   "Commit, move down": "مکمل کریں، نیچے جائیں",
   "Commit, move next": "مکمل کریں، اگلے پر جائیں",
   "Copied": "کاپی ہو گیا",
+  "Copy failed. Copy it manually.": "کاپی ناکام ہو گئی۔ خود کاپی کریں۔",
   "Copy payment request": "ادائیگی درخواست کاپی کریں",
   "Could not read that image locally. Paste OCR text instead.": "وہ تصویر مقامی طور پر نہیں پڑھی جا سکی۔ اس کے بجائے OCR متن پیسٹ کریں۔",
   "Create account from typed text": "لکھے متن سے کھاتہ بنائیں",

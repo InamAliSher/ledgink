@@ -86,7 +86,7 @@ const dictionary: Record<string, string> = {
   "Claim amount": "Montant de la note de frais", "Claim description": "Description de la note de frais", "Claim employee": "Employé de la note de frais",
   "Close pack": "Fermer le dossier", "Close payslip": "Fermer le bulletin de paie", "Close statement": "Fermer le relevé",
   "Code and post": "Coder et comptabiliser", "Company": "Entreprise", "Conflict with local version": "Conflit avec la version locale",
-  "Contact name": "Nom du contact", "Contains": "Contient", "Copied": "Copié",
+  "Contact name": "Nom du contact", "Contains": "Contient", "Copied": "Copié", "Copy failed. Copy it manually.": "La copie a échoué. Copiez-la manuellement.",
   "Copy payment request": "Copier la demande de paiement", "Counted": "Compté",
   "Create bill draft": "Créer un brouillon de facture d'achat", "Create invoice draft": "Créer un brouillon de facture", "Create journal draft": "Créer un brouillon de journal",
   "Document currency": "Devise du document", "Document description": "Description du document", "Document name": "Nom du document",

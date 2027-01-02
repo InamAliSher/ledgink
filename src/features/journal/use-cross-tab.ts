@@ -28,8 +28,11 @@ export function useCrossTab(opts: {
     try {
       channel = new BroadcastChannel("ledgink-state");
       channel.onmessage = (event: MessageEvent) => {
-        const data = event.data as { company?: string; tabId?: string };
-        if (data.company !== opts.company || data.tabId === tabIdRef.current) return;
+        const data: unknown = event.data;
+        if (!data || typeof data !== "object" || Array.isArray(data)) return;
+        const { company, tabId } = data as { company?: unknown; tabId?: unknown };
+        if (typeof company !== "string" || typeof tabId !== "string") return;
+        if (company !== opts.company || tabId === tabIdRef.current) return;
         try { applyExternal(localStorage.getItem(opts.storageKey)); } catch { /* ignore */ }
       };
     } catch { channel = null; }

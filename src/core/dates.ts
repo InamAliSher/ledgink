@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { dateTimeFormat, listFormat, numberFormat } from "./intl-cache";
 import { intlLocale, type Locale } from "../i18n/catalog";
 
 /** Bounds for native date/month inputs: real book dates only, so a
@@ -27,7 +28,7 @@ export function formatDate(iso: string, locale: string): string {
   // stays visible instead of becoming a different real date.
   if (!m || !calendarIso(Number(m[1]), Number(m[2]), Number(m[3]))) return iso;
   const d = utcDate(Number(m[1]), Number(m[2]), Number(m[3]));
-  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+  return dateTimeFormat(intlLocale(locale as Locale), {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(d);
 }
@@ -67,14 +68,14 @@ export function todayIso(now = new Date()): string {
  *  separator follow the interface language). Identifiers such as entry
  *  sequence numbers and document numbers are not counts and stay raw. */
 export function formatNumber(value: number, locale: string): string {
-  return new Intl.NumberFormat(intlLocale(locale as Locale)).format(value);
+  return numberFormat(intlLocale(locale as Locale)).format(value);
 }
 /** Localised month/year for a YYYY-MM period: Jan 2027. */
 export function formatMonth(isoMonth: string, locale: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(isoMonth);
   if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return isoMonth;
   const d = utcDate(Number(m[1]), Number(m[2]), 1);
-  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+  return dateTimeFormat(intlLocale(locale as Locale), {
     month: "short", year: "numeric", timeZone: "UTC",
   }).format(d);
 }
@@ -87,7 +88,7 @@ export function currentMonthIso(now = new Date()): string { return todayIso(now)
 export function formatTimestamp(iso: string | number, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+  return dateTimeFormat(intlLocale(locale as Locale), {
     day: "numeric", month: "short", year: "numeric",
     hour: "numeric", minute: "2-digit",
   }).format(d);
@@ -96,7 +97,7 @@ export function formatTimestamp(iso: string | number, locale: string): string {
 export function formatTime(iso: string | number, locale: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return String(iso);
-  return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
+  return dateTimeFormat(intlLocale(locale as Locale), {
     hour: "numeric", minute: "2-digit",
   }).format(d);
 }
@@ -104,7 +105,7 @@ export function formatTime(iso: string | number, locale: string): string {
  *  (12 means 12%): sign placement, spacing and digits follow the
  *  interface language via Intl percent style. */
 export function formatPercent(percent: number, locale: string, maximumFractionDigits = 1): string {
-  return new Intl.NumberFormat(intlLocale(locale as Locale), {
+  return numberFormat(intlLocale(locale as Locale), {
     style: "percent", maximumFractionDigits,
   }).format(percent / 100);
 }
@@ -117,7 +118,7 @@ export function formatPercent(percent: number, locale: string, maximumFractionDi
  *  Latin suffix such as "h", "y" or "KB". */
 export type DisplayUnit = "hour" | "year" | "month" | "week" | "day" | "kilobyte" | "megabyte";
 export function formatUnit(value: number, unit: DisplayUnit, locale: string, unitDisplay: "short" | "long" = "short"): string {
-  return new Intl.NumberFormat(intlLocale(locale as Locale), {
+  return numberFormat(intlLocale(locale as Locale), {
     style: "unit", unit, unitDisplay,
   }).format(value);
 }
@@ -127,5 +128,5 @@ export function formatRange(from: number, to: number, locale: string): string {
   return `${formatNumber(from, locale)}\u2013${formatNumber(to, locale)}`;
 }
 export function formatList(items: readonly string[], locale: string, type: "conjunction" | "disjunction" | "unit" = "conjunction"): string {
-  return new Intl.ListFormat(intlLocale(locale as Locale), { style: "long", type }).format(items);
+  return listFormat(intlLocale(locale as Locale), { style: "long", type }).format(items);
 }

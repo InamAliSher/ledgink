@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { companyScopedKey } from "../../core/companies";
+import { readStored } from "../../core/prefs";
 
 import { capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
@@ -13,12 +15,7 @@ import { AriaSelect } from "../../ui/AriaSelect";
 import { accrue, leaveRemaining, takeLeave, type LeaveBalance } from "../../core/leave";
 import { parseDecimal } from "../../core/decimal";
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
+const companyKey = (name: string) => companyScopedKey(name, readStored("ledgink.activeCompany"));
 
 
 export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {

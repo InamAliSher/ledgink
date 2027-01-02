@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { companyScopedKey } from "../../core/companies";
+import { readStored } from "../../core/prefs";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { boundedSuggestions, capList } from "../../core/list-cap";
 import { ListCapNote } from "../../ui/ListCapNote";
@@ -12,12 +14,7 @@ import { useState } from "react";
 
 
 
-const companyKey = (name: string) => {
-  try {
-    const active = localStorage.getItem("ledgink.activeCompany");
-    return active && active !== "default" ? `${name}.${active}` : name;
-  } catch { return name; }
-};
+const companyKey = (name: string) => companyScopedKey(name, readStored("ledgink.activeCompany"));
 
 
 export function PayslipPanel({ currency, locale, onPost }: {

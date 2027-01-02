@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Per-company storage keys now all derive through the validated
+  company-key helper, so a corrupt active-company value cannot
+  become part of a key; a guard bans local reimplementations.
+  Copying a payment request shows Copied only after the clipboard
+  write resolves, with a localised failure message otherwise.
+  Cross-tab messages are shape-validated before use, and every
+  file reader handles abort as well as error. Email drafts are
+  bounded and lone surrogates in stored text can no longer crash
+  the mailto link. Document balances compute once per row, and
+  Intl date, number and list formatters are cached and reused
+  instead of rebuilt per row. One new string in every language;
+  dictionaries hold 1,462 strings each.
+
 - JSON parsing now sits behind audited borders only: encrypted
   sync files and locked books parse through one capped envelope
   parser that refuses corrupt or wrong-shape text cleanly, the

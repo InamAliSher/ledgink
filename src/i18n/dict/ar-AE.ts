@@ -86,7 +86,7 @@ const dictionary: Record<string, string> = {
   "Claim amount": "مبلغ المطالبة", "Claim description": "وصف المطالبة", "Claim employee": "موظف المطالبة",
   "Close pack": "إغلاق الحزمة", "Close payslip": "إغلاق كشف الراتب", "Close statement": "إغلاق الكشف",
   "Code and post": "ترميز وترحيل", "Company": "الشركة", "Conflict with local version": "تعارض مع النسخة المحلية",
-  "Contact name": "اسم جهة الاتصال", "Contains": "يحتوي على", "Copied": "تم النسخ",
+  "Contact name": "اسم جهة الاتصال", "Contains": "يحتوي على", "Copied": "تم النسخ", "Copy failed. Copy it manually.": "فشل النسخ. انسخه يدويًا.",
   "Copy payment request": "نسخ طلب الدفع", "Counted": "تم الجرد",
   "Create bill draft": "إنشاء مسودة فاتورة واردة", "Create invoice draft": "إنشاء مسودة فاتورة", "Create journal draft": "إنشاء مسودة يومية",
   "Document currency": "عملة المستند", "Document description": "وصف المستند", "Document name": "اسم المستند",

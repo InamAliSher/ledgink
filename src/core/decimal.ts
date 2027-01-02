@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { numberFormat } from "./intl-cache";
 // Shared parser for non-money decimal inputs (quantities, hours,
 // rates, counts). Money keeps its own exact parser in money.ts;
 // this one accepts the digits and separators people actually type
@@ -30,7 +31,7 @@ export function normaliseDecimalDigits(input: string): string {
 function localeDecimalSeparator(locale: string): string {
   try {
     const intl = localeMeta(locale).code === locale ? localeMeta(locale).intl : locale;
-    return new Intl.NumberFormat(intl).formatToParts(1.1)
+    return numberFormat(intl).formatToParts(1.1)
       .find((part) => part.type === "decimal")?.value ?? ".";
   } catch {
     return ".";

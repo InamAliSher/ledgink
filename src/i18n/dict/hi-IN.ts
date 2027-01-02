@@ -86,7 +86,7 @@ const dictionary: Record<string, string> = {
   "Claim amount": "दावा राशि", "Claim description": "दावा विवरण", "Claim employee": "दावा कर्मचारी",
   "Close pack": "पैक बंद करें", "Close payslip": "पेस्लिप बंद करें", "Close statement": "स्टेटमेंट बंद करें",
   "Code and post": "कोड करें और पोस्ट करें", "Company": "कंपनी", "Conflict with local version": "स्थानीय संस्करण से टकराव",
-  "Contact name": "संपर्क नाम", "Contains": "इसमें है", "Copied": "कॉपी किया गया",
+  "Contact name": "संपर्क नाम", "Contains": "इसमें है", "Copied": "कॉपी किया गया", "Copy failed. Copy it manually.": "कॉपी नहीं हुई। खुद कॉपी करें।",
   "Copy payment request": "भुगतान अनुरोध कॉपी करें", "Counted": "गिना गया",
   "Create bill draft": "बिल ड्राफ्ट बनाएँ", "Create invoice draft": "चालान ड्राफ्ट बनाएँ", "Create journal draft": "जर्नल ड्राफ्ट बनाएँ",
   "Document currency": "दस्तावेज़ मुद्रा", "Document description": "दस्तावेज़ विवरण", "Document name": "दस्तावेज़ नाम",

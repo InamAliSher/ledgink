@@ -156,15 +156,15 @@ export function Documents({ documents, pack, currency, locale, contacts, account
       </div>
       {visibleDocs.length === 0 && <p className="mt-2 text-sm text-ink-muted">{L("No documents match. Use the New tab to create one.")}</p>}
       <ul className="mt-2 space-y-1 text-sm">
-        {cappedDocs.visible.map((doc) => (
+        {cappedDocs.visible.map((doc) => { const status = docStatus(doc, pack); const balance = docBalance(doc, pack); return (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
             <span><Bidi>{doc.contact}</Bidi></span>
             <span className="text-ink-muted">{formatDate(doc.date, locale)} · {L("due")}{" "}{formatDate(doc.dueDate, locale)}</span>
             <span className="money">{doc.currency ? `${doc.currency} ` : ""}{money(docTotal(doc, pack))}{doc.rate ? ` @ ${doc.rate}` : ""}</span>
             <span className="text-xs text-ink-muted">
-              {statusLabel(docStatus(doc, pack))}{docStatus(doc, pack) !== "draft" && docStatus(doc, pack) !== "paid"
-                ? fill(L(" · balance {amount}"), { amount: money(docBalance(doc, pack)) }) : ""}
+              {statusLabel(status)}{status !== "draft" && status !== "paid"
+                ? fill(L(" · balance {amount}"), { amount: money(balance) }) : ""}
             </span>
             <span className="ms-auto flex gap-2">
               {(doc.kind === "quote" || doc.kind === "po" || doc.kind === "so") && (
@@ -186,7 +186,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               {doc.kind === "invoice" && doc.status !== "draft" && !doc.number.startsWith("CN-") && (
                 <button aria-label={fill(L("Credit note for {number}"), { number: doc.number })} className="text-xs underline" onClick={() => onCreditNote(doc)}>{L("Credit note")}</button>
               )}
-              {doc.status !== "draft" && docBalance(doc, pack) > 0n && (
+              {doc.status !== "draft" && balance > 0n && (
                 <span className="flex items-center gap-1">
                   <label className="text-xs">{L("Amount")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={fill(L("Payment amount {number}"), { number: doc.number })} placeholder={L("Full balance")}
                     value={payAmounts[doc.id] ?? ""}
@@ -205,7 +205,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
               )}
             </span>
           </li>
-        ))}
+        ); })}
       </ul>
       <ListCapNote capped={cappedDocs} locale={locale} />
       </>)}

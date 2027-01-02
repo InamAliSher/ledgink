@@ -86,7 +86,7 @@ const dictionary: Record<string, string> = {
   "Claim amount": "Valor do reembolso", "Claim description": "Descrição do reembolso", "Claim employee": "Funcionário do reembolso",
   "Close pack": "Fechar pacote", "Close payslip": "Fechar holerite", "Close statement": "Fechar extrato",
   "Code and post": "Codificar e postar", "Company": "Empresa", "Conflict with local version": "Conflito com a versão local",
-  "Contact name": "Nome do contato", "Contains": "Contém", "Copied": "Copiado",
+  "Contact name": "Nome do contato", "Contains": "Contém", "Copied": "Copiado", "Copy failed. Copy it manually.": "Não foi possível copiar. Copie manualmente.",
   "Copy payment request": "Copiar solicitação de pagamento", "Counted": "Contado",
   "Create bill draft": "Criar rascunho de conta a pagar", "Create invoice draft": "Criar rascunho de fatura", "Create journal draft": "Criar rascunho de diário",
   "Document currency": "Moeda do documento", "Document description": "Descrição do documento", "Document name": "Nome do documento",

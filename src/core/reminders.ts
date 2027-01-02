@@ -5,13 +5,14 @@ import type { CountryPack } from "./tax";
 import { fill, makeL } from "../i18n/catalog";
 import { dayDiff, formatDate } from "./dates";
 import { pluralText } from "../i18n/plurals";
+import { buildMailto } from "./mailto";
 export interface Overdue { doc: Document; daysOverdue: number; balanceMinor: bigint }
 export function overdueInvoices(docs: Document[], pack: CountryPack, today: string): Overdue[] {
   return docs
-    .filter((d) => d.kind === "invoice" && d.status !== "draft" && docBalance(d, pack) > 0n)
+    .filter((d) => d.kind === "invoice" && d.status !== "draft")
     .map((doc) => ({ doc, balanceMinor: docBalance(doc, pack),
       daysOverdue: dayDiff(doc.dueDate, today) ?? -1 }))
-    .filter((r) => r.daysOverdue > 0)
+    .filter((r) => r.balanceMinor > 0n && r.daysOverdue > 0)
     .sort((a, b) => b.daysOverdue - a.daysOverdue);
 }
 export function reminderMailto(row: Overdue, currency: CurrencyCode, locale: string): string {
@@ -26,5 +27,5 @@ export function reminderMailto(row: Overdue, currency: CurrencyCode, locale: str
     L("Please arrange payment, or let us know if something is wrong."),
     "", L("Sent from Ledgink."),
   ].join("\n");
-  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return buildMailto(subject, body);
 }

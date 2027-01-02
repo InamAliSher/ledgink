@@ -54,6 +54,7 @@ export function CompanySettingsPanel({ profile, setProfile, country, setCountry,
                 if (file.size > 200_000) { setAnnounce(fill(L("Logo must be under {size}."), { size: formatUnit(200, "kilobyte", locale) })); return; }
                 const reader = new FileReader();
                 reader.onerror = () => setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image."));
+                reader.onabort = () => setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image."));
                 reader.onload = () => {
                   const next = sanitizeProfile({ ...profile, logoDataUrl: String(reader.result) }, profile.name);
                   if (!next.logoDataUrl) { setAnnounce(L("Logo could not be read. Choose a PNG, JPEG, WebP or SVG image.")); return; }

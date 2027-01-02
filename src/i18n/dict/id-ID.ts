@@ -86,7 +86,7 @@ const dictionary: Record<string, string> = {
   "Claim amount": "Jumlah klaim", "Claim description": "Deskripsi klaim", "Claim employee": "Karyawan klaim",
   "Close pack": "Tutup paket", "Close payslip": "Tutup slip gaji", "Close statement": "Tutup mutasi",
   "Code and post": "Kode dan posting", "Company": "Perusahaan", "Conflict with local version": "Konflik dengan versi lokal",
-  "Contact name": "Nama kontak", "Contains": "Berisi", "Copied": "Disalin",
+  "Contact name": "Nama kontak", "Contains": "Berisi", "Copied": "Disalin", "Copy failed. Copy it manually.": "Gagal menyalin. Salin secara manual.",
   "Copy payment request": "Salin permintaan pembayaran", "Counted": "Dihitung",
   "Create bill draft": "Buat draf tagihan", "Create invoice draft": "Buat draf faktur", "Create journal draft": "Buat draf jurnal",
   "Document currency": "Mata uang dokumen", "Document description": "Deskripsi dokumen", "Document name": "Nama dokumen",
