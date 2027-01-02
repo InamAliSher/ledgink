@@ -6,6 +6,7 @@ import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { balancesByCurrency } from "../../core/reports";
 import { checkBalanceAssertions, type BalanceAssertion } from "../../core/storage";
 import { parseMoney } from "../../core/money";
+import { formatDate } from "../../core/dates";
 
 export function TrialBalance({ entries, currency, locale }: {
   entries: PostedEntry[]; currency: CurrencyCode; locale: string;
@@ -54,7 +55,7 @@ export function TrialBalance({ entries, currency, locale }: {
         <ul className="mt-1 space-y-1 text-xs">
           {checkBalanceAssertions(entries, assertions).map(({ assertion, actualMinor, ok }, i) => (
             <li key={i} className={ok ? "text-proof-ok" : "text-proof-bad"}>
-              {ok ? "✓" : "✕"} {assertion.account} {L("at")} {assertion.date}: {L("expected")} <span className="money">{money(assertion.expectedMinor)}</span>, {L("actual")} <span className="money">{money(actualMinor)}</span>
+              {ok ? "✓" : "✕"} {assertion.account} {L("at")} {formatDate(assertion.date, locale)}: {L("expected")} <span className="money">{money(assertion.expectedMinor)}</span>, {L("actual")} <span className="money">{money(actualMinor)}</span>
             </li>
           ))}
         </ul>

@@ -140,7 +140,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <button disabled={!incomingText.trim()} className="mt-2 rounded-md border border-hairline px-3 py-1.5 text-sm"
           onClick={() => {
             try {
-              const incoming = parseCommandLog(incomingText); const foreign = incoming.filter((c) => c.company && company && c.company !== company); if (foreign.length) { setStatus(`Refused ${foreign.length} commands for another company.`); return; } const ancestry = checkAncestry(new Set(accepted.map((c) => c.headHash).filter(Boolean) as string[]), incoming);
+              const incoming = parseCommandLog(incomingText); const foreign = incoming.filter((c) => c.company && company && c.company !== company); if (foreign.length) { setStatus(`Refused ${num(foreign.length)} commands for another company.`); return; } const ancestry = checkAncestry(new Set(accepted.map((c) => c.headHash).filter(Boolean) as string[]), incoming);
               if (!ancestry.ok) { setStatus(`Refused: ancestry gap or tampered hash in ${[...ancestry.gaps, ...ancestry.badHashes].join(", ")}.`); return; }
               setReviews(reviewCommands(accepted, incoming));
               setDecisions({});

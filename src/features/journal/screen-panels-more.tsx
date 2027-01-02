@@ -22,6 +22,7 @@ import { convertDocument, type Document } from "../../core/documents";
 import type { ScreenPanelsContext } from "./screen-panels-context";
 import { effectiveLockDate, moduleLockRefusal } from "../../core/module-locks";
 import { makeL } from "../../i18n/catalog";
+import { formatMonth, formatNumber } from "../../core/dates";
 export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext; postEntry: typeof postEntryCore }) {
   const { section, entries, accounts, currency, locale, documents, pack, journalDate, items, contacts, contactDetails, setContactDetails, setAnnounce, record, setEntries, setDocuments, setContacts, setAccounts, setItems, lockDate, moduleLocks, createDocument, FxRevaluationPanel, ChartImportPanel, ExpenseClaimsPanel, MileagePanel, ReceivingPanel, PriceListPanel, BarcodeSearchPanel, PayslipPanel, LeavePanel, SuperPanel, TaxWorksheetPanel, UblPanel, PeppolPanel, SaftPanel, ReceiptPanel, CategorisePanel, ContactsChart, OpeningBalances, PayrollPanel } = ctx;
   const L = makeL(locale);
@@ -226,8 +227,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         }).then(({ entry }) => {
           setEntries((prev) => [...prev, entry]);
           setAnnounce(errors.length
-            ? `Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}. Skipped: ${errors.join("; ")}`
-            : `Payroll ${period} posted for ${rows.length} employees, entry #${entry.seq}`);
+            ? `Payroll ${formatMonth(period, locale)} posted for ${formatNumber(rows.length, locale)} employees, entry #${entry.seq}. Skipped: ${errors.join("; ")}`
+            : `Payroll ${formatMonth(period, locale)} posted for ${formatNumber(rows.length, locale)} employees, entry #${entry.seq}`);
           record(`Payroll posted ${rows.length} employees, entry #${entry.seq}`);
         }).catch((err: Error) => setAnnounce(err.message));
       }} />
@@ -280,8 +281,8 @@ export function ScreenPanelsMore({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           const { accounts: added, errors } = parseChartCsv(text, accounts);
           if (added.length) setAccounts((prev) => [...prev, ...added]);
           setAnnounce(errors.length
-            ? (added.length === 1 ? `${added.length} account imported. ${errors.join("; ")}` : `${added.length} accounts imported. ${errors.join("; ")}`)
-            : (added.length === 1 ? `${added.length} account imported` : `${added.length} accounts imported`));
+            ? (added.length === 1 ? `${formatNumber(added.length, locale)} account imported. ${errors.join("; ")}` : `${formatNumber(added.length, locale)} accounts imported. ${errors.join("; ")}`)
+            : (added.length === 1 ? `${formatNumber(added.length, locale)} account imported` : `${formatNumber(added.length, locale)} accounts imported`));
         }} />
       )}
   </>);

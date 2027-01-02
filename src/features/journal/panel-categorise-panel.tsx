@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
 import { type PostedEntry } from "../../core/ledger";
 
 import { useState } from "react";
@@ -24,7 +25,7 @@ export function CategorisePanel({ entries, locale = "en-AU" }: { entries: Posted
       <p className="mt-2 text-sm">
         {description.trim()
           ? suggestion
-            ? <>{L("Suggested account")}<strong>{suggestion.account}</strong> {fill(L("({confidence}% confidence, matched {words})"), { confidence: suggestion.confidence, words: suggestion.matchedWords.join(", ") })}</>
+            ? <>{L("Suggested account")}<strong>{suggestion.account}</strong> {fill(L("({confidence}% confidence, matched {words})"), { confidence: formatNumber(suggestion.confidence, locale), words: suggestion.matchedWords.join(", ") })}</>
             : L("No suggestion from history yet. Categorise once and it learns the words.")
           : L("Type a bank description to see the suggestion.")}
       </p>

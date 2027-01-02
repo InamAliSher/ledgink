@@ -92,7 +92,7 @@ export const urduMessages: Record<string, string> = {
   "Cash and bank balances": "نقدی اور بینک بیلنس",
   "Cash at bank": "بینک میں نقدی",
   "Cash movement": "نقدی کی حرکت",
-  "Cash movement chart, signed amounts, zero line at base": "نقدی حرکت چارٹ، دستخط شدہ رقوم، بنیاد پر صفر لائن",
+  "Cash movement chart, signed amounts, zero line in the middle": "نقدی حرکت چارٹ، دستخط شدہ رقوم، درمیان میں صفر لائن",
   "Cashflow forecast": "نقد بہاؤ پیش گوئی",
   "Cashflow forecast · next 4 weeks · in, out, net": "نقد بہاؤ پیش گوئی · اگلے 4 ہفتے · آمد، خرچ، خالص",
   "Category": "زمرہ",

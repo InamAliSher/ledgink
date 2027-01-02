@@ -14,7 +14,7 @@ import type { CountryPack } from "../../core/tax";
 import type { InventoryItem } from "../../core/inventory";
 
 import { accountBalances as balancesOf } from "../../core/ledger";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 
 function ReportRows({ lines, currency, locale }: {
@@ -91,7 +91,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
         <label>{L("From")} <input type="date" aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <label>{L("To / as at")} <input type="date" aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
-        <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {count} posted entries in period."), { count: inPeriod.length })}</span>
+        <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {count} posted entries in period."), { count: formatNumber(inPeriod.length, locale) })}</span>
       </div>
       {invalidRange && <p className="mb-4 text-sm text-warning">{L("From date is after To date, so profit and loss matches no entries.")}</p>}
       <div className="mb-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">

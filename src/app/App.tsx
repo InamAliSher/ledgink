@@ -6,6 +6,7 @@ import { makeL, t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
 import { TrapDialog } from "../ui/TrapDialog";
 import { sectionTitle } from "../core/section-titles";
+import { formatNumber } from "../core/dates";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
 import { PALETTE_COMMANDS } from "../core/palette";
@@ -250,7 +251,7 @@ export function App() {
               )}
             </ul>
             <p className="mt-1 px-3 text-xs text-ink-muted">
-              {paletteCommands.length} {L("commands · arrow keys and Enter, scroll for more")}
+              {formatNumber(paletteCommands.length, locale)} {L("commands · arrow keys and Enter, scroll for more")}
             </p>
           </TrapDialog>
         </div>

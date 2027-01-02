@@ -9,6 +9,14 @@ from its first release.
 
 ### Fixed
 
+- Recent-activity descriptions no longer clip while the table has
+  spare width; the description column now takes the remaining
+  width and truncates only when genuinely constrained. The cash
+  movement chart description now matches its mid-plot zero line in
+  every language, and displayed counts, quantities, periods and
+  assertion dates are locale-formatted throughout (entry sequence
+  and document numbers stay raw as identifiers).
+
 - The backdated-journal warning, sync outbox/accepted command
   counts and attachment sizes now read in the interface language
   with locale-formatted dates and numbers, instead of interpolated

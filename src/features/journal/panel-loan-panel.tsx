@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
 
 import { useState } from "react";
@@ -40,7 +41,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
       </div>
       {rows.length > 0 && (
         <p className="mt-2 text-sm text-ink-muted">
-          {lender.trim() ? `${lender.trim()} · ` : ""}{fill(L("{count} payments · total"), { count: rows.length })}{" "}
+          {lender.trim() ? `${lender.trim()} · ` : ""}{fill(L("{count} payments · total"), { count: formatNumber(rows.length, locale) })}{" "}
           <span className="money">{money(rows.reduce((a, r) => a + r.paymentMinor, 0n))}</span>
           {" · "}{L("Interest")}{" "}<span className="money">{money(rows.reduce((a, r) => a + r.interestMinor, 0n))}</span>
         </p>
@@ -48,12 +49,12 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
       <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
         {rows.map((r) => (
           <li key={r.month} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
-            <span>{fill(L("Month {month}"), { month: r.month })}</span>
+            <span>{fill(L("Month {month}"), { month: formatNumber(r.month, locale) })}</span>
             <span>{L("Payment")} <span className="money">{money(r.paymentMinor)}</span></span>
             <span className="text-ink-muted">{L("Interest")} <span className="money">{money(r.interestMinor)}</span></span>
             <span className="text-ink-muted">{L("Principal")} <span className="money">{money(r.principalMinor)}</span></span>
             <span>{L("Balance")} <span className="money">{money(r.balanceMinor)}</span></span>
-            <button aria-label={fill(L("Post loan payment month {month}"), { month: r.month })} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>{L("Post payment")}</button>
+            <button aria-label={fill(L("Post loan payment month {month}"), { month: formatNumber(r.month, locale) })} className="ms-auto text-xs underline" onClick={() => onPostPayment(r)}>{L("Post payment")}</button>
           </li>
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("Enter principal, rate and months for the schedule.")}</li>}

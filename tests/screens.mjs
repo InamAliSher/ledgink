@@ -19,6 +19,11 @@ try{
   if(seeded[s] && !text.includes(seeded[s])) throw new Error(`screen ${s} missing seeded ${seeded[s]}`);
   console.log("OK",s);
  }
+ await page.goto("http://localhost:4177/?demo=1#/dashboard",{waitUntil:"networkidle"}); await wait(600);
+ const clipped=await page.evaluate(()=>[...document.querySelectorAll("td[title]")]
+   .filter(td=>td.scrollWidth>td.clientWidth+1).map(td=>td.title));
+ if(clipped.length) throw new Error(`dashboard description clipped at desktop width: ${clipped.join(", ")}`);
+ console.log("OK dashboard descriptions unclipped");
  await page.setViewportSize({width:360,height:800});
  for(const s of screens){
   await page.goto(`http://localhost:4177/?demo=1#/${s}`,{waitUntil:"networkidle"}); await wait(350);

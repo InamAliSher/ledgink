@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -30,7 +31,7 @@ export function PeppolPanel({ documents, locale = "en-AU" }: { documents: Docume
       </div>
       {doc ? (
         <>
-          <p className="mt-2 text-sm">{fill(L("Readiness for {number}:"), { number: doc.number })} <strong>{peppolScore(checks)}%</strong></p>
+          <p className="mt-2 text-sm">{fill(L("Readiness for {number}:"), { number: doc.number })} <strong>{formatNumber(peppolScore(checks), locale)}%</strong></p>
           <ul className="mt-1 space-y-1 text-sm">
             {checks.map((c) => (
               <li key={c.label} className="flex gap-x-2 border-t border-hairline py-1">

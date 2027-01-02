@@ -2,7 +2,7 @@
 import { localiseMessage, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -34,7 +34,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
       </h2>
       <p className="mt-1 text-sm text-ink-muted">
         {L("Weighted-average unit cost. Quantities support three decimals.")} {lowStockItems(items).length
-          ? `${L("Low stock")}: ${lowStockItems(items).map((i) => `${i.sku} (${i.quantity})`).join(", ")}`
+          ? `${L("Low stock")}: ${lowStockItems(items).map((i) => `${i.sku} (${formatNumber(i.quantity, locale)})`).join(", ")}`
           : L("No low-stock items at 5 or fewer.")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -67,7 +67,7 @@ export function InventoryPanel({ items, activity, currency, locale, onAdd, onAdj
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span>
             <span>{item.name}{item.category ? ` · ${item.category}` : ""}{item.location ? ` · ${item.location}` : ""}</span>
-            <span className="text-ink-muted">{item.quantity}{item.unit ? ` ${item.unit}` : ""} {L("on hand")} · {money(item.unitCostMinor)} {L("each")}</span>
+            <span className="text-ink-muted">{formatNumber(item.quantity, locale)}{item.unit ? ` ${item.unit}` : ""} {L("on hand")} · {money(item.unitCostMinor)} {L("each")}</span>
             <span className="money">{money(inventoryValue([item]))}</span>
             <span className="ms-auto flex items-center gap-1">
               <label className="text-xs">{L("Adjust")} <input aria-label={`${L("Adjust quantity")} ${item.sku}`} placeholder={L("+5 or -3")}

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 
 import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 Bank — Main", ledgerBalance, cashBalances = [], currency, locale, onImport, onCreateDraft, onCode }: {
   entries?: PostedEntry[]; lines: BankLine[]; accounts: string[]; bankAccount?: string; ledgerBalance: bigint; cashBalances?: { account: string; balanceMinor: bigint }[]; currency: CurrencyCode; locale: string;
@@ -31,7 +31,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       <h2 className="text-sm font-semibold">
         {L("Bank reconciliation")}{" "}
         <span className="font-normal text-ink-muted">
-          {lines.length ? fill(L("{matched} of {total} matched"), { matched, total: lines.length }) : L("import CSV, CAMT.053, MT940 or OFX")}
+          {lines.length ? fill(L("{matched} of {total} matched"), { matched: formatNumber(matched, locale), total: formatNumber(lines.length, locale) }) : L("import CSV, CAMT.053, MT940 or OFX")}
         </span>
       </h2>
       {lines.length > 0 && <div className="mt-2 h-1.5 overflow-hidden rounded bg-paper" role="progressbar" aria-valuenow={Math.round(matched / lines.length * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={L("Matched percent")}><div className="h-full bg-[var(--brass)]" style={{ width: `${matched / lines.length * 100}%` }} /></div>}
@@ -91,9 +91,9 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         <dl className="mt-2 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
           {([[L("Statement balance"), report.statementBalanceMinor],
             [L("Book balance"), report.bookBalanceMinor],
-            [fill(L("Cleared ({count})"), { count: report.clearedCount }), report.clearedMinor],
-            [fill(L("Uncleared statement ({count})"), { count: report.unclearedStatementCount }), report.unclearedStatementMinor],
-            [fill(L("Uncleared book entries ({count})"), { count: report.unclearedBookCount }), report.unclearedBookMinor],
+            [fill(L("Cleared ({count})"), { count: formatNumber(report.clearedCount, locale) }), report.clearedMinor],
+            [fill(L("Uncleared statement ({count})"), { count: formatNumber(report.unclearedStatementCount, locale) }), report.unclearedStatementMinor],
+            [fill(L("Uncleared book entries ({count})"), { count: formatNumber(report.unclearedBookCount, locale) }), report.unclearedBookMinor],
             [L("Difference (book − statement)"), report.differenceMinor],
             [L("Explained by uncleared items"), report.explainedMinor],
             [L("Unexplained"), report.unexplainedMinor]] as [string, bigint][]).map(([label, value]) => (
@@ -112,8 +112,8 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
         {summary.unmatchedCount === 0 && lines.length
           ? L("All statement lines matched. Difference is ledger entries not on this statement, or opening balance.")
           : summary.unmatchedCount === 1
-            ? fill(L("{count} unmatched line needs review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: summary.unmatchedCount })
-            : fill(L("{count} unmatched lines need review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: summary.unmatchedCount })}
+            ? fill(L("{count} unmatched line needs review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: formatNumber(summary.unmatchedCount, locale) })
+            : fill(L("{count} unmatched lines need review. Difference is ledger bank minus this statement total, so opening balance and entries outside the statement period sit in it."), { count: formatNumber(summary.unmatchedCount, locale) })}
       </p>
       <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-ink-muted">
         {L("Triage queue · unmatched first · CSV, CAMT.053, MT940, OFX")}

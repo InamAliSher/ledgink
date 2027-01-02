@@ -7,7 +7,7 @@ import { Toolbar } from "../../ui/Toolbar";
 import { cashMovement } from "../../core/cash-chart";
 import { workQueue } from "../../core/work-queue";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 import { type PostedEntry } from "../../core/ledger";
 
 
@@ -86,8 +86,8 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
       </div>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
         {([[`${L("Cash at bank")} (${currency})`, money(cash)], [`${L("Net profit")} (${currency})`, money(profit)],
-          [L("Overdue invoices"), overdue.length ? String(overdue.length) : L("None")],
-          [L("Posted entries"), String(entries.length)]] as [string, string][]).map(([label, value]) => (
+          [L("Overdue invoices"), overdue.length ? formatNumber(overdue.length, locale) : L("None")],
+          [L("Posted entries"), formatNumber(entries.length, locale)]] as [string, string][]).map(([label, value]) => (
           <div key={label} className="bg-paper-raised px-4 py-3">
             <p className="text-xs text-ink-muted">{label}</p>
             <p className="money mt-1 text-xl font-semibold tracking-tight">{value}</p>
@@ -102,7 +102,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         </div>
         {cashMovement(entries, bankAccountLabel(chart)).length === 0
           ? <p className="mt-2 text-sm text-ink-muted">{L("No bank movement posted yet.")}</p>
-          : <div className="mt-3" role="img" aria-label={L("Cash movement chart, signed amounts, zero line at base")}>
+          : <div className="mt-3" role="img" aria-label={L("Cash movement chart, signed amounts, zero line in the middle")}>
               <div data-cash-plot className="relative flex h-20 gap-2">
                 <div aria-hidden data-cash-zero-line className="absolute inset-x-0 top-1/2 border-t-2 border-ink-muted/60" />
                 {cashMovement(entries, bankAccountLabel(chart)).map((move) => (
@@ -126,7 +126,8 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
       </div>
       <div className="rounded-xl border border-hairline bg-paper-raised px-4 py-3">
         <PageHeader title={L("Recent activity")} />
-        <table className="mt-1 w-full text-sm">
+        <table className="mt-1 w-full table-fixed text-sm">
+          <colgroup><col className="w-10" /><col className="w-24" /><col /><col className="w-28" /></colgroup>
           <thead><tr className="text-start text-xs text-ink-muted"><th scope="col" className="py-1 pe-3 font-medium">{L("Entry")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Date")}</th><th scope="col" className="py-1 pe-3 font-medium">{L("Description")}</th><th scope="col" className="py-1 text-end font-medium">{L("Amount")}</th></tr></thead>
           <tbody className="divide-y divide-hairline">
           {entries.slice(-5).reverse().map((e) => (

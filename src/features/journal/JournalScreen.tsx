@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { ScreenPanels } from "./ScreenPanels";
+import { formatNumber } from "../../core/dates";
 import { JournalToolbar } from "./panel-journal-toolbar";
 import { JournalHeader } from "./panel-journal-header";
 import { JournalNotices } from "./panel-journal-notices";
@@ -581,7 +582,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
           onApply={() => {
             if (pastePreview.errorCount > 0 && !pasteConfirmErrors) { setPasteConfirmErrors(true); return; }
             dispatch({ type: "replaceAll", lines: applyPaste(lines, focus.r, pastePreview, uuidv7) });
-            setAnnounce(`Pasted ${pastePreview.rows.length} rows`);
+            setAnnounce(`Pasted ${formatNumber(pastePreview.rows.length, locale)} rows`);
             setPastePreview(null);
             focusCell(focus.r, 0);
           }} />

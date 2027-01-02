@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
 
 import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
@@ -24,11 +25,11 @@ export function OpeningBalances({ chart, onPost, locale = "en-AU" }: {
       <div className="mt-2 space-y-2">
         {rows.map((row, i) => (
           <div key={i} className="flex flex-wrap gap-2">
-            <AriaSelect label={fill(L("Opening account {line}"), { line: i + 1 })} value={row.account || "none"}
+            <AriaSelect label={fill(L("Opening account {line}"), { line: formatNumber(i + 1, locale) })} value={row.account || "none"}
               onChange={(value) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, account: value === "none" ? "" : value } : r))}
               options={[{ value: "none", label: L("Choose account") },
                 ...chart.filter((a) => !a.archived).map((a) => ({ value: `${a.code} ${a.name}`, label: `${a.code} ${a.name}` }))]} />
-            <label className="text-sm">{L("Amount")} <input aria-label={fill(L("Opening amount {line}"), { line: i + 1 })} placeholder={L("Signed amount")} value={row.amount}
+            <label className="text-sm">{L("Amount")} <input aria-label={fill(L("Opening amount {line}"), { line: formatNumber(i + 1, locale) })} placeholder={L("Signed amount")} value={row.amount}
               onChange={(e) => setRows((prev) => prev.map((r, j) => j === i ? { ...r, amount: e.target.value } : r))}
               className={`${inputCls} w-36`} /></label>
           </div>

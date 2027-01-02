@@ -3,7 +3,7 @@
 
 import { parseMoney } from "../../core/money";
 import { bankAccountLabel } from "../../core/accounts";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 import { uuidv7 } from "../../core/id";
 import { accountBalances as balancesOf, postEntry as postEntryCore } from "../../core/ledger";
 
@@ -95,11 +95,11 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
           dispatch({ type: "replaceAll", lines: result.lines });
           setAnnounce(result.errors.length
             ? (result.date
-              ? `${result.source} journal loaded as draft: ${result.lines.length} lines, ${formatDate(result.date, locale)}. Skipped: ${result.errors.join("; ")}`
-              : `${result.source} journal loaded as draft: ${result.lines.length} lines. Skipped: ${result.errors.join("; ")}`)
+              ? `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines, ${formatDate(result.date, locale)}. Skipped: ${result.errors.join("; ")}`
+              : `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines. Skipped: ${result.errors.join("; ")}`)
             : (result.date
-              ? `${result.source} journal loaded as draft: ${result.lines.length} lines, ${formatDate(result.date, locale)}`
-              : `${result.source} journal loaded as draft: ${result.lines.length} lines`));
+              ? `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines, ${formatDate(result.date, locale)}`
+              : `${result.source} journal loaded as draft: ${formatNumber(result.lines.length, locale)} lines`));
         }} />
       )}
       {(section === "settings") && (
@@ -190,7 +190,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
             return docs;
           });
           setRecurringInvoices((prev) => prev.map((r) => due.some((d) => d.id === r.id) ? advance(r) : r));
-          setAnnounce(`${due.length} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
+          setAnnounce(`${formatNumber(due.length, locale)} recurring invoice draft${due.length > 1 ? "s" : ""} created`);
         }}
         onRemove={(id: string) => setRecurringInvoices((prev) => prev.filter((r) => r.id !== id))} />
       )}

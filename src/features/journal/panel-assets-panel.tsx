@@ -2,7 +2,7 @@
 
 import { panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -48,7 +48,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span>{asset.name}</span>
             <span className="text-ink-muted">
-              {L("cost")}{" "}{money(asset.costMinor)} · {asset.lifeYears}{L("y straight-line")} · {asset.monthsDepreciated} {L("months")}{asset.salvageMinor ? ` · ${L("salvage")} ${money(asset.salvageMinor)}` : ""}{asset.acquiredOn ? ` · ${L("acquired")} ${formatDate(asset.acquiredOn, locale)}` : ""}
+              {L("cost")}{" "}{money(asset.costMinor)} · {formatNumber(asset.lifeYears, locale)}{L("y straight-line")} · {formatNumber(asset.monthsDepreciated, locale)} {L("months")}{asset.salvageMinor ? ` · ${L("salvage")} ${money(asset.salvageMinor)}` : ""}{asset.acquiredOn ? ` · ${L("acquired")} ${formatDate(asset.acquiredOn, locale)}` : ""}
             </span>
             <span>{L("book value")}{" "}<span className="money">{money(bookValue(asset))}</span></span>
             <span className="text-ink-muted">{money(monthlyDepreciation(asset))}/{L("month")}</span>

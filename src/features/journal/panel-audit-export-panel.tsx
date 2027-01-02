@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { todayIso } from "../../core/dates";
+import { todayIso, formatNumber } from "../../core/dates";
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { type PostedEntry } from "../../core/ledger";
@@ -29,11 +29,11 @@ export function AuditExportPanel({ entries, activity, locale = "en-AU" }: {
       <div className="mt-2 flex flex-wrap gap-2">
         <button disabled={entries.length === 0} className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"
           onClick={() => download(`ledgink-audit-${today}.csv`, auditCsv(entries))}>
-          {fill(L("Download audit CSV ({count} entries)"), { count: entries.length })}
+          {fill(L("Download audit CSV ({count} entries)"), { count: formatNumber(entries.length, locale) })}
         </button>
         <button disabled={activity.length === 0} className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download(`ledgink-activity-${today}.csv`, activityCsv(activity))}>
-          {fill(L("Download activity CSV ({count} events)"), { count: activity.length })}
+          {fill(L("Download activity CSV ({count} events)"), { count: formatNumber(activity.length, locale) })}
         </button>
       </div>
       {entries.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("Post an entry before downloading the audit CSV.")}</p>}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Button, Calendar, CalendarCell, CalendarGrid, DateInput, DatePicker, DateSegment, Dialog, Heading, Label, Popover } from "react-aria-components";
 import type { CalendarDate } from "@internationalized/date";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 import type { CurrencyCode } from "../../core/money";
 import { countryMeta } from "../../core/company-profile";
 import type { EntryStatus, PostedEntry } from "../../core/ledger";
@@ -26,7 +26,7 @@ export function JournalHeader(props: JournalHeaderProps) {
         <div>
           <h1 className="text-lg font-semibold tracking-tight sm:text-2xl">{section === "journal" ? t(locale, "journalEntry") : sectionTitle(section, locale)}</h1>
           <p className="hidden text-sm text-ink-muted sm:block">{section === "journal"
-            ? `${status === "draft" ? L("Draft") : status === "queued" ? L("Queued in local outbox · not posted yet") : `${L("Posted")}${currentEntry ? ` #${currentEntry.seq}` : ""} · ${L("read-only")}`} · ${L("Local only · not server-confirmed")}${reversesSeq ? ` · ${fill(L("reverses #{seq}"), { seq: reversesSeq })}` : ""} · ${mode === "edit" ? L("Editing") : L("Navigating")} ${fill(L("row {row}"), { row: focus.r + 1 })}, ${t(locale, (COLS[focus.c] ?? "account").toLowerCase() as "account")}`
+            ? `${status === "draft" ? L("Draft") : status === "queued" ? L("Queued in local outbox · not posted yet") : `${L("Posted")}${currentEntry ? ` #${currentEntry.seq}` : ""} · ${L("read-only")}`} · ${L("Local only · not server-confirmed")}${reversesSeq ? ` · ${fill(L("reverses #{seq}"), { seq: reversesSeq })}` : ""} · ${mode === "edit" ? L("Editing") : L("Navigating")} ${fill(L("row {row}"), { row: formatNumber(focus.r + 1, locale) })}, ${t(locale, (COLS[focus.c] ?? "account").toLowerCase() as "account")}`
             : L("Local only · your books stay in this browser")}</p>
         </div>
         {section === "journal" && (<>

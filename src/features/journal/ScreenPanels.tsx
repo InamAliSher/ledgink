@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, localiseMessage, makeL } from "../../i18n/catalog";
+import { formatNumber } from "../../core/dates";
 
 
 import { parseMoney } from "../../core/money";
@@ -95,8 +96,8 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
           const { lines, errors, format } = parseBankStatement(text, currency, uuidv7, parseBankCsv);
           setBankLines((prev) => matchBankLines([...prev, ...dedupeBankLines(prev, lines)], entries, bankAccountLabel(accounts)));
           setAnnounce(errors.length
-            ? `Imported ${lines.length} bank lines (${format}). ${errors.join("; ")}`
-            : `Imported ${lines.length} bank lines (${format})`);
+            ? `Imported ${formatNumber(lines.length, locale)} bank lines (${format}). ${errors.join("; ")}`
+            : `Imported ${formatNumber(lines.length, locale)} bank lines (${format})`);
         }}
         onCreateDraft={(line: BankLine) => {
           setStatus("draft");

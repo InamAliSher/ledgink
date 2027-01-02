@@ -240,8 +240,9 @@ try {
   // Bank import: receipt matches posted payment entry.
   await page.locator("nav").getByRole("button", { name: /Bank|بینک/ }).click();
   await wait(300);
+  const bankDate = new Date().toLocaleDateString("en-GB");
   await page.getByLabel(/Bank statement CSV|بینک اسٹیٹمنٹ CSV/).fill(
-    "Date,Description,Amount\n23/12/2026,Acme receipt,118000.00\n24/12/2026,Unknown,500.00");
+    `Date,Description,Amount\n${bankDate},Acme receipt,118000.00\n${bankDate},Unknown,500.00`);
   await page.getByText(/Import statement|اسٹیٹمنٹ درآمد کریں/).click();
   await expectText("bank line matched", "ملا اندراج");
   check("bank unmatched shown", /Unmatched|غیر ملا/.test(await proofText()));

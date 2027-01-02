@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { todayIso } from "../../core/dates";
+import { formatNumber, todayIso } from "../../core/dates";
 import { makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -41,7 +41,7 @@ export function TaxWorksheetPanel({ entries, accounts, currency, locale, title, 
         <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 7)}-01`); setTo(t); }}>{L("This month")}</button>
         <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 4)}-01-01`); setTo(t); }}>{L("This year")}</button>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
-        <span className="self-center text-ink-muted">{inPeriod.length} {L("posted entries in period")}</span>
+        <span className="self-center text-ink-muted">{formatNumber(inPeriod.length, locale)} {L("posted entries in period")}</span>
       </div>
       {invalidRange && <p className="mt-1 text-sm text-warning">{L("From date is after To date, so no entries match.")}</p>}
       <ul className="mt-2 space-y-1 text-sm">

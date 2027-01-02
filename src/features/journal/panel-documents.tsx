@@ -11,7 +11,7 @@ import { docBalance, docStatus, docTotal, previewTotals, type DocKind, type Docu
 import type { CountryPack } from "../../core/tax";
 
 import { documentMailto } from "../../core/email-draft";
-import { formatDate } from "../../core/dates";
+import { formatDate, formatNumber } from "../../core/dates";
 
 export function Documents({ documents, pack, currency, locale, contacts, accounts = [], company = "", initialKind = "invoice", onCreate, onPost, onPay, onCreditNote, onVoidDraft, onConvert }: {
   documents: Document[]; pack: CountryPack; currency: CurrencyCode; locale: string;
@@ -75,21 +75,21 @@ export function Documents({ documents, pack, currency, locale, contacts, account
         <datalist id="ledgink-contacts">{contacts.map((c) => <option key={c} value={c} />)}</datalist>
         {docLines.map((line, i) => (
           <span key={i} className="flex flex-wrap gap-2">
-            <label className="text-xs text-ink-muted">{L("Description")} <input aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: i + 1 })}
+            <label className="text-xs text-ink-muted">{L("Description")} <input aria-label={i === 0 ? L("Document description") : fill(L("Document description {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Description")} value={line.description}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, description: e.target.value } : l))}
               className={inputCls} /></label>
-            <label className="text-xs text-ink-muted">{L("Amount")} <input aria-label={i === 0 ? L("Document amount") : fill(L("Document amount {line}"), { line: i + 1 })}
+            <label className="text-xs text-ink-muted">{L("Amount")} <input aria-label={i === 0 ? L("Document amount") : fill(L("Document amount {line}"), { line: formatNumber(i + 1, locale) })}
               placeholder={L("Amount (net)")} value={line.amount}
               onChange={(e) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, amount: e.target.value } : l))}
               className={`${inputCls} w-32`} /></label>
-            <AriaSelect label={i === 0 ? L("Document tax code") : fill(L("Document tax code {line}"), { line: i + 1 })}
+            <AriaSelect label={i === 0 ? L("Document tax code") : fill(L("Document tax code {line}"), { line: formatNumber(i + 1, locale) })}
               value={line.taxCode || "none"}
               onChange={(value) => setDocLines((prev) => prev.map((l, j) => j === i ? { ...l, taxCode: value === "none" ? "" : value } : l))}
               options={[{ value: "none", label: L("No tax") }, ...pack.codes.map((c) => ({ value: c.code, label: c.code }))]} />
             {docLines.length > 1 && (
               <button className="rounded-md border border-hairline px-2 py-1 text-sm"
-                aria-label={fill(L("Remove line {line}"), { line: i + 1 })}
+                aria-label={fill(L("Remove line {line}"), { line: formatNumber(i + 1, locale) })}
                 onClick={() => setDocLines((prev) => prev.filter((_, j) => j !== i))}>{L("Remove line")}</button>
             )}
           </span>

@@ -2,7 +2,7 @@
 
 import { fill, panelTitle, makeL, localiseMessage } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate, todayIso } from "../../core/dates";
+import { formatDate, todayIso, formatNumber } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -27,7 +27,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
   return (
     <section aria-label={L("Recurring invoices")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Recurring invoices")}</h2>
-      <p className="mt-1 text-sm text-ink-muted">{fill(L("{count} due today. Generating creates drafts only. Add needs contact, amount and interval."), { count: due.length })}</p>
+      <p className="mt-1 text-sm text-ink-muted">{fill(L("{count} due today. Generating creates drafts only. Add needs contact, amount and interval."), { count: formatNumber(due.length, locale) })}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="text-sm">{L("Contact")} <input aria-label={L("Recurring contact")} placeholder={L("Contact")} value={contact}
           onChange={(e) => setContact(e.target.value)} className={inputCls} /></label>
@@ -48,7 +48,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.contact} · {localiseMessage(locale, r.description)}</span>
             <span className="money">{money(r.amountMinor)}</span>
-            <span className="text-ink-muted">{fill(L("every {days} days · next {date}"), { days: r.intervalDays, date: formatDate(r.nextDate, locale) })}</span>
+            <span className="text-ink-muted">{fill(L("every {days} days · next {date}"), { days: formatNumber(r.intervalDays, locale), date: formatDate(r.nextDate, locale) })}</span>
             <button aria-label={fill(L("Remove recurring {contact} {description}"), { contact: r.contact, description: localiseMessage(locale, r.description) })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
