@@ -26,7 +26,7 @@ import journal from "../features/journal/JournalScreen.tsx?raw";
 import panels from "../features/journal/ScreenPanels.tsx?raw";
 describe("file size guard", () => {
   it("large screens do not grow", () => {
-    expect(journal.split("\n").length).toBeLessThan(600);
+    expect(journal.split("\n").length).toBeLessThan(540);
     expect(panels.split("\n").length).toBeLessThan(300);
   });
 });

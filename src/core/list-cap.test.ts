@@ -170,8 +170,9 @@ describe("list render caps", () => {
     expect(windowList(items, -5).start).toBe(0);
     expect(windowList(items, Number.NaN).start).toBe(0);
     expect(windowList([1, 2], 1)).toMatchObject({ start: 0, shown: 2, hidden: 0 });
-    const grid = sourceOf("../features/journal/JournalScreen.tsx");
-    expect(grid).toContain("windowList(lines, focus.r)");
+    const screen = sourceOf("../features/journal/JournalScreen.tsx");
+    expect(screen).toContain("windowList(lines, focus.r)");
+    const grid = sourceOf("../features/journal/panel-journal-grid.tsx");
     expect(grid).toContain("gridWindow.visible.map");
     expect(grid).not.toContain("{lines.map(");
     expect(grid).toContain("aria-rowcount={lines.length}");

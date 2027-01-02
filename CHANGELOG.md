@@ -9,6 +9,12 @@ from its first release.
 
 ### Added
 
+- The journal grid rendering moved into its own component, so the
+  journal screen keeps headroom under its size guard (tightened
+  from 600 to 540 lines) without changing behaviour. Announcement
+  localisation guards now also cover the bank statement file note
+  and every status surface, which must render through the catalog.
+
 - The chart of accounts, fixed assets, bank rules, budgets,
   inventory (including adjustment history), projects and recurring
   invoices render at most 200 rows; beyond that a search box

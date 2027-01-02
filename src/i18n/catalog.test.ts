@@ -367,7 +367,7 @@ describe("localised announcements and core errors", () => {
           // branches, must be catalogued. setCopied stores a
           // document number, not display text, and stays excluded.
           for (const match of source.matchAll(
-            /set(?:Announce|Status|Note|ScanNote|ChainResult|FeedbackStatus|CaptureStatus|Errors)\(/g)) {
+            /set(?:Announce|Status|Note|ScanNote|ChainResult|FeedbackStatus|CaptureStatus|FileNote|Errors)\(/g)) {
             let depth = 1; let i = match.index + match[0].length;
             const start = i;
             while (i < source.length && depth > 0) {
@@ -926,6 +926,36 @@ describe("announcement localisation audit", () => {
     const backup = readFileSync("src/features/journal/use-backup-actions.ts", "utf8");
     expect(backup).toContain('pluralText(locale, b.entries, "postedEntriesCount")');
     expect(backup).toContain("formatTimestamp(b.savedAt, locale)");
+  });
+});
+
+describe("status surface localisation", () => {
+  it("every role=status surface renders localised text", () => {
+    const offenders: string[] = [];
+    let sites = 0;
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (entry.name.endsWith(".tsx")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/role="status"/g)) {
+            sites++;
+            // Skeleton takes a required localised label prop; every
+            // other status surface must render through L() or
+            // localiseMessage() in the following markup.
+            if (path.endsWith("Skeleton.tsx")) continue;
+            const after = source.slice(match.index, match.index + 600);
+            if (!/localiseMessage\(|\bL\(|fill\(L\(|pluralText\(|joinMessages\(/.test(after)) {
+              offenders.push(path);
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(sites).toBeGreaterThan(5);
+    expect(offenders).toEqual([]);
   });
 });
 
