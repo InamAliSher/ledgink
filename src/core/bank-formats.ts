@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // CAMT.053, MT940 and OFX bank statement parsers. Starter parsers:
 // amounts and dates are exact, descriptions are best-effort.
-import type { BankLine } from "./bank";
+import {
+  BankErrors, capBankDescription, capBankId, capBankImportText,
+  MAX_BANK_IMPORT_LINES, type BankLine,
+} from "./bank";
 import { parseMoney, type CurrencyCode } from "./money";
 import { calendarIso } from "./dates";
 
@@ -31,8 +34,11 @@ const currencyError = (i: number) =>
 
 export function parseCamt053(text: string, currency: CurrencyCode, newId: () => string) {
   const lines: BankLine[] = [];
-  const errors: string[] = [];
-  const entries = text.split(/<Ntry>/i).slice(1);
+  const errors = new BankErrors();
+  const { input, truncated: charsTruncated } = capBankImportText(text);
+  const allEntries = input.split(/<Ntry>/i).slice(1);
+  const entries = allEntries.slice(0, MAX_BANK_IMPORT_LINES);
+  const truncated = charsTruncated || allEntries.length > MAX_BANK_IMPORT_LINES;
   entries.forEach((entry, i) => {
     const amountRaw = tag(entry, "Amt");
     // The Amt Ccy attribute is the statement currency: importing a
@@ -53,29 +59,33 @@ export function parseCamt053(text: string, currency: CurrencyCode, newId: () => 
     const dateRaw = (tag(dateBlock, "Dt") || tag(dateBlock, "DtTm")).slice(0, 10);
     const dm = dateRaw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const date = dm ? isoParts(dm[1]!, dm[2]!, dm[3]!) : null;
-    const description = [tag(entry, "Nm"), tag(entry, "Ustrd") || tag(entry, "AddtlNtryInf")].filter(Boolean).join(" — ") || "Bank entry";
+    const description = capBankDescription([tag(entry, "Nm"), tag(entry, "Ustrd") || tag(entry, "AddtlNtryInf")].filter(Boolean).join(" — ") || "Bank entry");
     const parsed = parseMoney(amountRaw, currency);
     if (!parsed.ok || parsed.amountMinor < 0n || !date || (indicator !== "CRDT" && indicator !== "DBIT")) {
       errors.push(`Entry ${i + 1}: unreadable amount or date`);
       return;
     }
     lines.push({
-      id: tag(entry, "AcctSvcrRef") || newId(), date, description,
+      id: capBankId(tag(entry, "AcctSvcrRef") || newId()), date, description,
       amountMinor: credit ? parsed.amountMinor : -parsed.amountMinor,
       matchedEntrySeq: null,
     });
   });
-  return { lines, errors };
+  return { lines, errors: errors.finish(truncated) };
 }
 
 export function parseMt940(text: string, currency: CurrencyCode, newId: () => string) {
   const lines: BankLine[] = [];
-  const errors: string[] = [];
+  const errors = new BankErrors();
+  const { input, truncated: charsTruncated } = capBankImportText(text);
+  text = input;
   // Statement currency sits in the opening/closing balance fields
   // (:60F:/:60M:/:62F:/:62M: mark, YYMMDD, currency, amount). A
   // statement in another currency must not import at face value.
   const statementCcy = text.match(/:6[02][FM]:[CD]\d{6}([A-Z]{3})/)?.[1];
-  const blocks = text.split(/:61:/).slice(1);
+  const allBlocks = text.split(/:61:/).slice(1);
+  const blocks = allBlocks.slice(0, MAX_BANK_IMPORT_LINES);
+  const truncated = charsTruncated || allBlocks.length > MAX_BANK_IMPORT_LINES;
   blocks.forEach((block, i) => {
     // :61: value date YYMMDD, optional entry date MMDD, mark
     // C/D/RC/RD/EC/ED, optional funds code (third currency letter),
@@ -103,34 +113,38 @@ export function parseMt940(text: string, currency: CurrencyCode, newId: () => st
       return;
     }
     const descMatch = block.match(/:86:([^\r\n]*(?:\r?\n(?!:)[^\r\n]*)*)/);
-    const description = (descMatch?.[1] ?? "Bank entry").replace(/\?\d{2}/g, " ").replace(/\s+/g, " ").trim() || "Bank entry";
+    const description = capBankDescription((descMatch?.[1] ?? "Bank entry").replace(/\?\d{2}/g, " ").replace(/\s+/g, " ").trim() || "Bank entry");
     const parsed = parseMoney((amountRaw ?? "").replace(",", "."), currency);
     if (!parsed.ok) { errors.push(`Line ${i + 1}: unreadable amount`); return; }
     const credit = mark === "C" || mark === "RD";
     lines.push({
-      id: block.match(/\/\/([^\r\n]+)/)?.[1]?.trim() || newId(), date, description,
+      id: capBankId(block.match(/\/\/([^\r\n]+)/)?.[1]?.trim() || newId()), date, description,
       amountMinor: credit ? parsed.amountMinor : -parsed.amountMinor,
       matchedEntrySeq: null,
     });
   });
-  return { lines, errors };
+  return { lines, errors: errors.finish(truncated) };
 }
 
 export function parseOfx(text: string, currency: CurrencyCode, newId: () => string) {
   const lines: BankLine[] = [];
-  const errors: string[] = [];
+  const errors = new BankErrors();
+  const { input, truncated: charsTruncated } = capBankImportText(text);
+  text = input;
   // CURDEF is the statement currency; a per-transaction CURSYM
   // overrides it. Either mismatching the books currency is an
   // error row, never a face-value import.
   const statementCcy = tag(text, "CURDEF").toUpperCase();
-  const blocks = text.split(/<STMTTRN>/i).slice(1);
+  const allBlocks = text.split(/<STMTTRN>/i).slice(1);
+  const blocks = allBlocks.slice(0, MAX_BANK_IMPORT_LINES);
+  const truncated = charsTruncated || allBlocks.length > MAX_BANK_IMPORT_LINES;
   blocks.forEach((block, i) => {
     const txCcy = tag(block, "CURSYM").toUpperCase() || statementCcy;
     if (txCcy && txCcy !== currency) { errors.push(currencyError(i)); return; }
     const amountRaw = tag(block, "TRNAMT");
     const dateRaw = tag(block, "DTPOSTED").replace(/\D/g, "").slice(0, 8);
     const name = tag(block, "NAME"); const memo = tag(block, "MEMO");
-    const description = [name, memo].filter(Boolean).join(" — ") || "Bank entry";
+    const description = capBankDescription([name, memo].filter(Boolean).join(" — ") || "Bank entry");
     const parsed = parseMoney(amountRaw, currency);
     const date = dateRaw.length === 8
       ? isoParts(dateRaw.slice(0, 4), dateRaw.slice(4, 6), dateRaw.slice(6, 8)) : null;
@@ -139,14 +153,14 @@ export function parseOfx(text: string, currency: CurrencyCode, newId: () => stri
       return;
     }
     lines.push({
-      id: tag(block, "FITID") || newId(),
+      id: capBankId(tag(block, "FITID") || newId()),
       date,
       description,
       amountMinor: parsed.amountMinor,
       matchedEntrySeq: null,
     });
   });
-  return { lines, errors };
+  return { lines, errors: errors.finish(truncated) };
 }
 
 export function parseBankStatement(

@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { canonicalDecimal, normaliseDecimalDigits } from "./decimal";
 import { foldText } from "./text-fold";
+import { truncateText } from "./share-feedback";
 
 export interface ReceiptDraft { vendor: string; date: string; total: string }
+/** OCR/pasted receipt text is parsed on every keystroke in the
+ *  panel, so the parser itself caps its input and vendor output. */
+export const MAX_RECEIPT_TEXT_CHARS = 100_000;
+export const MAX_RECEIPT_VENDOR_CHARS = 200;
 const validDate = (y: number, m: number, d: number) => {
   // Date.UTC with a year below 100 maps years 0-99 onto 1900-1999.
   const date = new Date(Date.UTC(2000, m - 1, d));
@@ -72,7 +77,7 @@ function amountFrom(line: string): string {
 export function parseReceiptText(text: string): ReceiptDraft {
   // Digits first: Urdu/Arabic-Indic/Devanagari digits and the Arabic
   // decimal separator read the same as Latin ones everywhere below.
-  const normalised = normaliseDecimalDigits(text).replace(/٫/g, ".").replace(/٬/g, ",");
+  const normalised = normaliseDecimalDigits(truncateText(text, MAX_RECEIPT_TEXT_CHARS)).replace(/٫/g, ".").replace(/٬/g, ",");
   const lines = normalised.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const labelled = lines.find((l) => {
     const m = /^([^:：]{1,40})[:：]\s*(.+)$/.exec(l);
@@ -129,5 +134,5 @@ export function parseReceiptText(text: string): ReceiptDraft {
     }
     if (best !== null) total = `${best / 100n}.${String(best % 100n).padStart(2, "0")}`;
   }
-  return { vendor, date, total };
+  return { vendor: truncateText(vendor, MAX_RECEIPT_VENDOR_CHARS), date, total };
 }

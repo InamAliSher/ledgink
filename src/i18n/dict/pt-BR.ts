@@ -957,5 +957,9 @@ const dictionary: Record<string, string> = {
   "Locked books already exist on this device. Unlock them before locking again.": "Já existem livros bloqueados neste dispositivo. Desbloqueie-os antes de bloquear novamente.",
   "Unlocking will replace plain-text books currently on this device. Continue?": "Desbloquear substituirá os livros em texto simples atualmente neste dispositivo. Continuar?",
   "Command log is too large": "O log de comandos é muito grande",
+  "Statement import stopped at {value} lines. Split the statement and import the rest": "A importação do extrato parou em {value} linhas; divida o extrato e importe o restante",
+  "Receipt image is too large to read on this device": "A imagem do recibo é demasiado grande para ser lida neste dispositivo",
+  "Preview limited to the first {value} rows": "Pré-visualização limitada às primeiras {value} linhas",
+  "Statement file is too large to import here. Split the statement and import it in parts": "O ficheiro do extrato é demasiado grande para importar aqui; divida o extrato e importe-o em partes",
 };
 export default dictionary;

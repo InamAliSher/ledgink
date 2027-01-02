@@ -5,7 +5,7 @@ const JournalScreen = lazy(() => import("../features/journal/JournalScreen").the
 import { fill, makeL, t } from "../i18n/catalog";
 import { AriaSelect } from "../ui/AriaSelect";
 import { TrapDialog } from "../ui/TrapDialog";
-import { sectionTitle } from "../core/section-titles";
+import { isPlaygroundHash, isSection, sectionFromHash, sectionTitle } from "../core/section-titles";
 import { pluralText } from "../i18n/plurals";
 import { isKnownLocale, isRtlLocale } from "../i18n/locales";
 import { loadDictionary } from "../i18n/dictionaries";
@@ -28,8 +28,8 @@ const Playground = lazy(() => import("../features/motion-playground/Playground")
 type Route = "journal" | "playground";
 
 export function App() {
-  const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
-  const [section, setSectionState] = useState(() => hasSharedContent(location.search) ? "settings" : location.hash.replace("#/", "") || "dashboard");
+  const [route, setRoute] = useState<Route>(isPlaygroundHash(location.hash) ? "playground" : "journal");
+  const [section, setSectionState] = useState<string>(() => hasSharedContent(location.search) ? "settings" : sectionFromHash(location.hash));
   const params = new URLSearchParams(location.search);
   const savedPrefs = parsePrefs(readStored("ledgink.prefs"));
   const [locale, setLocale] = useState<string>(() => {
@@ -45,7 +45,7 @@ export function App() {
   useEffect(() => {
     void storeLocalisedManifest(locale);
   }, [locale, dictionaryTick]);
-  const setSection = (next: string) => { setSectionState(next); location.hash = `/${next}`; };
+  const setSection = (next: string) => { if (!isSection(next)) return; setSectionState(next); location.hash = `/${next}`; };
   useEffect(() => {
     document.title = `Ledgink · ${sectionTitle(section, locale)}`;
     const description = makeL(locale)("Double-entry books in permanent ink. Local-first open-source accounting for small books.");
@@ -55,8 +55,13 @@ export function App() {
     window.scrollTo({ top: 0 });
   }, [section, locale]);
   useEffect(() => {
-    const known = new Set(["dashboard","journal","invoices","orders","contacts","bills","bank","inventory","payroll","assets","reports","tax","settings","accounts"]);
-    const onHash = () => { const next = location.hash.replace("#/", ""); if (known.has(next)) setSectionState(next); };
+    const onHash = () => {
+      if (isPlaygroundHash(location.hash)) { setRoute("playground"); return; }
+      // Unknown hashes keep the current section instead of opening
+      // a phantom section with no panels.
+      const next = sectionFromHash(location.hash, "dashboard");
+      if (location.hash === `#/${next}`) { setRoute("journal"); setSectionState(next); }
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

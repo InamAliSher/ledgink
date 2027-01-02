@@ -335,4 +335,8 @@ export const messageTemplates: readonly string[] = [
   "Mileage amount is less than one minor unit",
   "Purchase order needs positive lines to receive",
   "Timesheet amount is less than one minor unit",
+  "Statement import stopped at {value} lines. Split the statement and import the rest",
+  "Receipt image is too large to read on this device",
+  "Preview limited to the first {value} rows",
+  "Statement file is too large to import here. Split the statement and import it in parts",
 ];

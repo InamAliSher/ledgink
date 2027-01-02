@@ -1,11 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { sectionTitle } from "./section-titles";
+import { isPlaygroundHash, isSection, sectionFromHash, sectionTitle } from "./section-titles";
 describe("section titles", () => {
   it("English and Urdu", () => {
     expect(sectionTitle("bank", "en-AU")).toBe("Bank");
     expect(sectionTitle("bank", "ur-PK")).toBe("بینک");
     expect(sectionTitle("unknown", "en-AU")).toBe("unknown");
+  });
+  it("only exact known hashes name a section", () => {
+    expect(sectionFromHash("#/bank")).toBe("bank");
+    expect(sectionFromHash("#/accounts")).toBe("accounts");
+    expect(sectionFromHash("#/unknown")).toBe("dashboard");
+    expect(sectionFromHash("#/bank/extra")).toBe("dashboard");
+    expect(sectionFromHash("#/bank?x=1")).toBe("dashboard");
+    expect(sectionFromHash("#main")).toBe("dashboard");
+    expect(sectionFromHash("")).toBe("dashboard");
+    expect(sectionFromHash("#/playground")).toBe("dashboard");
+    expect(isSection("tax")).toBe(true);
+    expect(isSection("playground")).toBe(false);
+    expect(isPlaygroundHash("#/playground")).toBe(true);
+    expect(isPlaygroundHash("#/journal-playground")).toBe(false);
   });
 });
 import { quantityMilli } from "./inventory";

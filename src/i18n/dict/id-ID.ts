@@ -957,5 +957,9 @@ const dictionary: Record<string, string> = {
   "Locked books already exist on this device. Unlock them before locking again.": "Buku terkunci sudah ada di perangkat ini. Buka kuncinya sebelum mengunci lagi.",
   "Unlocking will replace plain-text books currently on this device. Continue?": "Membuka kunci akan menggantikan buku teks biasa yang saat ini ada di perangkat ini. Lanjutkan?",
   "Command log is too large": "Log perintah terlalu besar",
+  "Statement import stopped at {value} lines. Split the statement and import the rest": "Impor laporan berhenti pada {value} baris; bagi laporan dan impor sisanya",
+  "Receipt image is too large to read on this device": "Gambar tanda terima terlalu besar untuk dibaca di perangkat ini",
+  "Preview limited to the first {value} rows": "Pratinjau terbatas pada {value} baris pertama",
+  "Statement file is too large to import here. Split the statement and import it in parts": "Berkas laporan terlalu besar untuk diimpor di sini; bagi laporan dan impor dalam beberapa bagian",
 };
 export default dictionary;

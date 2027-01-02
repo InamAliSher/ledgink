@@ -8,7 +8,7 @@ import { useState } from "react";
 import { AriaSelect } from "../../ui/AriaSelect";
 import { Bidi } from "../../ui/Bidi";
 
-import { bankSummary, reconciliationReport, type BankLine } from "../../core/bank";
+import { bankSummary, MAX_BANK_IMPORT_CHARS, reconciliationReport, type BankLine } from "../../core/bank";
 import { formatDate, formatNumber } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
 
@@ -19,6 +19,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
   onCode: (line: BankLine, account: string) => void;
 }) {
   const [text, setText] = useState("");
+  const [fileNote, setFileNote] = useState("");
   const [codeAccounts, setCodeAccounts] = useState<Record<string, string>>({});
   const money = (n: bigint) => formatMoney(n, currency, locale);
   const L = makeL(locale);
@@ -53,8 +54,18 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
           {L("Choose statement file")}
           <input type="file" accept=".csv,.ofx,.qif,.xml,.sta,.mt940,text/csv,text/plain" className="sr-only"
             aria-label={L("Bank statement file")}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) void f.text().then(setText); e.target.value = ""; }} />
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f && f.size > MAX_BANK_IMPORT_CHARS) {
+                setFileNote("Statement file is too large to import here. Split the statement and import it in parts");
+              } else if (f) {
+                setFileNote("");
+                void f.text().then((value) => setText(value.slice(0, MAX_BANK_IMPORT_CHARS)));
+              }
+              e.target.value = "";
+            }} />
         </label>
+        {fileNote && <p role="status" className="w-full text-sm text-proof-bad">{localiseMessage(locale, fileNote)}</p>}
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">{L("Suggestions")}</p>

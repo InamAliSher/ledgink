@@ -1,5 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { loadedDictionaries } from "../i18n/dictionaries";
+export const SECTIONS = [
+  "dashboard", "journal", "invoices", "orders", "contacts", "bills",
+  "bank", "inventory", "payroll", "assets", "reports", "tax",
+  "settings", "accounts",
+] as const;
+export type Section = (typeof SECTIONS)[number];
+export const isSection = (value: string): value is Section =>
+  (SECTIONS as readonly string[]).includes(value);
+/** Only an exact "#/<section>" hash names a section. Anything else
+ *  (unknown names, extra path parts, query text, a bare "#main"
+ *  anchor) falls back instead of becoming a phantom section with
+ *  no panels. */
+export function sectionFromHash(hash: string, fallback: Section = "dashboard"): Section {
+  const match = /^#\/([a-z]+)$/.exec(hash);
+  return match && isSection(match[1]!) ? match[1]! : fallback;
+}
+/** The motion playground is its own exact hash, never a substring
+ *  match inside some other hash. */
+export const isPlaygroundHash = (hash: string) => hash === "#/playground";
 export function sectionTitle(section: string, locale: string): string {
   const titles: Record<string, string> = locale === "ur-PK" ? {
     dashboard: "ڈیش بورڈ", journal: "جرنل", invoices: "انوائس",

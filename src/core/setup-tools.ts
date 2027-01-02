@@ -2,6 +2,7 @@
 import { foldText, includesFolded } from "./text-fold";
 import { parseCsvRows } from "./csv";
 import { isSafePaymentLink } from "./payment-link";
+import { truncateText } from "./share-feedback";
 export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> = {
   soleTrader: [
     { code: "1010", name: "Bank — Main" }, { code: "4000", name: "Sales" },
@@ -17,8 +18,15 @@ export const CHART_TEMPLATES: Record<string, { code: string; name: string }[]> =
   ],
 };
 export type MigrationSource = "xero" | "qbo" | "zoho" | "wave" | "myob" | "sage" | "tally";
+/** The preview re-runs on every keystroke, so it reads a capped
+ *  sample and says so instead of parsing an unbounded paste. */
+export const MAX_MIGRATION_PREVIEW_CHARS = 1_000_000;
+export const MAX_MIGRATION_PREVIEW_ROWS = 10_000;
 export function migrationPreview(source: MigrationSource, csv: string) {
-  const lines = parseCsvRows(csv);
+  const charsTruncated = csv.length > MAX_MIGRATION_PREVIEW_CHARS;
+  const input = charsTruncated ? truncateText(csv, MAX_MIGRATION_PREVIEW_CHARS) : csv;
+  // Header + capped rows + one extra row to prove truncation.
+  const lines = parseCsvRows(input, undefined, MAX_MIGRATION_PREVIEW_ROWS + 2);
   const header = foldText((lines[0] ?? []).join(" "));
   const known: Record<MigrationSource, string[]> = {
     xero: ["date", "description", "amount"], qbo: ["date", "name", "amount"],
@@ -27,7 +35,14 @@ export function migrationPreview(source: MigrationSource, csv: string) {
     tally: ["date", "ledger", "amount"],
   };
   const mapped = known[source].filter((field) => header.includes(foldText(field)));
-  return { source, rows: Math.max(0, lines.length - 1), mapped, ready: mapped.length >= 2 };
+  const dataRows = Math.max(0, lines.length - 1);
+  return {
+    source,
+    rows: Math.min(dataRows, MAX_MIGRATION_PREVIEW_ROWS),
+    mapped,
+    ready: mapped.length >= 2,
+    truncated: charsTruncated || dataRows > MAX_MIGRATION_PREVIEW_ROWS,
+  };
 }
 export function payPagePayload(invoice: string, amountMinor: bigint, link: string) {
   // Same link border as payment requests: https only, no embedded

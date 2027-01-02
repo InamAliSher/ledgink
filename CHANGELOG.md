@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Import caps: bank statement import (CSV, CAMT.053, MT940 and OFX)
+  is capped by size, line count, description and identifier length
+  and error-list length, with truncation reported instead of
+  silently dropping lines; an oversize statement file is refused
+  before reading. Receipt OCR refuses oversize images by bytes and
+  pixels before either engine runs, and receipt text and vendor
+  output are capped. Only an exact known "#/<section>" hash opens
+  a section (unknown hashes keep the current section instead of a
+  phantom page, and the motion playground needs its exact hash).
+  Migration preview reads a capped sample and says when it is
+  limited. Four new strings in every language; dictionaries hold
+  1,448 strings each.
+
 - Storage-access borders: only a safe payment link is persisted or
   restored (credential-bearing values never reach storage), company
   switching and adding respect the stored-list cap and report

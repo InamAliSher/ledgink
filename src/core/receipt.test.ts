@@ -114,3 +114,13 @@ describe("receipt early-year dates", () => {
     expect(parseReceiptText("City Supplies\n31/02/0099\nTOTAL 100.00").date).toBe("");
   });
 });
+
+import { MAX_RECEIPT_TEXT_CHARS, MAX_RECEIPT_VENDOR_CHARS } from "./receipt";
+describe("receipt caps", () => {
+  it("caps parsed text and vendor without losing the total", () => {
+    const draft = parseReceiptText(
+      `${"V".repeat(1000)}\nTOTAL 10.00\n${"x".repeat(MAX_RECEIPT_TEXT_CHARS)}`);
+    expect(draft.vendor).toHaveLength(MAX_RECEIPT_VENDOR_CHARS);
+    expect(draft.total).toBe("10.00");
+  });
+});

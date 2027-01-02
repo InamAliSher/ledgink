@@ -1331,4 +1331,8 @@ export const urduMessages: Record<string, string> = {
   "Mileage amount is less than one minor unit": "مائلیج رقم ایک چھوٹی اکائی سے کم ہے",
   "Purchase order needs positive lines to receive": "خرید آرڈر وصول کرنے کے لیے مثبت لائنیں درکار ہیں",
   "Timesheet amount is less than one minor unit": "ٹائم شیٹ رقم ایک چھوٹی اکائی سے کم ہے",
+  "Statement import stopped at {value} lines. Split the statement and import the rest": "اسٹیٹمنٹ کی درآمد {value} لائنوں پر رک گئی؛ اسٹیٹمنٹ کو حصوں میں تقسیم کر کے باقی درآمد کریں",
+  "Receipt image is too large to read on this device": "رسید کی تصویر اس ڈیوائس پر پڑھنے کے لیے بہت بڑی ہے",
+  "Preview limited to the first {value} rows": "پیش نظارہ پہلی {value} قطاروں تک محدود ہے",
+  "Statement file is too large to import here. Split the statement and import it in parts": "اسٹیٹمنٹ فائل یہاں درآمد کرنے کے لیے بہت بڑی ہے؛ اسٹیٹمنٹ کو حصوں میں تقسیم کر کے درآمد کریں",
 };

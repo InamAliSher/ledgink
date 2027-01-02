@@ -99,3 +99,39 @@ describe("dedupeBankLines", () => {
     expect(dedupeBankLines([line], [{ ...line, id: "c", amountMinor: -200n }])).toHaveLength(1);
   });
 });
+
+import {
+  MAX_BANK_DESCRIPTION_CHARS, MAX_BANK_ERRORS, MAX_BANK_IMPORT_LINES,
+} from "./bank";
+import { parseCamt053, parseMt940, parseOfx } from "./bank-formats";
+describe("bank import caps", () => {
+  it("caps lines, description and errors, and reports truncation", () => {
+    const rows = Array.from({ length: MAX_BANK_IMPORT_LINES + 5 }, (_, i) =>
+      `2027-01-01,Fee ${i},-1.00`).join("\n");
+    const capped = parseBankCsv(rows, "PKR", id);
+    expect(capped.lines).toHaveLength(MAX_BANK_IMPORT_LINES);
+    expect(capped.errors.at(-1)).toContain("Statement import stopped at");
+    const long = parseBankCsv(`2027-01-01,${"x".repeat(5000)},-1.00`, "PKR", id);
+    expect(long.lines[0]?.description).toHaveLength(MAX_BANK_DESCRIPTION_CHARS);
+    const bad = parseBankCsv(
+      Array.from({ length: MAX_BANK_ERRORS + 50 }, () => "bad,row,x").join("\n"),
+      "PKR", id);
+    expect(bad.errors.length).toBeLessThanOrEqual(MAX_BANK_ERRORS + 1);
+    expect(bad.errors.at(-1)).toContain("Statement import stopped at");
+  });
+  it("caps CAMT, MT940 and OFX entries and descriptions", () => {
+    const camt = `<BkToCstmrStmt>${"<Ntry><Amt Ccy=\"PKR\">1.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>2027-01-01</Dt></BookgDt><Ustrd>"
+      + "y".repeat(3000) + "</Ustrd></Ntry>"}</BkToCstmrStmt>`;
+    expect(parseCamt053(camt, "PKR", id).lines[0]?.description)
+      .toHaveLength(MAX_BANK_DESCRIPTION_CHARS);
+    const mt940 = `:20:X\n:60F:C270101PKR0,00\n${":61:270101C1,00NTRF//REF\n:86:"
+      + "z".repeat(3000) + "\n"}`;
+    expect(parseMt940(mt940, "PKR", id).lines[0]?.description)
+      .toHaveLength(MAX_BANK_DESCRIPTION_CHARS);
+    const ofx = `<OFX><CURDEF>PKR<STMTTRN><TRNAMT>1.00<DTPOSTED>20270101<NAME>${
+      "w".repeat(3000)}<FITID>${"f".repeat(500)}`;
+    const parsed = parseOfx(ofx, "PKR", id);
+    expect(parsed.lines[0]?.description).toHaveLength(MAX_BANK_DESCRIPTION_CHARS);
+    expect(parsed.lines[0]?.id).toHaveLength(200);
+  });
+});

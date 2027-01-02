@@ -40,3 +40,17 @@ describe("setup tools", () => {
     expect(cashflowScenarios(0n, -100n).map((s) => s.endingMinor)).toEqual([-1300n, -910n, -1560n]);
   });
 });
+
+import { MAX_MIGRATION_PREVIEW_ROWS } from "./setup-tools";
+describe("migration preview caps", () => {
+  it("caps rows and reports truncation", () => {
+    const csv = "Date,Description,Amount\n" + Array.from(
+      { length: MAX_MIGRATION_PREVIEW_ROWS + 3 },
+      () => "2027-01-01,Sale,10").join("\n");
+    const preview = migrationPreview("xero", csv);
+    expect(preview.rows).toBe(MAX_MIGRATION_PREVIEW_ROWS);
+    expect(preview.truncated).toBe(true);
+    expect(migrationPreview("xero", "Date,Description,Amount\n2027-01-01,Sale,10").truncated)
+      .toBe(false);
+  });
+});

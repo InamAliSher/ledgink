@@ -5,6 +5,7 @@ import { parseMoney, type CurrencyCode } from "./money";
 import { detectCsvDelimiter, parseCsvRows } from "./csv";
 import { calendarIso, dayDiff } from "./dates";
 import { foldText } from "./text-fold";
+import { truncateText } from "./share-feedback";
 
 export interface BankLine {
   id: string;
@@ -15,22 +16,61 @@ export interface BankLine {
   suggestedEntrySeq?: number | null | undefined;
 }
 
+/** Import borders: a statement is read whole into memory and every
+ *  line is stored, so size, line count, description and error list
+ *  are all capped. Anything past a cap is reported, never silently
+ *  dropped or allowed to grow the books without bound. */
+export const MAX_BANK_IMPORT_CHARS = 2_000_000;
+export const MAX_BANK_IMPORT_LINES = 20_000;
+export const MAX_BANK_DESCRIPTION_CHARS = 1_000;
+export const MAX_BANK_ID_CHARS = 200;
+export const MAX_BANK_ERRORS = 100;
+export const bankTruncationError = () =>
+  `Statement import stopped at ${MAX_BANK_IMPORT_LINES} lines. Split the statement and import the rest`;
+export const capBankDescription = (value: string) =>
+  truncateText(value, MAX_BANK_DESCRIPTION_CHARS);
+export const capBankId = (value: string) => truncateText(value, MAX_BANK_ID_CHARS);
+/** Cap the input text; returns whether anything was cut. */
+export function capBankImportText(text: string): { input: string; truncated: boolean } {
+  return text.length > MAX_BANK_IMPORT_CHARS
+    ? { input: truncateText(text, MAX_BANK_IMPORT_CHARS), truncated: true }
+    : { input: text, truncated: false };
+}
+/** Error list with a hard cap; overflow is reported once at finish. */
+export class BankErrors {
+  readonly list: string[] = [];
+  overflow = false;
+  push(message: string) {
+    if (this.list.length < MAX_BANK_ERRORS) this.list.push(message);
+    else this.overflow = true;
+  }
+  finish(truncated: boolean): string[] {
+    if (truncated || this.overflow) this.list.push(bankTruncationError());
+    return this.list;
+  }
+}
+
 export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => string): {
   lines: BankLine[]; errors: string[];
 } {
-  const delimiter = detectCsvDelimiter(text);
-  const rows = parseCsvRows(text, delimiter);
+  const { input, truncated: charsTruncated } = capBankImportText(text);
+  const delimiter = detectCsvDelimiter(input.slice(0, 65_536));
+  // One extra row proves whether the line cap cut anything.
+  const rows = parseCsvRows(input, delimiter, MAX_BANK_IMPORT_LINES + 2);
   // A semicolon file is a decimal-comma spreadsheet export, so
   // 1.234 reads as grouping and 1.234,56 as the exact amount.
   const moneyLocale = delimiter === ";" ? "de-DE" : "en-AU";
   const lines: BankLine[] = [];
-  const errors: string[] = [];
+  const errors = new BankErrors();
+  const seen = new Set<string>();
+  let truncated = charsTruncated;
   rows.forEach((row, i) => {
+    if (lines.length >= MAX_BANK_IMPORT_LINES) { truncated = true; return; }
     const cells = row;
     if (i === 0 && /^(date|datum|fecha|data|tanggal|tarikh|تاریخ|التاريخ|दिनांक)$/.test(foldText(cells[0] ?? ""))) return; // header, any interface language
     const [dateRaw, description, amountRaw, debitRaw, creditRaw] = cells;
     const date = normalizeDate(dateRaw ?? "");
-    if (!date) { errors.push(`Row ${i + 1}: unreadable date "${dateRaw}"`); return; }
+    if (!date) { errors.push(`Row ${i + 1}: unreadable date "${truncateText(dateRaw ?? "", 64)}"`); return; }
     let amount: bigint | null = null;
     if (amountRaw) {
       const parsed = parseMoney(amountRaw.replace(/[()]/g, (m) => m === "(" ? "-" : ""), currency, moneyLocale);
@@ -48,16 +88,20 @@ export function parseBankCsv(text: string, currency: CurrencyCode, newId: () => 
       errors.push(`Row ${i + 1}: unreadable amount`);
       return;
     }
-    if (lines.some((l) => l.date === date && l.description === (description ?? "") && l.amountMinor === amount)) {
+    const cappedDescription = capBankDescription(description ?? "");
+    const key = `${date}|${amount}|${cappedDescription}`;
+    if (seen.has(key)) {
       errors.push(`Row ${i + 1}: duplicate of an earlier row in this import, skipped`);
       return;
     }
+    seen.add(key);
     lines.push({
-      id: newId(), date, description: description ?? "",
+      id: capBankId(newId()), date, description: cappedDescription,
       amountMinor: amount, matchedEntrySeq: null,
     });
   });
-  return { lines, errors };
+  if (rows.length >= MAX_BANK_IMPORT_LINES + 2) truncated = true;
+  return { lines, errors: errors.finish(truncated) };
 }
 
 function normalizeDate(raw: string): string | null {

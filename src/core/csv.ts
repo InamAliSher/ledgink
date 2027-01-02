@@ -46,7 +46,7 @@ export function serializeCsv(rows: readonly (readonly CsvValue[])[], locale = "e
   return rows.map((row) => row.map(csvCell).join(delimiter)).join("\n") + "\n";
 }
 
-function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
+function parseWithDelimiter(text: string, delimiter: CsvDelimiter, maxRows = Infinity): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -62,7 +62,8 @@ function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
     if (row.some((c) => c.trim())) rows.push(row);
     row = [];
   };
-  for (let i = 0; i < text.length; i++) {
+  const full = () => rows.length >= maxRows;
+  for (let i = 0; i < text.length && !full(); i++) {
     const ch = text[i]!;
     if (quoted) {
       if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
@@ -82,8 +83,10 @@ function parseWithDelimiter(text: string, delimiter: CsvDelimiter): string[][] {
       if (ch.trim()) fieldStart = false;
     }
   }
-  pushCell();
-  if (row.some((c) => c.trim())) rows.push(row);
+  if (!full()) {
+    pushCell();
+    if (row.some((c) => c.trim())) rows.push(row);
+  }
   return rows;
 }
 
@@ -139,7 +142,10 @@ export function detectCsvDelimiter(text: string): CsvDelimiter {
  *  newlines, quotes inside unquoted text stay literal, and the
  *  delimiter is detected (comma, semicolon or tab) unless given.
  *  Unquoted cells are trimmed; quoted cells keep their spacing. */
-export function parseCsvRows(text: string, delimiter?: CsvDelimiter): string[][] {
+export function parseCsvRows(text: string, delimiter?: CsvDelimiter, maxRows = Infinity): string[][] {
   const clean = text.replace(/^\uFEFF/, "");
-  return parseWithDelimiter(clean, delimiter ?? detectCsvDelimiter(clean));
+  // Delimiter detection only needs a sample; parsing a capped
+  // import must not scan an unbounded paste three extra times.
+  const detected = delimiter ?? detectCsvDelimiter(clean.slice(0, 65_536));
+  return parseWithDelimiter(clean, detected, maxRows);
 }

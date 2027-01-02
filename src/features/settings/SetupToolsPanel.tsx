@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fill, localiseAccountLabel, localiseMessage, makeL } from "../../i18n/catalog";
-import { formatList, formatUnit } from "../../core/dates";
+import { formatList, formatNumber, formatUnit } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { useEffect, useState } from "react";
 import {
   aiProposeOnly, cashflowScenarios, CHART_TEMPLATES,
-  migrationPreview, type MigrationSource,
+  MAX_MIGRATION_PREVIEW_CHARS, MAX_MIGRATION_PREVIEW_ROWS, migrationPreview, type MigrationSource,
 } from "../../core/setup-tools";
 import {
   addFeedback, parseFeedback, parseSharedContent, removeFeedback,
   withoutSharedContent,
 } from "../../core/share-feedback";
-import { readReceiptImage, RECEIPT_TEXT_KEY } from "../../core/receipt-ocr";
+import { readReceiptImage, RECEIPT_TEXT_KEY, RECEIPT_TOO_LARGE } from "../../core/receipt-ocr";
 import { parseReceiptText } from "../../core/receipt";
 
 export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale?: string; currency?: CurrencyCode }) {
@@ -52,8 +52,10 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
         ? "Receipt text captured. Open the receipt draft to review it."
         : "Text read locally. Check vendor, date and total before drafting.");
       setCapturedReceipt(true);
-    } catch {
-      setCaptureStatus("Could not read that image locally. Paste OCR text instead.");
+    } catch (err) {
+      setCaptureStatus(err instanceof Error && err.message === RECEIPT_TOO_LARGE
+        ? RECEIPT_TOO_LARGE
+        : "Could not read that image locally. Paste OCR text instead.");
     }
   };
   const preview = migrationPreview(source, csv);
@@ -82,9 +84,9 @@ export function SetupToolsPanel({ locale = "en-AU", currency = "PKR" }: { locale
         ))}
       </div>
       <label className="mt-2 block text-sm">{L("Migration CSV (example shown, replace with yours)")}
-      <textarea aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value)}
+      <textarea aria-label={L("Migration CSV")} value={csv} onChange={(e) => setCsv(e.target.value.slice(0, MAX_MIGRATION_PREVIEW_CHARS))}
         className="mt-1 w-full rounded-md border border-hairline px-2 py-1 text-sm" rows={3} /></label>
-      <p className="text-sm">{fill(L("{preview}, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { preview: pluralText(locale, preview.rows, "setupPreviewRows"), mapped: formatList(preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field), locale) || L("none"), ready: preview.ready ? L("yes") : L("no") })}</p>
+      <p className="text-sm">{fill(L("{preview}, mapped {mapped}, ready {ready}. Nothing imports without confirmation."), { preview: pluralText(locale, preview.rows, "setupPreviewRows"), mapped: formatList(preview.mapped.map((field) => ({ date: L("Date"), description: L("Description"), amount: L("Amount"), name: L("Name"), customer: L("Customer"), total: L("Total"), account: L("Account"), nominal: L("Nominal"), ledger: L("Ledger") } as Record<string, string>)[field] ?? field), locale) || L("none"), ready: preview.ready ? L("yes") : L("no") })}{preview.truncated ? ` ${fill(L("Preview limited to the first {value} rows"), { value: formatNumber(MAX_MIGRATION_PREVIEW_ROWS, locale) })}` : ""}</p>
       
       <p className="text-sm">{fill(L("{weeks} cashflow example: {scenarios}"), { weeks: formatUnit(13, "week", locale, "long"), scenarios: formatList(scenarios.map((s) => `${scenarioLabel(s.name)} ${formatMoney(s.endingMinor ?? 0n, currency, locale)}`), locale, "unit") })}</p>
       <p className="text-sm">{fill(L("BYO-AI propose only: {account} ({reason}). Local key stays in this browser, never stored on a server, nothing posts."), { account: localiseAccountLabel(locale, proposal.account), reason: L(proposal.reason) })}</p>
