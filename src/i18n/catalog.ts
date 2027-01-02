@@ -200,11 +200,53 @@ const templatePatterns = messageTemplates
     names: [...template.matchAll(/\{(value\d*)\}/g)].map((m) => m[1]!),
   }))
   .sort((a, b) => b.template.length - a.template.length);
+/** Embedded values that are quantities, not identifiers: leave
+ *  hours, exchange rates, mileage and stock deltas format with the
+ *  interface locale's decimal separator. Tax-pack versions such as
+ *  2026.1 and entry/document numbers are identifiers and stay raw,
+ *  so decimal formatting is allowlisted by template and hole. */
+const quantityHoles = new Set([
+  "Only {value} hours available|value",
+  "{value1} {value2}: {value3} hours remaining|value3",
+  "FX revaluation @ {value1}, entry #{value2}|value1",
+  "FX revaluation {value1} @ {value2}|value2",
+  "Mileage {value1}: {value2} {value3} km|value3",
+  "Payment {value1} @ {value2}|value2",
+  "Stock {value1} {value2}, entry #{value3}|value1",
+  "Stock {value1} {value2} (count), entry #{value3}|value1",
+  "{value1} ({value2}h @ {value3})|value2",
+  "{value1} ({value2}h @ {value3})|value3",
+]);
+function formatEmbeddedValue(locale: string, template: string, name: string, value: string): string {
+  const intl = intlLocale(locale);
+  const date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (date) {
+    return new Intl.DateTimeFormat(intl, {
+      day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+    }).format(new Date(Date.UTC(Number(date[1]), Number(date[2]) - 1, Number(date[3]))));
+  }
+  const month = /^(\d{4})-(\d{2})$/.exec(value);
+  if (month) {
+    return new Intl.DateTimeFormat(intl, {
+      month: "short", year: "numeric", timeZone: "UTC",
+    }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));
+  }
+  if (quantityHoles.has(`${template}|${name}`) && /^[+-]?\d+(?:\.\d+)?$/.test(value)) {
+    const sign = value.startsWith("+") ? "+" : "";
+    // Preserve the stored precision: the default three fraction
+    // digits would round an exchange rate such as 0.0066.
+    const decimals = value.split(".")[1]?.length ?? 0;
+    return sign + new Intl.NumberFormat(intl, {
+      maximumFractionDigits: Math.max(3, decimals),
+    }).format(Number(value));
+  }
+  return value;
+}
 /** Resolve an English announcement or core error message into the
  *  selected language. Exact catalog hit first, then {value} template
  *  match; unknown text (names, numbers) passes through unchanged. */
 export function localiseMessage(locale: string, message: string): string {
-  if (!message || locale === "en-AU") return message;
+  if (!message) return message;
   const L = makeL(locale);
   const exact = L(message);
   if (exact !== message) return exact;
@@ -220,7 +262,10 @@ export function localiseMessage(locale: string, message: string): string {
     const match = pattern.exec(message);
     if (!match) continue;
     const vars: Record<string, string> = {};
-    names.forEach((name, i) => { vars[name] = localiseAccountLabel(locale, localiseMessage(locale, match[i + 1]!)); });
+    names.forEach((name, i) => {
+      vars[name] = formatEmbeddedValue(locale, template, name,
+        localiseAccountLabel(locale, localiseMessage(locale, match[i + 1]!)));
+    });
     return fill(L(template), vars);
   }
   return message;

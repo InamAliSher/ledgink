@@ -264,8 +264,35 @@ describe("localised announcements and core errors", () => {
   });
   it("resolves exact and templated messages, passes names through", () => {
     expect(localiseMessage("ur-PK", "Journal is unbalanced")).toBe(urduMessages["Journal is unbalanced"]);
+    // Embedded ISO dates and quantities format for the locale at
+    // render, so stored English activity/announcement text never
+    // shows a raw ISO date or decimal point in a comma locale.
     expect(localiseMessage("ur-PK", "Period locked to 2026-12-31"))
-      .toBe(urduMessages["Period locked to {value}"]!.replace("{value}", "2026-12-31"));
+      .toBe(urduMessages["Period locked to {value}"]!.replace("{value}",
+        new Intl.DateTimeFormat(intlLocale("ur-PK"), {
+          day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+        }).format(new Date(Date.UTC(2026, 11, 31)))));
+    expect(localiseMessage("en-AU", "Period locked to 2026-12-31"))
+      .toBe("Period locked to 31 Dec 2026");
+    expect(localiseMessage("de-DE", "Aisha Annual: 7.5 hours remaining"))
+      .toContain("7,5");
+    expect(localiseMessage("de-DE", "FX revaluation @ 0.0066, entry #3"))
+      .toContain("0,0066");
+    expect(localiseMessage("de-DE", "Stock +5.5 SKU-1, entry #3"))
+      .toContain("+5,5");
+    // Identifiers stay raw: tax-pack versions are not quantities.
+    expect(localiseMessage("de-DE", "GST18 tax AU 2026.1")).toContain("2026.1");
+    // Paste compound errors localise label and core error together.
+    expect(localiseMessage("ur-PK",
+      "Debit: Too precise for PKR (2 decimal places). Nothing was rounded."))
+      .toContain(urduMessages["Debit"]!);
+    expect(localiseMessage("ur-PK",
+      "Debit: Too precise for PKR (2 decimal places). Nothing was rounded."))
+      .not.toContain("Too precise");
+    expect(localiseMessage("ur-PK", "Unknown tax code: GST99"))
+      .toContain("GST99");
+    expect(localiseMessage("ur-PK", "Unknown tax code: GST99"))
+      .not.toContain("Unknown tax code");
     expect(localiseMessage("ur-PK", "Acme Traders")).toBe("Acme Traders");
     expect(localiseMessage("en-AU", "Journal is unbalanced")).toBe("Journal is unbalanced");
     // Compound refusals localise part by part, never as English whole.
@@ -314,9 +341,14 @@ describe("localised announcements and core errors", () => {
             /(?:throw new Error\(|\.push\(|error: )("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
             check(path, match[1]!.slice(1, -1));
           }
-          // Announcements: every literal inside the call, including
-          // ternary branches, must be catalogued.
-          for (const match of source.matchAll(/set(?:Announce|Status|Note)\(/g)) {
+          // Announcements and the non-announce status surfaces
+          // (sync status, receipt/leave notes, barcode scan note,
+          // hash-chain result, feedback status, per-line errors):
+          // every literal inside the call, including ternary
+          // branches, must be catalogued. setCopied stores a
+          // document number, not display text, and stays excluded.
+          for (const match of source.matchAll(
+            /set(?:Announce|Status|Note|ScanNote|ChainResult|FeedbackStatus|Errors)\(/g)) {
             let depth = 1; let i = match.index + match[0].length;
             const start = i;
             while (i < source.length && depth > 0) {
@@ -729,7 +761,7 @@ describe("interpolated counts, backdate warning and unit suffixes", () => {
       "Backdated: latest posted entry is {value1}, this journal is {value2}");
     expect(localiseMessage("ur-PK",
       "Backdated: latest posted entry is 2026-12-23, this journal is 2026-12-01"))
-      .toContain("2026-12-23");
+      .not.toContain("2026-12-23");
     expect(localiseMessage("ur-PK",
       "Backdated: latest posted entry is 2026-12-23, this journal is 2026-12-01"))
       .not.toContain("Backdated");

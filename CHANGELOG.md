@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Embedded values in catalog messages now format for the
+  interface language at render: ISO dates and year-month periods
+  in activity records and core errors read as localised dates,
+  and leave hours, exchange rates, mileage and stock deltas use
+  the locale decimal separator without rounding the stored
+  precision. Identifiers such as tax-pack versions and entry
+  numbers stay raw. Paste compound errors (side label plus core
+  error) and the per-line unknown-tax-code error resolve through
+  the catalog, and the guard test now audits the non-announce
+  status surfaces too — sync status, receipt and leave notes,
+  barcode scan note, hash-chain result, feedback status and
+  per-line errors.
+
 - Every status announcement now resolves through the message
   catalog: a guard test audits all announcement call sites so a
   raw English announcement cannot ship, and announcement values

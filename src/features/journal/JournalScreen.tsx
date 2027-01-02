@@ -265,7 +265,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
     if (focus.c === 2) {
       const code = editTextRef.current.trim().toUpperCase();
       if (code && !pack.codes.some((t) => t.code === code)) {
-        setErrors((e) => ({ ...e, [line.id]: `Unknown ${country} tax code: ${code}` }));
+        setErrors((e) => ({ ...e, [line.id]: `Unknown tax code: ${code}` }));
         setAnnounce(`Unknown ${localiseCountryName(locale, country, countryMeta(country).name)} tax code ${code}. Codes: ${pack.codes.map((t) => t.code).join(", ")}`);
         return false;
       }
