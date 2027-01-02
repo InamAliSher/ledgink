@@ -9,6 +9,12 @@ from its first release.
 
 ### Added
 
+- User-data lists render at most 200 rows with a localised
+  "showing the first N of M" count when more are hidden, so a
+  large book cannot freeze a panel; totals and exports still use
+  the full collection. Native date and month inputs carry
+  1900–9999 bounds, enforced by guard tests.
+
 - Attachment appends stop at the same per-list cap restore
   enforces, filenames are bounded and control-free, empty files
   are refused, and read errors are announced instead of failing

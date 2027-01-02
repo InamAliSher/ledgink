@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, panelTitle, makeL, localiseMessage } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatDate, todayIso } from "../../core/dates";
@@ -45,7 +47,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
         </button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
-        {list.map((r) => (
+        {capList(list).visible.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.contact} · {localiseMessage(locale, r.description)}</span>
             <span className="money">{money(r.amountMinor)}</span>
@@ -54,6 +56,7 @@ export function RecurringPanel({ list, currency, locale, onAdd, onGenerate, onRe
           </li>
         ))}
       </ul>
+      <ListCapNote capped={capList(list)} locale={locale} />
     </section>
   );
 }

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, localiseMessage, makeL } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatList, formatNumber } from "../../core/dates";
@@ -182,7 +184,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         </button>
         {reviews.length > 0 && (
           <ul aria-label={L("Incoming commands")} className="mt-2 space-y-1 text-sm">
-            {reviews.map(({ command, status: reviewStatus, canAccept }) => (
+            {capList(reviews).visible.map(({ command, status: reviewStatus, canAccept }) => (
               <li key={command.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
                 <span className="font-mono text-xs">{command.id}</span>
                 <span>{command.kind}</span>
@@ -209,6 +211,7 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
             ))}
           </ul>
         )}
+        {reviews.length > 0 && <ListCapNote capped={capList(reviews)} locale={locale} />}
         {reviews.length > 0 && (
           <button disabled={role === "viewer"} className="mt-2 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-on-accent"
             onClick={async () => {

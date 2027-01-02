@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { formatNumber } from "../../core/dates";
@@ -56,7 +58,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
       </div>
       {scanNote && <p className="mt-1 text-sm text-ink-muted">{scanNote}</p>}
       <ul className="mt-2 space-y-1 text-sm">
-        {results.map((item) => (
+        {capList(results).visible.map((item) => (
           <li key={item.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
             <span className="text-ink-muted">{formatNumber(item.quantity, locale)}{item.unit ? ` ${item.unit}` : ""} {L("on hand")}</span>
@@ -67,6 +69,7 @@ export function BarcodeSearchPanel({ items, currency, locale, onInvoice }: {
         ))}
         {results.length === 0 && <li className="text-ink-muted">{query.trim() ? L("No item matches that barcode or SKU.") : L("Type a barcode or SKU to search.")}</li>}
       </ul>
+      <ListCapNote capped={capList(results)} locale={locale} />
     </section>
   );
 }

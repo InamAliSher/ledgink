@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { compareDisplayNames, fill, makeL, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
 import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -6,7 +8,7 @@ import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { balancesByCurrency } from "../../core/reports";
 import { assertionsKeyFor, checkBalanceAssertions, LEGACY_ASSERTIONS_KEY, parseAssertions, serializeAssertions, type BalanceAssertion } from "../../core/storage";
 import { parseMoney } from "../../core/money";
-import { formatDate, formatList } from "../../core/dates";
+import { formatDate, formatList, MIN_INPUT_DATE, MAX_INPUT_DATE } from "../../core/dates";
 
 export function TrialBalance({ entries, currency, locale, company = "" }: {
   entries: PostedEntry[]; currency: CurrencyCode; locale: string; company?: string;
@@ -40,6 +42,8 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
   const debitTotal = rows.reduce((n, [, b]) => n + (b > 0n ? b : 0n), 0n);
   const creditTotal = rows.reduce((n, [, b]) => n + (b < 0n ? -b : 0n), 0n);
   const money = (n: bigint) => formatMoney(n, currency, locale);
+  const cappedRows = capList(rows);
+  const cappedAssertions = capList(checkBalanceAssertions(entries, assertions));
   return (
     <section aria-label={L("Trial balance")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{L("Trial balance")} <span className="font-normal text-ink-muted">{L("from posted entries")}</span></h2>
@@ -55,7 +59,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
         <p className="text-xs font-medium">{L("Balance assertions")}</p>
         <div className="mt-1 flex flex-wrap gap-2 text-xs">
           <input maxLength={200} aria-label={L("Assertion account")} placeholder={L("Example only: 1010 Bank — Main")} value={assertAccount} onChange={(e) => setAssertAccount(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
-          <input aria-label={L("Assertion date")} type="date" lang={locale} value={assertDate} onChange={(e) => setAssertDate(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
+          <input aria-label={L("Assertion date")} type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} value={assertDate} onChange={(e) => setAssertDate(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Expected balance")} placeholder="0.00" value={assertAmount} onChange={(e) => setAssertAmount(e.target.value)} className="w-28 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
           <button className="rounded-md border border-hairline px-2 py-1" onClick={() => {
             const parsed = parseMoney(assertAmount, currency, locale);
@@ -67,12 +71,13 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
           }}>{L("Add assertion")}</button>
         </div>
         <ul className="mt-1 space-y-1 text-xs">
-          {checkBalanceAssertions(entries, assertions).map(({ assertion, actualMinor, ok }, i) => (
+          {cappedAssertions.visible.map(({ assertion, actualMinor, ok }, i) => (
             <li key={i} className={ok ? "text-proof-ok" : "text-proof-bad"}>
               {ok ? "✓" : "✕"} {fill(L("{account} at {date}: expected {expected}, actual {actual}"), { account: assertion.account, date: formatDate(assertion.date, locale), expected: money(assertion.expectedMinor), actual: money(actualMinor) })}
             </li>
           ))}
         </ul>
+        <ListCapNote capped={cappedAssertions} locale={locale} />
       </div>
       <table className="mt-2 table w-full table-fixed text-sm">
         <colgroup><col className="w-1/2" /><col className="w-1/4" /><col className="w-1/4" /></colgroup>
@@ -84,7 +89,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
           </tr>
         </thead>
         <tbody>
-          {rows.map(([account, balance]) => (
+          {cappedRows.visible.map(([account, balance]) => (
             <tr key={account} className="border-t border-hairline">
               <td className="truncate py-1 pe-4">{localiseAccountLabel(locale, account)}</td>
               <td className="money py-1 ps-4 text-end">{balance > 0n ? money(balance) : ""}</td>
@@ -103,6 +108,7 @@ export function TrialBalance({ entries, currency, locale, company = "" }: {
           </tr>
         </tfoot>
       </table>
+      <ListCapNote capped={cappedRows} locale={locale} />
       <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-muted">
         {L("Debits equal credits across the ledger:")}{" "}
         {[...accountBalances(entries).values()].reduce((n, b) => n + b, 0n) === 0n ? L("yes, net zero") : L("NO, investigate")}

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
 import {panelTitle, makeL, fill, localiseMessage, localiseAccountLabel, matchesLocalisedText } from "../../i18n/catalog";
@@ -21,10 +23,12 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
   const [query, setQuery] = useState("");
   if (!entries.length) return null;
   const q = query.trim();
-  const visible = q ? entries.filter((e) =>
+  const filtered = q ? entries.filter((e) =>
     foldText(e.date).includes(foldText(q)) || String(e.seq) === foldText(q) ||
     e.lines.some((l) => matchesLocalisedText(locale, q,
       [l.account, localiseAccountLabel(locale, l.account), l.description, localiseMessage(locale, l.description)]))) : entries;
+  const capped = capList(filtered);
+  const visible = capped.visible;
   return (
         <section aria-label={L("Posted entries")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <div className="flex items-center gap-3">
@@ -53,6 +57,7 @@ export function PostedEntries({ entries, currency, locale, chainResult, setChain
               </li>
             ))}
           </ul>
+          <ListCapNote capped={capped} locale={locale} />
           {visible.length === 0 && <p className="mt-2 text-sm text-ink-muted">{L("No entries match.")}</p>}
           <p className="mt-2 text-xs text-ink-muted">{L("Posted entries never edit. Corrections post as reversals, and every hash links to the one before it.")}</p>
         </section>
@@ -67,6 +72,8 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
   const pastePreview = preview;
   const pasteConfirmErrors = confirmErrors;
   const focus = { r: startRow };
+  const cappedRows = capList(pastePreview.rows);
+  const cappedErrors = capList(pastePreview.rows.flatMap((r) => r.errors));
   return (
       
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/30" onClick={onCancel}>
@@ -79,7 +86,7 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
             <table className="mt-3 w-full text-sm">
               <thead><tr className="text-start text-xs text-ink-muted"><th>{L("Account")}</th><th>{L("Description")}</th><th>{L("Tax")}</th><th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th></tr></thead>
               <tbody>
-                {pastePreview.rows.map((row, i) => (
+                {cappedRows.visible.map((row, i) => (
                   <tr key={i} className="border-t border-hairline">
                     <td><Bidi>{row.account}</Bidi></td><td><Bidi>{row.description}</Bidi></td><td>{row.taxCode}</td>
                     <td className="money">{row.debit ? formatMoney(row.debit, currency, locale) : ""}</td>
@@ -88,9 +95,11 @@ export function PasteDialog({ preview, startRow, currency, locale, confirmErrors
                 ))}
               </tbody>
             </table>
-            {pastePreview.rows.flatMap((r) => r.errors).map((err, i) => (
+            <ListCapNote capped={cappedRows} locale={locale} />
+            {cappedErrors.visible.map((err, i) => (
               <p key={i} className="mt-1 text-sm text-proof-bad">{localiseMessage(locale, err)}</p>
             ))}
+            <ListCapNote capped={cappedErrors} locale={locale} />
             <div className="mt-4 flex gap-2">
               <button autoFocus className="rounded-md bg-accent px-4 py-1 font-medium text-on-accent"
 onClick={onApply}>{pastePreview.errorCount > 0 && !pasteConfirmErrors ? pluralText(locale, pastePreview.errorCount, "applyWithErrors") : L("Apply paste")}</button>

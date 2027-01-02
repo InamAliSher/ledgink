@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, localiseMessage, panelTitle, makeL } from "../../i18n/catalog";
 import { formatUnit } from "../../core/dates";
 
@@ -64,7 +66,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
       </div>
       {note && <p className="mt-1 text-sm text-ink-muted">{localiseMessage(locale, note)}</p>}
       <ul className="mt-2 space-y-1 text-sm">
-        {balances.map((b) => (
+        {capList(balances).visible.map((b) => (
           <li key={`${b.employee}-${b.type}`} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{b.employee} · {L(b.type)}</span>
             <span className="text-ink-muted">{fill(L("accrued {accrued} · taken {taken}"), { accrued: formatUnit(b.accruedHours, "hour", locale), taken: formatUnit(b.takenHours, "hour", locale) })}</span>
@@ -73,6 +75,7 @@ export function LeavePanel({ locale = "en-AU" }: { locale?: string } = {}) {
         ))}
         {balances.length === 0 && <li className="text-ink-muted">{L("No leave balances yet.")}</li>}
       </ul>
+      <ListCapNote capped={capList(balances)} locale={locale} />
     </section>
   );
 }

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatNumber } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
@@ -49,7 +51,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
         </p>
       )}
       <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
-        {rows.map((r) => (
+        {capList(rows).visible.map((r) => (
           <li key={r.month} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{fill(L("Month {month}"), { month: formatNumber(r.month, locale) })}</span>
             <span>{L("Payment")} <span className="money">{money(r.paymentMinor)}</span></span>
@@ -61,6 +63,7 @@ export function LoanPanel({ currency, locale, onPostPayment }: {
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("Enter principal, rate and months for the schedule.")}</li>}
       </ul>
+      <ListCapNote capped={capList(rows)} locale={locale} />
     </section>
   );
 }

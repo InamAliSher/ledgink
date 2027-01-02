@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, joinMessages, localiseMessage, makeL } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatDate, formatTimestamp } from "../../core/dates";
@@ -140,13 +142,14 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
         <section aria-label={L("Activity log")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
           <h2 className="text-sm font-semibold">{L("Activity")}</h2>
           <ul className="mt-2 space-y-1 text-sm">
-            {[...activity].reverse().slice(0, 20).map((a, i) => (
+            {capList([...activity].reverse(), 20).visible.map((a, i) => (
               <li key={i} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
                 <span className="text-xs text-ink-muted">{formatTimestamp(a.at, locale)}</span>
                 <span>{localiseMessage(locale, a.text)}</span>
               </li>
             ))}
           </ul>
+          <ListCapNote capped={capList(activity, 20)} locale={locale} />
         </section>
       )}
       {(section === "inventory") && (

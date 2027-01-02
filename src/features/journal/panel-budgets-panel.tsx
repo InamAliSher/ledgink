@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { type PostedEntry } from "../../core/ledger";
@@ -41,7 +43,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
           onClick={() => { onAdd(account, month, amount); setAmount(""); }}>{L("Add budget")}</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
-        {rows.map((r) => (
+        {capList(rows).visible.map((r) => (
           <li key={r.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.account} · {r.month}</span>
             <span className="text-ink-muted">{fill(L("budget {amount}"), { amount: money(r.amountMinor) })}</span>
@@ -53,6 +55,7 @@ export function BudgetsPanel({ budgets, entries, chart, currency, locale, onAdd,
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("No budgets yet.")}</li>}
       </ul>
+      <ListCapNote capped={capList(rows)} locale={locale} />
     </section>
   );
 }

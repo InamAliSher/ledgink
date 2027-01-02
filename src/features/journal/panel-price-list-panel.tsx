@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import {panelTitle, makeL, fill } from "../../i18n/catalog";
 import { formatPercent } from "../../core/dates";
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -23,7 +25,7 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
     <section aria-label={L("Price list")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Price list")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
-        {items.map((item) => (
+        {capList(items).visible.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{item.sku}</span><span>{item.name}</span>
             <span className="text-ink-muted">{fill(L("cost {amount}"), { amount: money(item.unitCostMinor) })}</span>
@@ -42,6 +44,7 @@ export function PriceListPanel({ items, currency, locale, onSetPrice, onInvoice 
         ))}
         {items.length === 0 && <li className="text-ink-muted">{L("Add inventory items first.")}</li>}
       </ul>
+      <ListCapNote capped={capList(items)} locale={locale} />
     </section>
   );
 }

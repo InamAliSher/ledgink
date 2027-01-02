@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { todayIso } from "../../core/dates";
+import { todayIso, MIN_INPUT_DATE, MAX_INPUT_DATE } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
 import { fill, makeL } from "../../i18n/catalog";
 
@@ -37,8 +37,8 @@ export function TaxWorksheetPanel({ entries, accounts, currency, locale, title, 
       <h2 className="text-sm font-semibold">{tr(title)}</h2>
       <p className="mt-1 text-sm text-ink-muted">{tr(note)}</p>
       <div className="mt-2 flex flex-wrap gap-2 text-sm">
-        <label>{L("From")} <input type="date" lang={locale} aria-label={fill(L("{title} from date"), { title: tr(title) })} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
-        <label>{L("To")} <input type="date" lang={locale} aria-label={fill(L("{title} to date"), { title: tr(title) })} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("From")} <input type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} aria-label={fill(L("{title} from date"), { title: tr(title) })} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("To")} <input type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} aria-label={fill(L("{title} to date"), { title: tr(title) })} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 7)}-01`); setTo(t); }}>{L("This month")}</button>
         <button className="underline" onClick={() => { const t = todayIso(); setFrom(`${t.slice(0, 4)}-01-01`); setTo(t); }}>{L("This year")}</button>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}

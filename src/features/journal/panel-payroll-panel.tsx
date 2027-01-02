@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { currentMonthIso, formatMonth } from "../../core/dates";
+import { currentMonthIso, formatMonth, MIN_INPUT_MONTH, MAX_INPUT_MONTH } from "../../core/dates";
 import { pluralText } from "../../i18n/plurals";
 
 import { fill, joinMessages, panelTitle, makeL } from "../../i18n/catalog";
@@ -30,7 +30,7 @@ export function PayrollPanel({ currency, locale, country, onImport }: { currency
           placeholder={fill(L("Example only (header row optional):\nEmployee,Gross,Tax,{contribution},Net\nAyesha,200000,30000,22000,170000"), { contribution: terms.contribution })}
           className="mt-1 w-full rounded-md border border-hairline bg-paper-raised px-2 py-1 font-mono text-xs" /></label>
         <label className="text-sm">{L("Pay period")}
-          <input type="month" lang={locale} aria-label={L("Pay period")} value={period} onChange={(e) => setPeriod(e.target.value)}
+          <input type="month" min={MIN_INPUT_MONTH} max={MAX_INPUT_MONTH} lang={locale} aria-label={L("Pay period")} value={period} onChange={(e) => setPeriod(e.target.value)}
             className="ms-2 rounded-md border border-hairline bg-paper-raised px-2 py-1" />
         </label>
         <button className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent"

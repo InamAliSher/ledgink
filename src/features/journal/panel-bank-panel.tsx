@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage } from "../../i18n/catalog";
 
 import { formatMoney, parseMoney, type CurrencyCode } from "../../core/money";
@@ -29,6 +31,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
   const openingMinor = openingParsed?.ok ? openingParsed.amountMinor : 0n;
   const report = reconciliationReport(lines, entries, bankAccount, openingMinor);
   const matched = summary.matchedCount;
+  const cappedLines = capList([...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)));
   return (
     <section aria-label={L("Bank reconciliation")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">
@@ -131,7 +134,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
       </p>
       {lines.length === 0 && <p className="mt-1 text-sm text-ink-muted">{L("No bank lines yet. Paste or choose a statement above.")}</p>}
       <ul className="mt-1 space-y-1 text-sm">
-        {[...lines].sort((a, b) => Number(a.matchedEntrySeq !== null) - Number(b.matchedEntrySeq !== null)).map((line) => (
+        {cappedLines.visible.map((line) => (
           <li key={line.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="text-ink-muted">{formatDate(line.date, locale)}</span>
             <span><Bidi>{localiseMessage(locale, line.description)}</Bidi></span>
@@ -158,6 +161,7 @@ export function BankPanel({ entries = [], lines, accounts, bankAccount = "1010 B
           </li>
         ))}
       </ul>
+      <ListCapNote capped={cappedLines} locale={locale} />
     </section>
   );
 }

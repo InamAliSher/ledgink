@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
 
 import { EmptyState } from "../../ui/EmptyState";
@@ -76,7 +78,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
         {queue.length === 0
           ? <EmptyState>{L("Nothing waiting. Books are clear.")}</EmptyState>
           : <ul className="mt-1 divide-y divide-hairline text-sm">
-              {queue.map((q, i) => (
+              {capList(queue).visible.map((q, i) => (
                 <li key={i} className="flex items-center gap-3 py-2">
                   <span className="size-1.5 shrink-0 rounded-full bg-[var(--brass)]" aria-hidden />
                   <a className="underline-offset-2 hover:underline" href={`#/${q.section}`}>{queueLabel(q.label)}</a>
@@ -84,6 +86,7 @@ export function WorkQueue({ entries, documents, bankLines, pack, currency, local
                 </li>
               ))}
             </ul>}
+        <ListCapNote capped={capList(queue)} locale={locale} />
       </div>
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
         {([[fill(L("{label} ({currency})"), { label: L("Cash at bank"), currency }), money(cash)], [fill(L("{label} ({currency})"), { label: L("Net profit"), currency }), money(profit)],

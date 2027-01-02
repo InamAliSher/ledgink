@@ -1,5 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { intlLocale, type Locale } from "../i18n/catalog";
+
+/** Bounds for native date/month inputs: real book dates only, so a
+ *  stray five-digit year cannot enter a period or report range.
+ *  Stored historical dates outside these bounds still display and
+ *  export; the bound only limits what the picker accepts. */
+export const MIN_INPUT_DATE = "1900-01-01";
+export const MAX_INPUT_DATE = "9999-12-31";
+export const MIN_INPUT_MONTH = "1900-01";
+export const MAX_INPUT_MONTH = "9999-12";
+
 /** UTC date for a 4-digit year. Date.UTC with a year below 100 maps years
  *  0-99 onto 1900-1999, so a stored 0099-01-15 would display as
  *  1999; build in a leap year and set the full year instead. */

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL, localiseMessage, matchesLocalisedText } from "../../i18n/catalog";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
@@ -45,6 +47,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
     && matchesLocalisedText(locale, docSearch,
       [doc.number, doc.contact, doc.kind, kindLabel(doc.kind), docStatus(doc, pack), statusLabel(docStatus(doc, pack))]))
     .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number, locale, { numeric: true }));
+  const cappedDocs = capList(visibleDocs);
   const [rate, setRate] = useState("");
   const [account, setAccount] = useState("");
   const money = (n: bigint) => formatMoney(n, currency, locale);
@@ -151,7 +154,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
       </div>
       {visibleDocs.length === 0 && <p className="mt-2 text-sm text-ink-muted">{L("No documents match. Use the New tab to create one.")}</p>}
       <ul className="mt-2 space-y-1 text-sm">
-        {visibleDocs.map((doc) => (
+        {cappedDocs.visible.map((doc) => (
           <li key={doc.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span className="font-mono">{doc.number}</span>
             <span><Bidi>{doc.contact}</Bidi></span>
@@ -202,6 +205,7 @@ export function Documents({ documents, pack, currency, locale, contacts, account
           </li>
         ))}
       </ul>
+      <ListCapNote capped={cappedDocs} locale={locale} />
       </>)}
       {printing && (
         <TrapDialog label={fill(L("Print {number}"), { number: printing.number })} onClose={() => setPrinting(null)} className="print-area fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised px-6 py-6 shadow-2xl">

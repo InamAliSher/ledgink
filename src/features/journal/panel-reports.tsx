@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { TrapDialog } from "../../ui/TrapDialog";
 import { Bidi } from "../../ui/Bidi";
 import { compareDisplayNames, fill, panelTitle, makeL, localiseMessage, localiseAccountLabel } from "../../i18n/catalog";
@@ -15,7 +17,7 @@ import type { CountryPack } from "../../core/tax";
 import type { InventoryItem } from "../../core/inventory";
 
 import { accountBalances as balancesOf } from "../../core/ledger";
-import { formatDate, formatNumber, formatRange } from "../../core/dates";
+import { formatDate, formatNumber, formatRange, MIN_INPUT_DATE, MAX_INPUT_DATE } from "../../core/dates";
 import { pluralText, type PluralId } from "../../i18n/plurals";
 
 
@@ -92,8 +94,8 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
   return (
     <section aria-label={L("Reports")} className="mt-4">
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-        <label>{L("From")} <input type="date" lang={locale} aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
-        <label>{L("To / as at")} <input type="date" lang={locale} aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("From")} <input type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} aria-label={L("Reports from date")} value={from} onChange={(e) => setFrom(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
+        <label>{L("To / as at")} <input type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} aria-label={L("Reports to date")} value={to} onChange={(e) => setTo(e.target.value)} className="rounded-md border border-hairline bg-paper-raised px-2 py-1" /></label>
         {(from || to) && <button className="underline" onClick={() => { setFrom(""); setTo(""); }}>{L("All dates")}</button>}
         <span className="text-ink-muted">{fill(L("Profit and loss uses the period. Balance sheet is as at the end date. {entries}"), { entries: pluralText(locale, inPeriod.length, "postedEntriesInPeriod") })}</span>
       </div>
@@ -195,7 +197,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
       <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3 md:col-span-2">
         <h2 className="text-sm font-semibold">{panelTitle("Account ledger")}</h2>
         <div className="mt-2 flex flex-wrap gap-2">
-          {[...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b))).map((account) => (
+          {capList([...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()].sort((a, b) => compareDisplayNames(locale)(localiseAccountLabel(locale, a), localiseAccountLabel(locale, b)))).visible.map((account) => (
             <button key={account} onClick={() => setLedgerAccount(account)}
               aria-pressed={ledgerAccount === account}
               className={`rounded-md border border-hairline px-2 py-0.5 text-xs hover:bg-accent-soft ${ledgerAccount === account ? "bg-accent-soft font-medium" : ""}`}>
@@ -203,6 +205,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
             </button>
           ))}
         </div>
+        <ListCapNote capped={capList([...accountBalances(entries.filter((e) => !to || e.date <= to)).keys()])} locale={locale} />
         {ledgerAccount && (
           <TrapDialog label={fill(L("Account drill {account}"), { account: localiseAccountLabel(locale, ledgerAccount) })} onClose={() => setLedgerAccount("")}
             className="fixed inset-y-0 end-0 z-40 w-[min(34rem,100vw)] overflow-y-auto border-s border-hairline bg-paper-raised p-5 shadow-2xl">
@@ -216,7 +219,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               <th className="text-end">{L("Debit")}</th><th className="text-end">{L("Credit")}</th><th className="text-end">{L("Balance")}</th>
             </tr></thead>
             <tbody>
-              {accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount).map((row, i) => (
+              {capList(accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount)).visible.map((row, i) => (
                 <tr key={i} className="border-t border-hairline">
                   <td className="font-mono">#{row.seq}</td><td>{formatDate(row.date, locale)}</td><td><Bidi>{localiseMessage(locale, row.description)}</Bidi></td>
                   <td className="money">{row.debit ? money(row.debit) : ""}</td>
@@ -226,6 +229,7 @@ export function Reports({ entries, chart, currency, locale, documents, bankLines
               ))}
             </tbody>
           </table>
+          <ListCapNote capped={capList(accountLedger(entries.filter((e) => !to || e.date <= to), ledgerAccount))} locale={locale} />
           </TrapDialog>
         )}
       </div>

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { compareDisplayNames, fill, matchesLocalisedText, panelTitle, makeL } from "../../i18n/catalog";
 
 import { formatMoney, type CurrencyCode } from "../../core/money";
@@ -42,6 +44,8 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
   const openFor = (c: string, kind: DocKind) => documents
     .filter((d) => d.contact === c && d.kind === kind && d.status !== "draft")
     .reduce((n, d) => n + docBalance(d, pack), 0n);
+  const cappedContacts = capList([...contacts].sort(compareDisplayNames(locale)).filter((c) => matchesLocalisedText(locale, search, [c])));
+  const cappedChart = capList([...chart].sort((a, b) => compareDisplayNames(locale)(a.code, b.code)));
   return (
     <section aria-label={only === "chart" ? L("Chart of accounts") : L("Contacts")} className="mt-4 grid gap-4 md:grid-cols-2">
       {only !== "chart" && <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
@@ -56,7 +60,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
         <label className="mt-2 block text-sm">{L("Search")} <input maxLength={200} type="search" autoComplete="off" aria-label={L("Search contacts")} placeholder={L("Search contacts")} value={search}
           onChange={(e) => setSearch(e.target.value)} className={`${inputCls} w-full`} /></label>
         <ul className="mt-2 space-y-1 text-sm">
-          {[...contacts].sort(compareDisplayNames(locale)).filter((c) => matchesLocalisedText(locale, search, [c])).map((c) => (
+          {cappedContacts.visible.map((c) => (
             <li key={c} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
               <span><Bidi>{c}</Bidi></span>
               <span className="ms-auto text-xs text-ink-muted">
@@ -77,6 +81,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
           {contacts.length === 0 && <li className="text-ink-muted">{L("No contacts yet.")}</li>}
           {contacts.length > 0 && !contacts.some((c) => matchesLocalisedText(locale, search, [c])) && <li className="text-ink-muted">{L("No contacts match that search.")}</li>}
         </ul>
+        <ListCapNote capped={cappedContacts} locale={locale} />
       </div>}
       {only !== "contacts" && <div className="rounded-lg border border-hairline bg-paper-raised px-4 py-3">
         <h2 className="text-sm font-semibold">{panelTitle("Chart of accounts")}</h2>
@@ -93,7 +98,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             onClick={() => { onAddAccount(code, name, role); setCode(""); setName(""); }}>{L("Add account")}</button>
         </div>
         <ul className="mt-2 max-h-64 space-y-1 overflow-auto text-sm">
-          {[...chart].sort((a, b) => compareDisplayNames(locale)(a.code, b.code)).map((a) => (
+          {cappedChart.visible.map((a) => (
             <li key={a.code} className="flex items-center gap-3 border-t border-hairline py-1">
               <span className="font-mono text-xs">{a.code}</span>
               <span className={a.archived ? "text-ink-muted line-through" : ""}>{a.name}</span>
@@ -104,6 +109,7 @@ export function ContactsChart({ contacts, contactDetails = {}, onContactDetail, 
             </li>
           ))}
         </ul>
+        <ListCapNote capped={cappedChart} locale={locale} />
       </div>}
     </section>
   );

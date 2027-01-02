@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { todayIso } from "../../core/dates";
 
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
@@ -24,7 +26,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
     <section aria-label={L("Invoice reminders")} className="mt-4 rounded-lg border border-hairline bg-paper-raised px-4 py-3">
       <h2 className="text-sm font-semibold">{panelTitle("Invoice reminders")}</h2>
       <ul className="mt-2 space-y-1 text-sm">
-        {rows.map((r) => (
+        {capList(rows).visible.map((r) => (
           <li key={r.doc.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
             <span>{r.doc.number} · {r.doc.contact}</span>
             <span className="text-proof-bad">{pluralText(locale, r.daysOverdue, "daysOverdue")}</span>
@@ -36,6 +38,7 @@ export function RemindersPanel({ documents, pack, currency, locale }: {
         ))}
         {rows.length === 0 && <li className="text-ink-muted">{L("Nothing overdue.")}</li>}
       </ul>
+      <ListCapNote capped={capList(rows)} locale={locale} />
     </section>
   );
 }

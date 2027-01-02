@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import {panelTitle, makeL, fill, localiseMessage } from "../../i18n/catalog";
 
 import { useState } from "react";
@@ -42,13 +44,13 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           onClick={() => { onAdd(contains, account); setContains(""); }}>{L("Add rule")}</button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
-        {rules.map((r) => (
+        {capList(rules).visible.map((r) => (
           <li key={r.id} className="flex gap-x-3 border-t border-hairline py-1">
             <span>“{r.contains}” → {r.account}</span>
             <button aria-label={fill(L("Remove rule {contains}"), { contains: r.contains })} className="ms-auto text-xs underline" onClick={() => onRemove(r.id)}>{L("Remove")}</button>
           </li>
         ))}
-        {unmatched.map((l) => {
+        {capList(unmatched).visible.map((l) => {
           const suggested = suggestAccount(l, rules);
           return suggested ? (
             <li key={l.id} className="flex flex-wrap gap-x-3 border-t border-hairline py-1">
@@ -61,6 +63,8 @@ export function BankRulesPanel({ rules, lines, chart, onAdd, onRemove, onCreateD
           ) : null;
         })}
       </ul>
+      <ListCapNote capped={capList(rules)} locale={locale} />
+      <ListCapNote capped={capList(unmatched)} locale={locale} />
     </section>
   );
 }

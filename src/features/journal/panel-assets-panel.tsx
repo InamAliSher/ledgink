@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, panelTitle, makeL } from "../../i18n/catalog";
 import { formatMoney, type CurrencyCode } from "../../core/money";
-import { formatDate, formatUnit } from "../../core/dates";
+import { formatDate, formatUnit, MIN_INPUT_DATE, MAX_INPUT_DATE } from "../../core/dates";
 
 import { useState } from "react";
 
@@ -35,7 +37,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
           onChange={(e) => setLife(e.target.value)} className={`${inputCls} w-28`} /></label>
         <label className="text-sm">{L("Salvage")} <input maxLength={64} inputMode="decimal" autoComplete="off" aria-label={L("Asset salvage value")} placeholder={L("Salvage (optional)")} value={salvage}
           onChange={(e) => setSalvage(e.target.value)} className={`${inputCls} w-36`} /></label>
-        <label className="text-sm">{L("Acquired")} <input type="date" lang={locale} aria-label={L("Asset acquired date")} value={acquiredOn}
+        <label className="text-sm">{L("Acquired")} <input type="date" min={MIN_INPUT_DATE} max={MAX_INPUT_DATE} lang={locale} aria-label={L("Asset acquired date")} value={acquiredOn}
           onChange={(e) => setAcquiredOn(e.target.value)} className={inputCls} /></label>
         <button disabled={!name.trim() || !cost.trim() || !life.trim()}
           className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-on-accent disabled:cursor-not-allowed"
@@ -44,7 +46,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
         </button>
       </div>
       <ul className="mt-2 space-y-1 text-sm">
-        {assets.map((asset) => (
+        {capList(assets).visible.map((asset) => (
           <li key={asset.id} className="flex flex-wrap items-center gap-x-3 border-t border-hairline py-1">
             <span>{asset.name}</span>
             <span className="text-ink-muted">
@@ -59,6 +61,7 @@ export function AssetsPanel({ assets, currency, locale, onAdd, onDepreciate }: {
         ))}
         {assets.length === 0 && <li className="text-ink-muted">{L("No fixed assets yet.")}</li>}
       </ul>
+      <ListCapNote capped={capList(assets)} locale={locale} />
     </section>
   );
 }

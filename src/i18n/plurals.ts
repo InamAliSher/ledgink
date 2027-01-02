@@ -2077,6 +2077,53 @@ export const pluralMessages = {
    "other": "{count} conflitos monetários recusados"
   }
  },
+ "hiddenRows": {
+  "en-AU": {
+   "one": "Showing the first {shown} of {total}; {count} more row not shown. Search or filter to narrow the list.",
+   "other": "Showing the first {shown} of {total}; {count} more rows not shown. Search or filter to narrow the list."
+  },
+  "ur-PK": {
+   "one": "{total} میں سے پہلی {shown} دکھائی جا رہی ہیں؛ {count} مزید قطار نہیں دکھائی گئی۔ فہرست محدود کرنے کے لیے تلاش یا فلٹر کریں۔",
+   "other": "{total} میں سے پہلی {shown} دکھائی جا رہی ہیں؛ {count} مزید قطاریں نہیں دکھائی گئیں۔ فہرست محدود کرنے کے لیے تلاش یا فلٹر کریں۔"
+  },
+  "ar-AE": {
+   "zero": "عرض أول {shown} من {total}؛ لا صفوف إضافية مخفية. ابحث أو صفِّ لتضييق القائمة.",
+   "one": "عرض أول {shown} من {total}؛ صف إضافي واحد غير معروض. ابحث أو صفِّ لتضييق القائمة.",
+   "two": "عرض أول {shown} من {total}؛ صفان إضافيان غير معروضين. ابحث أو صفِّ لتضييق القائمة.",
+   "few": "عرض أول {shown} من {total}؛ {count} صفوف إضافية غير معروضة. ابحث أو صفِّ لتضييق القائمة.",
+   "many": "عرض أول {shown} من {total}؛ {count} صفًا إضافيًا غير معروض. ابحث أو صفِّ لتضييق القائمة.",
+   "other": "عرض أول {shown} من {total}؛ {count} صف إضافي غير معروض. ابحث أو صفِّ لتضييق القائمة."
+  },
+  "hi-IN": {
+   "one": "{total} में से पहली {shown} दिखाई जा रही हैं; {count} और पंक्ति नहीं दिखाई गई। सूची सीमित करने के लिए खोजें या फ़िल्टर करें।",
+   "other": "{total} में से पहली {shown} दिखाई जा रही हैं; {count} और पंक्तियाँ नहीं दिखाई गईं। सूची सीमित करने के लिए खोजें या फ़िल्टर करें।"
+  },
+  "id-ID": {
+   "other": "Menampilkan {shown} pertama dari {total}; {count} baris lagi tidak ditampilkan. Cari atau saring untuk mempersempit daftar."
+  },
+  "ms-MY": {
+   "other": "Memaparkan {shown} pertama daripada {total}; {count} baris lagi tidak dipaparkan. Cari atau tapis untuk mengecilkan senarai."
+  },
+  "es-ES": {
+   "one": "Mostrando las primeras {shown} de {total}; {count} fila más no mostrada. Busque o filtre para acotar la lista.",
+   "many": "Mostrando las primeras {shown} de {total}; {count} filas más no mostradas. Busque o filtre para acotar la lista.",
+   "other": "Mostrando las primeras {shown} de {total}; {count} filas más no mostradas. Busque o filtre para acotar la lista."
+  },
+  "fr-FR": {
+   "one": "Affichage des {shown} premières sur {total} ; {count} ligne de plus non affichée. Recherchez ou filtrez pour réduire la liste.",
+   "many": "Affichage des {shown} premières sur {total} ; {count} lignes de plus non affichées. Recherchez ou filtrez pour réduire la liste.",
+   "other": "Affichage des {shown} premières sur {total} ; {count} lignes de plus non affichées. Recherchez ou filtrez pour réduire la liste."
+  },
+  "de-DE": {
+   "one": "Die ersten {shown} von {total} werden angezeigt; {count} weitere Zeile wird nicht angezeigt. Suchen oder filtern Sie, um die Liste einzugrenzen.",
+   "other": "Die ersten {shown} von {total} werden angezeigt; {count} weitere Zeilen werden nicht angezeigt. Suchen oder filtern Sie, um die Liste einzugrenzen."
+  },
+  "pt-BR": {
+   "one": "Mostrando as primeiras {shown} de {total}; {count} linha a mais não mostrada. Pesquise ou filtre para reduzir a lista.",
+   "many": "Mostrando as primeiras {shown} de {total}; {count} linhas a mais não mostradas. Pesquise ou filtre para reduzir a lista.",
+   "other": "Mostrando as primeiras {shown} de {total}; {count} linhas a mais não mostradas. Pesquise ou filtre para reduzir a lista."
+  }
+ },
 } as const satisfies Record<string, Record<string, Forms>>;
 
 export type PluralId = keyof typeof pluralMessages;

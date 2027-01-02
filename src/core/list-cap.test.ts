@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from "vitest";
+import { MAX_INPUT_DATE, MAX_INPUT_MONTH, MIN_INPUT_DATE, MIN_INPUT_MONTH } from "./dates";
+import { capList, MAX_RENDERED_ROWS } from "./list-cap";
+import { pluralText } from "../i18n/plurals";
+
+const tsxSources = import.meta.glob("../**/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+const sourceOf = (path: string): string => {
+  const src = tsxSources[path];
+  if (src === undefined) throw new Error(`missing source ${path}`);
+  return src;
+};
+
+describe("list render caps", () => {
+  it("caps at the render bound and reports shown/total/hidden", () => {
+    const items = Array.from({ length: MAX_RENDERED_ROWS + 5 }, (_, i) => i);
+    const capped = capList(items);
+    expect(capped.visible).toHaveLength(MAX_RENDERED_ROWS);
+    expect(capped.visible[0]).toBe(0);
+    expect(capped).toMatchObject({ shown: MAX_RENDERED_ROWS, total: MAX_RENDERED_ROWS + 5, hidden: 5 });
+  });
+
+  it("leaves short lists whole and never mutates the source", () => {
+    const items = [1, 2, 3];
+    const capped = capList(items);
+    expect(capped.visible).toEqual([1, 2, 3]);
+    expect(capped.hidden).toBe(0);
+    capped.visible.push(4);
+    expect(items).toEqual([1, 2, 3]);
+  });
+
+  it("falls back to the default bound for a corrupt cap", () => {
+    const items = Array.from({ length: MAX_RENDERED_ROWS + 1 }, (_, i) => i);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2.5]) {
+      expect(capList(items, bad).visible).toHaveLength(MAX_RENDERED_ROWS);
+    }
+    expect(capList([1, 2, 3], 2)).toMatchObject({ shown: 2, total: 3, hidden: 1 });
+  });
+
+  it("truncation count localises with shown and total", () => {
+    const en = pluralText("en-AU", 1, "hiddenRows", { shown: "200", total: "201" });
+    expect(en).toContain("200");
+    expect(en).toContain("201");
+    expect(en).toContain("1 more row not shown");
+    const ur = pluralText("ur-PK", 5, "hiddenRows", { shown: "200", total: "205" });
+    expect(ur).toContain("205");
+    expect(ur).not.toContain("more rows");
+    const ar = pluralText("ar-AE", 2, "hiddenRows", { shown: "200", total: "202" });
+    expect(ar).toContain("202");
+  });
+
+  it("every user-data list panel renders through the cap", () => {
+    const panels = [
+      "panel-posted-entries", "panel-documents", "panel-bank-panel",
+      "panel-contacts-chart", "panel-inventory-panel", "panel-trial-balance",
+      "panel-reports", "panel-work-queue", "panel-assets-panel",
+      "panel-bank-rules-panel", "panel-barcode-search-panel",
+      "panel-price-list-panel", "panel-leave-panel", "panel-loan-panel",
+      "panel-projects-panel", "panel-budgets-panel", "panel-reminders-panel",
+      "panel-recurring-panel",
+    ];
+    for (const panel of panels) {
+      const src = sourceOf(`../features/journal/${panel}.tsx`);
+      expect(src, panel).toContain("capList(");
+      expect(src, panel).toContain("ListCapNote");
+    }
+    for (const panel of ["WorkflowPanel", "SyncPanel"]) {
+      const src = sourceOf(`../features/settings/${panel}.tsx`);
+      expect(src, panel).toContain("capList(");
+      expect(src, panel).toContain("ListCapNote");
+    }
+  });
+});
+
+describe("date/month input bounds", () => {
+  it("bounds are real, ordered ISO values", () => {
+    expect(MIN_INPUT_DATE).toBe("1900-01-01");
+    expect(MAX_INPUT_DATE).toBe("9999-12-31");
+    expect(MIN_INPUT_MONTH).toBe("1900-01");
+    expect(MAX_INPUT_MONTH).toBe("9999-12");
+    expect(MIN_INPUT_DATE < MAX_INPUT_DATE).toBe(true);
+    expect(MIN_INPUT_MONTH < MAX_INPUT_MONTH).toBe(true);
+  });
+
+  it("every native date/month input carries min and max", () => {
+    const offenders: string[] = [];
+    for (const [file, src] of Object.entries(tsxSources)) {
+      for (const m of src.matchAll(/<input[^>]*type="(date|month)"[^>]*>/g)) {
+        const tag = m[0];
+        const bound = m[1] === "date" ? "INPUT_DATE" : "INPUT_MONTH";
+        if (!tag.includes(`min={MIN_${bound}}`) || !tag.includes(`max={MAX_${bound}}`)) {
+          offenders.push(`${file}: ${tag.slice(0, 120)}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

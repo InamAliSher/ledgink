@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { capList } from "../../core/list-cap";
+import { ListCapNote } from "../../ui/ListCapNote";
 import { fill, makeL } from "../../i18n/catalog";
 import { useState } from "react";
 import { type CurrencyCode } from "../../core/money";
@@ -78,7 +80,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
           }}>{L("Add to inbox")}</button>
       </div>
       <ul className="mt-2 text-sm">
-        {approvals.map((a) => (
+        {capList(approvals).visible.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-2 py-1">
             <span>{a.label} · {stateLabel(a.state)}{a.decidedBy ? fill(L(" by {name}"), { name: a.decidedBy }) : ""}</span>
             {a.state === "pending" && (<>
@@ -89,7 +91,7 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
             </>)}
           </li>
         ))}
-        {inboxQueue(inbox).map((i) => (
+        {capList(inboxQueue(inbox)).visible.map((i) => (
           <li key={i.id} className="flex flex-wrap items-center gap-2 py-1">
             <span>{L("Inbox:")} {i.name} · {formatDate(i.receivedAt, locale)}</span>
             <button aria-label={fill(L("Mark entered {name}"), { name: i.name })} className="underline" onClick={() =>
@@ -97,6 +99,8 @@ export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: Curren
           </li>
         ))}
       </ul>
+      <ListCapNote capped={capList(approvals)} locale={locale} />
+      <ListCapNote capped={capList(inboxQueue(inbox))} locale={locale} />
       <div className="mt-2 flex flex-wrap gap-2">
         <button className="rounded-md border border-hairline px-3 py-1 text-sm"
           onClick={() => download("ledgink-api-schema.json", JSON.stringify(localApiSchema, null, 2), "application/json")}>
