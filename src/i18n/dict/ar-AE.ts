@@ -954,5 +954,8 @@ const dictionary: Record<string, string> = {
   "Mileage amount is less than one minor unit": "مبلغ المسافة أقل من وحدة صغرى واحدة",
   "Purchase order needs positive lines to receive": "يحتاج أمر الشراء إلى بنود موجبة للاستلام",
   "Timesheet amount is less than one minor unit": "مبلغ كشف الوقت أقل من وحدة صغرى واحدة",
+  "Locked books already exist on this device. Unlock them before locking again.": "توجد دفاتر مقفلة بالفعل على هذا الجهاز. افتح قفلها قبل قفلها مرة أخرى.",
+  "Unlocking will replace plain-text books currently on this device. Continue?": "سيؤدي فتح القفل إلى استبدال الدفاتر النصية العادية الموجودة حالياً على هذا الجهاز. هل تريد المتابعة؟",
+  "Command log is too large": "سجل الأوامر كبير جداً",
 };
 export default dictionary;

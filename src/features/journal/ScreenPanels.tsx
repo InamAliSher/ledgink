@@ -59,7 +59,7 @@ export function ScreenPanels({ ctx }: { ctx: ScreenPanelsContext }) {
       )}
       <fieldset disabled={viewer} className="m-0 min-w-0 border-0 p-0" aria-label={viewer ? L("Read-only panels") : undefined}>
       {(section === "reports") && (
-      <TrialBalance entries={entries} currency={currency} locale={locale} />
+      <TrialBalance entries={entries} currency={currency} locale={locale} company={companyState.active} />
       )}
       {(section === "reports") && (
       <Reports entries={entries} chart={accounts} currency={currency} locale={locale}

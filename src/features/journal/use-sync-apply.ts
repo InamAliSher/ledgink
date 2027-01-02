@@ -9,12 +9,15 @@ import { uuidv7 } from "../../core/id";
 export function makeApplySyncCommands(
   entries: PostedEntry[], setEntries: Dispatch<SetStateAction<PostedEntry[]>>,
   lockDate: string | null, record: (text: string) => void,
+  currency?: string,
 ) {
   return async (commands: SyncCommand[]): Promise<{ posted: number; skipped: number }> => {
     let current = entries; let posted = 0; let skipped = 0;
     for (const command of [...commands].sort((a, b) => a.clock - b.clock)) {
       const draft = parseCommandEntry(command);
-      if (!draft) { skipped++; continue; }
+      // Books post in their base currency only; a foreign-currency
+      // command is skipped, never posted at face value.
+      if (!draft || (currency && draft.currency !== currency)) { skipped++; continue; }
       try {
         const { entry, duplicate } = await postEntry(current, {
           id: uuidv7(), idempotencyKey: `sync-${command.id}`,

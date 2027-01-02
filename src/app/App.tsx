@@ -12,6 +12,7 @@ import { loadDictionary } from "../i18n/dictionaries";
 import { storeLocalisedManifest } from "../core/pwa-manifest";
 import { filterCommands } from "../core/palette";
 import { hasSharedContent } from "../core/share-feedback";
+import { parsePrefs, parseTheme, readStored, writeStored } from "../core/prefs";
 import {
   LayoutDashboard, BookOpen, FileText, ClipboardList, Users, Receipt, Landmark,
   Package, Wallet, Building2, BarChart3, Scale, Settings, Search, Plus,
@@ -29,9 +30,9 @@ export function App() {
   const [route, setRoute] = useState<Route>(location.hash.includes("playground") ? "playground" : "journal");
   const [section, setSectionState] = useState(() => hasSharedContent(location.search) ? "settings" : location.hash.replace("#/", "") || "dashboard");
   const params = new URLSearchParams(location.search);
-  const savedPrefs = (() => { try { return JSON.parse(localStorage.getItem("ledgink.prefs") ?? "{}") as Record<string, unknown>; } catch { return {}; } })();
+  const savedPrefs = parsePrefs(readStored("ledgink.prefs"));
   const [locale, setLocale] = useState<string>(() => {
-    const wanted = params.get("locale") ?? (typeof savedPrefs.locale === "string" ? savedPrefs.locale : "");
+    const wanted = params.get("locale") ?? savedPrefs.locale;
     return isKnownLocale(wanted) ? wanted : "en-AU";
   });
   const [dictionaryTick, setDictionaryTick] = useState(0);
@@ -61,13 +62,12 @@ export function App() {
   const [theme, setTheme] = useState<"system" | "light" | "dark">(() => {
     const q = params.get("theme");
     if (q === "dark" || q === "light") return q;
-    const saved = localStorage.getItem("ledgink.theme");
-    return saved === "dark" || saved === "light" || saved === "system" ? saved : "system";
+    return parseTheme(readStored("ledgink.theme"));
   });
-  const [density, setDensity] = useState<"compact" | "comfortable">(savedPrefs.density === "comfortable" ? "comfortable" : "compact");
-  const [motion, setMotion] = useState<"system" | "reduced" | "full">(savedPrefs.motion === "reduced" || savedPrefs.motion === "full" ? savedPrefs.motion : "system");
-  const [privacy, setPrivacy] = useState(savedPrefs.privacy === true);
-  const [folded, setFolded] = useState(savedPrefs.folded === true);
+  const [density, setDensity] = useState<"compact" | "comfortable">(savedPrefs.density);
+  const [motion, setMotion] = useState<"system" | "reduced" | "full">(savedPrefs.motion);
+  const [privacy, setPrivacy] = useState(savedPrefs.privacy);
+  const [folded, setFolded] = useState(savedPrefs.folded);
   const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
@@ -123,13 +123,13 @@ export function App() {
     root.lang = locale;
     root.dataset.theme = theme === "system"
       ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : theme;
-    localStorage.setItem("ledgink.theme", theme);
+    writeStored("ledgink.theme", theme);
     root.dataset.density = density;
     root.dir = dir;
     root.lang = locale;
     root.classList.toggle("privacy-blur", privacy);
     root.classList.toggle("motion-reduced", motion === "reduced");
-    try { localStorage.setItem("ledgink.prefs", JSON.stringify({ locale, density, motion, privacy, folded })); } catch { /* private mode */ }
+    writeStored("ledgink.prefs", JSON.stringify({ locale, density, motion, privacy, folded }));
   }, [theme, density, dir, locale, privacy, motion, folded]);
 
 

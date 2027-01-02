@@ -954,5 +954,8 @@ const dictionary: Record<string, string> = {
   "Mileage amount is less than one minor unit": "El importe por kilometraje es menor que una unidad menor",
   "Purchase order needs positive lines to receive": "La orden de compra necesita líneas positivas para recibirse",
   "Timesheet amount is less than one minor unit": "El importe de la hoja de horas es menor que una unidad menor",
+  "Locked books already exist on this device. Unlock them before locking again.": "Ya existen libros contables bloqueados en este dispositivo. Desbloquéelos antes de volver a bloquearlos.",
+  "Unlocking will replace plain-text books currently on this device. Continue?": "Al desbloquear se reemplazarán los libros en texto plano que hay actualmente en este dispositivo. ¿Continuar?",
+  "Command log is too large": "El registro de comandos es demasiado grande",
 };
 export default dictionary;

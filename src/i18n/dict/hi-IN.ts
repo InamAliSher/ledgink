@@ -954,5 +954,8 @@ const dictionary: Record<string, string> = {
   "Mileage amount is less than one minor unit": "माइलेज राशि एक छोटी इकाई से कम है",
   "Purchase order needs positive lines to receive": "क्रय आदेश प्राप्त करने के लिए धनात्मक पंक्तियाँ चाहिए",
   "Timesheet amount is less than one minor unit": "टाइमशीट राशि एक छोटी इकाई से कम है",
+  "Locked books already exist on this device. Unlock them before locking again.": "इस डिवाइस पर पहले से लॉक की गई बहियाँ मौजूद हैं। फिर से लॉक करने से पहले उन्हें अनलॉक करें।",
+  "Unlocking will replace plain-text books currently on this device. Continue?": "अनलॉक करने से इस डिवाइस पर मौजूद सादा-पाठ बहियाँ बदल जाएँगी। जारी रखें?",
+  "Command log is too large": "कमांड लॉग बहुत बड़ा है",
 };
 export default dictionary;

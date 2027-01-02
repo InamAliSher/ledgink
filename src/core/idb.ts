@@ -69,3 +69,66 @@ export async function idbLoadEntryRows(key: string = KEY): Promise<Record<string
   db.close();
   return rows;
 }
+
+/** Export every bundle and entry row, for encryption at rest. The
+ *  locked copy must contain the IndexedDB books too, or locking
+ *  would leave a plain-text copy behind. */
+export async function idbExportAll(): Promise<{
+  bundles: Record<string, string>; entries: Record<string, unknown>;
+}> {
+  const db = await openDb();
+  const read = (store: string) => new Promise<[string, unknown][]>((resolve, reject) => {
+    const objectStore = db.transaction(store, "readonly").objectStore(store);
+    const keysReq = objectStore.getAllKeys();
+    const valuesReq = objectStore.getAll();
+    let keys: IDBValidKey[] | null = null;
+    let values: unknown[] | null = null;
+    const done = () => {
+      if (keys && values) resolve(keys.map((k, i) => [String(k), values![i]]));
+    };
+    keysReq.onsuccess = () => { keys = keysReq.result; done(); };
+    valuesReq.onsuccess = () => { values = valuesReq.result; done(); };
+    keysReq.onerror = () => reject(keysReq.error);
+    valuesReq.onerror = () => reject(valuesReq.error);
+  });
+  const bundles: Record<string, string> = {};
+  for (const [key, value] of await read(STORE)) {
+    if (typeof value === "string") bundles[key] = value;
+  }
+  const entries: Record<string, unknown> = {};
+  for (const [key, value] of await read(ENTRIES)) entries[key] = value;
+  db.close();
+  return { bundles, entries };
+}
+
+/** Remove every plain-text bundle and entry row (locking). */
+export async function idbClearAll(): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE, ENTRIES], "readwrite");
+    tx.objectStore(STORE).clear();
+    tx.objectStore(ENTRIES).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
+
+/** Restore bundles and entry rows from a locked payload (unlocking). */
+export async function idbImportAll(data: {
+  bundles: Record<string, string>; entries: Record<string, unknown>;
+}): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE, ENTRIES], "readwrite");
+    for (const [key, value] of Object.entries(data.bundles)) {
+      tx.objectStore(STORE).put(value, key);
+    }
+    for (const [key, value] of Object.entries(data.entries)) {
+      tx.objectStore(ENTRIES).put(value, key);
+    }
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}

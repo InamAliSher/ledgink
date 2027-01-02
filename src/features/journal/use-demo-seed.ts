@@ -8,6 +8,7 @@ import type { CalendarDate } from "@internationalized/date";
 import type { CurrencyCode } from "../../core/money";
 import type { Document } from "../../core/documents";
 import type { BankLine } from "../../core/bank";
+import { hasLockedBooks } from "../../core/at-rest";
 import type { InventoryItem } from "../../core/inventory";
 
 export function useDemoSeed(opts: {
@@ -27,7 +28,7 @@ export function useDemoSeed(opts: {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const isDemo = location.hostname.endsWith(".pages.dev") || params.get("demo") === "1";
-    if (!isDemo || demoSeedStarted.current) return;
+    if (!isDemo || demoSeedStarted.current || hasLockedBooks()) return;
     if (saved && (saved.entries.length || saved.documents.length)) return;
     demoSeedStarted.current = true;
     void (async () => {

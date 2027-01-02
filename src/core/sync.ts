@@ -2,12 +2,22 @@
 // Both sync paths: encrypted file first, self-hosted relay optional.
 // Relay and file carry ciphertext only; passphrase never leaves device.
 export interface SyncCommand { id: string; device: string; clock: number; kind: string; payload: string; company?: string | undefined; parentHash?: string | undefined; headHash?: string | undefined }
+export const MAX_SYNC_COMMANDS = 10_000;
+export const MAX_COMMAND_PAYLOAD = 1_000_000;
+const boundedText = (v: unknown, max: number): v is string =>
+  typeof v === "string" && v.trim().length > 0 && v.length <= max
+  && ![...v].some((ch) => { const c = ch.codePointAt(0)!; return c < 0x20 || c === 0x7f; });
 /** Schema gate before classification: malformed commands are money-unsafe by default. */
 export function validCommand(c: unknown): c is SyncCommand {
-  if (!c || typeof c !== "object") return false;
+  if (!c || typeof c !== "object" || Array.isArray(c)) return false;
   const r = c as Record<string, unknown>;
-  return typeof r.id === "string" && r.id.length > 0 && typeof r.kind === "string"
-    && typeof r.payload === "string" && typeof r.clock === "number" && Number.isFinite(r.clock);
+  return boundedText(r.id, 200) && boundedText(r.device, 200)
+    && boundedText(r.kind, 100)
+    && typeof r.payload === "string" && r.payload.length <= MAX_COMMAND_PAYLOAD
+    && typeof r.clock === "number" && Number.isSafeInteger(r.clock) && r.clock >= 0
+    && (r.company === undefined || boundedText(r.company, 120))
+    && (r.parentHash === undefined || boundedText(r.parentHash, 200))
+    && (r.headHash === undefined || boundedText(r.headHash, 200));
 }
 export interface SyncEnvelope { v: 1; salt: string; iv: string; cipher: string }
 
@@ -19,6 +29,25 @@ const b64 = (bytes: Uint8Array) => {
   return btoa(binary);
 };
 const unb64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+const B64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+/** Envelope border: only the exact v1 shape this app writes (16-byte
+ *  salt, 12-byte IV, AES-GCM cipher with tag) is ever decrypted.
+ *  Corrupt shapes refuse with the sync-file error, never a TypeError
+ *  from deep inside atob or WebCrypto. */
+export function validEnvelope(v: unknown): v is SyncEnvelope {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return false;
+  const e = v as Record<string, unknown>;
+  if (e.v !== 1) return false;
+  for (const [field, bytes] of [["salt", 16], ["iv", 12]] as const) {
+    const text = e[field];
+    if (typeof text !== "string" || !B64.test(text)) return false;
+    try { if (unb64(text).length !== bytes) return false; } catch { return false; }
+  }
+  const cipher = e.cipher;
+  if (typeof cipher !== "string" || cipher.length < 24
+    || cipher.length > 64_000_000 || !B64.test(cipher)) return false;
+  try { return unb64(cipher).length >= 17; } catch { return false; }
+}
 
 async function keyFor(passphrase: string, salt: Uint8Array) {
   const material = await crypto.subtle.importKey(
@@ -29,6 +58,7 @@ async function keyFor(passphrase: string, salt: Uint8Array) {
 }
 
 export async function encryptSyncText(text: string, passphrase: string): Promise<SyncEnvelope> {
+  if (!passphrase) throw new Error("That file is not a Ledgink encrypted sync file");
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await keyFor(passphrase, salt);
@@ -39,7 +69,7 @@ export async function encryptSyncText(text: string, passphrase: string): Promise
 }
 
 export async function decryptSyncText(envelope: SyncEnvelope, passphrase: string): Promise<string> {
-  if (envelope.v !== 1 || !envelope.salt || !envelope.iv || !envelope.cipher) {
+  if (!passphrase || !validEnvelope(envelope)) {
     throw new Error("That file is not a Ledgink encrypted sync file");
   }
   const key = await keyFor(passphrase, unb64(envelope.salt));
@@ -52,7 +82,7 @@ export async function decryptSyncText(envelope: SyncEnvelope, passphrase: string
 export const encryptSyncLog = (commands: SyncCommand[], passphrase: string) =>
   encryptSyncText(JSON.stringify(commands), passphrase);
 export async function decryptSyncLog(envelope: SyncEnvelope, passphrase: string): Promise<SyncCommand[]> {
-  return JSON.parse(await decryptSyncText(envelope, passphrase)) as SyncCommand[];
+  return parseCommandLog(await decryptSyncText(envelope, passphrase));
 }
 
 // Union merge by id. Same id, different payload = conflict, never
@@ -60,7 +90,7 @@ export async function decryptSyncLog(envelope: SyncEnvelope, passphrase: string)
 export function mergeSyncLogs(a: SyncCommand[], b: SyncCommand[]) {
   const byId = new Map<string, SyncCommand>();
   const conflicts: SyncCommand[] = [];
-  for (const command of [...a, ...b]) {
+  for (const command of [...a, ...b].filter(validCommand)) {
     const existing = byId.get(command.id);
     if (!existing) byId.set(command.id, command);
     else if (existing.payload !== command.payload) conflicts.push(command);
@@ -90,9 +120,12 @@ export function isMoneyCommand(command: SyncCommand): boolean {
 type CommandReviewStatus = "new" | "duplicate" | "conflict" | "money-conflict";
 export interface CommandReview { command: SyncCommand; status: CommandReviewStatus; canAccept: boolean }
 export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): CommandReview[] {
-  const byId = new Map(local.map((c) => [c.id, c]));
+  const byId = new Map(local.filter(validCommand).map((c) => [c.id, c]));
   const seenIncoming = new Map<string, SyncCommand>();
   return incoming.map((command) => {
+    if (!validCommand(command)) {
+      return { command, status: "money-conflict" as const, canAccept: false };
+    }
     const prior = seenIncoming.get(command.id);
     if (prior && (prior.payload !== command.payload || prior.kind !== command.kind)) {
       return { command, status: "money-conflict" as const, canAccept: false };
@@ -116,7 +149,7 @@ export function reviewCommands(local: SyncCommand[], incoming: SyncCommand[]): C
 export function applyCommandDecisions(
   local: SyncCommand[], reviews: CommandReview[], acceptedIds: ReadonlySet<string>,
 ): { merged: SyncCommand[]; applied: string[]; refused: string[] } {
-  const byId = new Map(local.map((c) => [c.id, c]));
+  const byId = new Map(local.filter(validCommand).map((c) => [c.id, c]));
   const applied: string[] = [];
   const refused: string[] = [];
   for (const review of reviews) {
@@ -124,7 +157,7 @@ export function applyCommandDecisions(
     const existing = byId.get(review.command.id);
     const moneyConflict = existing && existing.payload !== review.command.payload
       && (isMoneyCommand(review.command) || isMoneyCommand(existing));
-    if (!review.canAccept || moneyConflict) { refused.push(review.command.id); continue; }
+    if (!validCommand(review.command) || !review.canAccept || moneyConflict) { refused.push(review.command.id); continue; }
     byId.set(review.command.id, review.command);
     applied.push(review.command.id);
   }
@@ -135,18 +168,25 @@ export function applyCommandDecisions(
 export function parseCommandLog(text: string): SyncCommand[] {
   const raw = JSON.parse(text) as unknown;
   if (!Array.isArray(raw)) throw new Error("Command log must be a JSON array");
+  if (raw.length > MAX_SYNC_COMMANDS) throw new Error("Command log is too large");
   return raw.map((row, i) => {
-    const c = row as Record<string, unknown>;
-    if (typeof c.id !== "string" || typeof c.kind !== "string" || typeof c.payload !== "string") {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
       throw new Error(`Command ${i + 1} needs id, kind and payload`);
     }
-    return {
-      id: c.id, device: typeof c.device === "string" ? c.device : "unknown",
-      clock: typeof c.clock === "number" ? c.clock : i, kind: c.kind, payload: c.payload,
-      company: typeof c.company === "string" ? c.company : undefined,
-      parentHash: typeof c.parentHash === "string" ? c.parentHash : undefined,
-      headHash: typeof c.headHash === "string" ? c.headHash : undefined,
+    const c = row as Record<string, unknown>;
+    const command: SyncCommand = {
+      id: c.id as string,
+      device: c.device === undefined ? "unknown" : c.device as string,
+      clock: c.clock === undefined ? i : c.clock as number,
+      kind: c.kind as string, payload: c.payload as string,
+      company: c.company as string | undefined,
+      parentHash: c.parentHash as string | undefined,
+      headHash: c.headHash as string | undefined,
     };
+    if (!validCommand(command)) {
+      throw new Error(`Command ${i + 1} needs id, kind and payload`);
+    }
+    return command;
   });
 }
 
@@ -158,25 +198,36 @@ export interface CommandEntryDraft {
  *  Anything else (note, malformed, unbalanced) returns null and is
  *  never posted. Amounts must be integer minor units as strings. */
 export function parseCommandEntry(command: SyncCommand): CommandEntryDraft | null {
+  if (!validCommand(command)) return null;
   if (!["post", "journal", "entry"].includes(command.kind.toLowerCase())) return null;
   let raw: unknown;
   try { raw = JSON.parse(command.payload); } catch { return null; }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const body = raw as Record<string, unknown>;
   if (typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return null;
+  const [year, month, day] = body.date.split("-").map(Number);
+  const probe = new Date(Date.UTC(2000, month! - 1, day));
+  probe.setUTCFullYear(year!);
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month! - 1
+    || probe.getUTCDate() !== day) return null;
   if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency)) return null;
-  if (!Array.isArray(body.lines) || body.lines.length < 2) return null;
+  if (!Array.isArray(body.lines) || body.lines.length < 2 || body.lines.length > 500) return null;
   const lines: CommandEntryDraft["lines"] = [];
   let total = 0n;
   for (const line of body.lines) {
     if (!line || typeof line !== "object") return null;
     const l = line as Record<string, unknown>;
-    if (typeof l.account !== "string" || !l.account) return null;
-    let amount: bigint;
-    try { amount = BigInt(String(l.amountMinor)); } catch { return null; }
-    if (String(l.amountMinor) !== amount.toString()) return null;
+    if (!boundedText(l.account, 200)) return null;
+    if (typeof l.description !== "undefined"
+      && (typeof l.description !== "string" || l.description.length > 1000)) return null;
+    if (typeof l.amountMinor !== "string" || !/^-?\d+$/.test(l.amountMinor)) return null;
+    const amount = BigInt(l.amountMinor);
+    if (amount === 0n || l.amountMinor !== amount.toString()) return null;
     total += amount;
     lines.push({ account: l.account, description: typeof l.description === "string" ? l.description : "", amountMinor: amount });
   }
-  return total === 0n ? { date: body.date, currency: body.currency, lines } : null;
+  const hasDebit = lines.some((l) => l.amountMinor > 0n);
+  const hasCredit = lines.some((l) => l.amountMinor < 0n);
+  return total === 0n && hasDebit && hasCredit
+    ? { date: body.date, currency: body.currency, lines } : null;
 }

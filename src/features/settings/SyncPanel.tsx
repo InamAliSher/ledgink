@@ -9,6 +9,9 @@ import {
   encryptSyncText, decryptSyncText,
 } from "../../core/sync";
 import { checkAncestry, enqueueCommand, outboxHead, produceEntryCommand } from "../../core/outbox";
+import { AT_REST_KEY, collectLockable, parseLockedPayload, serializeLockedPayload } from "../../core/at-rest";
+import { idbClearAll, idbExportAll, idbImportAll } from "../../core/idb";
+import { clearAttachmentBlobs } from "../../core/attachments-idb";
 
 function loadAccepted(company: string): SyncCommand[] {
   try { return parseCommandLog(localStorage.getItem(`ledgink.acceptedCommands.${company}`) ?? "[]"); }
@@ -73,22 +76,47 @@ export function SyncPanel({ onExport, onImport, onPushRelay, onPullRelay, onAppl
         <div className="mt-2 flex flex-wrap gap-2">
           <button disabled={!ready} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void (async () => {
-              const state: Record<string, string> = {};
-              for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k === "ledgink.v1" || k.startsWith("ledgink.v1.")) state[k] = localStorage.getItem(k)!; }
-              if (!Object.keys(state).length) { setStatus(L("No plain-text books found to lock.")); return; }
+              if (localStorage.getItem(AT_REST_KEY) !== null) {
+                setStatus(L("Locked books already exist on this device. Unlock them before locking again."));
+                return;
+              }
+              const local = collectLockable(localStorage);
+              const idb = await idbExportAll();
+              if (!Object.keys(local).length && !Object.keys(idb.bundles).length) {
+                setStatus(L("No plain-text books found to lock.")); return;
+              }
               if (!window.confirm(L("Lock these books? Plain-text state will be removed from this browser. Export a backup first if unsure."))) return;
-              localStorage.setItem("ledgink.atRest", JSON.stringify(await encryptSyncText(JSON.stringify(state), passphrase)));
-              Object.keys(state).forEach((k) => localStorage.removeItem(k));
+              const payload = serializeLockedPayload({
+                v: 2, local, idbBundles: idb.bundles, idbEntries: idb.entries,
+              });
+              localStorage.setItem(AT_REST_KEY,
+                JSON.stringify(await encryptSyncText(payload, passphrase)));
+              // The encrypted copy is stored first; only then is every
+              // plain copy removed, IndexedDB and attachment blobs too.
+              await idbClearAll();
+              await clearAttachmentBlobs();
+              Object.keys(local).forEach((k) => localStorage.removeItem(k));
               setStatus(L("Books locked on this device. Reload shows a fresh start until you unlock here."));
             })().catch((err: Error) => setStatus(err.message))}>
             {L("Lock books on this device")}</button>
           <button disabled={!ready} className="rounded-md border border-hairline px-3 py-1.5 text-sm"
             onClick={() => void (async () => {
-              const raw = localStorage.getItem("ledgink.atRest");
+              const raw = localStorage.getItem(AT_REST_KEY);
               if (!raw) { setStatus(L("No locked books on this device.")); return; }
-              const state = JSON.parse(await decryptSyncText(JSON.parse(raw), passphrase)) as Record<string, string>;
-              Object.entries(state).forEach(([k, v]) => localStorage.setItem(k, v));
-              localStorage.removeItem("ledgink.atRest");
+              const payload = parseLockedPayload(
+                await decryptSyncText(JSON.parse(raw), passphrase));
+              if (!payload) throw new Error("Unlock refused: wrong passphrase.");
+              const plain = collectLockable(localStorage);
+              const plainIdb = await idbExportAll();
+              if ((Object.keys(plain).length || Object.keys(plainIdb.bundles).length)
+                && !window.confirm(L("Unlocking will replace plain-text books currently on this device. Continue?"))) {
+                return;
+              }
+              await idbClearAll();
+              await idbImportAll({ bundles: payload.idbBundles, entries: payload.idbEntries });
+              Object.keys(plain).forEach((k) => localStorage.removeItem(k));
+              Object.entries(payload.local).forEach(([k, v]) => localStorage.setItem(k, v));
+              localStorage.removeItem(AT_REST_KEY);
               setStatus(L("Books unlocked. Reload to see them."));
             })().catch(() => setStatus(L("Unlock refused: wrong passphrase.")))}>
             {L("Unlock books")}</button>

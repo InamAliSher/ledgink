@@ -4,18 +4,31 @@ import { useState } from "react";
 import { formatMoney, type CurrencyCode } from "../../core/money";
 import { accountBalances, type PostedEntry } from "../../core/ledger";
 import { balancesByCurrency } from "../../core/reports";
-import { checkBalanceAssertions, type BalanceAssertion } from "../../core/storage";
+import { assertionsKeyFor, checkBalanceAssertions, LEGACY_ASSERTIONS_KEY, parseAssertions, serializeAssertions, type BalanceAssertion } from "../../core/storage";
 import { parseMoney } from "../../core/money";
 import { formatDate, formatList } from "../../core/dates";
 
-export function TrialBalance({ entries, currency, locale }: {
-  entries: PostedEntry[]; currency: CurrencyCode; locale: string;
+export function TrialBalance({ entries, currency, locale, company = "" }: {
+  entries: PostedEntry[]; currency: CurrencyCode; locale: string; company?: string;
 }) {
   const L = makeL(locale);
   const [filter, setFilter] = useState("");
   const [assertions, setAssertions] = useState<BalanceAssertion[]>(() => {
-    try { return (JSON.parse(localStorage.getItem("ledgink.assertions") ?? "[]") as { account: string; date: string; expectedMinor: string }[])
-      .map((a) => ({ ...a, expectedMinor: BigInt(a.expectedMinor) })); } catch { return []; }
+    try {
+      const key = assertionsKeyFor(company);
+      const scoped = localStorage.getItem(key);
+      if (scoped !== null) return parseAssertions(scoped);
+      // Legacy assertions were stored unscoped; adopt them once into
+      // the active company instead of showing them in every company.
+      const legacy = localStorage.getItem(LEGACY_ASSERTIONS_KEY);
+      if (legacy === null) return [];
+      const adopted = parseAssertions(legacy);
+      try {
+        localStorage.setItem(key, serializeAssertions(adopted));
+        localStorage.removeItem(LEGACY_ASSERTIONS_KEY);
+      } catch { /* keep legacy copy if the move cannot be saved */ }
+      return adopted;
+    } catch { return []; }
   });
   const [assertAccount, setAssertAccount] = useState("");
   const [assertDate, setAssertDate] = useState("");
@@ -47,9 +60,10 @@ export function TrialBalance({ entries, currency, locale }: {
           <button className="rounded-md border border-hairline px-2 py-1" onClick={() => {
             const parsed = parseMoney(assertAmount, currency, locale);
             if (!assertAccount.trim() || !assertDate || !parsed.ok) return;
-            const next = [...assertions, { account: assertAccount.trim(), date: assertDate, expectedMinor: parsed.amountMinor }];
+            const next = parseAssertions(serializeAssertions(
+              [...assertions, { account: assertAccount.trim(), date: assertDate, expectedMinor: parsed.amountMinor }]));
             setAssertions(next);
-            localStorage.setItem("ledgink.assertions", JSON.stringify(next.map((a) => ({ ...a, expectedMinor: a.expectedMinor.toString() }))));
+            try { localStorage.setItem(assertionsKeyFor(company), serializeAssertions(next)); } catch { /* storage unavailable */ }
           }}>{L("Add assertion")}</button>
         </div>
         <ul className="mt-1 space-y-1 text-xs">

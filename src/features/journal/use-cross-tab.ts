@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { deserializeState, stateFingerprint, type SavedState } from "../../core/storage";
 import { uuidv7 } from "../../core/id";
+import { hasLockedBooks } from "../../core/at-rest";
 export function useCrossTab(opts: {
   savedAt: string; savedSavedAt: string; storageKey: string; company: string;
   applyRestored: (restored: SavedState, message: string) => void;
@@ -12,7 +13,7 @@ export function useCrossTab(opts: {
   useEffect(() => { lastSavedAtRef.current = opts.savedAt; }, [opts.savedAt]);
   useEffect(() => {
     const applyExternal = (json: string | null) => {
-      if (!json) return;
+      if (!json || hasLockedBooks()) return;
       const restored = deserializeState(json);
       if (!restored || (restored.company && restored.company !== opts.company)) return;
       if (restored.savedAt <= lastSavedAtRef.current && !(restored.rev && restored.writer !== tabIdRef.current)) return;

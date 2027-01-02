@@ -4,6 +4,7 @@ import { deserializeState, stateFingerprint } from "../../core/storage";
 import { shouldSnapshot } from "../../core/snapshot";
 import { idbSave } from "../../core/idb";
 import { idbKeyFor } from "../../core/companies";
+import { hasLockedBooks } from "../../core/at-rest";
 
 export function useAutosave(opts: {
   currentJson: () => string;
@@ -18,10 +19,20 @@ export function useAutosave(opts: {
   setSavedAt: (v: string) => void;
 }) {
   const lastEntriesRef = useRef("");
+  const lockAnnouncedRef = useRef(false);
   const { currentJson, deps, storageKey, company, tabIdRef, externalFingerprintRef, setAnnounce, setIdbStatus, setStorageKb, setSavedAt } = opts;
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const save = () => {
+      // While books are locked at rest, autosave must not rewrite a
+      // plain-text copy from memory in this or any other tab.
+      if (hasLockedBooks()) {
+        if (!lockAnnouncedRef.current) {
+          lockAnnouncedRef.current = true;
+          setAnnounce("Books locked on this device. Reload shows a fresh start until you unlock here.");
+        }
+        return;
+      }
       try {
         const json = currentJson();
         if (stateFingerprint(json) === externalFingerprintRef.current) return;

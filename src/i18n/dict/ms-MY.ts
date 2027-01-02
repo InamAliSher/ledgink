@@ -954,5 +954,8 @@ const dictionary: Record<string, string> = {
   "Mileage amount is less than one minor unit": "Amaun perbatuan kurang daripada satu unit kecil",
   "Purchase order needs positive lines to receive": "Pesanan belian memerlukan baris positif untuk diterima",
   "Timesheet amount is less than one minor unit": "Amaun helaian masa kurang daripada satu unit kecil",
+  "Locked books already exist on this device. Unlock them before locking again.": "Buku terkunci sudah wujud pada peranti ini. Nyahkunci buku tersebut sebelum mengunci semula.",
+  "Unlocking will replace plain-text books currently on this device. Continue?": "Nyahkunci akan menggantikan buku teks biasa yang kini berada pada peranti ini. Teruskan?",
+  "Command log is too large": "Log arahan terlalu besar",
 };
 export default dictionary;

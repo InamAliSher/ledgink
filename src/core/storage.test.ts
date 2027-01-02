@@ -225,3 +225,34 @@ describe("export reminder timestamp", () => {
     expect(storedTimestampMs("2027-01-15T17:00:00+05:00")).toBe(now);
   });
 });
+
+describe("balance assertions storage", () => {
+  it("corrupt records drop alone, valid ones survive", async () => {
+    const { assertionsKeyFor, checkBalanceAssertions, parseAssertions, serializeAssertions } =
+      await import("./storage");
+    const raw = JSON.stringify([
+      { account: "1010 Bank — Main", date: "2026-12-31", expectedMinor: "1500" },
+      { account: 7, date: "2026-12-31", expectedMinor: "1" },
+      { account: "1010 Bank — Main", date: "2027-02-31", expectedMinor: "1" },
+      { account: "1010 Bank — Main", date: "2026-12-31", expectedMinor: "1.5" },
+      null, "junk",
+      { account: "1010 Bank — Main", date: "2026-12-31", expectedMinor: "1500" },
+      { account: "4000 Sales", date: "2026-12-31", expectedMinor: -2000 },
+    ]);
+    const parsed = parseAssertions(raw);
+    expect(parsed).toEqual([
+      { account: "1010 Bank — Main", date: "2026-12-31", expectedMinor: 1500n },
+      { account: "4000 Sales", date: "2026-12-31", expectedMinor: -2000n },
+    ]);
+    expect(parseAssertions(serializeAssertions(parsed))).toEqual(parsed);
+    expect(parseAssertions('{"account":"x"}')).toEqual([]);
+    expect(parseAssertions("null")).toEqual([]);
+    expect(assertionsKeyFor("Acme")).not.toBe(assertionsKeyFor("Beta"));
+    expect(assertionsKeyFor("My books")).toBe("ledgink.assertions.v1");
+    const checked = checkBalanceAssertions(
+      [{ date: "2026-12-01", lines: [{ account: "1010 Bank — Main", amountMinor: 1500n }] }],
+      [...parsed, { account: "1010 Bank — Main", date: "2027-02-31", expectedMinor: 0n }]);
+    expect(checked).toHaveLength(2);
+    expect(checked[0]?.ok).toBe(true);
+  });
+});

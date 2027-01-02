@@ -89,3 +89,57 @@ describe("parseCommandEntry", () => {
     expect(parseCommandEntry({ ...good, payload: "not json" })).toBeNull();
   });
 });
+
+describe("sync borders", () => {
+  it("corrupt envelopes refuse with the sync-file error, never a TypeError", async () => {
+    const { decryptSyncText, encryptSyncText, validEnvelope } = await import("./sync");
+    const good = await encryptSyncText("books", "passphrase");
+    expect(validEnvelope(good)).toBe(true);
+    for (const bad of [null, undefined, "x", [], {}, { ...good, v: 2 },
+      { ...good, salt: "!!!" }, { ...good, salt: good.iv }, { ...good, iv: good.salt },
+      { ...good, cipher: "AAAA" }, { ...good, cipher: 42 }, { ...good, salt: null }]) {
+      expect(validEnvelope(bad)).toBe(false);
+      await expect(decryptSyncText(bad as never, "passphrase"))
+        .rejects.toThrow("That file is not a Ledgink encrypted sync file");
+    }
+    await expect(decryptSyncText(good, "")).rejects.toThrow("not a Ledgink");
+    await expect(encryptSyncText("books", "")).rejects.toThrow("not a Ledgink");
+  });
+  it("command logs reject corrupt rows by name and cap size", async () => {
+    const { parseCommandLog } = await import("./sync");
+    for (const text of ["[null]", '["x"]', '[{"id":"1","kind":"note","payload":"x","clock":1e999}]',
+      '[{"id":"","kind":"note","payload":"x"}]',
+      '[{"id":"1","kind":"note","payload":"x","device":7}]',
+      '[{"id":"1","kind":"note","payload":"x","clock":-1}]',
+      '[{"id":"1","kind":"note","payload":"x","clock":1.5}]']) {
+      expect(() => parseCommandLog(text)).toThrow(/Command 1|too large/);
+    }
+    expect(parseCommandLog('[{"id":"1","kind":"note","payload":"x"}]')[0])
+      .toMatchObject({ device: "unknown", clock: 0 });
+  });
+  it("malformed commands never merge, review-accept or crash sorting", async () => {
+    const { mergeSyncLogs, reviewCommands, applyCommandDecisions } = await import("./sync");
+    const bad = { id: "9", clock: 1, kind: "note", payload: "x" } as never;
+    const good = { id: "1", device: "phone", clock: 1, kind: "note", payload: "hi" };
+    expect(mergeSyncLogs([bad], [good]).merged).toEqual([good]);
+    const reviews = reviewCommands([], [bad, good]);
+    expect(reviews[0]).toMatchObject({ status: "money-conflict", canAccept: false });
+    const applied = applyCommandDecisions([], reviews, new Set(["9", "1"]));
+    expect(applied.applied).toEqual(["1"]);
+    expect(applied.refused).toEqual(["9"]);
+  });
+  it("entry drafts reject impossible dates, zero lines and numeric amounts", async () => {
+    const { parseCommandEntry } = await import("./sync");
+    const base = { id: "1", device: "d", clock: 1, kind: "post" };
+    const mk = (payload: unknown) => ({ ...base, payload: JSON.stringify(payload) });
+    const lines = [{ account: "1010 Bank", amountMinor: "100" }, { account: "4000 Sales", amountMinor: "-100" }];
+    expect(parseCommandEntry(mk({ date: "2027-02-31", currency: "PKR", lines }))).toBeNull();
+    expect(parseCommandEntry(mk({ date: "2028-02-29", currency: "PKR", lines }))).not.toBeNull();
+    expect(parseCommandEntry(mk({ date: "2026-12-31", currency: "PKR",
+      lines: [{ account: "A", amountMinor: "0" }, { account: "B", amountMinor: "0" }] }))).toBeNull();
+    expect(parseCommandEntry(mk({ date: "2026-12-31", currency: "PKR",
+      lines: [{ account: "A", amountMinor: 100 }, { account: "B", amountMinor: -100 }] }))).toBeNull();
+    expect(parseCommandEntry(mk({ date: "2026-12-31", currency: "PKR",
+      lines: [{ account: "  ", amountMinor: "100" }, { account: "B", amountMinor: "-100" }] }))).toBeNull();
+  });
+});

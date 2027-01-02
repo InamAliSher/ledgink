@@ -15,6 +15,7 @@ import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
 import { isValidBudget } from "../../core/budgets";
+import { validCompanyName } from "../../core/companies";
 import { catchUp, dueRecurring, validInterval } from "../../core/recurring";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
@@ -108,11 +109,12 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
       {(section === "settings") && (
       <CompaniesPanel companies={companyState.companies} active={companyState.active} locale={locale}
         onSwitch={(name: string) => {
+          if (!companyState.companies.includes(name)) return;
           localStorage.setItem("ledgink.activeCompany", name);
           window.location.reload();
         }}
         onAdd={(name: string) => {
-          if (!name.trim() || companyState.companies.includes(name.trim())) {
+          if (!validCompanyName(name.trim()) || companyState.companies.includes(name.trim())) {
             setAnnounce("Company needs a new name");
             return;
           }

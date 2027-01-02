@@ -9,6 +9,25 @@ from its first release.
 
 ### Added
 
+- Stored preferences, the company list and balance assertions now
+  sanitise corrupt records instead of crashing or emptying the
+  whole list: a null preferences value falls back to defaults, a
+  bare-string company list no longer becomes a one-character
+  company, duplicate and control-character company names drop, and
+  assertions are scoped per company (legacy unscoped assertions are
+  adopted once into the active company) with impossible dates and
+  non-integer amounts refused. Encryption at rest now locks the
+  IndexedDB bundle and entry rows and clears attachment blob
+  copies as well as localStorage state, refuses to overwrite an
+  existing locked copy, asks before unlocking over plain-text
+  books, and autosave cannot rewrite plain books while locked.
+  Sync borders validate the exact envelope shape before decrypting,
+  command logs reject corrupt rows and oversize logs, malformed
+  commands never merge or accept, entry drafts refuse impossible
+  dates, zero lines and numeric amounts, and foreign-currency
+  commands are skipped instead of posting at face value. Three new
+  strings in every language; dictionaries hold 1,444 strings each.
+
 - Approvals and the document inbox now isolate corrupt stored
   records: one bad approval drops alone instead of emptying the
   list, and corrupt JSON in one collection never empties the

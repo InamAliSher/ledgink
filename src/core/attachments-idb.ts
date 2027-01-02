@@ -34,3 +34,27 @@ export async function loadAttachmentBlob(id: string): Promise<Blob | null> {
     return await handle.getFile();
   } catch { return null; }
 }
+
+/** Attachment blobs duplicate the dataUrl kept in the books bundle,
+ *  so locking can delete the plain blob copies; the restored bundle
+ *  still carries the attachment itself. */
+export async function clearAttachmentBlobs(): Promise<void> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const names: string[] = [];
+    for await (const name of (root as unknown as {
+      keys: () => AsyncIterable<string>;
+    }).keys()) {
+      if (name.startsWith("attachment-")) names.push(name);
+    }
+    for (const name of names) await root.removeEntry(name);
+  } catch { /* OPFS unavailable or empty */ }
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("blobs", "readwrite");
+    tx.objectStore("blobs").clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
