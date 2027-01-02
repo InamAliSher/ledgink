@@ -5,6 +5,7 @@
 // previous entry's hash, so tampering breaks the chain visibly.
 import { proofTotals } from "./money";
 import { validateLines, type JournalLine } from "./journal";
+import { calendarIso } from "./dates";
 
 export type EntryStatus = "draft" | "queued" | "posted";
 
@@ -118,8 +119,7 @@ export async function postEntry(
     .filter((l) => l.account.trim() || l.amountMinor !== 0n)
     .map((l) => Object.freeze({ ...l, accountId: l.accountId ?? l.account.trim().split(" ")[0] }));
   const dateMatch = input.date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const parsedDate = dateMatch ? new Date(Date.UTC(+dateMatch[1]!, +dateMatch[2]! - 1, +dateMatch[3]!)) : null;
-  if (!parsedDate || parsedDate.getUTCFullYear() !== +dateMatch![1]! || parsedDate.getUTCMonth() !== +dateMatch![2]! - 1 || parsedDate.getUTCDate() !== +dateMatch![3]!) throw new Error("Journal date must be a real calendar date (YYYY-MM-DD)");
+  if (!dateMatch || !calendarIso(+dateMatch[1]!, +dateMatch[2]!, +dateMatch[3]!)) throw new Error("Journal date must be a real calendar date (YYYY-MM-DD)");
   if (input.lockDate && input.date <= input.lockDate) {
     throw new Error(`Period locked to ${input.lockDate}. Journals on or before that date cannot post.`);
   }

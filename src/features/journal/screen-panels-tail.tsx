@@ -15,7 +15,7 @@ import { parseJournalCsv } from "../../core/import-journal";
 import { parseTimesheet, timesheetAmountMinor } from "../../core/timesheet";
 import { loanPaymentLines, type LoanRow } from "../../core/loan";
 import { isValidBudget } from "../../core/budgets";
-import { catchUp, dueRecurring } from "../../core/recurring";
+import { catchUp, dueRecurring, validInterval } from "../../core/recurring";
 import { DEMO_CONTACTS, DEMO_CONTACT_DETAILS, DEMO_ENTRIES, DEMO_ITEMS, demoBankLines } from "../../core/demo-seed";
 
 
@@ -174,7 +174,7 @@ export function ScreenPanelsTail({ ctx, postEntry }: { ctx: ScreenPanelsContext;
         onAdd={(contact: string, description: string, amount: string, intervalDays: string) => {
           const parsed = parseMoney(amount, currency, locale);
           const days = parseDecimal(intervalDays, locale) ?? Number.NaN;
-          if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !Number.isInteger(days) || !(days > 0)) {
+          if (!contact.trim() || !parsed.ok || parsed.amountMinor <= 0n || !validInterval(days)) {
             setAnnounce("Recurring needs contact, positive amount and interval");
             return;
           }

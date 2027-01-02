@@ -125,3 +125,23 @@ describe("dayDiff", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe("early years stay in their own century", () => {
+  it("formatDate/formatMonth/dayDiff never map 0099 onto 1999", () => {
+    // Date.UTC(99, ...) means 1999; stored 4-digit years below 100
+    // must render and subtract as themselves.
+    expect(formatDate("0099-01-15", "en-AU")).toBe("15 Jan 99");
+    expect(formatDate("0099-01-15", "en-AU")).not.toContain("1999");
+    expect(formatDate("0001-06-01", "en-AU")).not.toContain("1901");
+    expect(formatMonth("0099-01", "en-AU")).not.toContain("1999");
+    expect(dayDiff("0099-01-15", "0099-02-14")).toBe(30);
+    expect(dayDiff("0099-12-31", "0100-01-01")).toBe(1);
+  });
+  it("no raw Date.UTC(year, ...) outside the leap-year constructor", () => {
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+      .flatMap((e: { isDirectory(): boolean; name: string }) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.endsWith(".test.ts") ? [`${dir}/${e.name}`] : []);
+    const offenders = walk("src").filter((f) =>
+      /Date\.UTC\((?!2000,)/.test(readFileSync(f, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+});

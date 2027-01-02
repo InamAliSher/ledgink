@@ -13,17 +13,19 @@ import {
   decideApproval, inboxQueue, localApiSchema, statementPortalHtml, webhookLogCsv,
   type ApprovalItem, type InboxItem,
 } from "../../core/workflow";
+import { parseApprovals, parseInbox } from "../../core/workflow-storage";
 
 export function WorkflowPanel({ currency, locale = "en-AU" }: { currency: CurrencyCode; locale?: string }) {
   const L = makeL(locale);
   const stateLabel = (s: string) => ({ pending: L("pending"), approved: L("approved"), rejected: L("rejected") } as Record<string, string>)[s] ?? s;
+  // Per-record isolation: one corrupt stored record drops alone
+  // instead of emptying the list or crashing the queue render.
   const [approvals, setApprovals] = useState<ApprovalItem[]>(() => {
-    try { return JSON.parse(localStorage.getItem(companyKey("ledgink.approvals")) ?? "[]")
-      .map((a: ApprovalItem & { amountMinor: string }) => ({ ...a, amountMinor: BigInt(a.amountMinor) })); }
+    try { return parseApprovals(localStorage.getItem(companyKey("ledgink.approvals"))); }
     catch { return []; }
   });
   const [inbox, setInbox] = useState<InboxItem[]>(() => {
-    try { return JSON.parse(localStorage.getItem(companyKey("ledgink.inbox")) ?? "[]"); }
+    try { return parseInbox(localStorage.getItem(companyKey("ledgink.inbox"))); }
     catch { return []; }
   });
   const [label, setLabel] = useState("");

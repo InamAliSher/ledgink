@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { advance, catchUp, dueRecurring, MAX_CATCH_UP_DRAFTS } from "./recurring";
+import { advance, catchUp, dueRecurring, MAX_CATCH_UP_DRAFTS, MAX_INTERVAL_DAYS, validInterval } from "./recurring";
 import tail from "../features/journal/screen-panels-tail.tsx?raw";
 describe("recurring invoices", () => {
   it("due filter and advance", () => {
@@ -44,5 +44,24 @@ describe("recurring invalid calendar dates", () => {
     expect(advance(r).nextDate).toBe("2027-02-31");
     expect(catchUp(r, "2027-03-15").dates).toEqual([]);
     expect(catchUp({ ...r, nextDate: "2027-01-31" }, "2027-02-31").dates).toEqual([]);
+  });
+});
+
+describe("recurring huge intervals", () => {
+  const r = { id: "1", contact: "Acme", description: "Retainer", amountMinor: 10000n,
+    intervalDays: 30, nextDate: "2027-01-02" };
+  it("an overflowing interval never throws or truncates the year", () => {
+    for (const days of [1_000_000_000, Number.MAX_SAFE_INTEGER, MAX_INTERVAL_DAYS + 1]) {
+      expect(validInterval(days)).toBe(false);
+      expect(advance({ ...r, intervalDays: days }).nextDate).toBe("2027-01-02");
+      expect(catchUp({ ...r, intervalDays: days }, "2027-01-02").dates).toEqual([]);
+    }
+    expect(validInterval(MAX_INTERVAL_DAYS)).toBe(true);
+    expect(advance({ ...r, intervalDays: MAX_INTERVAL_DAYS }).nextDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+  it("a next date near year 9999 generates once, no duplicates", () => {
+    const edge = { ...r, intervalDays: 365, nextDate: "9999-06-01" };
+    expect(advance(edge).nextDate).toBe("9999-06-01");
+    expect(catchUp(edge, "9999-12-31").dates).toEqual(["9999-06-01"]);
   });
 });

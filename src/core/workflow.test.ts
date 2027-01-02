@@ -40,3 +40,61 @@ describe("workflow", () => {
     expect(urdu).not.toContain("Statement for");
   });
 });
+
+import { parseApprovals, parseInbox, readWorkflow } from "./workflow-storage";
+import workflowPanel from "../features/settings/WorkflowPanel.tsx?raw";
+describe("workflow corrupt-record isolation", () => {
+  it("one bad approval drops alone, valid records survive", () => {
+    const parsed = parseApprovals(JSON.stringify([
+      { id: "a1", kind: "bill", label: "Rent", amountMinor: "8500000", state: "pending", decidedBy: "", decidedAt: "" },
+      { id: "a2", kind: "bill", label: "Bad", amountMinor: "x", state: "pending" },
+      null, "junk",
+      { id: "a3", kind: "weird", label: "Odd", amountMinor: 100, state: "weird" },
+    ]));
+    expect(parsed.map((a) => a.id)).toEqual(["a1", "a3"]);
+    expect(parsed[0]?.amountMinor).toBe(8500000n);
+    expect(parsed[1]).toMatchObject({ kind: "bill", state: "pending", amountMinor: 100n });
+  });
+  it("non-array and broken JSON parse to empty, inbox coerces kinds", () => {
+    expect(parseApprovals("{}")).toEqual([]);
+    expect(parseApprovals("not json")).toEqual([]);
+    expect(parseApprovals(null)).toEqual([]);
+    expect(parseInbox(JSON.stringify([
+      { id: "i1", name: "receipt.pdf", kind: "receipt", receivedAt: "2026-12-27", done: false },
+      { id: "i2", name: 42, kind: "weird", receivedAt: null, done: "yes" },
+      null,
+    ]))).toEqual([
+      { id: "i1", name: "receipt.pdf", kind: "receipt", receivedAt: "2026-12-27", done: false },
+      { id: "i2", name: "", kind: "other", receivedAt: "", done: false },
+    ]);
+    expect(parseInbox("{}")).toEqual([]);
+  });
+  it("corrupt approvals never empty the inbox, and vice versa", () => {
+    const store = new Map<string, string>([
+      ["ledgink.approvals", "not json"],
+      ["ledgink.inbox", JSON.stringify([{ id: "i1", name: "r.pdf", kind: "receipt", receivedAt: "2026-12-27", done: false }])],
+    ]);
+    const original = (globalThis as { localStorage?: unknown }).localStorage;
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+    };
+    try {
+      const first = readWorkflow("default");
+      expect(first.approvals).toEqual([]);
+      expect(first.inbox).toHaveLength(1);
+      store.set("ledgink.approvals", JSON.stringify([
+        { id: "a1", kind: "bill", label: "Rent", amountMinor: "100", state: "pending" }]));
+      store.set("ledgink.inbox", "{broken");
+      const second = readWorkflow("default");
+      expect(second.approvals).toHaveLength(1);
+      expect(second.inbox).toEqual([]);
+    } finally {
+      (globalThis as { localStorage?: unknown }).localStorage = original;
+    }
+  });
+  it("panel reads through the isolating parsers, no raw JSON.parse", () => {
+    expect(workflowPanel).toContain("parseApprovals(");
+    expect(workflowPanel).toContain("parseInbox(");
+    expect(workflowPanel).not.toContain("JSON.parse(localStorage");
+  });
+});

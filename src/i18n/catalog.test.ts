@@ -286,6 +286,9 @@ describe("localised announcements and core errors", () => {
         }).format(new Date(Date.UTC(2026, 11, 31)))));
     expect(localiseMessage("en-AU", "Period locked to 2026-12-31"))
       .toBe("Period locked to 31 Dec 2026");
+    // Early years: Date.UTC(99, ...) would render 1999.
+    expect(localiseMessage("en-AU", "Period locked to 0099-01-15"))
+      .toBe("Period locked to 15 Jan 99");
     expect(localiseMessage("de-DE", "Aisha Annual: 7.5 hours remaining"))
       .toContain("7,5");
     expect(localiseMessage("de-DE", "FX revaluation @ 0.0066, entry #3"))

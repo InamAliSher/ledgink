@@ -247,9 +247,15 @@ const quantityHoles = new Set([
   "{value1} ({value2}h @ {value3})|value2",
   "{value1} ({value2}h @ {value3})|value3",
 ]);
-function isCalendarDate(year: number, month: number, day: number): boolean {
+function utcDate(year: number, month: number, day: number): Date {
+  // Date.UTC with a year below 100 maps years 0-99 onto 1900-1999; build in a
+  // leap year and set the full year so 0099 stays 0099.
   const d = new Date(Date.UTC(2000, month - 1, day));
   d.setUTCFullYear(year);
+  return d;
+}
+function isCalendarDate(year: number, month: number, day: number): boolean {
+  const d = utcDate(year, month, day);
   return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 }
 function formatEmbeddedValue(locale: string, template: string, name: string, value: string): string {
@@ -258,13 +264,13 @@ function formatEmbeddedValue(locale: string, template: string, name: string, val
   if (date && isCalendarDate(Number(date[1]), Number(date[2]), Number(date[3]))) {
     return new Intl.DateTimeFormat(intl, {
       day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-    }).format(new Date(Date.UTC(Number(date[1]), Number(date[2]) - 1, Number(date[3]))));
+    }).format(utcDate(Number(date[1]), Number(date[2]), Number(date[3])));
   }
   const month = /^(\d{4})-(\d{2})$/.exec(value);
   if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12) {
     return new Intl.DateTimeFormat(intl, {
       month: "short", year: "numeric", timeZone: "UTC",
-    }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));
+    }).format(utcDate(Number(month[1]), Number(month[2]), 1));
   }
   const size = /^(\d+(?:\.\d+)?) (KB|MB)$/.exec(value);
   if (template.startsWith("Attachment too large:") && name === "value2" && size) {

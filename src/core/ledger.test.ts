@@ -90,3 +90,12 @@ describe("immutable account id", () => {
     expect(entry.lines[1]?.accountId).toBe("1010");
   });
 });
+
+describe("early-year journal dates", () => {
+  it("0099-01-15 is a real date, not 1999 or an error", async () => {
+    const { entry } = await postEntry([], { ...input("early"), date: "0099-01-15" });
+    expect(entry.date).toBe("0099-01-15");
+    await expect(postEntry([], { ...input("early-bad"), date: "0099-02-31" }))
+      .rejects.toThrow(/real calendar date/);
+  });
+});

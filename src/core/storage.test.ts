@@ -178,6 +178,8 @@ describe("corrupt record sanitisation", () => {
           intervalDays: 30, nextDate: "2027-02-01" },
         { id: "r2", contact: "Acme", description: "Bad", amountMinor: "100",
           intervalDays: 0, nextDate: "2027-02-01" },
+        { id: "r3", contact: "Acme", description: "Huge", amountMinor: "100",
+          intervalDays: 1000000000, nextDate: "2027-02-01" },
       ],
       approvals: [{ id: "p1", kind: "bill", label: "Rent", amountMinor: "100", state: "pending" },
         { id: "p2", kind: "bill", label: "Bad", amountMinor: "x", state: "pending" }],

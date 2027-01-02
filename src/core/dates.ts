@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { intlLocale, type Locale } from "../i18n/catalog";
+/** UTC date for a 4-digit year. Date.UTC with a year below 100 maps years
+ *  0-99 onto 1900-1999, so a stored 0099-01-15 would display as
+ *  1999; build in a leap year and set the full year instead. */
+function utcDate(year: number, month: number, day: number): Date {
+  const d = new Date(Date.UTC(2000, month - 1, day));
+  d.setUTCFullYear(year);
+  return d;
+}
+
 /** One display format for ISO dates everywhere: 31 Dec 2026. */
 export function formatDate(iso: string, locale: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(iso);
@@ -7,7 +16,7 @@ export function formatDate(iso: string, locale: string): string {
   // March on screen; it passes through unchanged so the bad value
   // stays visible instead of becoming a different real date.
   if (!m || !calendarIso(Number(m[1]), Number(m[2]), Number(m[3]))) return iso;
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  const d = utcDate(Number(m[1]), Number(m[2]), Number(m[3]));
   return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
   }).format(d);
@@ -17,8 +26,7 @@ export function formatDate(iso: string, locale: string): string {
  *  2027-02-31 and 31/04/2027 are rejected, never rolled over. */
 export function calendarIso(year: number, month: number, day: number): string | null {
   if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
-  const d = new Date(Date.UTC(2000, month - 1, day));
-  d.setUTCFullYear(year);
+  const d = utcDate(year, month, day);
   if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
@@ -32,8 +40,7 @@ export function dayDiff(fromIso: string, toIso: string): number | null {
   const parse = (iso: string): number | null => {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
     if (!m || !calendarIso(Number(m[1]), Number(m[2]), Number(m[3]))) return null;
-    const d = new Date(Date.UTC(2000, Number(m[2]) - 1, Number(m[3])));
-    d.setUTCFullYear(Number(m[1]));
+    const d = utcDate(Number(m[1]), Number(m[2]), Number(m[3]));
     return d.getTime();
   };
   const from = parse(fromIso), to = parse(toIso);
@@ -44,7 +51,7 @@ export function dayDiff(fromIso: string, toIso: string): number | null {
 /** Local calendar today as ISO date; toISOString is UTC and can be a day off. */
 export function todayIso(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${String(now.getFullYear()).padStart(4, "0")}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 /** Locale-formatted count/quantity for display (grouping and decimal
  *  separator follow the interface language). Identifiers such as entry
@@ -56,7 +63,7 @@ export function formatNumber(value: number, locale: string): string {
 export function formatMonth(isoMonth: string, locale: string): string {
   const m = /^(\d{4})-(\d{2})$/.exec(isoMonth);
   if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return isoMonth;
-  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
+  const d = utcDate(Number(m[1]), Number(m[2]), 1);
   return new Intl.DateTimeFormat(intlLocale(locale as Locale), {
     month: "short", year: "numeric", timeZone: "UTC",
   }).format(d);

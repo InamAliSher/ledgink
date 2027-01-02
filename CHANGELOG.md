@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Approvals and the document inbox now isolate corrupt stored
+  records: one bad approval drops alone instead of emptying the
+  list, and corrupt JSON in one collection never empties the
+  other. Stored dates in years below 100 (such as 0099-01-15) now
+  display, subtract, post and parse as themselves instead of
+  mapping onto 1900-1999. Recurring intervals are capped at about
+  100 years, so a corrupt huge interval can no longer overflow
+  date arithmetic or truncate the next year, and a template due
+  near year 9999 generates once without duplicates. The Peppol
+  readiness score is 0 with no checks (never NaN), an invoice
+  with no lines passes neither line check, and impossible or
+  reversed issue/due dates are not ready.
+
 - Restoring saved books now sanitises corrupt records one by one:
   a single bad entry, document, bank line, stock item, asset,
   budget, recurring template or approval is dropped instead of

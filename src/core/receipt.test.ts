@@ -107,3 +107,10 @@ describe("receipt total and date priority", () => {
       .toEqual({ vendor: "Metro", date: "2026-12-24", total: "-250.00" });
   });
 });
+
+describe("receipt early-year dates", () => {
+  it("0099 is a real year, not 1999", () => {
+    expect(parseReceiptText("City Supplies\n15/01/0099\nTOTAL 100.00").date).toBe("0099-01-15");
+    expect(parseReceiptText("City Supplies\n31/02/0099\nTOTAL 100.00").date).toBe("");
+  });
+});

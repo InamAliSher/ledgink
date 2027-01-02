@@ -10,7 +10,7 @@ import type { FixedAsset } from "./assets";
 import type { Budget } from "./budgets";
 import type { Role } from "./roles";
 import type { BankRule } from "./bank-rules";
-import type { RecurringInvoice } from "./recurring";
+import { MAX_INTERVAL_DAYS, type RecurringInvoice } from "./recurring";
 import type { Account } from "./accounts";
 import type { ApprovalItem, InboxItem } from "./workflow";
 import { sanitizeModuleLocks, type ModuleLocks } from "./module-locks";
@@ -323,7 +323,8 @@ export function deserializeState(json: string): SavedState | null {
       recurringInvoices: records(raw.recurringInvoices).flatMap((r) => {
         const amountMinor = big(r.amountMinor);
         const intervalDays = int(r.intervalDays, 1);
-        return amountMinor === null || intervalDays === null ? [] : [{
+        return amountMinor === null || intervalDays === null
+          || intervalDays > MAX_INTERVAL_DAYS ? [] : [{
           id: str(r.id), contact: str(r.contact), description: str(r.description),
           amountMinor, taxCode: optStr(r.taxCode), intervalDays, nextDate: str(r.nextDate),
         }];

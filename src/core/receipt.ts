@@ -4,7 +4,9 @@ import { foldText } from "./text-fold";
 
 export interface ReceiptDraft { vendor: string; date: string; total: string }
 const validDate = (y: number, m: number, d: number) => {
-  const date = new Date(Date.UTC(y, m - 1, d));
+  // Date.UTC with a year below 100 maps years 0-99 onto 1900-1999.
+  const date = new Date(Date.UTC(2000, m - 1, d));
+  date.setUTCFullYear(y);
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 };
 // Label words in every interface language (English, Urdu, Arabic,
@@ -92,7 +94,7 @@ export function parseReceiptText(text: string): ReceiptDraft {
         ? [Number(m[1]), Number(m[2]), Number(m[3])]
         : [Number(m[6]), Number(m[5]), Number(m[4])];
       if (!validDate(y, mo, d)) continue;
-      const iso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const iso = `${String(y).padStart(4, "0")}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       if (!date) date = iso;
       if (!labelledDate && /date|تاریخ|تاريخ|तारीख|tanggal|tarikh|fecha|datum|data/.test(folded)) labelledDate = iso;
     }
