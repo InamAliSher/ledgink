@@ -160,6 +160,31 @@ describe("panel input maxLength sweep", () => {
   });
 });
 
+describe("input bounds guard", () => {
+  it("every input bound is sane: caps, file accept, password autocomplete", () => {
+    const offenders: string[] = [];
+    for (const { file, tag } of inputTags()) {
+      const numeric = /maxLength=\{([0-9_]+)\}/.exec(tag);
+      // A numeric cap above the relay-token bound is a typo, not a
+      // bound; larger text areas use a named import cap instead.
+      if (numeric && Number(numeric[1]!.replace(/_/g, "")) > 4096) {
+        offenders.push(`${file}: oversize maxLength ${tag.slice(0, 80)}`);
+      }
+      if (tag.includes('type="file"') && !tag.includes("accept=")
+        && !tag.includes('aria-label={L("Attach file")}')) {
+        offenders.push(`${file}: file input without accept ${tag.slice(0, 80)}`);
+      }
+      if (tag.includes('type="password"') && !tag.includes("autoComplete=")) {
+        offenders.push(`${file}: password without autoComplete ${tag.slice(0, 80)}`);
+      }
+      if (tag.includes('type="number"')) {
+        offenders.push(`${file}: native number input bypasses decimal parsing ${tag.slice(0, 80)}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("attachment append border", () => {
   it("name is bounded and control-free, cap and reader errors wired", () => {
     expect(attachmentName("  receipt\u0000\n.pdf  ")).toBe("receipt.pdf");

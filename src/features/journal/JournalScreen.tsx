@@ -6,7 +6,7 @@ import { JournalNotices } from "./panel-journal-notices";
 import { JournalGrid } from "./panel-journal-grid";
 import { Skeleton } from "../../ui/Skeleton";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { formatMoney, parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
+import { parseMoney, proofTotals, type CurrencyCode } from "../../core/money";
 import { initialJournal, journalReducer, validateLines, type JournalLine } from "../../core/journal";
 import { accountLabel, bankAccountLabel, rankAccounts, SEED_ACCOUNTS, type Account } from "../../core/accounts";
 import { chartForCountry } from "../../core/country-chart";
@@ -41,6 +41,7 @@ import { idbKeyFor, legacyIdbKeyFor } from "../../core/companies";
 import { type Document } from "../../core/documents";
 import { sanitizeProfile, type CompanyProfile } from "../../core/company-profile";
 import { blank, seed, type Col } from "./fixtures";
+import { accountFromText, cellTextFor, nextErrorRow, signedAmount } from "./journal-helpers";
 import { fill, localiseCountryName, localiseMessage, makeL, t, type Locale } from "../../i18n/catalog";
 import { pluralText } from "../../i18n/plurals";
 import { formatList, formatNumber } from "../../core/dates"; import { windowList } from "../../core/list-cap";
@@ -232,14 +233,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
 
   const { post, newEntry, reverseEntry } = usePostActions({ role, readOnly, problems, locale, journalDate, lockDate, moduleLocks, entries, draftId, attachments, currency, lines, reversesSeq, setEntries, setDocuments, setStatus, setPendingSavedSeq, setAnnounce, setErrors, setReversesSeq, setDraftId, setAttachments, dispatch, focusCell });
 
-  const cellText = (line: JournalLine, c: Col): string => {
-    if (c === 0) return line.account;
-    if (c === 1) return line.description;
-    if (c === 2) return line.taxCode ?? "";
-    const abs = line.amountMinor < 0n ? -line.amountMinor : line.amountMinor;
-    const show = c === 3 ? line.amountMinor > 0n : line.amountMinor < 0n;
-    return show ? formatMoney(abs, currency, locale) : "";
-  };
+  const cellText = (line: JournalLine, c: Col): string => cellTextFor(line, c, currency, locale);
 
   const startEdit = (initial?: string) => {
     if (readOnly) { setAnnounce(!canPost(role) ? "Viewer role is read-only. Switch role in Settings to edit." : "Posted entries are read-only. Reverse to correct."); return; }
@@ -289,9 +283,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
       return false;
     }
     setErrors((e) => { const n = { ...e }; delete n[line.id]; return n; });
-    // Negative entry flips side: -500 typed in Debit lands as credit 500.
-    const magnitude = parsed.amountMinor < 0n ? -parsed.amountMinor : parsed.amountMinor;
-    const signed = parsed.amountMinor < 0n ? -side * magnitude : side * magnitude;
+    const signed = signedAmount(parsed.amountMinor, side);
     dispatch({ type: "setAmount", id: line.id, amountMinor: signed });
     return true;
   };
@@ -316,10 +308,7 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const createAccount = () => {
     const text = (mode === "edit" ? editText : lines[focus.r]?.account ?? "").trim();
     if (!text) { setAnnounce("Type an account first, then Alt+C creates it"); return; }
-    const match = /^(\S+)\s+(.+)$/.exec(text);
-    const account: Account = match
-      ? { code: match[1]!, name: match[2]!, role: "expense" }
-      : { code: String(9000 + accounts.length), name: text, role: "expense" };
+    const account: Account = accountFromText(text, accounts.length);
     if (!accounts.some((a) => accountLabel(a) === accountLabel(account))) {
       setAccounts((a) => [...a, account]);
     }
@@ -332,13 +321,10 @@ export function JournalScreen({ locale, section = "journal" }: { locale: Locale;
   const jumpToError = () => {
     const ids = [...Object.keys(errors), ...issues.map((i) => i.id)];
     if (!ids.length) { setAnnounce("No errors"); return; }
-    const current = lines[focus.r]?.id;
-    const idx = ids.indexOf(current ?? "");
-    const nextId = ids[(idx + 1) % ids.length];
-    const r = lines.findIndex((l) => l.id === nextId);
-    if (r >= 0) {
-      focusCell(r, errors[nextId!] ? 3 : 0);
-      setAnnounce(errors[nextId!] ?? issues.find((i) => i.id === nextId)?.message ?? "Error");
+    const next = nextErrorRow(ids, lines, lines[focus.r]?.id);
+    if (next) {
+      focusCell(next.row, errors[next.id] ? 3 : 0);
+      setAnnounce(errors[next.id] ?? issues.find((i) => i.id === next.id)?.message ?? "Error");
     }
   };
 

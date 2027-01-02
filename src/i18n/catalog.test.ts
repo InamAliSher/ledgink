@@ -357,7 +357,7 @@ describe("localised announcements and core errors", () => {
           && !path.startsWith("src/i18n/")) {
           const source = readFileSync(path, "utf8");
           for (const match of source.matchAll(
-            /(?:throw new Error\(|\.push\(|error: )("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
+            /(?:throw new Error\(|\.push\(|error: |message: )("(?:[^"\\]|\\.)*"|`[^`]*`)/g)) {
             check(path, match[1]!.slice(1, -1));
           }
           // Announcements and the non-announce status surfaces
@@ -390,6 +390,57 @@ describe("localised announcements and core errors", () => {
       }
     };
     walk("src");
+    expect(offenders).toEqual([]);
+  });
+  it("every non-literal throw resolves to catalogued or internal text", () => {
+    // The literal guard above cannot see throw new Error(CONST),
+    // throw new Error() or rethrows. A named constant must hold a
+    // catalogued message (it is announced through localiseMessage);
+    // empty errors and rethrows are internal control flow whose
+    // callers substitute a catalogued message, pinned by count so
+    // a new silent throw fails here first.
+    const templates = new Set(messageTemplates);
+    const offenders: string[] = [];
+    let empty = 0; let rethrows = 0; let constants = 0;
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(path);
+        else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith(".test.ts")
+          && !path.startsWith("src/i18n/")) {
+          const source = readFileSync(path, "utf8");
+          for (const match of source.matchAll(/throw new Error\(([A-Z][A-Z0-9_]*)\)/g)) {
+            constants++;
+            const name = match[1]!;
+            const decl = new RegExp(`const ${name} = "((?:[^"\\\\]|\\\\.)*)"`).exec(source);
+            if (!decl) offenders.push(`${path}: ${name} not a local string constant`);
+            else if (!templates.has(decl[1]!) && !(decl[1]! in urduMessages)) {
+              offenders.push(`${path}: ${name} = ${decl[1]}`);
+            }
+          }
+          empty += (source.match(/throw new Error\(\)/g) ?? []).length;
+          for (const match of source.matchAll(/throw (?!new Error)[A-Za-z_$][\w$]*;/g)) {
+            rethrows++;
+            if (!/throw err;/.test(match[0])) offenders.push(`${path}: ${match[0]}`);
+          }
+          // Joined problem lists: each part is catalogued by the
+          // literal guard; only the ledger join may throw a variable.
+          for (const match of source.matchAll(/throw new Error\((?![\s"`A-Z])[\s\S]*?\)/g)) {
+            if (match[0] === "throw new Error()" || match[0].includes("problems.join")) continue;
+            // Ternary throws: every branch literal must be catalogued.
+            const branches = [...match[0].matchAll(/("(?:[^"\\]|\\.)*"|`[^`]*`)/g)]
+              .map((b) => b[1]!.slice(1, -1).replace(/\$\{[^}]*\}/g, "{value}"));
+            if (!branches.length || branches.some((b) => !templates.has(b) && !(b in urduMessages))) {
+              offenders.push(`${path}: ${match[0].slice(0, 60)}`);
+            }
+          }
+        }
+      }
+    };
+    walk("src");
+    expect(constants).toBeGreaterThan(0);
+    expect(empty).toBe(2);
+    expect(rethrows).toBe(1);
     expect(offenders).toEqual([]);
   });
 });

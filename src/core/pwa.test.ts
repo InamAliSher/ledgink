@@ -24,10 +24,12 @@ describe("typed panels guard", () => {
 });
 import journal from "../features/journal/JournalScreen.tsx?raw";
 import panels from "../features/journal/ScreenPanels.tsx?raw";
+import storage from "./storage.ts?raw";
 describe("file size guard", () => {
   it("large screens do not grow", () => {
-    expect(journal.split("\n").length).toBeLessThan(540);
+    expect(journal.split("\n").length).toBeLessThan(520);
     expect(panels.split("\n").length).toBeLessThan(300);
+    expect(storage.split("\n").length).toBeLessThan(460);
   });
 });
 import pkg from "../../package.json";

@@ -17,8 +17,9 @@ import type { Account } from "./accounts";
 import type { ApprovalItem, InboxItem } from "./workflow";
 import { sanitizeModuleLocks, type ModuleLocks } from "./module-locks";
 import { sanitizeProfile, type CompanyProfile } from "./company-profile";
-import { calendarIso } from "./dates";
-import { idbKeyFor } from "./companies";
+import { storedTimestampMs } from "./storage-timestamps";
+export { storedTimestampMs, exportReminderState, type ExportReminderState } from "./storage-timestamps";
+export { MAX_ASSERTIONS, MAX_ASSERTIONS_RAW_CHARS, assertionsKeyFor, LEGACY_ASSERTIONS_KEY, parseAssertions, serializeAssertions, checkBalanceAssertions, type BalanceAssertion } from "./storage-assertions";
 
 export interface SavedState {
   v: 1;
@@ -83,39 +84,6 @@ const finite = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.slice(0, MAX_BACKUP_RECORDS).filter((x): x is string => typeof x === "string") : [];
-
-/** Milliseconds for a stored ISO timestamp, or null when it is not a
- *  real calendar date/time. Lenient parsing alone rolls 2027-02-31 into
- *  March, which would let a corrupt timestamp look recent. */
-export function storedTimestampMs(value: string): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:?\d{2})$/.exec(value);
-  if (!m) return null;
-  const [year, month, day, hour, minute, second] = m.slice(1, 7).map(Number);
-  const d = new Date(Date.UTC(2000, month! - 1, day!, hour!, minute!, second || 0));
-  d.setUTCFullYear(year!);
-  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month! - 1 || d.getUTCDate() !== day
-    || d.getUTCHours() !== hour || d.getUTCMinutes() !== minute || d.getUTCSeconds() !== (second || 0)) return null;
-  const fraction = m[7] ? Number(m[7].padEnd(3, "0")) : 0;
-  let ms = d.getTime() + fraction;
-  if (m[8] !== "Z") {
-    const offset = /^([+-])(\d{2}):?(\d{2})$/.exec(m[8]!);
-    if (!offset || Number(offset[2]) > 23 || Number(offset[3]) > 59) return null;
-    const sign = offset[1] === "+" ? 1 : -1;
-    ms -= sign * (Number(offset[2]) * 60 + Number(offset[3])) * 60_000;
-  }
-  return Number.isFinite(ms) ? ms : null;
-}
-
-export type ExportReminderState = "never" | "stale" | "fresh";
-/** A corrupt or far-future export timestamp must not suppress the
- *  backup reminder forever; a small clock skew still counts fresh. */
-export function exportReminderState(lastExportAt: string, now = Date.now()): ExportReminderState {
-  if (!lastExportAt) return "never";
-  const at = storedTimestampMs(lastExportAt);
-  if (at === null || !Number.isFinite(now)) return "never";
-  if (at - now > 3_600_000) return "never";
-  return now - at > 7 * 86_400_000 ? "stale" : "fresh";
-}
 
 /** Attachment restore border: the dataUrl is the record, so mime and
  *  size are derived from it, never trusted from stored fields. The
@@ -456,59 +424,4 @@ export async function verifyAttachmentHashes(
     if (hex !== a.hash) bad.push(a.name);
   }
   return bad;
-}
-export interface BalanceAssertion { account: string; date: string; expectedMinor: bigint }
-export const MAX_ASSERTIONS = 500;
-/** Pre-parse cap: 500 bounded records, JSON-escaped worst case. */
-export const MAX_ASSERTIONS_RAW_CHARS = 1_000_000;
-/** Assertions belong to one company's books, never shared across
- *  companies on the same device. */
-export const assertionsKeyFor = (company: string) => `ledgink.assertions.${idbKeyFor(company)}`;
-export const LEGACY_ASSERTIONS_KEY = "ledgink.assertions";
-const validAssertionDate = (v: unknown): v is string => {
-  if (typeof v !== "string") return false;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-  return !!m && calendarIso(Number(m[1]), Number(m[2]), Number(m[3])) === v;
-};
-const validAssertionAccount = (v: unknown): v is string =>
-  typeof v === "string" && v.trim().length > 0 && v.length <= 200
-  && ![...v].some((ch) => { const c = ch.codePointAt(0)!; return c < 0x20 || c === 0x7f; });
-/** Parse stored assertions record by record: one corrupt record
- *  drops alone instead of emptying the list, and non-string
- *  accounts, impossible dates and non-integer amounts never reach
- *  the checker. Exact duplicates collapse. */
-export function parseAssertions(raw: string | null): BalanceAssertion[] {
-  let parsed: unknown;
-  if (raw !== null && raw.length > MAX_ASSERTIONS_RAW_CHARS) return [];
-  try { parsed = JSON.parse(raw ?? "[]"); } catch { return []; }
-  const out: BalanceAssertion[] = [];
-  const seen = new Set<string>();
-  for (const row of records(parsed)) {
-    const expectedMinor = big(row.expectedMinor);
-    if (!validAssertionAccount(row.account) || !validAssertionDate(row.date)
-      || expectedMinor === null) continue;
-    const key = `${row.account}\u0000${row.date}\u0000${expectedMinor}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ account: row.account, date: row.date, expectedMinor });
-    if (out.length >= MAX_ASSERTIONS) break;
-  }
-  return out;
-}
-export const serializeAssertions = (assertions: readonly BalanceAssertion[]): string =>
-  JSON.stringify(assertions.slice(0, MAX_ASSERTIONS)
-    .map((a) => ({ account: a.account, date: a.date, expectedMinor: a.expectedMinor.toString() })));
-export function checkBalanceAssertions(
-  entries: readonly { date: string; lines: readonly { account: string; amountMinor: bigint }[] }[],
-  assertions: readonly BalanceAssertion[],
-): { assertion: BalanceAssertion; actualMinor: bigint; ok: boolean }[] {
-  return assertions
-    .filter((a) => validAssertionAccount(a.account) && validAssertionDate(a.date)
-      && typeof a.expectedMinor === "bigint")
-    .map((assertion) => {
-    const actualMinor = entries.filter((e) => e.date <= assertion.date)
-      .flatMap((e) => e.lines).filter((l) => l.account === assertion.account)
-      .reduce((n, l) => n + l.amountMinor, 0n);
-    return { assertion, actualMinor, ok: actualMinor === assertion.expectedMinor };
-  });
 }

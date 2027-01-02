@@ -9,6 +9,19 @@ from its first release.
 
 ### Added
 
+- Thrown-error localisation now covers non-literal throws too:
+  a named-constant throw must hold a catalogued message, ternary
+  branches must each be catalogued, and silent empty errors and
+  rethrows are pinned by count so a new one fails the guard first.
+  Validation issue messages joined the catalogued-literal guard.
+  Balance assertions and stored-timestamp validation moved out of
+  the storage module, and pure journal-grid helpers moved out of
+  the journal screen; both size guards tightened with the new
+  headroom. An input-bounds guard now rejects oversize numeric
+  length caps, file inputs without an accept list (the attach-file
+  input excepted), password inputs without autocomplete, and native
+  number inputs that would bypass locale decimal parsing.
+
 - The command palette, document line editor, account suggestions
   and saved feedback list render bounded rows (feedback searches
   before its cap, so every item stays deletable), low-stock items
